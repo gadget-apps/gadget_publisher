@@ -1,0 +1,82 @@
+{
+  "brandId": "diaria_segura",
+  "label": "DiáriaSegura",
+  "version": "1.0",
+  "essencePt": "Clareza no bolso da diarista: locais, valores, agenda e a receber — sem drama.",
+  "essenceEn": "Clarity in the domestic worker's pocket: places, rates, schedule and amounts due — no drama.",
+  "positioningPt": "Ferramenta prática de ordem e controle; benefício concreto, linguagem direta.",
+  "positioningEn": "Practical order-and-control tool; concrete benefit, plainspoken language.",
+  "mascot": {
+    "officialName": null,
+    "nickname": null,
+    "role": "none — brand is logo + blue world + benefit copy",
+    "usage": "forbidden to use Anjelino/Lino or any AC character"
+  },
+  "palette": {
+    "primary": "#1B6CA8",
+    "primaryDark": "#0F4F7F",
+    "primarySoft": "#6FA8D0",
+    "navy": "#1A334C",
+    "secondary": "#5C6B7A",
+    "background": "#EEF2F6",
+    "muted": "#F5F7F9",
+    "white": "#FFFFFF",
+    "success": "#2F8A72",
+    "exception": "#B85A5A",
+    "wordmarkDiaria": "navy/dark blue",
+    "wordmarkSegura": "sky/light blue"
+  },
+  "typography": {
+    "style": "modern clean sans-serif; Diária bold / Segura lighter weight contrast",
+    "onArt": "benefit-first headline; short support; optional feature pills"
+  },
+  "visualLanguage": {
+    "world": "institutional blue–gray; soft neighborhood/house illustrations; glass-soft UI depth",
+    "subjects": "agenda, recebimentos, lembretes; diarista organizing work and money",
+    "composition": "logo with safe margin; one clear benefit; pill/chip features allowed for interaction",
+    "symbol": "house-shield + worker silhouette + check + DIA/$ badge"
+  },
+  "voiceTone": {
+    "words": ["curiosidade", "limpeza", "casa", "organizado", "prático", "claro"],
+    "editorialLinePt": "Textos com curiosidades sobre limpeza doméstica.",
+    "editorialLineEn": "Copy with curiosities about domestic cleaning.",
+    "editorialRefs": [
+      "exemplo_feed_1080x1080.jpg",
+      "exemplo_banner_1024x500.jpg"
+    ],
+    "hooksSeed": ["Curiosidade de limpeza."]
+  },
+  "do": [
+    "official blue palette only",
+    "plainspoken concrete benefit",
+    "official logo (icon + wordmark split color)",
+    "readable hierarchy for pocket use"
+  ],
+  "dont": [
+    "Anjelino / Lino",
+    "Angel's Care orange/cream world",
+    "GAT rocket / copper tech look",
+    "hype or fear",
+    "colors outside blue–gray family"
+  ],
+  "assets": {
+    "logoTransparent": "logo_sem_fundo.png",
+    "logoOnWhite": "logo_fundo_branco.jpg",
+    "icon": "icone.png",
+    "examples": ["exemplo_feed_1080x1080.jpg", "exemplo_banner_1024x500.jpg"],
+    "postsRoot": "G:\\Meu Drive\\GadgetApps\\Marketing\\Posts Redes Sociais\\Marcas\\diaria_segura",
+    "postsFolders": {
+      "logomarcas": "01_logomarcas",
+      "postsGerados": "05_posts"
+    },
+    "originRoot": "G:\\Meu Drive\\GadgetApps\\Marketing\\Diária Segura",
+    "originFiles": {
+      "logoTransparent": "logo\\LOGO3_full_from_original_4096×1740.png",
+      "icon": "logo\\LOGO3_icon_1024x1024.png"
+    }
+  },
+  "imagineArt": {
+    "styleReferencePriority": ["logo_sem_fundo.png", "exemplo_feed_1080x1080.jpg"],
+    "brandRefKey": "diaria_segura"
+  }
+}

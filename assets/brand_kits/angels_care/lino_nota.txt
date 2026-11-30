@@ -1,0 +1,5 @@
+﻿Mascote oficial Angel's Care
+Nome: Anjelino
+Apelido: Lino
+Uso: Style Reference / variedade de poses e cenas — nunca redesenhar.
+Pasta lino_variacoes: frames de onboarding e cenas com Lino em contextos reais.

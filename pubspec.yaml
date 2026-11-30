@@ -1,0 +1,35 @@
+name: gadget_publisher
+description: Gadget Publisher — fila interna gerar → aprovar → publicar (FB Página + Instagram).
+publish_to: "none"
+
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
+  firebase_storage: ^14.1.0
+  cloud_functions: ^7.1.0
+  go_router: ^17.5.0
+  google_fonts: ^8.2.1
+  provider: ^6.1.5+1
+  intl: ^0.20.3
+  file_picker: ^13.4.1
+  http: ^1.6.0
+  uuid: ^4.6.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

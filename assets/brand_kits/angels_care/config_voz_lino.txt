@@ -1,0 +1,21 @@
+﻿Voz oficial do Lino (Anjelino) — Angel's Care
+Official Lino (Anjelino) voice — Angel's Care
+
+Motor / Engine: Edge TTS
+Voz / Voice: pt-BR-FranciscaNeural
+Idioma / Language: pt-BR
+
+ffmpeg pitch "criança" / child pitch:
+- sample_rate_base: 24000
+- pitch_multiplier: 1.28
+- asetrate: 24000*1.280
+- aresample: 24000
+- atempo: 0.781250
+- treble: g=5
+- filtro_completo / full_filter: asetrate=24000*1.280,aresample=24000,atempo=0.781250,treble=g=5
+
+Amostra canônica / Canonical sample: lino_voz.mp3
+Teste / Test sample: teste_voz_lino_oficial.mp3
+
+Uso: sempre esta voz + filtro; não trocar por outro personagem vocal.
+Usage: always this voice + filter; do not swap to another vocal character.

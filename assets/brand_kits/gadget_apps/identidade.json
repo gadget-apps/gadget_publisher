@@ -1,0 +1,83 @@
+{
+  "brandId": "gadget_apps",
+  "label": "Gadget Apps",
+  "version": "1.1",
+  "essencePt": "Método ponta a ponta: análise → proposta → desenvolvimento → implantação — tecnologia com entrega real.",
+  "essenceEn": "End-to-end method: analysis → proposal → development → deployment — technology with real delivery.",
+  "positioningPt": "B2B técnico e sóbrio; substância acima de hype; mascote oficial + foguete como marca.",
+  "positioningEn": "Sober B2B tech; substance over hype; official mascot + rocket as brand mark.",
+  "mascot": {
+    "officialName": "Mascote GAT",
+    "nickname": "Mascote GAT",
+    "mark": "floating white-silver humanoid torso; orange accent lights; rocket chest logo; hover disc base with orange ring",
+    "role": "official 3D character hero — same editorial role as Anjelino for Angel's Care",
+    "usage": "Style Reference only; do not redesign; ~45–55% height on 1:1 when hero; rocket/wordmark still required with safe margin",
+    "asset": "mascote_oficial.jpg"
+  },
+  "palette": {
+    "primary": "#E67E22",
+    "primaryStrong": "#FF5722",
+    "copperApprox": "#AA6523",
+    "ink": "#2C3E50",
+    "body": "#212121",
+    "white": "#FFFFFF",
+    "black": "#000000",
+    "neutral": "#F4F4F4"
+  },
+  "typography": {
+    "style": "bold modern sans; GADGET APPS all-caps; Technology subtitle",
+    "onArt": "one claim, one focus; no clutter strips"
+  },
+  "visualLanguage": {
+    "world": "clean tech workspace or dark/neutral ground; metallic copper–orange accents",
+    "subjects": "method steps, AI orchestration + process analysis, delivery outcomes; mascot as guide/hero when requested",
+    "composition": "single visual focus; breathing room on 1:1 and 9:16",
+    "motion": "light corporate electronic bed; presentation-site energy without carnival"
+  },
+  "voiceTone": {
+    "words": ["método", "análise", "proposta", "desenvolvimento", "implantação", "entrega", "mercado"],
+    "editorialLinePt": "Afirmação da marca perante o mercado (método + entrega real).",
+    "editorialLineEn": "Brand affirmation in the market (method + real delivery).",
+    "editorialRefs": ["tom_apresentacao_site_background.mp4"],
+    "hooksSeed": ["Método, não improviso."]
+  },
+  "do": [
+    "official rocket/wordmark colors",
+    "official mascot via Style Reference when requested",
+    "one focus per piece",
+    "B2B clarity and method narrative",
+    "Feed 1:1 or Reels 9:16 with margin"
+  ],
+  "dont": [
+    "Anjelino / Lino",
+    "DiáriaSegura blue world",
+    "AC cream caregiving scenes as if GAT",
+    "purple/neon generic AI aesthetic",
+    "handshake stock cliché",
+    "empty hype",
+    "recolor/redraw the rocket or mascot incorrectly",
+    "halo/auréola extras beyond the official hover-ring base"
+  ],
+  "assets": {
+    "logoTransparent": "logo_sem_fundo.png",
+    "mascotOfficial": "mascote_oficial.jpg",
+    "toneVideo": "tom_apresentacao_site_background.mp4",
+    "postsRoot": "G:\\Meu Drive\\GadgetApps\\Marketing\\Posts Redes Sociais\\Marcas\\gadget_apps",
+    "postsFolders": {
+      "logomarcas": "01_logomarcas",
+      "mascote": "02_mascote",
+      "postsGerados": "05_posts"
+    },
+    "originRoot": "G:\\Meu Drive\\GadgetApps\\Marketing\\Gadget Apps",
+    "originFiles": {
+      "mascotOfficial": "Avatares IA\\gadgetapps-mascote-oficial.jpg",
+      "logoTransparent": "Logomarcas\\logo_gadget_apps_laranja_sem_fundo.png",
+      "toneVideo": "site_gadgetapps_background.mp4"
+    }
+  },
+  "imagineArt": {
+    "styleReferencePriority": ["mascote_oficial.jpg", "logo_sem_fundo.png"],
+    "brandRefKey": "gadget_apps"
+  },
+  "gapsPt": []
+}

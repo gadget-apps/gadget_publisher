@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "gadgetapps-portal"
+  },
+  "targets": {
+    "gadgetapps-portal": {
+      "hosting": {
+        "publisher": [
+          "gadget-publisher"
+        ]
+      }
+    }
+  }
+}

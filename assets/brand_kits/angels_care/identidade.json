@@ -1,0 +1,137 @@
+{
+  "brandId": "angels_care",
+  "label": "Angel's Care",
+  "version": "1.1",
+  "essencePt": "Encontro organizado e acolhedor entre família e cuidador — calor humano com clareza digital.",
+  "essenceEn": "Organized, welcoming meeting point between family and caregiver — human warmth with digital clarity.",
+  "positioningPt": "Não é medo nem urgência hospitalar; é confiança, organização e afeto no cuidado.",
+  "positioningEn": "Not fear or hospital urgency; trust, organization and affection in care.",
+  "mascot": {
+    "officialName": "Anjelino",
+    "nickname": "Lino",
+    "artStyle": "official stylized 3D mascot; when on-screen, humans must be photoreal / live-action (not Pixar people)",
+    "look": "orange hoodie with AC logo, light denim, white sneakers, small glowing golden wings, amber eyes, chestnut wavy hair",
+    "role": "visual hero and guide interacting with real people; Style Reference only — never redraw",
+    "usage": "default on Feed/Stories when allowed; optional off for institutional pieces (then Pixar-like world is preferred)",
+    "styleRulePt": "Com Lino: pessoas reais/fotorealistas. Sem Lino: estilo Pixar ok.",
+    "styleRuleEn": "With Lino: photoreal humans. Without Lino: Pixar-like world ok.",
+    "presenceRulePt": "Lino nunca fica voando no cenário nem é só 'colado' na cena. Deve estar contextualizado no ambiente, com gesto/postura de ação no contexto — nunca pose aleatória.",
+    "presenceRuleEn": "Lino never floats/flies in the scene and must not be merely pasted in. He must be grounded and contextualized in the environment, with a gesture/posture that shows a purposeful action in context — never a random pose.",
+    "castCountRulePt": "Toda a cena: no máximo 3 personas + LINO. Lino é extra; nunca 4ª persona humana.",
+    "castCountRuleEn": "Entire scene: at most 3 personas + LINO. Lino is extra; never a 4th human persona.",
+    "assistidoAgeRulePt": "Assistidos devem ter aparência de 70+ anos.",
+    "assistidoAgeRuleEn": "Care recipients must appear 70+ years old.",
+    "touchRulePt": "FALHA GRAVE: familiar e profissional NUNCA se tocam (proibido mão nas costas/ombro/cintura/braço, abraço, carícia, encostar). Sempre haver espaço vazio visível entre os dois corpos. Toque e carinho só com o assistido 70+ (familiar↔assistido e cuidador↔assistido). Mãos do cuidador: só assistido ou objeto (copo/óculos) — nunca no familiar.",
+    "touchRuleEn": "HARD FAIL: family and professional NEVER touch (forbidden: hand on back/shoulder/waist/arm, hug, caress, lean-on). Always keep a visible empty gap between their bodies. Touch and affection only with the 70+ care recipient (family↔recipient and caregiver↔recipient). Caregiver hands: only recipient or prop (glass/eyeglasses) — never on the family member.",
+    "voiceStatus": "official",
+    "voice": {
+      "engine": "edge_tts",
+      "voice": "pt-BR-FranciscaNeural",
+      "language": "pt-BR",
+      "sampleRate": 24000,
+      "pitchMultiplier": 1.28,
+      "ffmpegFilter": "asetrate=24000*1.280,aresample=24000,atempo=0.781250,treble=g=5",
+      "sampleFile": "lino_voz.mp3"
+    }
+  },
+  "palette": {
+    "primary": "#E67E22",
+    "primaryStrong": "#FF5722",
+    "cream": "#FFF8F5",
+    "creamAccent": "#FFEEE0",
+    "brownText": "#5D4037",
+    "darkText": "#424242",
+    "secondary": "#8D6E63",
+    "white": "#FFFFFF",
+    "logoOrangeApprox": "#F16B22",
+    "heartBrownApprox": "#7C543E"
+  },
+  "typography": {
+    "style": "rounded friendly sans-serif",
+    "onArt": "clean hierarchy; PT-BR exact quotes; avoid heavy white cards"
+  },
+  "visualLanguage": {
+    "world": "soft Brazilian home interiors, cream/orange gradients, window light, bokeh warmth",
+    "worldWithLino": "hybrid: Lino (stylized) + photoreal Brazilian people in a real home — never cartoon humans",
+    "worldWithoutLino": "Pixar-like 3D stylized home world preferred",
+    "subjects": "family ↔ caregiver connection; Lino interacting with real people when present; gentle elder-care scenes",
+    "caregiverUniformRulePt": "Todo personagem na condição de cuidador profissional deve aparecer de uniforme.",
+    "caregiverUniformRuleEn": "Every character in the professional caregiver role must wear a caregiver uniform.",
+    "composition": "one focus; logo safe margin top; Lino ~45–55% height when hero",
+    "motion": "soft fades, calm piano beds; testimonial rhythm when human story"
+  },
+  "voiceTone": {
+    "words": ["acolhedor", "organizado", "dica", "cuidado", "confiança", "clareza"],
+    "editorialLinePt": "Textos com dicas de como cuidar (rotina, segurança, afeto).",
+    "editorialLineEn": "Copy with practical caregiving tips (routine, safety, affection).",
+    "editorialRefs": [
+      "tom_posts/Testimonial Cuidadora - Angels Care.mp4",
+      "tom_posts/Post 01 - Testimonial_Cuidadora_2.mp4",
+      "tom_posts/Post 03 - Testimonial_Cuidadora_3.mp4"
+    ],
+    "hooksSeed": ["Uma dica de cuidado."]
+  },
+  "do": [
+    "official logo + palette",
+    "Lino via Style Reference when active",
+    "with Lino: photoreal human cast",
+    "without Lino: Pixar-like stylized world",
+    "warm welcoming tone",
+    "family and professional as two sides of one place",
+    "professional caregiver always in uniform",
+    "Lino grounded and acting in context (gesture/posture with purpose)",
+    "at most 3 personas + LINO per scene",
+    "care recipient looks 70+",
+    "affection/touch only with the care recipient — never between family and professional"
+  ],
+  "dont": [
+    "redraw Lino / Anjelino",
+    "Pixar/cartoon humans when Lino is in the frame",
+    "fear or alarmist tone",
+    "mix GAT rocket or DiáriaSegura blue",
+    "distort logo",
+    "generic purple/neon AI look",
+    "caregiver in casual/home clothes (must be uniform)",
+    "hospital doctor/clinic hero replacing the caregiver role",
+    "Lino flying/floating unanchored in the scene",
+    "Lino pasted as a sticker with random idle pose",
+    "more than 3 human personas in the scene (4+ humans forbidden even with Lino)",
+    "care recipient appearing under ~70",
+    "family hugging/caressing/touching the professional or vice versa"
+  ],
+  "assets": {
+    "logo": "logo.png",
+    "icon": "icone.png",
+    "mascotHero": "anjelino.png",
+    "environments": [
+      "anjelino_ambiente_9x16_creme_laranja.jpg",
+      "anjelino_ambiente_bokeh_laranja.jpg",
+      "anjelino_ambiente_logo_laranja.jpg"
+    ],
+    "linoFolder": "lino_variacoes/",
+    "toneVideos": "tom_posts/",
+    "voiceSample": "lino_voz.mp3",
+    "postsRoot": "G:\\Meu Drive\\GadgetApps\\Marketing\\Posts Redes Sociais\\Marcas\\angels_care",
+    "postsFolders": {
+      "logomarcas": "01_logomarcas",
+      "mascote": "02_mascote_lino",
+      "cenas": "03_cenas_refs",
+      "voz": "04_voz",
+      "postsGerados": "05_posts"
+    },
+    "originRoot": "G:\\Meu Drive\\GadgetApps\\Marketing\\Angel's Care",
+    "originFiles": {
+      "mascotHero": "Avatares IA\\Angelino\\Figuras Angelinho\\Mascote Angel's Care.png",
+      "mascotTransparent": "Avatares IA\\Angelino\\Figuras Angelinho\\Mascote_Angels_Care_transparent.png",
+      "logo": "Logomarcas\\angels_logo_sem_fundo.png",
+      "icon": "Logomarcas\\angels_icon.png",
+      "sceneResidential": "Avatares IA\\Imagens geradas por IA\\angelino_cenario_A_sala_residencial.jpg",
+      "linoVariacoesFolder": "Avatares IA\\Imagens geradas por IA",
+      "voiceSample": "Avatares IA\\Angelino\\Vídeos Angelino\\Voz Angelino\\Lino_voz.mp3"
+    }
+  },
+  "imagineArt": {
+    "styleReferencePriority": ["anjelino.png", "lino_variacoes/"],
+    "brandRefKey": "angels_care"
+  }
+}
