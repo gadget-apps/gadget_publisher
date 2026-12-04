@@ -44,5 +44,43 @@ void main() {
         isNull,
       );
     });
+
+    test('horário de hoje já passado bloqueia; futuro não', () {
+      final afternoon = DateTime(2026, 12, 4, 17, 0);
+      expect(
+        FixedWeeklyGrid.isPastGridScheduleAt(
+          day: DateTime(2026, 12, 4),
+          hour: 11,
+          minute: 30,
+          now: afternoon,
+        ),
+        isTrue,
+      );
+      expect(
+        FixedWeeklyGrid.isPastGridScheduleAt(
+          day: DateTime(2026, 12, 4),
+          hour: 19,
+          minute: 0,
+          now: afternoon,
+        ),
+        isFalse,
+      );
+      expect(
+        FixedWeeklyGrid.isPastGridDayAndTime(
+          dayKey: '2026-12-04',
+          timeLabel: '11:30',
+          now: afternoon,
+        ),
+        isTrue,
+      );
+      expect(
+        FixedWeeklyGrid.isPastGridDayAndTime(
+          dayKey: '2026-12-04',
+          timeLabel: '19:00',
+          now: afternoon,
+        ),
+        isFalse,
+      );
+    });
   });
 }

@@ -133,13 +133,14 @@ class _RequestPostPageState extends State<RequestPostPage> {
 
   bool get _isAvulso => widget.avulso || _lockedFormat == null;
 
-  /// Slot da grade apontando para dia civil já passado.
-  /// Grid slot pointing at a calendar day already in the past.
+  /// Slot da grade com dia/horário já passado.
+  /// Grid slot whose day/time is already in the past.
   bool get _isPastGridSlot {
     if (_isAvulso) return false;
-    final day = FixedWeeklyGrid.tryParseDayKey(widget.suggestedDay);
-    if (day == null) return false;
-    return FixedWeeklyGrid.isPastCalendarDay(day);
+    return FixedWeeklyGrid.isPastGridDayAndTime(
+      dayKey: widget.suggestedDay,
+      timeLabel: widget.lockedTime,
+    );
   }
 
   @override
@@ -304,8 +305,8 @@ class _RequestPostPageState extends State<RequestPostPage> {
     if (_isPastGridSlot) {
       setState(() {
         _error =
-            'Dia passado: não é permitido gerar material para este slot da grade. '
-            'Volte à agenda e escolha hoje ou um dia futuro.';
+            'Horário passado: não é permitido gerar material para este slot da grade. '
+            'Volte à agenda e escolha um horário ainda futuro.';
       });
       return;
     }
@@ -556,8 +557,8 @@ class _RequestPostPageState extends State<RequestPostPage> {
               const SizedBox(height: 12),
               TipBanner(
                 text: _isPastGridSlot
-                    ? 'Dia passado: geração bloqueada neste slot. '
-                        'Volte à agenda e use hoje ou um dia futuro.'
+                    ? 'Horário passado: geração bloqueada neste slot. '
+                        'Volte à agenda e use um horário ainda futuro.'
                     : _isAvulso
                         ? 'Post avulso: fora da grade semanal. Marca e formato livres; '
                             'agendamento você define na aprovação. '

@@ -539,12 +539,19 @@ class _HomePageState extends State<HomePage> {
                 sameDay: _sameDay,
                 onOpen: (id) => context.push('/post/$id'),
                 onOpenSlot: (slot, day) {
-                  if (FixedWeeklyGrid.isPastCalendarDay(day, now: today)) {
+                  // Dia ou horário do slot já passou → sem geração nova.
+                  // Slot day or time already passed → no new generation.
+                  if (FixedWeeklyGrid.isPastGridScheduleAt(
+                    day: day,
+                    hour: slot.hour,
+                    minute: slot.minute,
+                    now: today,
+                  )) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text(
-                          'Dia passado: não dá para gerar material neste slot. '
-                          'Use hoje ou um dia futuro da grade.',
+                          'Horário passado: não dá para gerar material neste slot. '
+                          'Use um horário ainda futuro da grade.',
                         ),
                       ),
                     );
@@ -702,15 +709,14 @@ class _MacroWeekGrid extends StatelessWidget {
                       brand: brand,
                       day: dayKey,
                     );
-                    final isPast =
-                        FixedWeeklyGrid.isPastCalendarDay(day, now: today);
                     return _DayBrandCell(
                       dayPosts: dayPosts,
                       daySlots: daySlots,
                       color: brandColor(brand),
                       timeFmt: timeFmt,
                       isToday: sameDay(day, today),
-                      isPast: isPast,
+                      now: today,
+                      day: dayKey,
                       onOpen: onOpen,
                       onOpenSlot: (slot) => onOpenSlot(slot, dayKey),
                     );
@@ -779,7 +785,8 @@ class _DayBrandCell extends StatelessWidget {
     required this.color,
     required this.timeFmt,
     required this.isToday,
-    required this.isPast,
+    required this.now,
+    required this.day,
     required this.onOpen,
     required this.onOpenSlot,
   });
@@ -789,9 +796,17 @@ class _DayBrandCell extends StatelessWidget {
   final Color color;
   final DateFormat timeFmt;
   final bool isToday;
-  final bool isPast;
+  final DateTime now;
+  final DateTime day;
   final void Function(String id) onOpen;
   final void Function(FixedEditorialSlot slot) onOpenSlot;
+
+  bool _slotPast(FixedEditorialSlot slot) => FixedWeeklyGrid.isPastGridScheduleAt(
+        day: day,
+        hour: slot.hour,
+        minute: slot.minute,
+        now: now,
+      );
 
   SocialPost? _metaPostFor(FixedEditorialSlot slot) {
     for (final p in dayPosts) {
@@ -843,15 +858,16 @@ class _DayBrandCell extends StatelessWidget {
             ),
           );
         } else {
+          final past = _slotPast(slot);
           cards.add(
             _PostItCard(
-              color: isPast ? Colors.grey : color,
+              color: past ? Colors.grey : color,
               filled: false,
               title: 'YouTube',
               subtitle: slot.timeLabel,
-              footer: isPast ? '' : 'Reels 1º',
-              enabled: !isPast,
-              onTap: isPast ? null : () => onOpenSlot(slot),
+              footer: past ? '' : 'Reels 1º',
+              enabled: !past,
+              onTap: past ? null : () => onOpenSlot(slot),
             ),
           );
         }
@@ -869,15 +885,16 @@ class _DayBrandCell extends StatelessWidget {
             ),
           );
         } else {
+          final past = _slotPast(slot);
           cards.add(
             _PostItCard(
-              color: isPast ? Colors.grey : color,
+              color: past ? Colors.grey : color,
               filled: false,
               title: slot.gridLabel,
               subtitle: slot.timeLabel,
-              footer: isPast ? '' : 'Gerar',
-              enabled: !isPast,
-              onTap: isPast ? null : () => onOpenSlot(slot),
+              footer: past ? '' : 'Gerar',
+              enabled: !past,
+              onTap: past ? null : () => onOpenSlot(slot),
             ),
           );
         }

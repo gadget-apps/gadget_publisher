@@ -216,6 +216,34 @@ abstract final class FixedWeeklyGrid {
     return d.isBefore(today);
   }
 
+  /// Instantâneo do slot (dia + HH:mm) já passou — bloqueia geração.
+  /// Slot instant (day + HH:mm) already passed — blocks generation.
+  static bool isPastGridScheduleAt({
+    required DateTime day,
+    required int hour,
+    required int minute,
+    DateTime? now,
+  }) {
+    final n = now ?? DateTime.now();
+    final at = DateTime(day.year, day.month, day.day, hour, minute);
+    return at.isBefore(n);
+  }
+
+  /// `yyyy-MM-dd` + `HH:mm` já passaram (ou só o dia, se o horário faltar).
+  /// `yyyy-MM-dd` + `HH:mm` already passed (or day-only if time is missing).
+  static bool isPastGridDayAndTime({
+    String? dayKey,
+    String? timeLabel,
+    DateTime? now,
+  }) {
+    final n = now ?? DateTime.now();
+    final at = tryParseGridScheduleAt(dayKey: dayKey, timeLabel: timeLabel);
+    if (at != null) return at.isBefore(n);
+    final day = tryParseDayKey(dayKey);
+    if (day == null) return false;
+    return isPastCalendarDay(day, now: n);
+  }
+
   /// Converte `yyyy-MM-dd` em DateTime local (só data).
   /// Parses `yyyy-MM-dd` into a local date-only DateTime.
   static DateTime? tryParseDayKey(String? raw) {
