@@ -653,8 +653,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
         success: true,
         title: replacing ? 'Still trocado' : 'Still anexado',
         body: post.isStaticPiece
-            ? 'Config STILL: revise e use “Aprovar still → agenda / publica”.'
-            : 'Config MOTION: still é intermediário — escolha o motor, '
+            ? 'Legenda atualizada pela cena do still. '
+                'Revise o texto e use “Aprovar still → agenda / publica”.'
+            : 'Legenda atualizada pela cena do still. '
+                'Still é intermediário — escolha o motor, '
                 'gere e valide o vídeo antes de agenda/publicar.',
         primaryLabel: 'Continuar neste post',
       );

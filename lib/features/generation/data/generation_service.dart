@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_ai/firebase_ai.dart';
 import 'package:image/image.dart' as img;
 
 import '../../queue/data/social_posts_repository.dart';
@@ -209,6 +210,8 @@ class GenerationService {
   Future<void> deliverCursorStill({
     required SocialPost post,
     required String stillUrl,
+    Uint8List? stillBytes,
+    String stillMime = 'image/jpeg',
   }) async {
     final mayAttach = post.status == PostStatus.aguardandoStillCursor;
     final mayReplace = post.canReplaceAttachedStill;
@@ -233,6 +236,138 @@ class GenerationService {
       'generationProvider': 'still→cursor_chat',
       'errorMessage': null,
     });
+    // Legenda alinhada à cena do still (CF multimodal ou Firebase AI no cliente).
+    // Caption aligned to the still scene (multimodal CF or client Firebase AI).
+    await refreshCaptionFromStill(
+      post: post,
+      stillBytes: stillBytes,
+      stillMime: stillMime,
+    );
+  }
+
+  /// Atualiza a legenda lendo o still anexado + brief (não mexe no prompt de arte).
+  /// Updates the caption by reading the attached still + brief (art prompt untouched).
+  Future<void> refreshCaptionFromStill({
+    required SocialPost post,
+    Uint8List? stillBytes,
+    String stillMime = 'image/jpeg',
+  }) async {
+    final callable = _functions.httpsCallable(
+      'generatePublisherCaptionFromStill',
+      options: HttpsCallableOptions(timeout: const Duration(seconds: 180)),
+    );
+    try {
+      await callable.call(<String, dynamic>{'postId': post.id});
+      return;
+    } catch (_) {
+      // CF pode estar sem deploy (billing) — tenta Firebase AI no cliente.
+      // CF may be undeployed (billing) — try Firebase AI on the client.
+    }
+
+    try {
+      final bytes = stillBytes ?? await _resolveStillBytes(post.stillUrl);
+      final caption = await _captionFromStillViaFirebaseAi(
+        post: post,
+        stillBytes: bytes,
+        stillMime: stillMime,
+      );
+      await _posts.updateFields(post.id, {
+        'caption': caption,
+        'captionSuggested': caption,
+        'captionEdited': false,
+        'textEngine': TextEngine.gemini.id,
+        'generationProvider': 'caption→still→firebase_ai',
+        'lastTextNotesPt':
+            'Legenda atualizada a partir do still (Firebase AI no cliente).',
+        'errorMessage': null,
+      });
+    } catch (e) {
+      // Soft-fail: still permanece; legenda anterior fica com nota.
+      // Soft-fail: still stays; previous caption remains with a note.
+      await _posts.updateFields(post.id, {
+        'lastTextNotesPt':
+            'Still anexado. Legenda pelo still falhou (mantida a anterior): $e',
+      });
+    }
+  }
+
+  Future<Uint8List> _resolveStillBytes(String? stillUrl) async {
+    final url = (stillUrl ?? '').trim();
+    if (url.isEmpty) {
+      throw StateError('stillUrl ausente para legenda.');
+    }
+    return _media.downloadBytes(url);
+  }
+
+  /// Gemini multimodal no app: lê bytes do still + brief → legenda PT-BR.
+  /// On-device Gemini multimodal: reads still bytes + brief → PT-BR caption.
+  Future<String> _captionFromStillViaFirebaseAi({
+    required SocialPost post,
+    required Uint8List stillBytes,
+    required String stillMime,
+  }) async {
+    if (stillBytes.isEmpty) {
+      throw StateError('Bytes do still vazios.');
+    }
+    final brief = post.creativeBrief;
+    final prompt = [
+      'You are the Gadget Publisher social copywriter.',
+      'TASK: write a READY-TO-POST PT-BR caption that matches the ATTACHED STILL',
+      'image and the brand brief. Look at the image first.',
+      'GOLDEN RULE: never mix Angel\'s Care, Gadget Apps, DiáriaSegura.',
+      'Brand: ${post.brand.id} (${post.brand.label})',
+      'Format: ${post.format.id}',
+      'Briefing: ${post.briefing}',
+      'hookOnArt: ${brief.hookOnArt}',
+      'supportOnArt: ${brief.supportOnArt}',
+      'narrationScript: ${brief.narrationScript}',
+      'objective: ${brief.objective}',
+      if (post.brand == PostBrand.angelsCare)
+        'EDITORIAL: caregiving tip — practical, warm how-to (routine, safety, affection). '
+            'Useful tip first; brand second. Hashtags #AngelsCare #CuidadoComCarinho',
+      if (post.brand == PostBrand.diariaSegura)
+        'EDITORIAL: cleaning curiosity first; brand second. '
+            'Hashtags #DiariaSegura #Diarista',
+      if (post.brand == PostBrand.gadgetApps)
+        'EDITORIAL: B2B affirmation matching GAT-01…08 structure; '
+            'CTA https://gadgetapps-portal.web.app/ ; '
+            '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
+      'Return ONLY JSON: {"caption":"...","notesPt":"..."}',
+      'FORBIDDEN: vague filler like "uma dica simples pode tornar o cuidado"; '
+          'generation instructions; dumping objective as caption.',
+    ].join('\n');
+
+    final model = FirebaseAI.googleAI().generativeModel(
+      model: 'gemini-2.0-flash',
+      generationConfig: GenerationConfig(
+        temperature: 0.6,
+        maxOutputTokens: 2048,
+        responseMimeType: 'application/json',
+      ),
+    );
+    final response = await model.generateContent([
+      Content.multi([
+        TextPart(prompt),
+        InlineDataPart(stillMime, stillBytes),
+      ]),
+    ]);
+    final raw = (response.text ?? '').trim();
+    if (raw.isEmpty) {
+      throw StateError('Firebase AI devolveu legenda vazia.');
+    }
+    Map<String, dynamic> parsed;
+    try {
+      final start = raw.indexOf('{');
+      final end = raw.lastIndexOf('}');
+      parsed = jsonDecode(raw.substring(start, end + 1)) as Map<String, dynamic>;
+    } catch (_) {
+      throw StateError('Firebase AI devolveu JSON inválido.');
+    }
+    final caption = '${parsed['caption'] ?? ''}'.trim();
+    if (caption.length < 20 || _looksLikeCaptionInstruction(caption)) {
+      throw StateError('Firebase AI devolveu legenda inválida.');
+    }
+    return caption;
   }
 
   /// Escolhe arquivo na UI → Storage (ou data-URL) → revisão de still.
@@ -269,7 +404,12 @@ class GenerationService {
             prepared.fileName,
             prepared.contentType,
           );
-          await deliverCursorStill(post: post, stillUrl: url);
+          await deliverCursorStill(
+            post: post,
+            stillUrl: url,
+            stillBytes: prepared.bytes,
+            stillMime: prepared.contentType,
+          );
           return;
         } catch (_) {
           // Segue para fallback data-URL abaixo.
@@ -296,8 +436,20 @@ class GenerationService {
       }
       url =
           'data:${fallback.contentType};base64,${base64Encode(fallback.bytes)}';
+      await deliverCursorStill(
+        post: post,
+        stillUrl: url,
+        stillBytes: fallback.bytes,
+        stillMime: fallback.contentType,
+      );
+      return;
     }
-    await deliverCursorStill(post: post, stillUrl: url);
+    await deliverCursorStill(
+      post: post,
+      stillUrl: url,
+      stillBytes: prepared.bytes,
+      stillMime: prepared.contentType,
+    );
   }
 
   /// JPEG redimensionado para caber no Storage / fallback data-URL.
