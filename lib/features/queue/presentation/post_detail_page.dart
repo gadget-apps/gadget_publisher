@@ -598,51 +598,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
     );
   }
 
-  /// Copia só a pasta do kit (Envio_IA\{postId}) — um caminho, tudo dentro.
-  /// Copies only the kit folder (Envio_IA\{postId}) — one path, everything inside.
-  Future<void> _copyStillKitFolder(SocialPost post) async {
-    final folder = post.stillKitFolderWindows;
-    await Clipboard.setData(ClipboardData(text: folder));
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Pasta do kit copiada:\n$folder')),
-    );
-  }
-
-  /// Monta a pasta local com logo/refs/pedido e copia o caminho.
-  /// Builds the local folder with logo/refs/request and copies the path.
-  Future<void> _prepareStillKitFolder(SocialPost post) async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final folder =
-          await context.read<GenerationService>().prepareStillKitFolder(post);
-      await Clipboard.setData(ClipboardData(text: folder));
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Pasta pronta (caminho copiado):\n$folder',
-          ),
-          duration: const Duration(seconds: 5),
-        ),
-      );
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _error =
-              'Falha ao preparar pasta. Deixe rodando '
-              r'c:\GadgetApps\Publisher_web\scripts\still-kit-local-agent.ps1'
-              ' e tente de novo.\n$e';
-        });
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
   /// Anexa ou troca o still pela aplicação (file picker → Storage → revisão).
   /// Attaches or replaces the still from the app (file picker → Storage → review).
   Future<void> _attachStillFromApp(SocialPost post) async {
@@ -1718,32 +1673,33 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             ),
                             const SizedBox(height: 6),
                             const Text(
-                              '1) Preparar pasta do kit (tudo num lugar só).\n'
+                              '1) Monte a pasta do kit (manual) no caminho abaixo.\n'
                               '2) Copiar pedido do still e colar na IA.\n'
                               '3) Na IA, anexar TODOS os arquivos da pasta.\n'
                               '4) Gerar o still e anexar aqui na aplicação.\n'
                               '5) Sem crédito ImagineArt neste passo.',
                               style: TextStyle(fontSize: 13, height: 1.35),
                             ),
+                            const SizedBox(height: 10),
+                            // Só o caminho — preparar/copiar pasta fica manual.
+                            // Path only — prepare/copy folder stays manual.
+                            const Text(
+                              'Pasta do kit (pegue tudo daqui):',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            SelectableText(
+                              post.stillKitFolderWindows,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                height: 1.45,
+                                fontFamily: 'Consolas',
+                              ),
+                            ),
                             const SizedBox(height: 12),
-                            // Uma pasta só — operador não precisa caçar arquivos em Marcas\.
-                            // One folder only — operator does not hunt files under Marcas\.
-                            FilledButton.tonalIcon(
-                              onPressed: _busy
-                                  ? null
-                                  : () => _prepareStillKitFolder(post),
-                              icon: const Icon(Icons.create_new_folder_outlined),
-                              label: const Text('Preparar pasta do kit'),
-                            ),
-                            const SizedBox(height: 8),
-                            FilledButton.tonalIcon(
-                              onPressed: _busy
-                                  ? null
-                                  : () => _copyStillKitFolder(post),
-                              icon: const Icon(Icons.folder_open),
-                              label: const Text('Copiar pasta do kit'),
-                            ),
-                            const SizedBox(height: 8),
                             FilledButton.tonalIcon(
                               onPressed: _busy
                                   ? null
@@ -1761,23 +1717,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 backgroundColor: const Color(0xFF2E7D32),
                               ),
                               label: const Text('Anexar still na aplicação'),
-                            ),
-                            const SizedBox(height: 10),
-                            const Text(
-                              'Pasta do kit (pegue tudo daqui):',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            SelectableText(
-                              post.stillKitFolderWindows,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                height: 1.45,
-                                fontFamily: 'Consolas',
-                              ),
                             ),
                             const SizedBox(height: 8),
                             OutlinedButton(
