@@ -653,9 +653,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
         success: true,
         title: replacing ? 'Still trocado' : 'Still anexado',
         body: post.isStaticPiece
-            ? 'Legenda atualizada pela cena do still. '
-                'Revise o texto e use “Aprovar still → agenda / publica”.'
-            : 'Legenda atualizada pela cena do still. '
+            ? 'Confira se o still ilustra a legenda e use '
+                '“Aprovar still → agenda / publica”.'
+            : 'Confira se o still ilustra a legenda. '
                 'Still é intermediário — escolha o motor, '
                 'gere e valide o vídeo antes de agenda/publicar.',
         primaryLabel: 'Continuar neste post',
@@ -1256,21 +1256,21 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     ? 'Aguardando arte no chat Cursor'
                                     : 'Guia rápido desta tela',
                     body: reviewingPrompt
-                        ? '1) Valide/ajuste legenda e prompt.\n'
-                            '2) Aprovar texto → liberar still (fora do app).\n'
+                        ? '1) Feche a LEGENDA (fonte da verdade).\n'
+                            '2) Aprovar texto → libera still baseado nessa legenda.\n'
                             '3) ImagineArt ainda NÃO roda neste passo.'
                         : waitingStill
-                            ? '1) Gere o still na IA (pedido/caminhos opcionais).\n'
-                                '2) Clique em “Anexar still na aplicação” e escolha o arquivo.\n'
-                                '3) Confira na revisão e escolha o motor final.\n'
+                            ? '1) Gere o still ilustrando a LEGENDA (pedido/caminhos).\n'
+                                '2) Clique em “Anexar still na aplicação”.\n'
+                                '3) Confira se a cena combina com a legenda.\n'
                                 '4) Sem crédito ImagineArt neste passo.'
                             : post.canApproveStillAsFinal
-                                ? '1) Confira o still anexado.\n'
+                                ? '1) Confira se o still ilustra a legenda.\n'
                                     '2) Se errou o arquivo, use Trocar still.\n'
                                     '3) Aprovar still = arte final (sem ImagineArt).\n'
                                     '4) Em seguida publique agora ou agende.'
                                 : reviewingStill
-                                    ? '1) Confira o still anexado.\n'
+                                    ? '1) Confira se o still ilustra a legenda.\n'
                                         '2) Se errou o arquivo, use Trocar still.\n'
                                         '3) Aprove o still e escolha o motor da cena final.\n'
                                         '4) ImagineArt/Cursor gera a motion a partir do still.'

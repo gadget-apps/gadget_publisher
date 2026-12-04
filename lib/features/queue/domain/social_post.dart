@@ -644,18 +644,18 @@ class SocialPost {
       ..writeln('canais: ${channels.map((c) => c.label).join(', ')}')
       ..writeln('brief: ${creativeBrief.summaryPt}')
       ..writeln()
-      ..writeln('Prompt EN do still:')
-      ..writeln(imagePrompt.trim())
-      ..writeln()
-      ..writeln('Legenda (contexto):')
+      ..writeln('LEGENDA (fonte da verdade — o still DEVE ilustrar isto):')
       ..writeln(caption.trim())
       ..writeln()
+      ..writeln('Prompt EN do still (já com CAPTION LOCK):')
+      ..writeln(imagePrompt.trim())
+      ..writeln()
       ..writeln(
-        'Ação: gerar UMA imagem still (composição intermediária). '
-        'Não gaste ImagineArt. Grave o arquivo em disco e informe o '
-        'caminho completo neste chat Cursor — o agente sobe e anexa '
-        'no post (Aguardando still Cursor → Revisar still). '
-        'O operador não carrega o arquivo físico no Publisher. '
+        'Ação: gerar UMA imagem still que ilustra a LEGENDA acima '
+        '(não invente outra história). Não gaste ImagineArt. '
+        'Grave o arquivo em disco e informe o caminho completo neste chat '
+        'Cursor — o agente sobe e anexa no post '
+        '(Aguardando still Cursor → Revisar still). '
         'Refs/objetos: copiar o bloco separado “Objetos para a IA”.',
       );
     return buf.toString();

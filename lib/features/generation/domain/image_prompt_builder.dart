@@ -33,11 +33,15 @@ class ImagePromptBuilder {
 
   /// Normaliza brief, decide pipeline e monta o prompt (EN para a API).
   /// Normalizes brief, decides pipeline and builds the prompt (EN for the API).
+  ///
+  /// [captionLock] = legenda já fechada — o still/prompt deve ilustrá-la.
+  /// [captionLock] = locked caption — still/prompt must illustrate it.
   PromptBuildResult buildWithPlan({
     required PostBrand brand,
     required PostFormat format,
     required String briefing,
     required CreativeBrief creativeBrief,
+    String? captionLock,
   }) {
     final decision = router.decideAndNormalize(
       brand: brand,
@@ -139,6 +143,14 @@ class ImagePromptBuilder {
       mascotOn: brief.useAnjelino,
     );
 
+    final caption = (captionLock ?? '').trim();
+    final captionBlock = caption.isEmpty
+        ? 'CAPTION LOCK: (none yet — follow brief only).'
+        : 'CAPTION LOCK (NON-NEGOTIABLE — still must illustrate THIS caption):\n'
+            '"$caption"\n'
+            'The frame must make this caption true/visible. '
+            'Do not invent a second story that ignores the caption.';
+
     // Contrato único (todos os motores): prefácio curto → tarefa → pipeline →
     // identidade 1× → peça → direção → quotes → áudio → negativos só da marca.
     // Single contract (all engines): short preamble → task → pipeline →
@@ -151,6 +163,8 @@ Quoted on-image copy and narration stay in Brazilian Portuguese exactly — do n
 
 TASK: create social marketing creative for ${brand.label}, format ${format.label} ($aspect).
 $pieceLine
+
+$captionBlock
 
 ${plan.toPromptBlockEn()}
 
@@ -183,12 +197,14 @@ $negatives
     required PostFormat format,
     required String briefing,
     required CreativeBrief creativeBrief,
+    String? captionLock,
   }) =>
       buildWithPlan(
         brand: brand,
         format: format,
         briefing: briefing,
         creativeBrief: creativeBrief,
+        captionLock: captionLock,
       ).prompt;
 
   String _audienceEn(PieceAudience audience) {
