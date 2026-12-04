@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:image/image.dart' as img;
 
 import '../../queue/data/social_posts_repository.dart';
 import '../../queue/domain/art_engine.dart';
@@ -243,31 +245,111 @@ class GenerationService {
     if (bytes.isEmpty) {
       throw ArgumentError('Arquivo do still vazio.');
     }
-    final lower = fileName.toLowerCase();
-    final contentType = lower.endsWith('.jpg') || lower.endsWith('.jpeg')
-        ? 'image/jpeg'
-        : lower.endsWith('.webp')
-            ? 'image/webp'
-            : 'image/png';
+
+    final prepared = _prepareStillForUpload(bytes);
+    Future<String> put(Uint8List data, String name, String type) =>
+        _media.uploadBytes(bytes: data, fileName: name, contentType: type);
+
     String url;
     try {
-      url = await _media.uploadBytes(
-        bytes: bytes,
-        fileName: fileName.isEmpty ? 'still.png' : fileName,
-        contentType: contentType,
+      url = await put(
+        prepared.bytes,
+        prepared.fileName,
+        prepared.contentType,
       );
     } catch (e) {
-      // Storage fora/regras: ainda permite revisão com data-URL (limite ~1.5MB).
-      // Storage down/rules: still allow review via data-URL (~1.5MB cap).
-      if (bytes.lengthInBytes > 1_500_000) {
+      final quota = '$e'.toLowerCase().contains('quota-exceeded');
+      // Troca + cota: apaga o still antigo e tenta o upload de novo.
+      // Replace + quota: delete the old still and retry the upload.
+      if (quota && post.canReplaceAttachedStill) {
+        await _media.deleteOwnedUrl(post.stillUrl);
+        try {
+          url = await put(
+            prepared.bytes,
+            prepared.fileName,
+            prepared.contentType,
+          );
+          await deliverCursorStill(post: post, stillUrl: url);
+          return;
+        } catch (_) {
+          // Segue para fallback data-URL abaixo.
+          // Fall through to data-URL fallback below.
+        }
+      }
+      // Storage/cota: data-URL se couber no documento Firestore (~900KB).
+      // Storage/quota: data-URL if it fits the Firestore doc (~900KB).
+      final fallback = _prepareStillForUpload(
+        bytes,
+        maxSide: 1080,
+        quality: 68,
+        maxBytes: 900000,
+      );
+      if (fallback.bytes.lengthInBytes > 900000) {
         throw StateError(
-          'Upload no Storage falhou e a imagem é grande demais para fallback. '
-          'Detalhe: $e',
+          quota
+              ? 'Firebase Storage sem cota. Compactei a imagem e ainda '
+                  'não coube no fallback. Liberte espaço no bucket '
+                  'gadgetapps-portal ou aumente o plano Firebase.'
+              : 'Upload no Storage falhou e a imagem não coube no fallback. '
+                  'Detalhe: $e',
         );
       }
-      url = 'data:$contentType;base64,${base64Encode(bytes)}';
+      url =
+          'data:${fallback.contentType};base64,${base64Encode(fallback.bytes)}';
     }
     await deliverCursorStill(post: post, stillUrl: url);
+  }
+
+  /// JPEG redimensionado para caber no Storage / fallback data-URL.
+  /// Resized JPEG to fit Storage / data-URL fallback.
+  ({Uint8List bytes, String fileName, String contentType}) _prepareStillForUpload(
+    Uint8List raw, {
+    int maxSide = 1600,
+    int quality = 82,
+    int maxBytes = 1_400_000,
+  }) {
+    final decoded = img.decodeImage(raw);
+    if (decoded == null) {
+      return (
+        bytes: raw,
+        fileName: 'still.bin',
+        contentType: 'application/octet-stream',
+      );
+    }
+    var frame = decoded;
+    final longest = math.max(frame.width, frame.height);
+    if (longest > maxSide) {
+      frame = img.copyResize(
+        frame,
+        width: frame.width >= frame.height ? maxSide : null,
+        height: frame.height > frame.width ? maxSide : null,
+        interpolation: img.Interpolation.average,
+      );
+    }
+    var qualityNow = quality;
+    late Uint8List encoded;
+    do {
+      encoded = Uint8List.fromList(
+        img.encodeJpg(frame, quality: qualityNow),
+      );
+      if (encoded.lengthInBytes <= maxBytes || qualityNow <= 55) break;
+      qualityNow -= 8;
+    } while (true);
+    if (encoded.lengthInBytes > maxBytes &&
+        math.max(frame.width, frame.height) > 960) {
+      frame = img.copyResize(
+        frame,
+        width: frame.width >= frame.height ? 960 : null,
+        height: frame.height > frame.width ? 960 : null,
+        interpolation: img.Interpolation.average,
+      );
+      encoded = Uint8List.fromList(img.encodeJpg(frame, quality: 70));
+    }
+    return (
+      bytes: encoded,
+      fileName: 'still.jpg',
+      contentType: 'image/jpeg',
+    );
   }
 
   /// Estático: still aprovado vira a arte final (sem ImagineArt).

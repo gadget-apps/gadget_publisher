@@ -1780,16 +1780,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 'Aprovar still → agenda / publica',
                               ),
                             ),
-                            if (post.canReplaceAttachedStill) ...[
-                              const SizedBox(height: 8),
-                              OutlinedButton.icon(
-                                onPressed: _busy
-                                    ? null
-                                    : () => _attachStillFromApp(post),
-                                icon: const Icon(Icons.upload_file),
-                                label: const Text('Trocar still'),
-                              ),
-                            ],
+                            // Trocar still fica só no Passo 3 (DidacticHelp).
+                            // Replace still lives only in Step 3 (DidacticHelp).
                             // Grade automática: formato já decidido (Feed/Reels).
                             // Automatic grid: format already decided (Feed/Reels).
                             if (post.allowsStillToMotionConvert) ...[
@@ -2031,16 +2023,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                             : 'Confirmar → Cursor gera a cena final'),
                               ),
                             ),
-                            if (post.canReplaceAttachedStill) ...[
-                              const SizedBox(height: 8),
-                              OutlinedButton.icon(
-                                onPressed: _busy
-                                    ? null
-                                    : () => _attachStillFromApp(post),
-                                icon: const Icon(Icons.upload_file),
-                                label: const Text('Trocar still'),
-                              ),
-                            ],
                             const SizedBox(height: 16),
                           ],
                         );
