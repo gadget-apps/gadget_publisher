@@ -653,11 +653,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
         success: true,
         title: replacing ? 'Still trocado' : 'Still anexado',
         body: post.isStaticPiece
-            ? 'Confira se o still ilustra a legenda e use '
-                '“Aprovar still → agenda / publica”.'
-            : 'Confira se o still ilustra a legenda. '
-                'Still é intermediário — escolha o motor, '
-                'gere e valide o vídeo antes de agenda/publicar.',
+            ? 'Ao aprovar o still, a legenda será gerada pela imagem. '
+                'Use “Aprovar still → gera legenda / publica”.'
+            : 'Still anexado. Ao validar, a legenda será gerada pela imagem; '
+                'depois escolha o motor e valide o vídeo.',
         primaryLabel: 'Continuar neste post',
       );
       if (mounted && action != null) await _applyFlowOutcome(action);
@@ -1256,24 +1255,25 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     ? 'Aguardando arte no chat Cursor'
                                     : 'Guia rápido desta tela',
                     body: reviewingPrompt
-                        ? '1) Feche a LEGENDA (fonte da verdade).\n'
-                            '2) Aprovar texto → libera still baseado nessa legenda.\n'
-                            '3) ImagineArt ainda NÃO roda neste passo.'
+                        ? '1) Revise o PROMPT do still (cena/arte).\n'
+                            '2) Aprovar texto → libera geração do still.\n'
+                            '3) A LEGENDA FINAL só nasce depois de aprovar o still.\n'
+                            '4) ImagineArt ainda NÃO roda neste passo.'
                         : waitingStill
-                            ? '1) Gere o still ilustrando a LEGENDA (pedido/caminhos).\n'
-                                '2) Clique em “Anexar still na aplicação”.\n'
-                                '3) Confira se a cena combina com a legenda.\n'
-                                '4) Sem crédito ImagineArt neste passo.'
+                            ? '1) Gere o still a partir do prompt/brief.\n'
+                                '2) Anexe o arquivo na aplicação.\n'
+                                '3) Sem crédito ImagineArt neste passo.\n'
+                                '4) Legenda ainda NÃO — só após aprovar o still.'
                             : post.canApproveStillAsFinal
-                                ? '1) Confira se o still ilustra a legenda.\n'
-                                    '2) Se errou o arquivo, use Trocar still.\n'
-                                    '3) Aprovar still = arte final (sem ImagineArt).\n'
+                                ? '1) Confira o still anexado.\n'
+                                    '2) Se errou, use Trocar still.\n'
+                                    '3) Aprovar still → gera a LEGENDA pela imagem + arte final.\n'
                                     '4) Em seguida publique agora ou agende.'
                                 : reviewingStill
-                                    ? '1) Confira se o still ilustra a legenda.\n'
-                                        '2) Se errou o arquivo, use Trocar still.\n'
-                                        '3) Aprove o still e escolha o motor da cena final.\n'
-                                        '4) ImagineArt/Cursor gera a motion a partir do still.'
+                                    ? '1) Confira o still anexado.\n'
+                                        '2) Se errou, use Trocar still.\n'
+                                        '3) Ao validar o still, a legenda será gerada pela imagem.\n'
+                                        '4) Depois escolha o motor da motion.'
                                 : post.status == PostStatus.aguardandoArteCursor
                                     ? '1) Copiar pedido (texto).\n'
                                         '2) Copiar caminhos dos arquivos do kit e anexar um a um na IA.\n'
@@ -1558,9 +1558,13 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     maxLines: 6,
                     decoration: InputDecoration(
                       labelText: 'Legenda',
-                      helperText: post.captionSuggested.isEmpty
-                          ? null
-                          : 'Sugestão IA disponível — edite ou mantenha.',
+                      helperText: post.status == PostStatus.revisaoStill ||
+                              post.status == PostStatus.aguardandoStillCursor ||
+                              post.status == PostStatus.revisaoPrompt
+                          ? 'Legenda final é gerada ao aprovar o still (pela imagem).'
+                          : (post.captionSuggested.isEmpty
+                              ? null
+                              : 'Sugestão IA — edite ou mantenha.'),
                     ),
                     enabled: captionEditable,
                   ),
@@ -1779,7 +1783,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                   : () => _approveStillAsFinal(post),
                               icon: const Icon(Icons.check_circle_outline),
                               label: const Text(
-                                'Aprovar still → agenda / publica',
+                                'Aprovar still → gera legenda / publica',
                               ),
                             ),
                             // Trocar still fica só no Passo 3 (DidacticHelp).

@@ -644,19 +644,16 @@ class SocialPost {
       ..writeln('canais: ${channels.map((c) => c.label).join(', ')}')
       ..writeln('brief: ${creativeBrief.summaryPt}')
       ..writeln()
-      ..writeln('LEGENDA (fonte da verdade — o still DEVE ilustrar isto):')
-      ..writeln(caption.trim())
-      ..writeln()
-      ..writeln('Prompt EN do still (já com CAPTION LOCK):')
+      ..writeln('Prompt EN do still (a partir do brief):')
       ..writeln(imagePrompt.trim())
       ..writeln()
       ..writeln(
-        'Ação: gerar UMA imagem still que ilustra a LEGENDA acima '
-        '(não invente outra história). Não gaste ImagineArt. '
-        'Grave o arquivo em disco e informe o caminho completo neste chat '
-        'Cursor — o agente sobe e anexa no post '
-        '(Aguardando still Cursor → Revisar still). '
-        'Refs/objetos: copiar o bloco separado “Objetos para a IA”.',
+        'Ação: gerar UMA imagem still fiel ao prompt/brief. '
+        'A LEGENDA FINAL será gerada depois, quando o still for aprovado '
+        '(não invente legenda agora). Não gaste ImagineArt. '
+        'Grave o arquivo e informe o caminho neste chat Cursor — '
+        'anexa no post (Aguardando still → Revisar still → Aprovar). '
+        'Refs/objetos: bloco “Objetos para a IA”.',
       );
     return buf.toString();
   }

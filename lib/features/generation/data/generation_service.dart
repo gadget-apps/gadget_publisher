@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_ai/firebase_ai.dart';
 import 'package:image/image.dart' as img;
 
 import '../../queue/data/social_posts_repository.dart';
@@ -112,31 +113,35 @@ class GenerationService {
 
     try {
       await _callTextProposal(postId: id, advance: false);
-      // AC: se a CF devolver filler meta, força o banco concreto.
-      // AC: if CF returns meta filler, force the concrete bank.
-      if (brand == PostBrand.angelsCare) {
-        await _forceAngelsCareConcreteCaption(id);
-      }
+      // Legenda final só após still aprovado — placeholder no Passo 1.
+      // Final caption only after approved still — placeholder in Step 1.
+      await _posts.updateFields(id, {
+        'caption': _captionPendingStillPlaceholder(brand),
+        'captionSuggested': _captionPendingStillPlaceholder(brand),
+        'captionEdited': false,
+        'lastTextNotesPt':
+            'Revise o prompt do still. A legenda final será gerada ao aprovar o still.',
+      });
     } catch (e) {
       // Pack local já veio do ImagePromptBuilder (kit + brief) — abre revisão
       // em vez de travar o operador em erro eterno se a CF de texto cair.
       // Local pack already comes from ImagePromptBuilder (kit + brief) — open
       // review instead of trapping the operator in endless CF text errors.
-      if (pack.imagePrompt.trim().length >= 80 &&
-          pack.caption.trim().length >= 20) {
+      if (pack.imagePrompt.trim().length >= 80) {
         // Kit local é caminho válido de revisão — sem banner vermelho de falha.
         // Local kit is a valid review path — no red failure banner.
         await _posts.updateFields(id, {
           'status': PostStatus.revisaoPrompt.id,
-          'caption': pack.caption,
-          'captionSuggested': pack.caption,
+          'caption': _captionPendingStillPlaceholder(brand),
+          'captionSuggested': _captionPendingStillPlaceholder(brand),
           'imagePrompt': pack.imagePrompt,
           'imagineArtPlan': pack.imagineArtPlan.toMap(),
           'generationProvider': 'text_local_kit',
           'textEngine': TextEngine.gemini.id,
           'errorMessage': null,
           'lastTextNotesPt':
-              'Proposta do kit local (CF remota falhou: $e). Revise legenda/prompt.',
+              'Proposta do kit local (CF remota falhou: $e). '
+              'Revise o prompt; legenda final ao aprovar o still.',
         });
         return id;
       }
@@ -171,91 +176,60 @@ class GenerationService {
     });
   }
 
-  /// Substitui legenda AC meta (“uma dica simples…”) pelo banco concreto.
-  /// Replaces AC meta caption (“a simple tip…”) with the concrete bank.
-  Future<void> _forceAngelsCareConcreteCaption(String postId) async {
-    final post = await _posts.getById(postId);
-    if (post == null || post.brand != PostBrand.angelsCare) return;
-    final next = AngelsCareCaptionBank.ensureConcrete(candidate: post.caption);
-    if (next == post.caption.trim()) return;
-    await _posts.updateFields(postId, {
-      'caption': next,
-      'captionSuggested': next,
-      'captionEdited': false,
-      'generationProvider': 'caption→ac_bank',
-      'lastTextNotesPt':
-          'Legenda AC trocada: filler meta → dica concreta do banco.',
-    });
+  /// Placeholder até o still ser aprovado (legenda final = visão do still).
+  /// Placeholder until the still is approved (final caption = still vision).
+  String _captionPendingStillPlaceholder(PostBrand brand) {
+    return 'A legenda final será gerada automaticamente '
+        'depois que o still for aprovado (${brand.label}).';
   }
 
-  /// Aprova a legenda e libera still fora do app (prompt travado na legenda).
-  /// Approves the caption and releases still outside the app (prompt locked to caption).
+  /// Aprova o prompt e libera still fora do app (legenda final só depois).
+  /// Approves the prompt and releases still outside the app (final caption later).
   Future<void> confirmStillGeneration({
     required SocialPost post,
     required String caption,
     required String imagePrompt,
   }) async {
-    // AC: bloqueia filler meta — troca pelo banco se a legenda não for dica concreta.
-    // AC: block meta filler — swap to bank if the caption is not a concrete tip.
-    final cap = post.brand == PostBrand.angelsCare
-        ? AngelsCareCaptionBank.ensureConcrete(candidate: caption)
-        : caption.trim();
-    if (cap.length < 20) {
-      throw ArgumentError(
-        'Legenda curta demais. Feche a legenda antes de liberar o still.',
-      );
-    }
     if (post.status != PostStatus.revisaoPrompt &&
         post.status != PostStatus.erroGeracao) {
       throw StateError(
-        'Libere o still só após revisar a legenda (status: ${post.status.id}).',
+        'Libere o still só após revisar o prompt (status: ${post.status.id}).',
       );
     }
-    // Still sempre a partir da legenda aprovada (CAPTION LOCK no prompt EN).
-    // Still always from the approved caption (CAPTION LOCK in the EN prompt).
+    // Prompt do still vem do brief — sem CAPTION LOCK (legenda ainda não existe).
+    // Still prompt comes from the brief — no CAPTION LOCK (caption does not exist yet).
     final rebuilt = _promptBuilder.buildWithPlan(
       brand: post.brand,
       format: post.format,
       briefing: post.briefing,
       creativeBrief: post.creativeBrief,
-      captionLock: cap,
     );
-    var prompt = rebuilt.prompt.trim();
-    final editedPrompt = imagePrompt.trim();
-    // Se o operador editou o prompt, mantém — mas reforça o CAPTION LOCK no topo.
-    // If the operator edited the prompt, keep it — but reinforce CAPTION LOCK on top.
-    if (editedPrompt.length >= 80 &&
-        editedPrompt != post.imagePrompt.trim() &&
-        !editedPrompt.contains('CAPTION LOCK')) {
-      prompt =
-          'CAPTION LOCK (NON-NEGOTIABLE — still must illustrate THIS caption):\n'
-          '"$cap"\n\n'
-          '$editedPrompt';
-    } else if (editedPrompt.length >= 80 &&
-        editedPrompt != post.imagePrompt.trim()) {
-      prompt = editedPrompt;
+    var prompt = imagePrompt.trim();
+    if (prompt.length < 80) {
+      prompt = rebuilt.prompt.trim();
     }
     if (prompt.length < 80) {
       throw ArgumentError(
         'Prompt curto demais. Detalhe cena, paleta, texto na arte e proibições.',
       );
     }
-    final edited = cap != post.captionSuggested.trim();
     // Still antigo sai do Storage ao liberar novo handoff.
     // Old still leaves Storage when releasing a new handoff.
     await _media.deleteOwnedUrl(post.stillUrl);
     await _posts.updateFields(post.id, {
       'status': PostStatus.aguardandoStillCursor.id,
-      'caption': cap,
-      'captionEdited': edited,
+      'caption': _captionPendingStillPlaceholder(post.brand),
+      'captionSuggested': _captionPendingStillPlaceholder(post.brand),
+      'captionEdited': false,
       'imagePrompt': prompt,
       'imagineArtPlan': rebuilt.plan.toMap(),
       'stillUrl': null,
       'stillEngine': null,
-      'generationProvider': 'still→from_caption',
+      'generationProvider': 'still→from_brief',
       'errorMessage': null,
       'lastTextNotesPt':
-          'Still liberado com CAPTION LOCK — a arte deve ilustrar a legenda.',
+          'Still liberado a partir do brief/prompt. '
+          'Legenda final será gerada ao aprovar o still.',
       // Pacote móvel em Envio_IA\{postId} (prepare-post-package.ps1).
       // Movable package at Envio_IA\{postId} (prepare-post-package.ps1).
       'packageFolderHint':
@@ -413,8 +387,8 @@ class GenerationService {
     );
   }
 
-  /// Estático: still aprovado vira a arte final (sem ImagineArt).
-  /// Static: approved still becomes final art (no ImagineArt).
+  /// Estático: still aprovado → gera legenda pela imagem → arte final.
+  /// Static: approved still → generate caption from image → final art.
   Future<void> approveStillAsFinalArt({
     required SocialPost post,
     required String caption,
@@ -434,22 +408,139 @@ class GenerationService {
     if (still.isEmpty) {
       throw ArgumentError('Still obrigatório para finalizar a peça estática.');
     }
-    final cap = post.brand == PostBrand.angelsCare
-        ? AngelsCareCaptionBank.ensureConcrete(candidate: caption)
-        : caption.trim();
-    final edited = cap != post.captionSuggested.trim();
+    final cap = await generateCaptionFromApprovedStill(post: post);
     await _posts.updateFields(post.id, {
       'status': PostStatus.pendente.id,
       'caption': cap,
-      'captionSuggested':
-          post.brand == PostBrand.angelsCare ? cap : post.captionSuggested,
-      'captionEdited': edited,
+      'captionSuggested': cap,
+      'captionEdited': false,
       'mediaUrl': still,
       'stillUrl': still,
       'artEngine': ArtEngine.cursor.id,
-      'generationProvider': 'still_as_final_static',
+      'generationProvider': 'still_as_final_static+caption_from_still',
+      'lastTextNotesPt': 'Legenda gerada a partir do still aprovado.',
       'errorMessage': null,
     });
+  }
+
+  /// Gera legenda completa lendo o still aprovado + brief da marca.
+  /// Generates a full caption by reading the approved still + brand brief.
+  Future<String> generateCaptionFromApprovedStill({
+    required SocialPost post,
+  }) async {
+    final stillUrl = (post.stillUrl ?? '').trim();
+    if (stillUrl.isEmpty) {
+      throw StateError('Still ausente — não dá para gerar a legenda.');
+    }
+    try {
+      final bytes = await _media.downloadBytes(stillUrl);
+      final prepared = _prepareStillForUpload(
+        bytes,
+        maxSide: 1280,
+        quality: 78,
+        maxBytes: 1_200_000,
+      );
+      return await _captionFromStillViaFirebaseAi(
+        post: post,
+        stillBytes: prepared.bytes,
+        stillMime: prepared.contentType,
+      );
+    } catch (e) {
+      // Fallback: banco completo da marca (nunca filler de 2 linhas).
+      // Fallback: full brand bank (never 2-line filler).
+      final fallback = switch (post.brand) {
+        PostBrand.angelsCare => AngelsCareCaptionBank.pick(),
+        PostBrand.gadgetApps => GadgetAppsCaptionBank.pick(),
+        PostBrand.diariaSegura =>
+          '${_captionBody(post.brand, post.briefing, post.creativeBrief)}\n\n'
+              'DiáriaSegura — clareza no bolso de quem trabalha com diárias.\n\n'
+              '#DiariaSegura #Diarista',
+      };
+      await _posts.updateFields(post.id, {
+        'lastTextNotesPt':
+            'Legenda pelo still (visão) falhou — usada do banco/brief. Detalhe: $e',
+      });
+      return fallback;
+    }
+  }
+
+  /// Gemini multimodal: still aprovado + brief → legenda PT-BR completa.
+  /// Gemini multimodal: approved still + brief → full PT-BR caption.
+  Future<String> _captionFromStillViaFirebaseAi({
+    required SocialPost post,
+    required Uint8List stillBytes,
+    required String stillMime,
+  }) async {
+    if (stillBytes.isEmpty) {
+      throw StateError('Bytes do still vazios.');
+    }
+    final brief = post.creativeBrief;
+    final editorial = switch (post.brand) {
+      PostBrand.angelsCare =>
+        'EDITORIAL Angel\'s Care: dica CONCRETA de cuidado (o quê + como) na abertura; '
+            '2–3 parágrafos de contexto/benefício; ponte família+cuidador; '
+            'fecho Angel\'s Care; hashtags #AngelsCare #CuidadoComCarinho #CuidadoIdoso. '
+            'PROIBIDO meta “uma dica simples pode…” sem dizer a dica. '
+            'Estilo banco AC-01…08 (legenda LONGA e completa). '
+            '${AngelsCareCaptionBank.styleGuidePt}',
+      PostBrand.gadgetApps =>
+        'EDITORIAL Gadget Apps: afirmação B2B completa (padrão GAT-01…08). '
+            '${GadgetAppsCaptionBank.styleGuidePt}',
+      PostBrand.diariaSegura =>
+        'EDITORIAL DiáriaSegura: curiosidade útil de limpeza doméstica, '
+            'completa, prática; fecho da marca; #DiariaSegura #Diarista.',
+    };
+    final prompt = [
+      'You are the Gadget Publisher social copywriter.',
+      'TASK: write a COMPLETE ready-to-post PT-BR caption from the APPROVED STILL image.',
+      'Look at the image carefully — the tip/angle must match what is VISIBLE.',
+      'GOLDEN RULE: never mix Angel\'s Care, Gadget Apps, DiáriaSegura.',
+      'Brand: ${post.brand.id} (${post.brand.label})',
+      'Format: ${post.format.id}',
+      'Briefing: ${post.briefing}',
+      'hookOnArt: ${brief.hookOnArt}',
+      'supportOnArt: ${brief.supportOnArt}',
+      'objective: ${brief.objective}',
+      editorial,
+      'Return ONLY JSON: {"caption":"...","notesPt":"..."}',
+      'Caption must be LONG and complete (several paragraphs), not 2 short lines.',
+      'FORBIDDEN: placeholder text; generation instructions; vague filler.',
+    ].join('\n');
+
+    final model = FirebaseAI.googleAI().generativeModel(
+      model: 'gemini-2.0-flash',
+      generationConfig: GenerationConfig(
+        temperature: 0.55,
+        maxOutputTokens: 4096,
+        responseMimeType: 'application/json',
+      ),
+    );
+    final response = await model.generateContent([
+      Content.multi([
+        TextPart(prompt),
+        InlineDataPart(stillMime, stillBytes),
+      ]),
+    ]);
+    final raw = (response.text ?? '').trim();
+    if (raw.isEmpty) {
+      throw StateError('Firebase AI devolveu legenda vazia.');
+    }
+    final start = raw.indexOf('{');
+    final end = raw.lastIndexOf('}');
+    if (start < 0 || end <= start) {
+      throw StateError('Firebase AI devolveu JSON inválido.');
+    }
+    final parsed =
+        jsonDecode(raw.substring(start, end + 1)) as Map<String, dynamic>;
+    var caption = '${parsed['caption'] ?? ''}'.trim();
+    if (caption.length < 120 || _looksLikeCaptionInstruction(caption)) {
+      throw StateError('Firebase AI devolveu legenda incompleta/inválida.');
+    }
+    if (post.brand == PostBrand.angelsCare &&
+        AngelsCareCaptionBank.isMetaFiller(caption)) {
+      caption = AngelsCareCaptionBank.pick();
+    }
+    return caption;
   }
 
   /// Estático → motion simples: flip brief + plano I2V/SFX (still permanece).
@@ -479,7 +570,6 @@ class GenerationService {
       format: post.format,
       briefing: post.briefing,
       creativeBrief: decision.brief,
-      captionLock: post.caption,
     );
     await _posts.updateFields(post.id, {
       'creativeBrief': pack.brief.toMap(),
@@ -570,7 +660,12 @@ class GenerationService {
       throw ArgumentError('${engine.label} ainda não está ligado nesta build.');
     }
 
-    final edited = caption.trim() != post.captionSuggested.trim();
+    // Legenda final a partir do still aprovado (visão); ignora placeholder do Passo 1.
+    // Final caption from the approved still (vision); ignore Step 1 placeholder.
+    final cap = (post.stillUrl ?? '').trim().isNotEmpty
+        ? await generateCaptionFromApprovedStill(post: post)
+        : caption.trim();
+    final edited = false;
 
     // Persiste duração/estilo e usa o plano reconstruído para validar crédito.
     // Persist duration/style and use the rebuilt plan to validate credit spend.
@@ -595,7 +690,8 @@ class GenerationService {
     if (engine == ArtEngine.cursor) {
       await _posts.updateFields(post.id, {
         'status': PostStatus.aguardandoArteCursor.id,
-        'caption': caption,
+        'caption': cap,
+        'captionSuggested': cap,
         'captionEdited': edited,
         'imagePrompt': prompt,
         'artEngine': ArtEngine.cursor.id,
@@ -626,7 +722,8 @@ class GenerationService {
     // Persists caption/prompt and calls the CF (spends ImagineArt credit).
     await _posts.updateFields(post.id, {
       'status': PostStatus.gerando.id,
-      'caption': caption,
+      'caption': cap,
+      'captionSuggested': cap,
       'captionEdited': edited,
       'imagePrompt': prompt,
       'artEngine': ArtEngine.imagineArt.id,
@@ -661,7 +758,7 @@ class GenerationService {
           isImagineArtNoCreditError(e.message ?? e.code)) {
         await _fallbackImagineArtNoCreditToCursor(
           postId: post.id,
-          caption: caption,
+          caption: cap,
           captionEdited: edited,
           imagePrompt: prompt,
           brief: brief,
@@ -681,7 +778,7 @@ class GenerationService {
       if (isImagineArtNoCreditError(e)) {
         await _fallbackImagineArtNoCreditToCursor(
           postId: post.id,
-          caption: caption,
+          caption: cap,
           captionEdited: edited,
           imagePrompt: prompt,
           brief: brief,
@@ -1013,7 +1110,6 @@ class GenerationService {
       format: format,
       briefing: briefing,
       creativeBrief: creativeBrief,
-      captionLock: caption,
     );
     return _GenPack(
       caption: caption,
@@ -1023,27 +1119,15 @@ class GenerationService {
     );
   }
 
-  /// Legenda pronta para publicar (PT-BR) — nunca objective/cena/instrução de brief.
-  /// Ready-to-post caption (PT-BR) — never objective/scene/brief instructions.
+  /// Placeholder de legenda no Passo 1 (final só após still aprovado).
+  /// Caption placeholder in Step 1 (final only after approved still).
   String _captionFor(
     PostBrand brand,
     PostFormat format,
     String briefing,
     CreativeBrief creativeBrief,
   ) {
-    // AC e GAT: banco oficial (dica/afirmação concreta) — sem filler meta.
-    // AC and GAT: official bank (concrete tip/affirmation) — no meta filler.
-    if (brand == PostBrand.angelsCare) {
-      return AngelsCareCaptionBank.pick();
-    }
-    if (brand == PostBrand.gadgetApps) {
-      return GadgetAppsCaptionBank.pick();
-    }
-
-    final body = _captionBody(brand, briefing, creativeBrief);
-    return '$body\n\n'
-        'DiáriaSegura — clareza no bolso de quem trabalha com diárias.\n\n'
-        '#DiariaSegura #Diarista';
+    return _captionPendingStillPlaceholder(brand);
   }
 
   /// Corpo da legenda (DS / fallbacks). AC/GAT não passam por aqui.
