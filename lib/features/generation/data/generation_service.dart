@@ -143,7 +143,10 @@ class GenerationService {
           'lastTextNotesPt':
               'Proposta do kit local (CF remota falhou: $e). '
               'Revise o prompt; legenda final ao aprovar o still.',
+          'packageFolderHint':
+              'G:\\Meu Drive\\GadgetApps\\Marketing\\Posts Redes Sociais\\Envio_IA\\$id',
         });
+        await _tryPrepareStillKitForPostId(id);
         return id;
       }
       await _posts.updateFields(id, {
@@ -155,7 +158,25 @@ class GenerationService {
       rethrow;
     }
 
+    await _posts.updateFields(id, {
+      'packageFolderHint':
+          'G:\\Meu Drive\\GadgetApps\\Marketing\\Posts Redes Sociais\\Envio_IA\\$id',
+    });
+    await _tryPrepareStillKitForPostId(id);
     return id;
+  }
+
+  /// Monta Envio_IA\{id} ao criar o post; falha do agentinho não derruba o fluxo.
+  /// Builds Envio_IA\{id} when creating the post; local-agent failure does not abort.
+  Future<void> _tryPrepareStillKitForPostId(String id) async {
+    try {
+      final post = await _posts.getById(id);
+      if (post == null) return;
+      await still_kit.prepareStillKitFolder(post);
+    } catch (_) {
+      // Pasta local exige agentinho; o post segue e o caminho já está na UI.
+      // Local folder needs the agent; the post continues and the path stays in UI.
+    }
   }
 
   Future<void> _callTextProposal({
@@ -235,6 +256,9 @@ class GenerationService {
       // Single post folder: take everything from here for the AI to make the still.
       'packageFolderHint': post.stillKitFolderWindows,
     });
+    // Remonta a pasta com o prompt final no mesmo momento do handoff.
+    // Rebuilds the folder with the final prompt at handoff time.
+    await _tryPrepareStillKitForPostId(post.id);
   }
 
   /// Monta Envio_IA\{postId} com logo/refs/pedido e devolve o caminho da pasta.
