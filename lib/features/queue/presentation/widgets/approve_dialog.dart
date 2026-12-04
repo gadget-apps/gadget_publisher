@@ -7,9 +7,9 @@ import '../../data/editorial_strategy_service.dart';
 import '../../domain/posting_schedule_policy.dart';
 import '../../domain/social_post.dart';
 
-/// Diálogo US-005: Publicar agora | Agendar (com sugestões de melhor prática).
-/// US-005 dialog: Publish now | Schedule (with best-practice suggestions).
-enum ApproveChoice { now, schedule }
+/// Diálogo US-005: Publicar agora | Agendar | Só baixar (outros canais).
+/// US-005 dialog: Publish now | Schedule | Download only (other channels).
+enum ApproveChoice { now, schedule, downloadOnly }
 
 class ApproveDialogResult {
   ApproveDialogResult.now()
@@ -17,6 +17,10 @@ class ApproveDialogResult {
         scheduleAt = null;
 
   ApproveDialogResult.schedule(this.scheduleAt) : choice = ApproveChoice.schedule;
+
+  ApproveDialogResult.downloadOnly()
+      : choice = ApproveChoice.downloadOnly,
+        scheduleAt = null;
 
   final ApproveChoice choice;
   final DateTime? scheduleAt;
@@ -47,6 +51,8 @@ class _ApproveDialogState extends State<_ApproveDialog> {
   List<ScheduleSuggestion> _options = const [];
   bool _loading = true;
 
+  bool get _lockedGrid => widget.post.fromWeeklyGrid;
+
   @override
   void initState() {
     super.initState();
@@ -55,6 +61,48 @@ class _ApproveDialogState extends State<_ApproveDialog> {
 
   Future<void> _loadSuggestions() async {
     try {
+      // Grade: horário já veio do slot — sem lista de alternativas.
+      // Grid: time already came from the slot — no alternative list.
+      if (_lockedGrid) {
+        final now = DateTime.now();
+        DateTime? when = widget.post.gridScheduleAt;
+        var reason =
+            'Slot da grade (engessado) · ${widget.post.format.label} · '
+            '${PostingSchedulePolicy.timezoneLabel}.';
+        final needNext = when == null || !when.isAfter(now);
+        if (needNext) {
+          // Sem slot gravado ou já passou → único próximo da grade (sem lista).
+          // No saved slot or already past → single next grid slot (no list).
+          final recent =
+              await context.read<EditorialStrategyService>().loadRecent();
+          final sameBrand =
+              recent.where((p) => p.brand == widget.post.brand).toList();
+          final options = PostingSchedulePolicy.suggestOptions(
+            brand: widget.post.brand,
+            format: widget.post.format,
+            channels: widget.post.channels,
+            recentSameBrand: sameBrand,
+            count: 1,
+          );
+          if (options.isNotEmpty) {
+            when = options.first.when;
+            reason = when == widget.post.gridScheduleAt
+                ? reason
+                : (widget.post.gridScheduleAt == null
+                    ? 'Slot da grade · ${options.first.reasonPt}'
+                    : 'Slot original já passou — próximo: ${options.first.reasonPt}');
+          }
+        }
+        if (!mounted) return;
+        setState(() {
+          _when = when;
+          _suggestionReason = reason;
+          _options = const [];
+          _loading = false;
+        });
+        return;
+      }
+
       final recent =
           await context.read<EditorialStrategyService>().loadRecent();
       final sameBrand =
@@ -130,9 +178,26 @@ class _ApproveDialogState extends State<_ApproveDialog> {
                 padding: EdgeInsets.symmetric(vertical: 12),
                 child: Center(child: CircularProgressIndicator()),
               )
-            else ...[
+            else if (_lockedGrid) ...[
               const Text(
-                'Horários sugeridos (melhor prática)',
+                'Horário da grade (automático)',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 8),
+              if (_when != null)
+                Text(
+                  '${fmt.format(_when!)}\n'
+                  '${_suggestionReason ?? ''}',
+                  style: const TextStyle(height: 1.35),
+                )
+              else
+                const Text(
+                  'Slot da grade ausente — use post avulso ou regenere pelo panorama.',
+                  style: TextStyle(color: AppColors.exception),
+                ),
+            ] else ...[
+              const Text(
+                'Horários da grade DVI (engessado)',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
@@ -141,7 +206,8 @@ class _ApproveDialogState extends State<_ApproveDialog> {
                   dense: true,
                   contentPadding: EdgeInsets.zero,
                   title: Text(fmt.format(s.when)),
-                  subtitle: Text(s.reasonPt, style: const TextStyle(fontSize: 12)),
+                  subtitle:
+                      Text(s.reasonPt, style: const TextStyle(fontSize: 12)),
                   value: s.when,
                   groupValue: _when,
                   onChanged: (v) => setState(() {
@@ -154,14 +220,14 @@ class _ApproveDialogState extends State<_ApproveDialog> {
                 onPressed: _pickWhen,
                 child: const Text('Escolher outro horário…'),
               ),
-            ],
-            if (_when != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                'Selecionado: ${fmt.format(_when!)}'
-                '${_suggestionReason != null ? '\n$_suggestionReason' : ''}',
-                style: const TextStyle(height: 1.35),
-              ),
+              if (_when != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Selecionado: ${fmt.format(_when!)}'
+                  '${_suggestionReason != null ? '\n$_suggestionReason' : ''}',
+                  style: const TextStyle(height: 1.35),
+                ),
+              ],
             ],
             if (_error != null) ...[
               const SizedBox(height: 8),
@@ -175,25 +241,59 @@ class _ApproveDialogState extends State<_ApproveDialog> {
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancelar'),
         ),
-        OutlinedButton(
-          onPressed: () {
-            final scheduled = _when;
-            if (scheduled == null) {
-              setState(() => _error = 'Selecione um horário sugerido ou manual.');
-              return;
-            }
-            if (!scheduled.isAfter(DateTime.now())) {
-              setState(() => _error = 'Informe data/hora futura.');
-              return;
-            }
-            Navigator.pop(context, ApproveDialogResult.schedule(scheduled));
-          },
-          child: const Text('Agendar (recomendado)'),
+        TextButton(
+          onPressed: () =>
+              Navigator.pop(context, ApproveDialogResult.downloadOnly()),
+          child: Text(
+            widget.post.isMotionPiece
+                ? 'Só baixar motion'
+                : 'Só baixar (outros canais)',
+          ),
         ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, ApproveDialogResult.now()),
-          child: const Text('Publicar agora'),
-        ),
+        if (_lockedGrid) ...[
+          TextButton(
+            onPressed: () => Navigator.pop(context, ApproveDialogResult.now()),
+            child: const Text('Publicar agora'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final scheduled = _when;
+              if (scheduled == null) {
+                setState(() => _error = 'Slot da grade indisponível.');
+                return;
+              }
+              if (!scheduled.isAfter(DateTime.now())) {
+                setState(() => _error = 'Informe data/hora futura.');
+                return;
+              }
+              Navigator.pop(context, ApproveDialogResult.schedule(scheduled));
+            },
+            child: const Text('Agendar no slot da grade'),
+          ),
+        ] else ...[
+          OutlinedButton(
+            onPressed: () {
+              final scheduled = _when;
+              if (scheduled == null) {
+                setState(
+                  () => _error =
+                      'Selecione um horário sugerido ou manual.',
+                );
+                return;
+              }
+              if (!scheduled.isAfter(DateTime.now())) {
+                setState(() => _error = 'Informe data/hora futura.');
+                return;
+              }
+              Navigator.pop(context, ApproveDialogResult.schedule(scheduled));
+            },
+            child: const Text('Agendar (recomendado)'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, ApproveDialogResult.now()),
+            child: const Text('Publicar agora'),
+          ),
+        ],
       ],
     );
   }

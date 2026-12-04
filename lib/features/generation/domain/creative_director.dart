@@ -129,8 +129,9 @@ class CreativeDirector {
   }) {
     final motion = format == PostFormat.reels;
     final audience = PieceAudience.forBrand(brand).first;
-    final useOfficialMascot = CreativeBrief.officialMascotAllowed(brand) &&
-        (format == PostFormat.feed || format == PostFormat.stories);
+    // Mascote opcional na proposta: default OFF (operador liga se quiser).
+    // Mascot optional in the proposal: default OFF (operator turns on if wanted).
+    final useOfficialMascot = false;
     final anjelino = brand == PostBrand.angelsCare && useOfficialMascot;
     final gatMascot = brand == PostBrand.gadgetApps && useOfficialMascot;
 
@@ -140,43 +141,53 @@ class CreativeDirector {
           ? 'Reels → motion + trilha leve (crédito de vídeo só após sua confirmação).'
           : 'Peça estática priorizada (menor custo ImagineArt).',
     );
-    if (anjelino) {
-      notes.add('AC: Lino (Anjelino) oficial no frame (Style Reference).');
-    }
-    if (gatMascot) {
-      notes.add('GAT: mascote oficial no frame (Style Reference).');
+    if (CreativeBrief.officialMascotAllowed(brand)) {
+      notes.add(
+        '${CreativeBrief.officialMascotLabelPt(brand)}: opcional nesta peça '
+        '(ligar no ajuste se quiser — não é obrigatório em todo post).',
+      );
     }
 
     final seed = switch (brand) {
       PostBrand.angelsCare => (
-          // Linha editorial AC: dicas práticas de como cuidar (família + cuidador).
-          // AC editorial line: practical caregiving tips (family + caregiver).
+          // Linha editorial AC: dicas práticas (cast essencial = cuidador + assistido).
+          // AC editorial line: practical tips (essential cast = caregiver + elderly).
           objective: userNote.trim().isEmpty
               ? 'Publicar uma dica útil e acolhedora de como cuidar melhor (idoso, rotina, segurança ou afeto), '
                   'sempre na identidade Angel\'s Care — sem tom de medo.'
               : userNote.trim(),
           scene: anjelino
-              ? 'ESTILO: Lino (mascote 3D oficial) interagindo com pessoas FOTOREALISTAS brasileiras '
-                  '(cuidador + familiar + idoso — no máximo 3 personas + LINO) — '
-                  'NÃO desenhar humanos estilo Pixar/cartoon. '
-                  'CUIDADOR: sempre de uniforme profissional de cuidador (nunca roupa casual). '
+              ? 'ESTILO: Lino (mascote 3D oficial, OPCIONAL nesta peça) interagindo com pessoas '
+                  'FOTOREALISTAS brasileiras — NÃO desenhar humanos estilo cartoon/CGI 3D estilizado. '
+                  'CAST ESSENCIAL: cuidador + assistido 80+. Familiar é OPCIONAL '
+                  '(só se o público/brief pedir). Teto: no máximo 3 personas + LINO. '
+                  'SÉRIE VISUAL: mesmo look dos posts anteriores AC (roupa, escala, logo). '
+                  'CUIDADOR: SEMPRE o mesmo uniforme (scrub/polo claro + calça de trabalho; '
+                  'nunca jeans/roupa de casa; nunca trocar o uniforme de post para post). '
+                  'LINO ROUPA: sempre moletom laranja com logo AC, jeans claro, tênis branco, '
+                  'asas douradas, olhos âmbar, cabelo castanho ondulado (Style Reference). '
                   'LINO PRESENÇA: ancorado no ambiente (chão/móvel — em pé, sentado ou apoiado); '
                   'gesto/postura de ação no contexto da dica; NUNCA voando, colado como sticker '
                   'nem em pose aleatória sem ação. '
-                  'CAST: no máximo 3 personas + LINO — nunca 4ª persona / extras de fundo. '
-                  'ASSISTIDO: aparência 70+ anos. '
-                  'TOQUE (CRÍTICO): familiar e profissional NUNCA se tocam '
+                  'ASSISTIDO: aparência 80+ anos (cabelo grisalho/branco; nunca 50–75). '
+                  'TOQUE (CRÍTICO): se houver familiar, familiar e profissional NUNCA se tocam '
                   '(proibido mão nas costas/ombro/cintura, abraço, carícia). '
                   'Espaço visível entre os dois corpos. '
-                  'Toque/carinho SÓ com o assistido 70+ (familiar↔assistido e '
+                  'Toque/carinho SÓ com o assistido 80+ (familiar↔assistido e '
                   'cuidador↔assistido ok). Mãos do cuidador: assistido ou objeto, nunca o familiar. '
                   'AMBIENTE: sala residencial BR creme/laranja, luz de janela. '
-                  'Lino centro-baixo (~45–55% altura), hoodie laranja, asas douradas (Style Reference); '
-                  'logo Angel\'s Care com margem; texto da dica limpo. Sem jogador/celebridade/hospital. '
-                  'Sem auréola/halo extra na cabeça do Lino.'
-              : 'ESTILO: mundo 3D Pixar-like acolhedor (sem Lino). '
-                  'AMBIENTE: sala BR creme #FFF8F5 / #FFEEE0. PAPÉIS: família/cuidador/idoso estilizados. '
-                  'CUIDADOR: sempre de uniforme profissional de cuidador (nunca roupa casual). '
+                  'PREMISSA: Lino NO MÁXIMO 1,50 m (cabeça na altura do peito do adulto, '
+                  'mesmo plano; proibido gigante/primeiro plano exagerado); '
+                  'mesma escala em todos os posts; '
+                  'logo Angel\'s Care transparente com margem; texto da dica limpo. '
+                  'Sem jogador/celebridade/hospital. Sem auréola/halo extra na cabeça do Lino.'
+              : 'ESTILO: mundo 3D CGI estilizado acolhedor — padrão obrigatório da série sem Lino '
+                  '(NÃO fotoreal; humanos + ambiente no mesmo render CGI). '
+                  'Sem Lino — mascote opcional, OFF nesta peça. '
+                  'AMBIENTE: sala BR creme #FFF8F5 / #FFEEE0. '
+                  'CAST ESSENCIAL: cuidador + assistido 80+ (familiar opcional). '
+                  'CUIDADOR: SEMPRE o mesmo uniforme profissional (scrub/polo claro). '
+                  'ASSISTIDO: aparência 80+. Série visual consistente com posts AC anteriores. '
                   'Logo Angel\'s Care topo; dica tipográfica; #E67E22. Sem papéis fora do cast.',
           hook: 'Uma dica de cuidado.',
           support: 'Pequenos gestos organizam o dia a dia de quem cuida e de quem é cuidado.',
@@ -195,15 +206,18 @@ class CreativeDirector {
                   'tom B2B sóbrio, sem hype vazio.'
               : userNote.trim(),
           scene: gatMascot
-              ? 'ESTILO: mascote oficial GAT (humanoide 3D branco/prateado flutuante, luzes laranja, '
-                  'foguete no peito, base disco com anel laranja — Style Reference) como herói visual '
-                  '(~45–55% altura), guiando o método. Humanos se houver: B2B fotorealistas BR. '
+              ? 'ESTILO: mascote oficial GAT v3 (corpo branco simples arredondado, viseira preta '
+                  'com dois olhos laranja, foguete oficial GAT no peito, bandeja hover '
+                  'com aro laranja — Style Reference) como herói visual '
+                  '(~45–55% altura — MESMA proporção em todos os posts GAT), guiando o método. '
+                  'Humanos se houver: B2B fotorealistas BR (blazer/polo sóbrio — mesmo wardrobe na série). '
                   'AMBIENTE: workspace técnico limpo ou fundo neutro/escuro. '
-                  'Logo/wordmark GAT com margem; paleta #E67E22 / #2C3E50 / #F4F4F4. '
-                  'Sem Lino/AC, sem azul DS, sem cena de cuidado. Sem auréola extra na cabeça.'
+                  'Logo/wordmark GAT transparente com margem; paleta #E67E22 / #2C3E50 / #F4F4F4. '
+                  'Sem Lino/AC, sem azul DS, sem cena de cuidado. Sem auréola extra na cabeça. '
+                  'Série visual: não redesenhar nem redimensionar o mascote entre posts.'
               : 'AMBIENTE FIXO: workspace técnico limpo ou fundo neutro/escuro. PAPÉIS: só B2B (preferir sem pessoas). '
                   'Foguete metálico cobre/laranja + wordmark; paleta #E67E22 / #2C3E50 / #F4F4F4; um foco; '
-                  'sem Lino, sem azul DS, sem cena de cuidado.',
+                  'série visual GAT consistente; sem Lino, sem azul DS, sem cena de cuidado.',
           hook: 'Método, não improviso.',
           support: 'Análise, proposta, desenvolvimento e implantação.',
           music: 'eletrônico leve corporativo, sem letra',
@@ -222,7 +236,10 @@ class CreativeDirector {
               : userNote.trim(),
           scene:
               'AMBIENTE FIXO: casa/bairro BR ilustrado azul–cinza (#1B6CA8 / #EEF2F6 / #1A334C). '
-              'PAPÉIS: diarista/casa. Logo DiáriaSegura (casa/escudo + check); curiosidade de limpeza; '
+              'PAPÉIS: diarista/casa. DIARISTA: avental ou top sólido prático + calça de trabalho '
+              '(mesmo guarda-roupa familiar em todos os posts DS). '
+              'Logo DiáriaSegura transparente (casa/escudo + check; Diária navy / Segura sky); '
+              'curiosidade de limpeza; série visual consistente; '
               'sem Lino, sem creme AC, sem foguete GAT.',
           hook: 'Curiosidade de limpeza.',
           support: 'Um detalhe prático que muda a rotina da casa — e da diarista.',
@@ -235,11 +252,19 @@ class CreativeDirector {
         ),
     };
 
+    final audio = motion ? AudioPlan.musicOnly : AudioPlan.none;
+    final duration = VideoDurationPreset.s5;
     final seeded = CreativeBrief(
       pieceKind: motion ? PieceKind.motionVideo : PieceKind.staticImage,
       useAnjelino: useOfficialMascot,
       useTalkingAvatar: false,
-      audioPlan: motion ? AudioPlan.musicOnly : AudioPlan.none,
+      audioPlan: audio,
+      voiceCast: VoiceCast.suggest(
+        brand: brand,
+        officialMascotOn: useOfficialMascot,
+        audioPlan: audio,
+        duration: duration,
+      ),
       audience: audience,
       objective: seed.objective,
       scene: seed.scene,
@@ -248,6 +273,7 @@ class CreativeDirector {
       musicMood: motion ? seed.music : '',
       narrationScript: '',
       avoidNotes: seed.avoid,
+      videoDuration: duration,
     );
     // Diretrizes 1–11 preenchidas com defaults validados por marca.
     // Direction locks 1–11 filled with validated brand defaults.

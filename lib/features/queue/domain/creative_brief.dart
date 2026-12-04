@@ -17,6 +17,41 @@ enum PieceKind {
       );
 }
 
+/// Duração do vídeo (tamanho temporal; não é resolução).
+/// Video duration (temporal length; not resolution).
+enum VideoDurationPreset {
+  s5('5s', '5 segundos', 5),
+  s8('8s', '8 segundos', 8),
+  s15('15s', '15 segundos', 15);
+
+  const VideoDurationPreset(this.id, this.label, this.seconds);
+  final String id;
+  final String label;
+  final int seconds;
+
+  static VideoDurationPreset fromId(String raw) =>
+      VideoDurationPreset.values.firstWhere(
+        (d) => d.id == raw || '${d.seconds}' == raw || '${d.seconds}s' == raw,
+        orElse: () => VideoDurationPreset.s5,
+      );
+}
+
+/// Estilo de motion: cena completa vs animação leve a partir do still.
+/// Motion style: full scene vs light animation from the still.
+enum MotionStyle {
+  fullScene('full_scene', 'Motion completo'),
+  simpleFromStill('simple_from_still', 'Animação simples (still)');
+
+  const MotionStyle(this.id, this.label);
+  final String id;
+  final String label;
+
+  static MotionStyle fromId(String raw) => MotionStyle.values.firstWhere(
+        (m) => m.id == raw,
+        orElse: () => MotionStyle.fullScene,
+      );
+}
+
 /// Plano de áudio da peça (ImagineArt não gera trilha; vira especificação).
 /// Audio plan for the piece (ImagineArt does not make the track; this is a spec).
 enum AudioPlan {
@@ -39,6 +74,60 @@ enum AudioPlan {
         (a) => a.id == raw,
         orElse: () => AudioPlan.none,
       );
+}
+
+/// Quem fala na peça (auto por padrão; operador pode vetar).
+/// Who speaks in the piece (auto by default; operator may override).
+enum VoiceCast {
+  narratorOnly('narrator_only', 'Só narrador'),
+  mascotOnly('mascot_only', 'Só mascote'),
+  narratorWithMascotBeats(
+    'narrator_with_mascot_beats',
+    'Narrador + mascote pontual',
+  );
+
+  const VoiceCast(this.id, this.label);
+  final String id;
+  final String label;
+
+  bool get usesNarrator =>
+      this == VoiceCast.narratorOnly ||
+      this == VoiceCast.narratorWithMascotBeats;
+
+  bool get usesMascotVoice =>
+      this == VoiceCast.mascotOnly ||
+      this == VoiceCast.narratorWithMascotBeats;
+
+  static VoiceCast fromId(String raw) => VoiceCast.values.firstWhere(
+        (v) => v.id == raw,
+        orElse: () => VoiceCast.narratorOnly,
+      );
+
+  /// Sugestão automática (todas as marcas): narrador = voz masculina.
+  /// Automatic suggestion (all brands): narrator = male voice.
+  ///
+  /// Sem mascote / DS → só narrador.
+  /// Mascote ON + 15s → narrador + falas pontuais do mascote.
+  /// Mascote ON + 5/8s → só mascote.
+  static VoiceCast suggest({
+    required PostBrand brand,
+    required bool officialMascotOn,
+    required AudioPlan audioPlan,
+    required VideoDurationPreset duration,
+  }) {
+    if (!audioPlan.needsNarration) {
+      return VoiceCast.narratorOnly;
+    }
+    final mascotOk =
+        CreativeBrief.officialMascotAllowed(brand) && officialMascotOn;
+    if (!mascotOk) {
+      return VoiceCast.narratorOnly;
+    }
+    if (duration == VideoDurationPreset.s15) {
+      return VoiceCast.narratorWithMascotBeats;
+    }
+    return VoiceCast.mascotOnly;
+  }
 }
 
 /// Público-alvo da peça (afeta tom e cena no prompt).
@@ -89,11 +178,14 @@ class CreativeBrief {
     required this.scene,
     required this.hookOnArt,
     this.useTalkingAvatar = false,
+    this.voiceCast = VoiceCast.narratorOnly,
     this.supportOnArt = '',
     this.musicMood = '',
     this.narrationScript = '',
     this.avoidNotes = '',
     this.sceneDirection = const SceneDirection(),
+    this.videoDuration = VideoDurationPreset.s5,
+    this.motionStyle = MotionStyle.fullScene,
   });
 
   final PieceKind pieceKind;
@@ -106,6 +198,9 @@ class CreativeBrief {
   /// Narração com avatar falante (Avatar Studio). Distinto do Anjelino.
   /// Talking-avatar narration (Avatar Studio). Distinct from Anjelino.
   final bool useTalkingAvatar;
+  /// Quem fala: narrador masculino / mascote / ambos (pontual).
+  /// Who speaks: male narrator / mascot / both (punctual).
+  final VoiceCast voiceCast;
   final String supportOnArt;
   final String musicMood;
   final String narrationScript;
@@ -113,6 +208,12 @@ class CreativeBrief {
   /// Diretrizes 1–11 (câmera, emoção, gestos, trilha, etc.).
   /// Direction locks 1–11 (camera, emotion, gestures, soundtrack, etc.).
   final SceneDirection sceneDirection;
+  /// Duração alvo do vídeo (5 / 8 / 15 s).
+  /// Target video duration (5 / 8 / 15 s).
+  final VideoDurationPreset videoDuration;
+  /// Motion completo vs animação simples a partir do still.
+  /// Full motion vs simple animation from the still.
+  final MotionStyle motionStyle;
 
   /// Mascote oficial da marca (Anjelino na AC; mascote GAT na Gadget Apps).
   /// Brand official mascot (Anjelino on AC; GAT mascot on Gadget Apps).
@@ -144,16 +245,44 @@ class CreativeBrief {
   }) {
     final motion = format == PostFormat.reels;
     final audience = PieceAudience.forBrand(brand).first;
+    final audio = motion ? AudioPlan.musicOnly : AudioPlan.none;
     return CreativeBrief(
       pieceKind: motion ? PieceKind.motionVideo : PieceKind.staticImage,
-      useAnjelino: officialMascotAllowed(brand),
-      audioPlan: motion ? AudioPlan.musicOnly : AudioPlan.none,
+      // Mascote opcional: operador liga quando a peça pedir.
+      // Mascot optional: operator turns it on when the piece needs it.
+      useAnjelino: false,
+      audioPlan: audio,
       audience: audience,
       objective: '',
       scene: '',
       hookOnArt: '',
       useTalkingAvatar: false,
+      voiceCast: VoiceCast.suggest(
+        brand: brand,
+        officialMascotOn: false,
+        audioPlan: audio,
+        duration: VideoDurationPreset.s5,
+      ),
       musicMood: motion ? 'instrumento leve, sem letra, ritmo calmo' : '',
+      videoDuration: VideoDurationPreset.s5,
+      motionStyle: MotionStyle.fullScene,
+    );
+  }
+
+  /// Brief para animar um still estático (I2V leve + SFX curto).
+  /// Brief to animate a static still (light I2V + short SFX).
+  CreativeBrief asSimpleStillAnimation({
+    VideoDurationPreset duration = VideoDurationPreset.s5,
+  }) {
+    return copyWith(
+      pieceKind: PieceKind.motionVideo,
+      motionStyle: MotionStyle.simpleFromStill,
+      videoDuration: duration,
+      audioPlan: AudioPlan.musicOnly,
+      musicMood: musicMood.trim().isEmpty
+          ? 'SFX curto, digital, sem letra, fade rápido'
+          : musicMood,
+      useTalkingAvatar: false,
     );
   }
 
@@ -166,11 +295,14 @@ class CreativeBrief {
     String? scene,
     String? hookOnArt,
     bool? useTalkingAvatar,
+    VoiceCast? voiceCast,
     String? supportOnArt,
     String? musicMood,
     String? narrationScript,
     String? avoidNotes,
     SceneDirection? sceneDirection,
+    VideoDurationPreset? videoDuration,
+    MotionStyle? motionStyle,
   }) {
     return CreativeBrief(
       pieceKind: pieceKind ?? this.pieceKind,
@@ -181,16 +313,19 @@ class CreativeBrief {
       scene: scene ?? this.scene,
       hookOnArt: hookOnArt ?? this.hookOnArt,
       useTalkingAvatar: useTalkingAvatar ?? this.useTalkingAvatar,
+      voiceCast: voiceCast ?? this.voiceCast,
       supportOnArt: supportOnArt ?? this.supportOnArt,
       musicMood: musicMood ?? this.musicMood,
       narrationScript: narrationScript ?? this.narrationScript,
       avoidNotes: avoidNotes ?? this.avoidNotes,
       sceneDirection: sceneDirection ?? this.sceneDirection,
+      videoDuration: videoDuration ?? this.videoDuration,
+      motionStyle: motionStyle ?? this.motionStyle,
     );
   }
 
-  /// Normaliza Anjelino, público e preenche direção se estiver vazia.
-  /// Normalizes Anjelino, audience and fills direction when empty.
+  /// Normaliza Anjelino, público, voz e preenche direção se estiver vazia.
+  /// Normalizes Anjelino, audience, voice cast and fills direction when empty.
   CreativeBrief normalizedFor(PostBrand brand) {
     var next = this;
     if (!officialMascotAllowed(brand) && useAnjelino) {
@@ -199,6 +334,11 @@ class CreativeBrief {
     final allowed = PieceAudience.forBrand(brand);
     if (!allowed.contains(next.audience)) {
       next = next.copyWith(audience: allowed.first);
+    }
+    // Cast inválido (pede mascote sem mascote) → só narrador masculino.
+    // Invalid cast (needs mascot without mascot) → male narrator only.
+    if (next.voiceCast.usesMascotVoice && !next.useAnjelino) {
+      next = next.copyWith(voiceCast: VoiceCast.narratorOnly);
     }
     // Se não há personas na direção, aplica defaults validados 1–11.
     // If direction has no personas, apply validated defaults 1–11.
@@ -242,6 +382,14 @@ class CreativeBrief {
         '(Só narração ou Música + narração).',
       );
     }
+    if (brief.audioPlan.needsNarration &&
+        brief.voiceCast.usesMascotVoice &&
+        !brief.useAnjelino) {
+      errors.add(
+        'Quem fala usa voz do mascote: ligue o mascote oficial '
+        'ou escolha "Só narrador".',
+      );
+    }
     return errors;
   }
 
@@ -252,6 +400,7 @@ class CreativeBrief {
         'useAnjelino': useAnjelino,
         'useTalkingAvatar': useTalkingAvatar,
         'audioPlan': audioPlan.id,
+        'voiceCast': voiceCast.id,
         'audience': audience.id,
         'objective': objective.trim(),
         'scene': scene.trim(),
@@ -261,6 +410,9 @@ class CreativeBrief {
         'narrationScript': narrationScript.trim(),
         'avoidNotes': avoidNotes.trim(),
         'sceneDirection': sceneDirection.toMap(),
+        'videoDuration': videoDuration.id,
+        'videoDurationSeconds': videoDuration.seconds,
+        'motionStyle': motionStyle.id,
       };
 
   factory CreativeBrief.fromMap(Map<String, dynamic>? raw) {
@@ -276,11 +428,13 @@ class CreativeBrief {
       );
     }
     final directionRaw = raw['sceneDirection'];
+    final durationRaw = '${raw['videoDuration'] ?? raw['videoDurationSeconds'] ?? ''}';
     return CreativeBrief(
       pieceKind: PieceKind.fromId('${raw['pieceKind'] ?? ''}'),
       useAnjelino: raw['useAnjelino'] == true,
       useTalkingAvatar: raw['useTalkingAvatar'] == true,
       audioPlan: AudioPlan.fromId('${raw['audioPlan'] ?? ''}'),
+      voiceCast: VoiceCast.fromId('${raw['voiceCast'] ?? ''}'),
       audience: PieceAudience.fromId('${raw['audience'] ?? ''}'),
       objective: '${raw['objective'] ?? ''}',
       scene: '${raw['scene'] ?? ''}',
@@ -294,6 +448,8 @@ class CreativeBrief {
             ? Map<String, dynamic>.from(directionRaw)
             : null,
       ),
+      videoDuration: VideoDurationPreset.fromId(durationRaw),
+      motionStyle: MotionStyle.fromId('${raw['motionStyle'] ?? ''}'),
     );
   }
 
@@ -301,5 +457,6 @@ class CreativeBrief {
       '${pieceKind.label} · ${audience.label} · '
       'Mascote oficial: ${useAnjelino ? 'sim' : 'não'} · '
       'Avatar falante: ${useTalkingAvatar ? 'sim' : 'não'} · '
-      'Áudio: ${audioPlan.label}';
+      'Áudio: ${audioPlan.label} · Quem fala: ${voiceCast.label}'
+      '${pieceKind == PieceKind.motionVideo ? ' · ${videoDuration.id} · ${motionStyle.label}' : ''}';
 }

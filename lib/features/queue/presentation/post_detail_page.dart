@@ -1,25 +1,45 @@
+import 'dart:convert';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:file_picker_web/file_picker_web.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/app_colors.dart';
+import '../../../core/web_download.dart';
 import '../../generation/data/generation_service.dart';
+import '../../generation/data/media_upload_service.dart';
 import '../../generation/domain/brand_golden_rule.dart';
 import '../../generation/domain/didactic_script_builder.dart';
+import '../../generation/domain/imagineart_credit.dart';
 import '../../generation/domain/reject_reason_category.dart';
 import '../data/social_posts_repository.dart';
 import '../domain/art_engine.dart';
+import '../domain/creative_brief.dart';
 import '../domain/social_post.dart';
 import 'widgets/approve_dialog.dart';
 import 'widgets/didactic_help.dart';
+import 'widgets/flow_outcome_dialog.dart';
+import 'widgets/web_video_player.dart';
 
 /// Detalhe: revisar prompt → gerar arte → aprovar/reprovar / melhoria.
 /// Detail: review prompt → generate art → approve/reject / improvement.
 class PostDetailPage extends StatefulWidget {
-  const PostDetailPage({super.key, required this.postId});
+  const PostDetailPage({
+    super.key,
+    required this.postId,
+    this.uploadJustSucceeded = false,
+  });
 
   final String postId;
+
+  /// Veio do fluxo “Upload pronto” com sucesso.
+  /// Came from the successful “ready upload” flow.
+  final bool uploadJustSucceeded;
 
   @override
   State<PostDetailPage> createState() => _PostDetailPageState();
@@ -35,6 +55,16 @@ class _PostDetailPageState extends State<PostDetailPage> {
   bool _busy = false;
   ArtEngine? _engineOverride;
   RejectReasonCategory? _rejectCategory;
+  /// Duração escolhida na revisão de motion (5 / 8 / 15 s).
+  /// Duration chosen on motion review (5 / 8 / 15 s).
+  VideoDurationPreset _videoDuration = VideoDurationPreset.s5;
+  /// Estilo de motion na confirmação da cena final.
+  /// Motion style when confirming the final scene.
+  MotionStyle _motionStyle = MotionStyle.fullScene;
+  String? _motionOptionsBoundKey;
+  /// Bytes do still recém-anexado (preview imediato sem CORS).
+  /// Bytes of the just-attached still (instant preview without CORS).
+  Uint8List? _localStillBytes;
 
   @override
   void initState() {
@@ -63,6 +93,104 @@ class _PostDetailPageState extends State<PostDetailPage> {
     _caption.text = post.caption;
     _imagePrompt.text = post.imagePrompt;
     _boundEditorsKey = key;
+    // No retry / revisão de still, pré-seleciona o motor já usado no post.
+    // On retry / still review, pre-select the engine already used on the post.
+    if (_engineOverride == null &&
+        post.canConfirmArt &&
+        post.artEngine.available) {
+      _engineOverride = post.artEngine;
+    }
+    // Sincroniza duração/estilo a partir do brief quando o post muda.
+    // Sync duration/style from the brief when the post changes.
+    final motionKey =
+        '${post.id}|${post.creativeBrief.videoDuration.id}|${post.creativeBrief.motionStyle.id}|${post.status.id}';
+    if (_motionOptionsBoundKey != motionKey) {
+      _videoDuration = post.creativeBrief.videoDuration;
+      _motionStyle = post.creativeBrief.motionStyle;
+      _motionOptionsBoundKey = motionKey;
+    }
+  }
+
+  /// Peça estática → flip para animação simples a partir do still.
+  /// Static piece → flip to simple animation from the still.
+  Future<void> _animateStillSimple(SocialPost post) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await context.read<GenerationService>().enableSimpleStillAnimation(
+            post: post,
+            duration: _videoDuration,
+          );
+      if (mounted) {
+        setState(() {
+          _motionStyle = MotionStyle.simpleFromStill;
+          _engineOverride ??= ArtEngine.imagineArt.available
+              ? ArtEngine.imagineArt
+              : ArtEngine.cursor;
+        });
+        await showFlowOutcomeDialog(
+          context,
+          success: true,
+          title: 'Motion liberado',
+          body:
+              'O still NÃO foi publicado. Agora escolha o motor da cena final '
+              '(ImagineArt ou Cursor) e confirme. Só depois disso dá para aprovar.',
+          primaryLabel: 'Escolher motor neste post',
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = e.toString());
+        await showFlowOutcomeDialog(
+          context,
+          success: false,
+          title: 'Falha ao liberar motion',
+          body: '$e',
+          primaryLabel: 'Fechar',
+          secondaryLabel: 'Ir para a fila',
+          secondaryAction: FlowOutcomeAction.goQueue,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _reopenMistakenStill(SocialPost post) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await context.read<GenerationService>().reopenMistakenStillForMotion(post);
+      if (!mounted) return;
+      await showFlowOutcomeDialog(
+        context,
+        success: true,
+        title: 'Reaberto para motion',
+        body:
+            'Agendamento/aprovação do still foi desfeito. '
+            'Escolha o motor da cena final e gere o vídeo antes de aprovar de novo.',
+        primaryLabel: 'Continuar neste post',
+      );
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = e.toString());
+        await showFlowOutcomeDialog(
+          context,
+          success: false,
+          title: 'Não deu para reabrir',
+          body: '$e',
+          primaryLabel: 'Fechar',
+          secondaryLabel: 'Ir para a fila',
+          secondaryAction: FlowOutcomeAction.goQueue,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _confirmStill(SocialPost post) async {
@@ -76,10 +204,270 @@ class _PostDetailPageState extends State<PostDetailPage> {
             caption: _caption.text,
             imagePrompt: _imagePrompt.text,
           );
+      if (!mounted) return;
+      final action = await showFlowOutcomeDialog(
+        context,
+        success: true,
+        title: 'Texto aprovado',
+        body:
+            'Próximo passo: gere o still fora do app e use '
+            '“Anexar still na aplicação”. ImagineArt ainda NÃO roda agora.',
+        primaryLabel: 'Continuar neste post',
+      );
+      if (mounted && action != null) await _applyFlowOutcome(action);
     } catch (e) {
-      setState(() => _error = e.toString());
+      if (mounted) {
+        setState(() => _error = e.toString());
+        final action = await showFlowOutcomeDialog(
+          context,
+          success: false,
+          title: 'Falha ao liberar still',
+          body: '$e',
+          primaryLabel: 'Fechar',
+          secondaryLabel: 'Ir para a fila',
+          secondaryAction: FlowOutcomeAction.goQueue,
+        );
+        if (mounted && action != null) await _applyFlowOutcome(action);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// STILL (config): still aprovado = arte final → agenda/publica.
+  /// STILL (config): approved still = final art → schedule/publish.
+  Future<void> _approveStillAsFinal(SocialPost post) async {
+    if (!post.isStaticPiece) {
+      await showFlowOutcomeDialog(
+        context,
+        success: false,
+        title: 'Peça é MOTION',
+        body:
+            'Na configuração este post é motion. O still é só intermediário — '
+            'gere e valide o vídeo antes de agenda/publicar.',
+        primaryLabel: 'Entendi',
+      );
+      return;
+    }
+
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final gen = context.read<GenerationService>();
+      final repo = context.read<SocialPostsRepository>();
+      await gen.approveStillAsFinalArt(
+        post: post,
+        caption: _caption.text,
+      );
+      if (!mounted) return;
+      // Recarrega: status pendente + gridScheduleAt para o diálogo de agenda.
+      // Reload: pending status + gridScheduleAt for the schedule dialog.
+      final fresh = await repo.getById(post.id) ?? post;
+      if (!mounted) return;
+      final result = await showApproveConfirmDialog(context, post: fresh);
+      if (result == null || !mounted) {
+        // Still virou arte final; falta só publicar/agendar (status pendente).
+        // Still became final art; only publish/schedule left (pending status).
+        if (!mounted) return;
+        final stayAction = await showFlowOutcomeDialog(
+          context,
+          success: true,
+          title: 'Still aprovado (peça STILL)',
+          body:
+              'Arte final pronta. Em Aprovar… você pode publicar, agendar '
+              'ou só baixar para outros canais.',
+          primaryLabel: 'Continuar neste post',
+        );
+        if (mounted && stayAction != null) {
+          await _applyFlowOutcome(stayAction);
+        }
+        return;
+      }
+      if (result.choice == ApproveChoice.downloadOnly) {
+        // Post já está pendente com mediaUrl = still; baixa sem Meta.
+        // Post is already pending with mediaUrl = still; download without Meta.
+        final fresh = await repo.getById(post.id) ?? post;
+        if (!mounted) return;
+        setState(() => _busy = false);
+        await _exportForOtherChannels(fresh);
+        return;
+      }
+      final edited = _caption.text.trim() != post.captionSuggested.trim();
+      await repo.saveCaption(post.id, _caption.text, edited: edited);
+      if (!mounted) return;
+      if (result.choice == ApproveChoice.now) {
+        await repo.approveNow(post.id);
+      } else {
+        await repo.approveSchedule(post.id, result.scheduleAt!);
+      }
+      if (!mounted) return;
+      await _showApproveSuccess(
+        scheduledAt: result.choice == ApproveChoice.schedule
+            ? result.scheduleAt
+            : null,
+      );
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = e.toString());
+        await showFlowOutcomeDialog(
+          context,
+          success: false,
+          title: 'Falha ao finalizar',
+          body: '$e',
+          primaryLabel: 'Fechar',
+          secondaryLabel: 'Ir para a fila',
+          secondaryAction: FlowOutcomeAction.goQueue,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Feedback pós-aprovação + atalho para panorama/fila/worker.
+  /// Post-approval feedback + shortcut to panorama/queue/worker.
+  Future<void> _showApproveSuccess({DateTime? scheduledAt}) async {
+    final fmt = DateFormat('dd/MM/yyyy HH:mm');
+    final isNow = scheduledAt == null;
+    final action = await showFlowOutcomeDialog(
+      context,
+      success: true,
+      title: isNow ? 'Aprovado — na fila Meta' : 'Aprovado e agendado',
+      body: isNow
+          ? 'Sucesso. O worker Meta publica em até ~5 min '
+              '(dryRun até configurar a página). '
+              'Use “Rodar publicação agora” neste post se quiser forçar.'
+          : 'Sucesso. Agendado para ${fmt.format(scheduledAt)}. '
+              'O panorama abre na semana desse horário '
+              '(não na semana de hoje, se for outra).',
+      primaryLabel: isNow ? 'Rodar publicação agora' : 'Ver no panorama',
+      primaryAction:
+          isNow ? FlowOutcomeAction.runPublish : FlowOutcomeAction.goAgenda,
+      secondaryLabel: 'Ir para a fila',
+      secondaryAction: FlowOutcomeAction.goQueue,
+    );
+    if (!mounted || action == null) return;
+    if (!isNow &&
+        action == FlowOutcomeAction.goAgenda &&
+        scheduledAt != null) {
+      final dayKey =
+          '${scheduledAt.year.toString().padLeft(4, '0')}-'
+          '${scheduledAt.month.toString().padLeft(2, '0')}-'
+          '${scheduledAt.day.toString().padLeft(2, '0')}';
+      context.go('/?day=$dayKey');
+      return;
+    }
+    await _applyFlowOutcome(action);
+  }
+
+  /// Baixa a arte final no navegador (motion ou still).
+  /// Downloads final art in the browser (motion or still).
+  Future<void> _downloadFinalArt(SocialPost post) async {
+    final url = (post.mediaUrl ?? '').trim();
+    if (url.isEmpty) {
+      throw StateError('Sem arte final para baixar.');
+    }
+    final isVideo = _looksLikeVideoUrl(url);
+    final ext = isVideo
+        ? (url.contains('.webm') ? 'webm' : 'mp4')
+        : (url.contains('.jpg') || url.contains('.jpeg')
+            ? 'jpg'
+            : url.contains('.webp')
+                ? 'webp'
+                : 'png');
+    final fileName =
+        '${post.brand.id}_${post.format.id}_${post.id}.$ext';
+    final mime = isVideo
+        ? (ext == 'webm' ? 'video/webm' : 'video/mp4')
+        : (ext == 'jpg'
+            ? 'image/jpeg'
+            : ext == 'webp'
+                ? 'image/webp'
+                : 'image/png');
+    if (url.startsWith('data:')) {
+      downloadDataUrlInBrowser(dataUrl: url, fileName: fileName);
+      return;
+    }
+    Uint8List bytes;
+    try {
+      bytes = await context.read<MediaUploadService>().downloadBytes(url);
+    } catch (_) {
+      // CDN externo (ex. ImagineArt): baixa via HTTP.
+      // External CDN (e.g. ImagineArt): download via HTTP.
+      final res = await http.get(Uri.parse(url));
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        throw StateError('Download HTTP ${res.statusCode} para $url');
+      }
+      bytes = res.bodyBytes;
+    }
+    if (bytes.isEmpty) {
+      throw StateError('Arquivo vazio no download.');
+    }
+    downloadBytesInBrowser(
+      bytes: bytes,
+      fileName: fileName,
+      mimeType: mime,
+    );
+  }
+
+  Future<void> _exportForOtherChannels(SocialPost post) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final repo = context.read<SocialPostsRepository>();
+      final edited = _caption.text.trim() != post.captionSuggested.trim();
+      await repo.saveCaption(post.id, _caption.text, edited: edited);
+      await _downloadFinalArt(post);
+      await repo.markForOtherChannels(post.id);
+      if (!mounted) return;
+      final action = await showFlowOutcomeDialog(
+        context,
+        success: true,
+        title: post.isMotionPiece
+            ? 'Motion baixado'
+            : 'Arte baixada',
+        body:
+            'Download iniciado. Status: Baixado / outros canais — '
+            'sem agendar e sem postar no Meta. Use o arquivo em YouTube, '
+            'LinkedIn, site, etc.',
+        primaryLabel: 'Ir para a fila',
+        primaryAction: FlowOutcomeAction.goQueue,
+        secondaryLabel: 'Ficar neste post',
+        secondaryAction: FlowOutcomeAction.stay,
+      );
+      if (mounted && action != null) await _applyFlowOutcome(action);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = e.toString());
+        await showFlowOutcomeDialog(
+          context,
+          success: false,
+          title: 'Falha ao baixar',
+          body: '$e',
+          primaryLabel: 'Fechar',
+          secondaryLabel: 'Ir para a fila',
+          secondaryAction: FlowOutcomeAction.goQueue,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _applyFlowOutcome(FlowOutcomeAction action) async {
+    switch (action) {
+      case FlowOutcomeAction.stay:
+        return;
+      case FlowOutcomeAction.goAgenda:
+        context.go('/agenda');
+      case FlowOutcomeAction.goQueue:
+        context.go('/fila');
+      case FlowOutcomeAction.runPublish:
+        await _runPublishTick();
     }
   }
 
@@ -88,7 +476,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
     if (engine == null) {
       setState(
         () => _error =
-            'Escolha o motor final (ImagineArt ou Cursor).',
+            'Escolha o motor da cena final (ImagineArt ou Cursor).',
       );
       return;
     }
@@ -106,9 +494,73 @@ class _PostDetailPageState extends State<PostDetailPage> {
             caption: _caption.text,
             imagePrompt: _imagePrompt.text,
             artEngine: engine,
+            videoDuration: _videoDuration,
+            motionStyle: _motionStyle,
           );
+      if (!mounted) return;
+      if (engine == ArtEngine.cursor) {
+        await showFlowOutcomeDialog(
+          context,
+          success: true,
+          title: 'Cursor liberado',
+          body:
+              'Gere a cena neste chat e anexe a arte no post. '
+              'Sem crédito ImagineArt.',
+          primaryLabel: 'Continuar neste post',
+        );
+      }
+    } on ArtEngineFallbackException catch (e) {
+      if (!mounted) return;
+      setState(() => _engineOverride = e.toEngine);
+      await showFlowOutcomeDialog(
+        context,
+        success: true,
+        title: 'ImagineArt sem saldo',
+        body: '${e.messagePt}\n\n'
+            'O pedido já está no motor ${e.toEngine.label}. '
+            'Copie o handoff e gere a arte por aqui.',
+        primaryLabel: 'Continuar neste post',
+      );
     } catch (e) {
+      if (!mounted) return;
+      // Rede/CF antiga: ainda detecta “sem crédito” e tenta o fallback.
+      // Network/old CF: still detects “no credit” and attempts fallback.
+      if (engine == ArtEngine.imagineArt && isImagineArtNoCreditError(e)) {
+        try {
+          await context.read<GenerationService>().confirmArtGeneration(
+                post: post,
+                caption: _caption.text,
+                imagePrompt: _imagePrompt.text,
+                artEngine: ArtEngine.cursor,
+                videoDuration: _videoDuration,
+                motionStyle: _motionStyle,
+              );
+          if (!mounted) return;
+          setState(() => _engineOverride = ArtEngine.cursor);
+          await showFlowOutcomeDialog(
+            context,
+            success: true,
+            title: 'ImagineArt sem saldo',
+            body: '$imagineArtNoCreditFallbackPt\n\n'
+                'Pedido liberado no Cursor.',
+            primaryLabel: 'Continuar neste post',
+          );
+          return;
+        } catch (_) {
+          // segue para erro genérico abaixo
+          // fall through to generic error below
+        }
+      }
       setState(() => _error = e.toString());
+      await showFlowOutcomeDialog(
+        context,
+        success: false,
+        title: 'Falha na cena final',
+        body: '$e',
+        primaryLabel: 'Fechar',
+        secondaryLabel: 'Ir para a fila',
+        secondaryAction: FlowOutcomeAction.goQueue,
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -146,10 +598,93 @@ class _PostDetailPageState extends State<PostDetailPage> {
     );
   }
 
+  /// Anexa o still pela própria aplicação (file picker → Storage → revisão).
+  /// Attaches the still from the app itself (file picker → Storage → review).
+  Future<void> _attachStillFromApp(SocialPost post) async {
+    // FileType.image evita filtro Windows só em *.png; blur:false no web.
+    // FileType.image avoids Windows *.png-only filter; blur:false on web.
+    final files = await FilePicker.pickFiles(
+      type: FileType.image,
+      webOptions: const FilePickerWebOptions(
+        cancelUploadOnWindowBlur: false,
+      ),
+    );
+    if (files.isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nenhum arquivo selecionado.')),
+      );
+      return;
+    }
+    final file = files.first;
+    late final Uint8List raw;
+    try {
+      raw = await file.readAsBytes();
+    } catch (e) {
+      setState(() => _error = 'Não foi possível ler o arquivo do still: $e');
+      return;
+    }
+    if (raw.isEmpty) {
+      setState(() => _error = 'Arquivo do still vazio.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Anexando still (${file.name})…')),
+      );
+    }
+    try {
+      setState(() => _localStillBytes = raw);
+      await context.read<GenerationService>().attachCursorStillBytes(
+            post: post,
+            bytes: raw,
+            fileName: file.name,
+          );
+      if (!mounted) return;
+      // Próximo passo é neste post — sem atalho para a fila.
+      // Next step is on this post — no queue shortcut.
+      final action = await showFlowOutcomeDialog(
+        context,
+        success: true,
+        title: 'Still anexado',
+        body: post.isStaticPiece
+            ? 'Config STILL: revise e use “Aprovar still → agenda / publica”.'
+            : 'Config MOTION: still é intermediário — escolha o motor, '
+                'gere e valide o vídeo antes de agenda/publicar.',
+        primaryLabel: 'Continuar neste post',
+      );
+      if (mounted && action != null) await _applyFlowOutcome(action);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = 'Falha ao anexar still: $e');
+        final action = await showFlowOutcomeDialog(
+          context,
+          success: false,
+          title: 'Falha ao anexar still',
+          body: '$e',
+          primaryLabel: 'Fechar',
+          secondaryLabel: 'Ir para a fila',
+          secondaryAction: FlowOutcomeAction.goQueue,
+        );
+        if (mounted && action != null) await _applyFlowOutcome(action);
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _approve(SocialPost post) async {
     if (!post.canApprove) return;
     final result = await showApproveConfirmDialog(context, post: post);
     if (result == null || !mounted) return;
+    if (result.choice == ApproveChoice.downloadOnly) {
+      await _exportForOtherChannels(post);
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -163,8 +698,25 @@ class _PostDetailPageState extends State<PostDetailPage> {
       } else {
         await repo.approveSchedule(post.id, result.scheduleAt!);
       }
+      if (!mounted) return;
+      await _showApproveSuccess(
+        scheduledAt: result.choice == ApproveChoice.schedule
+            ? result.scheduleAt
+            : null,
+      );
     } catch (e) {
-      setState(() => _error = e.toString());
+      if (mounted) {
+        setState(() => _error = e.toString());
+        await showFlowOutcomeDialog(
+          context,
+          success: false,
+          title: 'Falha na aprovação',
+          body: '$e',
+          primaryLabel: 'Fechar',
+          secondaryLabel: 'Ir para a fila',
+          secondaryAction: FlowOutcomeAction.goQueue,
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -190,6 +742,78 @@ class _PostDetailPageState extends State<PostDetailPage> {
       _boundEditorsKey = null;
     } catch (e) {
       setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _runPublishTick() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final summary =
+          await context.read<GenerationService>().runPublishTick();
+      if (!mounted) return;
+      final published = summary['published'] ?? 0;
+      final failed = summary['failed'] ?? 0;
+      final dry = summary['dryRun'];
+      final ok = failed == 0;
+      await showFlowOutcomeDialog(
+        context,
+        success: ok,
+        title: ok ? 'Publicação OK' : 'Publicação com falhas',
+        body:
+            'Worker terminou.\nPublicados: $published\nFalhas: $failed\n'
+            'dryRun=$dry'
+            '${ok ? '\n\nSe dryRun=true, foi só simulação (Meta ainda não posta de verdade).' : ''}',
+        primaryLabel: ok ? 'Ver fila' : 'Ficar neste post',
+        primaryAction:
+            ok ? FlowOutcomeAction.goQueue : FlowOutcomeAction.stay,
+        secondaryLabel: 'Ver agenda',
+        secondaryAction: FlowOutcomeAction.goAgenda,
+      ).then((action) async {
+        if (!mounted || action == null) return;
+        await _applyFlowOutcome(action);
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = 'Falha no worker de publicação: $e');
+        await showFlowOutcomeDialog(
+          context,
+          success: false,
+          title: 'Worker falhou',
+          body: '$e',
+          primaryLabel: 'Fechar',
+          secondaryLabel: 'Ir para a fila',
+          secondaryAction: FlowOutcomeAction.goQueue,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _retryPublish(String postId) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final summary =
+          await context.read<GenerationService>().retryPublish(postId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Retry: publicados ${summary['published'] ?? 0}, '
+            'falhas ${summary['failed'] ?? 0}.',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Falha ao republicar: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -301,6 +925,41 @@ class _PostDetailPageState extends State<PostDetailPage> {
                   child: ListView(
                     padding: const EdgeInsets.all(20),
                     children: [
+                      if (widget.uploadJustSucceeded) ...[
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE8F5E9),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: AppColors.primary,
+                              width: 2,
+                            ),
+                          ),
+                          child: const Row(
+                            children: [
+                              Icon(
+                                Icons.check_circle,
+                                color: AppColors.primary,
+                                size: 26,
+                              ),
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Arquivo enviado com sucesso. '
+                                  'A arte abaixo é a que subiu no Storage/fila.',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.35,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
                       _brandHeader(post.brand),
                       const SizedBox(height: 12),
                       const TipBanner(text: BrandGoldenRule.uiBannerPt),
@@ -309,15 +968,278 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     text: reviewingPrompt
                         ? 'Aprove o texto → liberar still fora do app (Cursor). ImagineArt só no final.'
                         : waitingStill
-                            ? 'Still fora do app: copie o pedido, gere no Cursor e passe o caminho do arquivo neste chat — o agente anexa.'
-                            : reviewingStill
-                                ? 'Revise o still. No final escolha ImagineArt (crédito) ou Cursor (chat).'
-                                : post.status == PostStatus.aguardandoArteCursor
-                                    ? 'Proposta liberada para o Cursor. Copie o pedido, cole neste chat '
-                                        'e peça para gerar a arte do post.'
-                                    : 'Valide a arte/legenda, ajuste se precisar, aprove ou reprove (veto). '
-                                        'Aprovar abre “Publicar agora” ou “Agendar”.',
+                            ? 'Still fora do app: gere na IA e anexe o arquivo aqui (Anexar still na aplicação).'
+                            : post.canApproveStillAsFinal
+                                ? 'Config STILL: aprovar o still → agenda/publica.'
+                                : reviewingStill ||
+                                        (post.status == PostStatus.erroGeracao &&
+                                            post.canConfirmArt)
+                                    ? 'Config MOTION: still ok → gerar e validar o vídeo antes de agenda/publicar.'
+                                    : post.status ==
+                                            PostStatus.aguardandoArteCursor
+                                        ? 'Proposta liberada para o Cursor. Copie o pedido, cole neste chat '
+                                            'e peça para gerar a cena final do post.'
+                                        : post.isMotionPiece
+                                            ? 'Config MOTION: valide o vídeo final, depois Aprovar → agenda/publica.'
+                                            : 'Config STILL: valide a arte, depois Aprovar → agenda/publica.',
                   ),
+                  if (post.status == PostStatus.aprovado) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: post.canReopenMistakenStillAsMotion
+                            ? const Color(0xFFFFF3E0)
+                            : const Color(0xFFE8F5E9),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: post.canReopenMistakenStillAsMotion
+                              ? const Color(0xFFF57C00)
+                              : AppColors.success,
+                          width: 2,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                post.canReopenMistakenStillAsMotion
+                                    ? Icons.warning_amber_rounded
+                                    : Icons.check_circle,
+                                color: post.canReopenMistakenStillAsMotion
+                                    ? const Color(0xFFF57C00)
+                                    : AppColors.success,
+                                size: 28,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  post.canReopenMistakenStillAsMotion
+                                      ? 'Aprovado com o STILL — falta o vídeo'
+                                      : 'Aprovado com sucesso',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 17,
+                                    color: post.canReopenMistakenStillAsMotion
+                                        ? const Color(0xFFE65100)
+                                        : const Color(0xFF1B5E20),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            post.canReopenMistakenStillAsMotion
+                                ? 'Este item foi agendado/aprovado com a imagem '
+                                    'parada no lugar do motion. Ainda NÃO é o '
+                                    'vídeo final. Reabra para gerar a cena.'
+                                : post.scheduleAt != null
+                                    ? 'Agendado para ${DateFormat('dd/MM/yyyy HH:mm').format(post.scheduleAt!)}. '
+                                        'O worker Meta publica nesse horário '
+                                        '(dryRun = simulação até configurar a página).'
+                                    : 'Na fila do worker Meta (~5 min) ou use '
+                                        '“Rodar publicação agora” abaixo. '
+                                        'dryRun = simulação até configurar a página.',
+                            style: const TextStyle(height: 1.4, fontSize: 14),
+                          ),
+                          if ((post.publishNote ?? '').trim().isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              'Nota: ${post.publishNote}',
+                              style: const TextStyle(
+                                height: 1.35,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                          if (post.canReopenMistakenStillAsMotion) ...[
+                            const SizedBox(height: 12),
+                            FilledButton.icon(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _reopenMistakenStill(post),
+                              icon: const Icon(Icons.undo),
+                              label: const Text(
+                                'Reabrir — gerar motion (desfaz agendamento)',
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (post.status == PostStatus.pendente &&
+                      post.canReopenMistakenStillAsMotion) ...[
+                    const SizedBox(height: 12),
+                    FilledButton.tonalIcon(
+                      onPressed:
+                          _busy ? null : () => _reopenMistakenStill(post),
+                      icon: const Icon(Icons.undo),
+                      label: const Text(
+                        'Reabrir — gerar motion (still não é o vídeo)',
+                      ),
+                    ),
+                  ],
+                  if (post.status == PostStatus.usoExterno) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE3F2FD),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: const Color(0xFF1565C0),
+                          width: 2,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(
+                            children: [
+                              Icon(
+                                Icons.download_done,
+                                color: Color(0xFF1565C0),
+                                size: 28,
+                              ),
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Baixado / outros canais',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 17,
+                                    color: Color(0xFF0D47A1),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Arte validada sem postar no Meta. '
+                            'Pode baixar de novo se precisar.',
+                            style: TextStyle(height: 1.4, fontSize: 14),
+                          ),
+                          if ((post.publishNote ?? '').trim().isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              'Nota: ${post.publishNote}',
+                              style: const TextStyle(
+                                height: 1.35,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 12),
+                          FilledButton.icon(
+                            onPressed: _busy
+                                ? null
+                                : () async {
+                                    setState(() {
+                                      _busy = true;
+                                      _error = null;
+                                    });
+                                    try {
+                                      await _downloadFinalArt(post);
+                                      if (!mounted) return;
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Download iniciado.'),
+                                        ),
+                                      );
+                                    } catch (e) {
+                                      if (mounted) {
+                                        setState(() => _error = '$e');
+                                      }
+                                    } finally {
+                                      if (mounted) {
+                                        setState(() => _busy = false);
+                                      }
+                                    }
+                                  },
+                            icon: const Icon(Icons.download),
+                            label: Text(
+                              post.isMotionPiece
+                                  ? 'Baixar motion de novo'
+                                  : 'Baixar arte de novo',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (post.status == PostStatus.erro ||
+                      post.isPublishFailure) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFEBEE),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: AppColors.exception,
+                          width: 2,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(
+                            children: [
+                              Icon(
+                                Icons.error_outline,
+                                color: AppColors.exception,
+                                size: 28,
+                              ),
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Falha na publicação',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 17,
+                                    color: AppColors.exception,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            post.errorMessage ??
+                                post.publishNote ??
+                                'Erro sem detalhe. Use “Tentar publicar de novo”.',
+                            style: const TextStyle(height: 1.4, fontSize: 14),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  // Still: revisão estática (sem mediaUrl) ou intermediário (motion, URL ≠ final).
+                  // Still: static review (no mediaUrl) or intermediate (motion, URL ≠ final).
+                  if ((post.stillUrl ?? '').trim().isNotEmpty &&
+                      ((post.mediaUrl ?? '').trim().isEmpty ||
+                          (post.mediaUrl ?? '').trim() !=
+                              (post.stillUrl ?? '').trim())) ...[
+                    const SizedBox(height: 12),
+                    _StillPreviewCard(
+                      stillUrl: post.stillUrl!,
+                      stillEngine: post.stillEngine,
+                      format: post.format,
+                      localBytes: _localStillBytes,
+                      onBytesLoaded: (url, bytes) {
+                        _localStillBytes = bytes;
+                      },
+                    ),
+                  ],
                   const SizedBox(height: 10),
                   DidacticHelp(
                     title: reviewingPrompt
@@ -334,14 +1256,18 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             '2) Aprovar texto → liberar still (fora do app).\n'
                             '3) ImagineArt ainda NÃO roda neste passo.'
                         : waitingStill
-                            ? '1) Copiar pedido do still (texto).\n'
-                                '2) Copiar caminhos (Posts Redes Sociais\\Marcas) e anexar um a um no Gemini/outra IA.\n'
-                                '3) Gerar, gravar o still e passar o path do resultado neste chat.\n'
-                                '4) Sem upload manual no Publisher.'
-                            : reviewingStill
+                            ? '1) Gere o still na IA (pedido/caminhos opcionais).\n'
+                                '2) Clique em “Anexar still na aplicação” e escolha o arquivo.\n'
+                                '3) Confira na revisão e escolha o motor final.\n'
+                                '4) Sem crédito ImagineArt neste passo.'
+                            : post.canApproveStillAsFinal
                                 ? '1) Confira o still anexado.\n'
-                                    '2) Escolha o motor final: ImagineArt ou Cursor.\n'
-                                    '3) ImagineArt usa o still como frame travado (crédito só agora).'
+                                    '2) Aprovar still = arte final (sem ImagineArt).\n'
+                                    '3) Em seguida publique agora ou agende.'
+                                : reviewingStill
+                                    ? '1) Confira o still anexado.\n'
+                                        '2) Aprove o still e escolha o motor da cena final.\n'
+                                        '3) ImagineArt/Cursor gera a motion a partir do still.'
                                 : post.status == PostStatus.aguardandoArteCursor
                                     ? '1) Copiar pedido (texto).\n'
                                         '2) Copiar caminhos dos arquivos do kit e anexar um a um na IA.\n'
@@ -371,6 +1297,17 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           Text(
                             'Canais: ${post.channels.map((c) => c.label).join(', ')}',
                           ),
+                          if (post.wantsYoutube) ...[
+                            Text(
+                              (post.youtubeVideoId ?? '').trim().isNotEmpty
+                                  ? 'YouTube: publicado (${post.youtubeVideoId})'
+                                  : (post.youtubePublishNote ?? '').trim().isNotEmpty
+                                      ? 'YouTube: ${post.youtubePublishNote}'
+                                      : 'YouTube: Shorts no mesmo horário do Reels '
+                                          '(mesmo vídeo; worker API).',
+                              style: const TextStyle(height: 1.35),
+                            ),
+                          ],
                           Text(
                             'Origem: ${post.origin.id} · melhorias ${post.improvementCount}/${SocialPost.maxImprovements}',
                           ),
@@ -439,6 +1376,27 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 ),
                               ),
                           ],
+                          if ((post.publishNote ?? '').trim().isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                'Publicação: ${post.publishNote}',
+                                style: const TextStyle(height: 1.35),
+                              ),
+                            ),
+                          if (post.statusPublishQueued &&
+                              post.status == PostStatus.aprovado)
+                            const Padding(
+                              padding: EdgeInsets.only(top: 8),
+                              child: Text(
+                                'Na fila do worker — publicação em até ~5 min '
+                                '(ou use “Rodar publicação agora”).',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ),
                           if (post.errorMessage != null)
                             Padding(
                               padding: const EdgeInsets.only(top: 8),
@@ -456,6 +1414,32 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       ),
                     ),
                   ),
+                  if (post.status == PostStatus.aprovado ||
+                      post.isPublishFailure) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        if (post.status == PostStatus.aprovado)
+                          OutlinedButton.icon(
+                            onPressed: _busy
+                                ? null
+                                : () => _runPublishTick(),
+                            icon: const Icon(Icons.cloud_upload_outlined),
+                            label: const Text('Rodar publicação agora'),
+                          ),
+                        if (post.isPublishFailure)
+                          FilledButton.icon(
+                            onPressed: _busy
+                                ? null
+                                : () => _retryPublish(post.id),
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('Tentar publicar de novo'),
+                          ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   if (post.status == PostStatus.gerando) ...[
                     Card(
@@ -489,8 +1473,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       child: Text(
                         waitingStill
                             ? 'Still ainda não anexado.\n\n'
-                                'Gere no Cursor e passe o caminho do arquivo '
-                                'neste chat — o agente anexa no post.'
+                                'Use “Anexar still na aplicação” e escolha o arquivo gerado.'
                             : 'Nenhum still ainda.\n\n'
                                 'Revise o prompt. Aprovar texto libera o still '
                                 'fora do app (Cursor) — sem crédito ImagineArt.',
@@ -503,24 +1486,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                  ],
-                  if ((post.stillUrl ?? '').trim().isNotEmpty) ...[
-                    Text(
-                      'Still${post.stillEngine != null ? ' (${post.stillEngine})' : ''}',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.network(
-                        post.stillUrl!,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) => const Text(
-                          'Não foi possível carregar o still.',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
                   ],
                   if (post.status == PostStatus.gerandoStill) ...[
                     const LinearProgressIndicator(),
@@ -553,45 +1518,20 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                     const SizedBox(height: 10),
                   ],
-                  if (post.mediaUrl != null) ...[
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: AspectRatio(
-                        aspectRatio:
-                            post.format == PostFormat.feed ? 1 : 9 / 16,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            Image.network(
-                              post.mediaUrl!,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                color: AppColors.muted,
-                                alignment: Alignment.center,
-                                child: const Text('Prévia indisponível'),
-                              ),
-                            ),
-                            if (post.isStubMedia)
-                              Align(
-                                alignment: Alignment.bottomCenter,
-                                child: Container(
-                                  width: double.infinity,
-                                  color: Colors.black54,
-                                  padding: const EdgeInsets.all(10),
-                                  child: const Text(
-                                    'PLACEHOLDER DE TESTE — não publicar como arte final',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
+                  if ((post.mediaUrl ?? '').trim().isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    _FinalMediaPreviewCard(
+                      mediaUrl: post.mediaUrl!,
+                      format: post.format,
+                      isStub: post.isStubMedia,
+                      isVideo: _shouldPreviewAsVideo(post),
+                      sameAsStill: (post.stillUrl ?? '').trim() ==
+                          (post.mediaUrl ?? '').trim(),
+                      isMotionPiece: post.isMotionPiece,
+                      localBytes: (post.stillUrl ?? '').trim() ==
+                              (post.mediaUrl ?? '').trim()
+                          ? _localStillBytes
+                          : null,
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -662,10 +1602,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       controller: _imagePrompt,
                       maxLines: 8,
                       decoration: const InputDecoration(
-                        labelText: 'Prompt técnico (ImagineArt · inglês)',
+                        labelText: 'Prompt técnico (todos os motores · EN)',
                         alignLabelWithHint: true,
                         helperText:
-                            'Este sim vai para a API. Citações de texto na arte/narração ficam em PT-BR. Edite só se souber o que está mudando.',
+                            'Contrato único EN para ImagineArt, Cursor e outros motores. '
+                                'Citações na arte/narração ficam em PT-BR. '
+                                'Edite só se souber o que está mudando.',
                       ),
                       enabled: reviewingPrompt ||
                           waitingCursor ||
@@ -709,15 +1651,18 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             ),
                             const SizedBox(height: 6),
                             const Text(
-                              '1) Copiar pedido (texto).\n'
-                              '2) Copiar caminhos dos arquivos e anexar um a um '
-                              'no Gemini (ou outra IA).\n'
-                              '3) Gerar, gravar o still e passar o path do resultado '
-                              'neste chat. Sem crédito ImagineArt.',
+                              '1) Copie o pedido do still.\n'
+                              '2) Copie os caminhos do kit e anexe na IA.\n'
+                              '3) Gere o still na IA (Cursor/Gemini).\n'
+                              '4) Anexe o arquivo aqui na aplicação.\n'
+                              '5) Revise o still e escolha o motor final. '
+                              'Sem crédito ImagineArt neste passo.',
                               style: TextStyle(fontSize: 13, height: 1.35),
                             ),
                             const SizedBox(height: 12),
-                            FilledButton.icon(
+                            // Ordem = fluxo real: pedido → refs → (gerar fora) → anexar.
+                            // Order = real flow: request → refs → (generate outside) → attach.
+                            FilledButton.tonalIcon(
                               onPressed: _busy
                                   ? null
                                   : () => _copyCursorStillHandoff(post),
@@ -732,6 +1677,17 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               label: const Text(
                                 'Copiar caminhos (Posts Redes Sociais)',
                               ),
+                            ),
+                            const SizedBox(height: 8),
+                            FilledButton.icon(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _attachStillFromApp(post),
+                              icon: const Icon(Icons.upload_file),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: const Color(0xFF2E7D32),
+                              ),
+                              label: const Text('Anexar still na aplicação'),
                             ),
                             const SizedBox(height: 10),
                             SelectableText(
@@ -772,6 +1728,87 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                     const SizedBox(height: 16),
                   ],
+                  if (post.canApproveStillAsFinal) ...[
+                    Card(
+                      color: const Color(0xFFE8F5E9),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Text(
+                              'Peça STILL — still pronto',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              post.fromWeeklyGrid
+                                  ? 'Post da grade: Feed = STILL. '
+                                      'Aprove o still e agenda/publica — '
+                                      'sem converter para motion.'
+                                  : 'Regra: config = STILL → aprovar o still e '
+                                      'agenda/publica. Converter para motion é '
+                                      'opcional (aí o vídeo passa a ser obrigatório).',
+                              style: const TextStyle(fontSize: 13, height: 1.35),
+                            ),
+                            const SizedBox(height: 12),
+                            FilledButton.icon(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _approveStillAsFinal(post),
+                              icon: const Icon(Icons.check_circle_outline),
+                              label: const Text(
+                                'Aprovar still → agenda / publica',
+                              ),
+                            ),
+                            // Grade automática: formato já decidido (Feed/Reels).
+                            // Automatic grid: format already decided (Feed/Reels).
+                            if (post.allowsStillToMotionConvert) ...[
+                              const SizedBox(height: 12),
+                              Text(
+                                'Opcional — converter para motion',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.grey.shade800,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              SegmentedButton<VideoDurationPreset>(
+                                showSelectedIcon: false,
+                                segments: [
+                                  for (final d in VideoDurationPreset.values)
+                                    ButtonSegment(
+                                      value: d,
+                                      label: Text(d.id),
+                                    ),
+                                ],
+                                selected: {_videoDuration},
+                                onSelectionChanged: (s) {
+                                  if (s.isEmpty) return;
+                                  setState(() => _videoDuration = s.first);
+                                },
+                              ),
+                              const SizedBox(height: 8),
+                              OutlinedButton.icon(
+                                onPressed: _busy
+                                    ? null
+                                    : () => _animateStillSimple(post),
+                                icon: const Icon(Icons.animation),
+                                label: Text(
+                                  'Converter para motion · ${_videoDuration.id}',
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   if (post.canConfirmArt) ...[
                     Builder(
                       builder: (context) {
@@ -795,7 +1832,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                       CrossAxisAlignment.stretch,
                                   children: [
                                     const Text(
-                                      'Motor final (obrigatório)',
+                                      'Peça MOTION — validar vídeo',
                                       style: TextStyle(
                                         fontWeight: FontWeight.w800,
                                         fontSize: 16,
@@ -803,10 +1840,66 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     ),
                                     const SizedBox(height: 4),
                                     const Text(
-                                      'ImagineArt = API com still travado (crédito). '
-                                      'Cursor = este chat gera a arte final.',
+                                      'Regra: config = MOTION → o still é só '
+                                      'intermediário. Gere a cena, valide o '
+                                      'vídeo e só então agenda/publica.',
                                       style:
                                           TextStyle(fontSize: 13, height: 1.35),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    const Text(
+                                      'Duração do vídeo',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    SegmentedButton<VideoDurationPreset>(
+                                      showSelectedIcon: false,
+                                      segments: [
+                                        for (final d
+                                            in VideoDurationPreset.values)
+                                          ButtonSegment(
+                                            value: d,
+                                            label: Text(d.id),
+                                          ),
+                                      ],
+                                      selected: {_videoDuration},
+                                      onSelectionChanged: (s) {
+                                        if (s.isEmpty) return;
+                                        setState(
+                                          () => _videoDuration = s.first,
+                                        );
+                                      },
+                                    ),
+                                    const SizedBox(height: 12),
+                                    const Text(
+                                      'Estilo de motion',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    SegmentedButton<MotionStyle>(
+                                      showSelectedIcon: false,
+                                      segments: [
+                                        for (final m in MotionStyle.values)
+                                          ButtonSegment(
+                                            value: m,
+                                            label: Text(
+                                              m == MotionStyle.simpleFromStill
+                                                  ? 'Simples'
+                                                  : 'Completo',
+                                            ),
+                                          ),
+                                      ],
+                                      selected: {_motionStyle},
+                                      onSelectionChanged: (s) {
+                                        if (s.isEmpty) return;
+                                        setState(() => _motionStyle = s.first);
+                                      },
                                     ),
                                     const SizedBox(height: 12),
                                     SegmentedButton<ArtEngine>(
@@ -864,11 +1957,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               child: Text(
                                 ready
                                     ? (engine == ArtEngine.imagineArt
-                                        ? 'Still OK. Confirmar → ImagineArt fecha a arte (crédito).'
-                                        : 'Still OK. Confirmar → liberar pedido para o Cursor neste chat.')
+                                        ? 'Still OK. Confirmar → ImagineArt gera a cena final (crédito).'
+                                        : 'Still OK. Confirmar → Cursor gera a cena final neste chat.')
                                     : [
                                         if (!engineChosen)
-                                          '• Escolha o motor final.',
+                                          '• Escolha o motor da cena final.',
                                         if (engine == ArtEngine.imagineArt &&
                                             plan.blockersPt.isNotEmpty)
                                           'Bloqueios:\n${plan.blockersPt.map((e) => '• $e').join('\n')}',
@@ -900,10 +1993,16 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               ),
                               label: Text(
                                 engine == null
-                                    ? 'Escolha o motor final'
+                                    ? 'Escolha o motor da cena final'
                                     : engine == ArtEngine.imagineArt
-                                        ? 'Gerar arte final com ImagineArt'
-                                        : 'Confirmar → Cursor gera a arte',
+                                        ? (post.status ==
+                                                PostStatus.erroGeracao
+                                            ? 'Tentar cena final ImagineArt de novo'
+                                            : 'Gerar cena final com ImagineArt')
+                                        : (post.status ==
+                                                PostStatus.erroGeracao
+                                            ? 'Tentar cena final Cursor de novo'
+                                            : 'Confirmar → Cursor gera a cena final'),
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -913,6 +2012,31 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                   ],
                   if (post.status == PostStatus.aguardandoArteCursor) ...[
+                    if (post.fellBackFromImagineArtNoCredit) ...[
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF3E0),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: const Color(0xFFF57C00),
+                            width: 2,
+                          ),
+                        ),
+                        child: Text(
+                          (post.engineFallbackNotePt ??
+                                  imagineArtNoCreditFallbackPt)
+                              .trim(),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            height: 1.4,
+                            color: Color(0xFFE65100),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     Card(
                       color: const Color(0xFFE8F5E9),
                       child: Padding(
@@ -920,9 +2044,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const Text(
-                              'Próximo passo: neste chat do Cursor',
-                              style: TextStyle(
+                            Text(
+                              post.fellBackFromImagineArtNoCredit
+                                  ? 'Fallback: gerar no Cursor'
+                                  : 'Próximo passo: neste chat do Cursor',
+                              style: const TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16,
                               ),
@@ -995,10 +2121,96 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     const SizedBox(height: 16),
                   ],
                   if (post.canApprove) ...[
+                    if (post.isMotionPiece) ...[
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE3F2FD),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: const Color(0xFF1565C0),
+                            width: 2,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Text(
+                              'VALIDAR MOTION (obrigatório)',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w900,
+                                fontSize: 16,
+                                color: Color(0xFF0D47A1),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'Assista o vídeo abaixo (retorno ImagineArt/Cursor). '
+                              'Só depois escolha: publicar agora, agendar ou '
+                              'só baixar para outros canais.',
+                              style: TextStyle(fontSize: 13, height: 1.4),
+                            ),
+                            if ((post.mediaUrl ?? '').trim().isNotEmpty) ...[
+                              const SizedBox(height: 12),
+                              AspectRatio(
+                                aspectRatio: post.format == PostFormat.feed
+                                    ? 1.0
+                                    : 9 / 16,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: Colors.black,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: _shouldPreviewAsVideo(post)
+                                        ? WebVideoPlayer(
+                                            url: post.mediaUrl!,
+                                          )
+                                        : Center(
+                                            child: Padding(
+                                              padding: const EdgeInsets.all(12),
+                                              child: Text(
+                                                'Esperado vídeo, mas a arte '
+                                                'ainda parece imagem/still.\n'
+                                                '${post.mediaUrl}',
+                                                textAlign: TextAlign.center,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  height: 1.35,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                  ),
+                                ),
+                              ),
+                            ] else
+                              const Padding(
+                                padding: EdgeInsets.only(top: 8),
+                                child: Text(
+                                  'Sem mediaUrl — a ImagineArt ainda não '
+                                  'devolveu o motion.',
+                                  style: TextStyle(
+                                    color: AppColors.exception,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     FilledButton.icon(
                       onPressed: _busy ? null : () => _approve(post),
                       icon: const Icon(Icons.check_circle_outline),
-                      label: const Text('Aprovar…'),
+                      label: Text(
+                        post.isMotionPiece
+                            ? 'Motion ok → publicar / agendar / baixar'
+                            : 'Aprovar…',
+                      ),
                     ),
                     const SizedBox(height: 8),
                   ],
@@ -1061,28 +2273,35 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     Text(
                       'Teto de ${SocialPost.maxImprovements} melhorias atingido. Edite a legenda, faça novo upload ou nova solicitação.',
                     ),
-                      if (post.status == PostStatus.erroGeracao) ...[
-                        const SizedBox(height: 12),
-                        if (post.imagePrompt.trim().isNotEmpty) ...[
-                          FilledButton.icon(
-                            onPressed: _busy ? null : () => _confirmArt(post),
-                            icon: const Icon(Icons.brush_outlined),
-                            label: const Text('Tentar gerar arte de novo'),
-                          ),
-                          const SizedBox(height: 8),
-                        ],
-                        OutlinedButton(
-                          onPressed: _busy
-                              ? null
-                              : () {
-                                  _boundEditorsKey = null;
-                                  context
-                                      .read<GenerationService>()
-                                      .retryGeneration(post);
-                                },
-                          child: const Text('Remontar prompt / legenda'),
-                        ),
-                      ],
+                  if (post.status == PostStatus.erroGeracao) ...[
+                    const SizedBox(height: 12),
+                    if (post.canApproveStillAsFinal)
+                      const TipBanner(
+                        text:
+                            'Erro anterior: peça estática — aprove o still '
+                            'como arte final (botão verde acima).',
+                      )
+                    else if (post.canConfirmArt)
+                      const TipBanner(
+                        text:
+                            'Erro na cena final: escolha o motor acima '
+                            '(ImagineArt ou Cursor) e confirme de novo.',
+                      )
+                    else
+                      const SizedBox(height: 4),
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      onPressed: _busy
+                          ? null
+                          : () {
+                              _boundEditorsKey = null;
+                              context
+                                  .read<GenerationService>()
+                                  .retryGeneration(post);
+                            },
+                      child: const Text('Remontar prompt / legenda'),
+                    ),
+                  ],
                     ],
                   ),
                 ),
@@ -1091,6 +2310,357 @@ class _PostDetailPageState extends State<PostDetailPage> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Detecta URL de vídeo (motion) vs imagem estática.
+/// Detects video URL (motion) vs static image.
+bool _looksLikeVideoUrl(String url) {
+  final raw = url.toLowerCase();
+  final u = raw.split('?').first;
+  return u.endsWith('.mp4') ||
+      u.endsWith('.webm') ||
+      u.endsWith('.mov') ||
+      u.endsWith('.m4v') ||
+      raw.contains('.mp4') ||
+      raw.contains('.webm') ||
+      raw.contains('%2fvideo') ||
+      raw.contains('/video') ||
+      raw.contains('video%2f') ||
+      raw.contains('contenttype=video');
+}
+
+/// Motion com arte final distinta do still → tratar como vídeo na validação.
+/// Motion with final art distinct from still → treat as video in validation.
+bool _shouldPreviewAsVideo(SocialPost post) {
+  final media = (post.mediaUrl ?? '').trim();
+  if (media.isEmpty) return false;
+  if (_looksLikeVideoUrl(media)) return true;
+  return post.isMotionPiece && !post.mediaIsStillOnly;
+}
+
+/// Arte final após agendar/aprovar — img HTML (sem “Prévia indisponível” por CORS).
+/// Final art after schedule/approve — HTML img (no CORS “Preview unavailable”).
+class _FinalMediaPreviewCard extends StatelessWidget {
+  const _FinalMediaPreviewCard({
+    required this.mediaUrl,
+    required this.format,
+    required this.isStub,
+    required this.isVideo,
+    required this.sameAsStill,
+    this.isMotionPiece = false,
+    this.localBytes,
+  });
+
+  final String mediaUrl;
+  final PostFormat format;
+  final bool isStub;
+  final bool isVideo;
+  final bool sameAsStill;
+  final bool isMotionPiece;
+  final Uint8List? localBytes;
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = format == PostFormat.feed ? 1.0 : 9 / 16;
+    final title = sameAsStill
+        ? 'Arte final (estático — still aprovado)'
+        : isVideo
+            ? 'Motion gerado — assista para validar'
+            : isMotionPiece
+                ? 'Arte final (esperado vídeo)'
+                : 'Arte final';
+    final subtitle = sameAsStill
+        ? 'Esta é a peça que será publicada/agendada (mesmo arquivo do still).'
+        : isVideo
+            ? 'Player abaixo = retorno da API. Valide antes de publicar, '
+                'agendar ou baixar.'
+            : 'Peça final distinta do still intermediário.';
+
+    final Widget body = _buildFinalBody();
+
+    return Card(
+      color: isVideo ? const Color(0xFFE3F2FD) : const Color(0xFFE8F5E9),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
+                color: isVideo ? const Color(0xFF0D47A1) : null,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              subtitle,
+              style: const TextStyle(fontSize: 13, height: 1.35),
+            ),
+            const SizedBox(height: 12),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: isVideo ? Colors.black : Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: isVideo
+                      ? const Color(0xFF1565C0)
+                      : const Color(0xFFA5D6A7),
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: AspectRatio(
+                  aspectRatio: ratio,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ColoredBox(
+                        color: isVideo
+                            ? Colors.black
+                            : const Color(0xFFF5F5F5),
+                        child: body,
+                      ),
+                      if (isStub)
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Container(
+                            width: double.infinity,
+                            color: Colors.black54,
+                            padding: const EdgeInsets.all(10),
+                            child: const Text(
+                              'PLACEHOLDER DE TESTE — não publicar como arte final',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (isVideo) ...[
+              const SizedBox(height: 8),
+              SelectableText(
+                mediaUrl,
+                style: const TextStyle(fontSize: 10, height: 1.3),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFinalBody() {
+    if (isVideo) {
+      return WebVideoPlayer(url: mediaUrl);
+    }
+    if (localBytes != null && localBytes!.isNotEmpty) {
+      return Image.memory(localBytes!, fit: BoxFit.contain);
+    }
+    if (mediaUrl.startsWith('data:')) {
+      try {
+        final comma = mediaUrl.indexOf(',');
+        final bytes =
+            Uint8List.fromList(base64Decode(mediaUrl.substring(comma + 1)));
+        return Image.memory(bytes, fit: BoxFit.contain);
+      } catch (e) {
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            'Não foi possível ler a arte (data-URL).\n$e',
+            textAlign: TextAlign.center,
+          ),
+        );
+      }
+    }
+    return Image.network(
+      mediaUrl,
+      fit: BoxFit.contain,
+      webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+      loadingBuilder: (context, child, progress) {
+        if (progress == null) return child;
+        return const Center(child: CircularProgressIndicator());
+      },
+      errorBuilder: (_, error, __) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text(
+          'Não foi possível carregar a arte final.\n$error',
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
+  }
+}
+
+/// Prévia do still: bytes locais ou URL via img HTML (sem fetch/CORS).
+/// Still preview: local bytes or URL via HTML img (no fetch/CORS).
+class _StillPreviewCard extends StatefulWidget {
+  const _StillPreviewCard({
+    required this.stillUrl,
+    required this.format,
+    this.stillEngine,
+    this.localBytes,
+    this.onBytesLoaded,
+  });
+
+  final String stillUrl;
+  final PostFormat format;
+  final String? stillEngine;
+  final Uint8List? localBytes;
+  final void Function(String url, Uint8List bytes)? onBytesLoaded;
+
+  @override
+  State<_StillPreviewCard> createState() => _StillPreviewCardState();
+}
+
+class _StillPreviewCardState extends State<_StillPreviewCard> {
+  Uint8List? _dataUrlBytes;
+  String? _dataUrlError;
+  String? _decodedForUrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _decodeDataUrlIfNeeded();
+  }
+
+  @override
+  void didUpdateWidget(covariant _StillPreviewCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.stillUrl != widget.stillUrl ||
+        oldWidget.localBytes != widget.localBytes) {
+      _decodeDataUrlIfNeeded();
+    }
+  }
+
+  void _decodeDataUrlIfNeeded() {
+    final local = widget.localBytes;
+    if (local != null && local.isNotEmpty) {
+      _dataUrlBytes = null;
+      _dataUrlError = null;
+      _decodedForUrl = null;
+      return;
+    }
+    final url = widget.stillUrl.trim();
+    if (!url.startsWith('data:')) {
+      _dataUrlBytes = null;
+      _dataUrlError = null;
+      _decodedForUrl = null;
+      return;
+    }
+    if (_decodedForUrl == url && _dataUrlBytes != null) return;
+    try {
+      final comma = url.indexOf(',');
+      if (comma < 0) throw ArgumentError('data-URL inválida');
+      final bytes =
+          Uint8List.fromList(base64Decode(url.substring(comma + 1)));
+      _dataUrlBytes = bytes;
+      _dataUrlError = null;
+      _decodedForUrl = url;
+      widget.onBytesLoaded?.call(url, bytes);
+    } catch (e) {
+      _dataUrlBytes = null;
+      _dataUrlError = 'Não foi possível ler o still (data-URL).\n$e';
+      _decodedForUrl = url;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = widget.format == PostFormat.feed ? 1.0 : 9 / 16;
+    final local = widget.localBytes;
+    final url = widget.stillUrl.trim();
+    final Widget preview;
+    if (local != null && local.isNotEmpty) {
+      preview = Image.memory(local, fit: BoxFit.contain);
+    } else if (_dataUrlBytes != null) {
+      preview = Image.memory(_dataUrlBytes!, fit: BoxFit.contain);
+    } else if (_dataUrlError != null) {
+      preview = Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text(_dataUrlError!, textAlign: TextAlign.center),
+      );
+    } else if (url.startsWith('http://') || url.startsWith('https://')) {
+      // img HTML no web: exibe sem fetch/CORS (Firebase Storage).
+      // HTML img on web: display without fetch/CORS (Firebase Storage).
+      preview = Image.network(
+        url,
+        fit: BoxFit.contain,
+        webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+        loadingBuilder: (context, child, progress) {
+          if (progress == null) return child;
+          return const Center(child: CircularProgressIndicator());
+        },
+        errorBuilder: (_, error, __) => Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            'Não foi possível carregar o still.\n$error',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    } else {
+      preview = const Padding(
+        padding: EdgeInsets.all(16),
+        child: Text(
+          'Não foi possível carregar o still.',
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+
+    return Card(
+      color: const Color(0xFFE8F5E9),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Still anexado${widget.stillEngine != null ? ' (${widget.stillEngine})' : ''}',
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 16,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Confira a imagem abaixo antes de aprovar.',
+              style: TextStyle(fontSize: 13, height: 1.35),
+            ),
+            const SizedBox(height: 12),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFA5D6A7)),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: AspectRatio(
+                  aspectRatio: ratio,
+                  child: ColoredBox(
+                    color: const Color(0xFFF5F5F5),
+                    child: preview,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

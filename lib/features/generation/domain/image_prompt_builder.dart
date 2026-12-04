@@ -2,6 +2,7 @@ import '../../queue/domain/creative_brief.dart';
 import '../../queue/domain/social_post.dart';
 import 'brand_golden_rule.dart';
 import 'brand_visual_profile.dart';
+import 'brand_voice_profile.dart';
 import 'imagineart_catalog.dart';
 import 'imagineart_router.dart';
 
@@ -14,15 +15,15 @@ class PromptBuildResult {
     required this.brief,
   });
 
-  /// Prompt em inglês para a API ImagineArt.
-  /// English prompt for the ImagineArt API.
+  /// Prompt técnico EN — contrato único para ImagineArt, Cursor e demais motores.
+  /// Technical EN prompt — single contract for ImagineArt, Cursor and other engines.
   final String prompt;
   final ImagineArtPlan plan;
   final CreativeBrief brief;
 }
 
-/// Monta prompt ImagineArt em inglês a partir do kit + brief criativo.
-/// Builds an English ImagineArt prompt from brand kit + creative brief.
+/// Monta prompt técnico EN (kit + brief) — um contrato para todos os motores.
+/// Builds technical EN prompt (kit + brief) — one contract for every engine.
 class ImagePromptBuilder {
   const ImagePromptBuilder({
     this.router = const ImagineArtRouter(),
@@ -58,31 +59,57 @@ class ImagePromptBuilder {
     final profile = BrandVisualProfile.forBrand(brand);
     final aspect =
         format == PostFormat.feed ? '1:1 (1080x1080)' : '9:16 (1080x1920)';
+    final durationSec = brief.videoDuration.seconds;
+    final simple = brief.motionStyle == MotionStyle.simpleFromStill &&
+        brief.pieceKind == PieceKind.motionVideo;
     final pieceLine = brief.pieceKind == PieceKind.staticImage
         ? 'STATIC PIECE (single final frame for Feed/static Stories). No video frames.'
-        : 'SHORT VERTICAL MOTION/VIDEO piece: compose for light movement '
-            '(text fade, minimal sway). Still describe the key visual frame.';
+        : simple
+            ? 'SIMPLE STILL ANIMATION (${durationSec}s): animate the APPROVED still only. '
+                'Subtle object motion (float, shimmer, pulse, light travel). '
+                'FORBIDDEN: reframe, redesign, rewrite typography, move logo/text, change layout. '
+                'Keep composition pixel-locked except basic object motion.'
+            : 'SHORT MOTION/VIDEO piece (${durationSec}s): compose for light movement '
+                '(text fade, minimal sway). Still describe the key visual frame.';
 
     final audioLines = <String>[];
-    switch (brief.audioPlan) {
-      case AudioPlan.none:
-        audioLines.add('AUDIO: none (silent piece).');
-      case AudioPlan.musicOnly:
+    if (simple) {
+      audioLines.add(
+        'AUDIO: short SFX only (${durationSec}s) — mood: '
+        '${brief.musicMood.trim().isEmpty ? 'quick digital chime / soft whoosh' : brief.musicMood.trim()}. '
+        'No narration. No full music bed.',
+      );
+    } else {
+      switch (brief.audioPlan) {
+        case AudioPlan.none:
+          audioLines.add('AUDIO: none (silent piece).');
+        case AudioPlan.musicOnly:
+          audioLines.add(
+            'AUDIO: background music — mood: ${brief.musicMood.trim()}. No narration. '
+            '(Track is post-production; the art should “breathe” as if music were present.)',
+          );
+        case AudioPlan.narrationOnly:
+          audioLines.add(
+            'AUDIO: Brazilian Portuguese narration. Script (keep exact wording): '
+            '"${brief.narrationScript.trim()}". No music. Leave clean visual space for reading + voice.',
+          );
+        case AudioPlan.musicAndNarration:
+          audioLines.add(
+            'AUDIO: background music (${brief.musicMood.trim()}) + Brazilian Portuguese narration '
+            '(keep exact wording): "${brief.narrationScript.trim()}". '
+            'Music under the voice; no visual clutter.',
+          );
+      }
+      if (brief.audioPlan.needsNarration) {
         audioLines.add(
-          'AUDIO: background music — mood: ${brief.musicMood.trim()}. No narration. '
-          '(Track is post-production; the art should “breathe” as if music were present.)',
+          BrandVoiceProfile.imagineArtTtsCommandEn(
+            brand: brand,
+            voiceCast: brief.voiceCast,
+            officialMascotOn: brief.useAnjelino,
+            narrationScript: brief.narrationScript,
+          ),
         );
-      case AudioPlan.narrationOnly:
-        audioLines.add(
-          'AUDIO: Brazilian Portuguese narration. Script (keep exact wording): '
-          '"${brief.narrationScript.trim()}". No music. Leave clean visual space for reading + voice.',
-        );
-      case AudioPlan.musicAndNarration:
-        audioLines.add(
-          'AUDIO: background music (${brief.musicMood.trim()}) + Brazilian Portuguese narration '
-          '(keep exact wording): "${brief.narrationScript.trim()}". '
-          'Music under the voice; no visual clutter.',
-        );
+      }
     }
 
     final textOnArt = StringBuffer()
@@ -107,12 +134,20 @@ class ImagePromptBuilder {
         : briefing.trim();
 
     final audienceEn = _audienceEn(brief.audience);
+    final negatives = BrandGoldenRule.negativesEn(
+      brand: brand,
+      mascotOn: brief.useAnjelino,
+    );
 
+    // Contrato único (todos os motores): prefácio curto → tarefa → pipeline →
+    // identidade 1× → peça → direção → quotes → áudio → negativos só da marca.
+    // Single contract (all engines): short preamble → task → pipeline →
+    // identity 1× → piece → direction → quotes → audio → brand-only negatives.
     final prompt = '''
 ${BrandGoldenRule.promptPreambleEn(brand)}
 
-LANGUAGE RULE: All instructions below are in English for the ImagineArt API. 
-Quoted on-image copy and narration scripts stay in Brazilian Portuguese exactly as provided — do not translate those quotes.
+LANGUAGE RULE: Instructions in English for every art engine (ImagineArt, Cursor, others).
+Quoted on-image copy and narration stay in Brazilian Portuguese exactly — do not translate those quotes.
 
 TASK: create social marketing creative for ${brand.label}, format ${format.label} ($aspect).
 $pieceLine
@@ -128,8 +163,6 @@ SCENE / COMPOSITION (follow strictly): ${brief.scene.trim()}.
 ${brief.sceneDirection.toPromptBlockEn()}
 
 ${textOnArt.toString().trim()}
-TYPOGRAPHY LOCK: speaker/presenter hierarchy; clean sans; high contrast without a heavy white card plate.
-LOGO LOCK: official transparent logo cutout only — never place the logo on a white card, pill, badge plate, or solid backing.
 
 ${audioLines.join('\n')}
 Talking avatar (Avatar Studio): ${brief.useTalkingAvatar ? 'YES (if official brand mascot is also active, prefer official mascot + voice-over — do not replace with a generic avatar)' : 'NO'}.
@@ -138,21 +171,8 @@ FREE-FORM BRIEFING: $extraBriefing
 
 AVOID IN THIS PIECE: $avoid
 
-QUALITY / DELIVERY:
-- One composition, one focus; safe margin for the official logo.
-- Colors strictly from the brand palette above.
-- Fit for Instagram/Facebook; no elements from another ecosystem brand.
-- Do not invent mascot, logo, or typography outside the kit.
-- Follow the listed ImagineArt pipeline strictly (do not swap Create Image for Avatar without need).
-- If Angel's Care Anjelino/Lino is active: official AC mascot (orange hoodie, golden wings); never redraw; no extra head halo; grounded in the environment with a purposeful contextual gesture/posture — never flying/floating or a random pasted pose.
-- If Gadget Apps mascot is active: official floating white-silver humanoid with orange accents and rocket chest logo (Style Reference); never redraw; base orange ring only — no extra head halo.
-- Humans: Brazilian/Latin American only; reject Korean/East-Asian “AI default” faces.
-- Angel's Care caregiver lock: any character in the professional caregiver role MUST wear a caregiver uniform (never casual/home clothes for that role).
-- Angel's Care cast count: entire scene at most 3 personas + LINO. Never a 4th human. Never background extras.
-- Angel's Care age lock: care recipient (assistido) must appear 70+ years old.
-- Angel's Care touch lock (HARD FAIL): ZERO contact family↔professional (no hand on back/shoulder/waist, no hug, no caress). Keep a visible gap between them. Touch/affection ONLY with the 70+ care recipient (family↔recipient and caregiver↔recipient OK). Caregiver must never put a hand on the family member.
-- Text never covers faces or the main interaction; logo never covers text or mascot face.
-- If the frame is tight: remove props first, never compress people.
+NEGATIVES (${brand.label} only):
+$negatives
 '''.trim();
 
     return PromptBuildResult(prompt: prompt, plan: plan, brief: brief);

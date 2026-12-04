@@ -1,0 +1,5 @@
+file 'C:/GadgetApps/Publisher_web/assets/brand_kits/_voice_cast_samples/_ac_n1p.mp3"
+file 'C:/GadgetApps/Publisher_web/assets/brand_kits/_voice_cast_samples/_silence_300.mp3"
+file 'C:/GadgetApps/Publisher_web/assets/brand_kits/_voice_cast_samples/_ac_m.mp3"
+file 'C:/GadgetApps/Publisher_web/assets/brand_kits/_voice_cast_samples/_silence_300.mp3"
+file 'C:/GadgetApps/Publisher_web/assets/brand_kits/_voice_cast_samples/_ac_n2p.mp3"

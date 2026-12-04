@@ -1,0 +1,35 @@
+Voz oficial do Mascote GAT — Gadget Apps (Opção A — ROBÔ LINEAR / modelo novo)
+Official GAT Mascot voice — Gadget Apps (Option A — LINEAR ROBOT / new pipeline)
+
+DECISÃO TÉCNICA / TECHNICAL DECISION:
+- Abandonada a linha Francisca + bitcrush/EQ bruto (soava artificial/horrível).
+- Nova solução (melhor prática free/local): modelo Edge TTS mais novo + ROBOTIZE espectral.
+  1) TTS: pt-BR-ThalitaMultilingualNeural (voz feminina BR multilingual, mais estável)
+  2) FX: afftfilt robotize (remove contorno de pitch → buzz robótico LINEAR, sem LFO anos 80)
+  3) Polimento: EQ metálico leve + crystalizer baixo + eco bem discreto + loudnorm
+
+Personalidade:
+- Feminina, B2B, robótica/futurista
+- LINEAR (sem flanger/chorus/vibrato/phaser)
+- Eco só como sala curta (~70 ms)
+
+Motor / Engine: Edge TTS
+Voz / Voice: pt-BR-ThalitaMultilingualNeural
+Rate / Velocidade: -12% (um pouco mais lenta)
+Idioma / Language: pt-BR
+
+ffmpeg robotize + polish:
+  afftfilt=real='hypot(re,im)*sin(0)':imag='hypot(re,im)*cos(0)':win_size=512:overlap=0.75,highpass=f=150,lowpass=f=5200,equalizer=f=1800:t=q:w=1.2:g=4,equalizer=f=2800:t=q:w=1.3:g=5,crystalizer=i=2,aecho=0.8:0.9:70:0.10,acompressor=threshold=-18dB:ratio=3:attack=5:release=60:makeup=2,alimiter=limit=0.92,loudnorm=I=-16:TP=-1.5:LRA=11
+
+Variantes de audição:
+- mascote_gat_voz.mp3 .................... canônica (Thalita + robotize)
+- mascote_gat_voz_thalita_grave.mp3 ...... mesma + pitch ↓0.95
+- mascote_gat_voz_alt_francisca_robotize.mp3  (referência; não usar como oficial)
+
+PROIBIDO:
+- bitcrush agressivo como efeito principal
+- pitch criança do Lino
+- flanger / chorus / vibrato / phaser (robô anos 80)
+
+Amostra canônica: mascote_gat_voz.mp3
+(Status: aprovada com fala -12% — canônica.)

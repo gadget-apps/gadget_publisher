@@ -1,0 +1,61 @@
+Comandos ImagineArt — Text to Speech (VoiceCast)
+================================================
+O Publisher NÃO gera o áudio localmente.
+Envie estes comandos para a ImagineArt executar a ferramenta Text to Speech.
+
+------------------------------------------------
+GAT — Narrador + mascote pontual
+------------------------------------------------
+TOOL: Text to Speech.
+LANGUAGE: Brazilian Portuguese (pt-BR) — keep script wording exact.
+VOICE CAST: Narrador + mascote pontual.
+IMAGINEART TTS COMMAND — NARRATOR (all brands): MALE Brazilian Portuguese (pt-BR), natural and sober, NOT heavily nasal, NO child pitch, NO mascot robot effect. Execute via Text to Speech.
+Body copy = male narrator. Mascot gets only 1–2 short beats/interjections (not the full script).
+IMAGINEART TTS COMMAND — OFFICIAL GAT MASCOT: feminine Brazilian voice, slightly slower, LINEAR metallic/robotic (stable buzz, no 80s wobble), light metal, short discreet echo. FORBIDDEN for mascot: male voice; child pitch; crude bitcrush; flanger/chorus/vibrato.
+
+SCRIPT (exact PT-BR) — deliver as timed lines:
+NARRATOR: "Na Gadget Apps Technology, unimos análise de processos e orquestração de inteligência artificial com entrega real."
+GAT MASCOT: "Método, não improviso."
+NARRATOR: "Da proposta à implantação — tecnologia que chega no mercado de verdade."
+
+------------------------------------------------
+AC — Narrador + Lino pontual
+------------------------------------------------
+TOOL: Text to Speech.
+LANGUAGE: Brazilian Portuguese (pt-BR) — keep script wording exact.
+VOICE CAST: Narrador + mascote pontual.
+IMAGINEART TTS COMMAND — NARRATOR (all brands): MALE Brazilian Portuguese (pt-BR), natural and sober, NOT heavily nasal, NO child pitch, NO mascot robot effect. Execute via Text to Speech.
+Body copy = male narrator. Mascot gets only 1–2 short beats/interjections (not the full script).
+IMAGINEART TTS COMMAND — OFFICIAL LINO VOICE: youthful/child-like Brazilian Portuguese (friendly kid energy). Do not use the GAT robot voice. Do not use the adult male narrator for Lino lines.
+
+SCRIPT (exact PT-BR) — deliver as timed lines:
+NARRATOR: "Uma dica simples pode tornar o cuidado mais leve, seguro e afetuoso no dia a dia."
+LINO: "Eu ajudo nessa!"
+NARRATOR: "Com presença, paciência e o carinho certo na hora certa."
+
+------------------------------------------------
+GAT / AC / DS — Só narrador
+------------------------------------------------
+TOOL: Text to Speech.
+LANGUAGE: Brazilian Portuguese (pt-BR).
+VOICE CAST: Só narrador.
+IMAGINEART TTS COMMAND — NARRATOR: MALE Brazilian Portuguese, natural, not heavily nasal.
+SCRIPT: "<colar roteiro do brief>"
+
+------------------------------------------------
+GAT — Só mascote (5–8s com mascote ON)
+------------------------------------------------
+TOOL: Text to Speech.
+LANGUAGE: Brazilian Portuguese (pt-BR).
+VOICE CAST: Só mascote.
+IMAGINEART TTS COMMAND — OFFICIAL GAT MASCOT: feminine, slightly slower, LINEAR metallic/robotic.
+SCRIPT: "<colar roteiro do brief — todo na voz do mascote>"
+
+------------------------------------------------
+AC — Só Lino (5–8s com Lino ON)
+------------------------------------------------
+TOOL: Text to Speech.
+LANGUAGE: Brazilian Portuguese (pt-BR).
+VOICE CAST: Só mascote.
+IMAGINEART TTS COMMAND — OFFICIAL LINO VOICE: youthful/child-like Brazilian Portuguese.
+SCRIPT: "<colar roteiro do brief — todo na voz do Lino>"

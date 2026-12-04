@@ -11,6 +11,7 @@ import 'features/generation/data/generation_service.dart';
 import 'features/generation/data/media_upload_service.dart';
 import 'features/queue/data/editorial_strategy_service.dart';
 import 'features/queue/data/social_posts_repository.dart';
+import 'features/settings/data/publisher_settings_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,9 +34,10 @@ Future<void> main() async {
   }
 
   final posts = SocialPostsRepository();
-  final generation = GenerationService(posts: posts);
   final media = MediaUploadService();
+  final generation = GenerationService(posts: posts, media: media);
   final strategy = EditorialStrategyService();
+  final publisherSettings = PublisherSettingsService();
   final router = createPublisherRouter();
 
   runApp(
@@ -46,6 +48,9 @@ Future<void> main() async {
         Provider<GenerationService>.value(value: generation),
         Provider<MediaUploadService>.value(value: media),
         Provider<EditorialStrategyService>.value(value: strategy),
+        ChangeNotifierProvider<PublisherSettingsService>.value(
+          value: publisherSettings,
+        ),
       ],
       child: MaterialApp.router(
         title: 'Gadget Publisher',

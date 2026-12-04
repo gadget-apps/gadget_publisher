@@ -80,8 +80,12 @@ class SocialPostsRepository {
     String imagePrompt = '',
     ImagineArtPlan? imagineArtPlan,
     ArtEngine artEngine = ArtEngine.imagineArt,
-    TextEngine textEngine = TextEngine.cursor,
+    TextEngine textEngine = TextEngine.gemini,
     String? mediaUrl,
+    /// Slot da grade engessada (Feed/Reels já decididos — sem converter still↔motion).
+    /// Locked weekly-grid slot (Feed/Reels already decided — no still↔motion convert).
+    bool fromWeeklyGrid = false,
+    DateTime? gridScheduleAt,
   }) async {
     final user = _auth.currentUser;
     if (channels.isEmpty) {
@@ -110,6 +114,9 @@ class SocialPostsRepository {
       'artEngine': artEngine.id,
       'textEngine': textEngine.id,
       'mediaUrl': mediaUrl,
+      'fromWeeklyGrid': fromWeeklyGrid,
+      if (gridScheduleAt != null)
+        'gridScheduleAt': Timestamp.fromDate(gridScheduleAt),
       'improvementCount': 0,
       'createdByUid': user?.uid ?? 'private_owner',
       'createdByEmail': user?.email ?? 'private@local',
@@ -133,37 +140,67 @@ class SocialPostsRepository {
   }
 
   Future<void> approveNow(String id) async {
+    await _assertPublishableFinalArt(id);
     final user = _auth.currentUser;
+    // Enfileira para o worker (dryRun/Graph); não marca publicado no cliente.
+    // Queues for the worker (dryRun/Graph); does not mark published on the client.
     await updateFields(id, {
       'status': PostStatus.aprovado.id,
       'approvedAt': FieldValue.serverTimestamp(),
       'approvedByUid': user?.uid ?? 'private_owner',
       'agendarEm': null,
-      // Publicação Meta real fica para Cloud Function / worker.
-      // Real Meta publish is deferred to Cloud Function / worker.
       'statusPublishQueued': true,
-    });
-    // MVP local: marca como publicado após “fila de publish” simulada.
-    // Local MVP: mark published after simulated publish queue.
-    await updateFields(id, {
-      'status': PostStatus.publicado.id,
-      'publishedAt': FieldValue.serverTimestamp(),
-      'statusPublishQueued': false,
-      'publishNote':
-          'MVP: marcado publicado localmente. Integração Meta Graph API pendente.',
+      'errorMessage': null,
+      'publishNote': 'Na fila de publicação (worker Meta / dryRun).',
     });
   }
 
   Future<void> approveSchedule(String id, DateTime when) async {
-    final user = _auth.currentUser;
     if (!when.isAfter(DateTime.now())) {
       throw ArgumentError('Informe data/hora futura para agendar.');
     }
+    await _assertPublishableFinalArt(id);
+    final user = _auth.currentUser;
     await updateFields(id, {
       'status': PostStatus.aprovado.id,
       'approvedAt': FieldValue.serverTimestamp(),
       'approvedByUid': user?.uid ?? 'private_owner',
       'agendarEm': Timestamp.fromDate(when),
+      'statusPublishQueued': false,
+      'errorMessage': null,
+      'publishNote': 'Agendado — o worker publica quando chegar a hora.',
+    });
+  }
+
+  /// Bloqueia aprovar motion com o still no lugar do vídeo.
+  /// Blocks approving motion when the still stands in for the video.
+  Future<void> _assertPublishableFinalArt(String id) async {
+    final post = await getById(id);
+    if (post == null) {
+      throw StateError('Post $id não encontrado.');
+    }
+    if (!post.hasPublishableFinalArt) {
+      throw StateError(
+        'Config MOTION: ainda não há vídeo validado (só o still). '
+        'Gere e valide a cena final antes de agenda/publicar.',
+      );
+    }
+  }
+
+  /// Valida a arte e marca para uso fora do Meta (download / outros canais).
+  /// Validates art and marks for off-Meta use (download / other channels).
+  Future<void> markForOtherChannels(String id) async {
+    await _assertPublishableFinalArt(id);
+    final user = _auth.currentUser;
+    await updateFields(id, {
+      'status': PostStatus.usoExterno.id,
+      'approvedAt': FieldValue.serverTimestamp(),
+      'approvedByUid': user?.uid ?? 'private_owner',
+      'agendarEm': null,
+      'statusPublishQueued': false,
+      'errorMessage': null,
+      'publishNote':
+          'Uso externo: arte baixada/disponível para outros canais (sem Meta).',
     });
   }
 

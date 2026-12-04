@@ -1,0 +1,12 @@
+﻿Exemplos VoiceCast — Narrador + mascote pontual
+==============================================
+
+GAT — exemplo_gat_narrador_mascote_pontual.mp3
+Narrador (AntonioNeural): Na Gadget Apps Technology, unimos análise de processos e orquestração de inteligência artificial com entrega real.
+Mascote GAT (Thalita -12% + robotize): Método, não improviso.
+Narrador (AntonioNeural): Da proposta à implantação — tecnologia que chega no mercado de verdade.
+
+AC — exemplo_ac_narrador_mascote_pontual.mp3
+Narrador (AntonioNeural): Uma dica simples pode tornar o cuidado mais leve, seguro e afetuoso no dia a dia.
+Lino (Francisca + pitch criança): Eu ajudo nessa!
+Narrador (AntonioNeural): Com presença, paciência e o carinho certo na hora certa.

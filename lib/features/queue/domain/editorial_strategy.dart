@@ -28,15 +28,12 @@ class BrandWeeklyQuota {
 /// Estratégia editorial: decide formato em função das últimas postagens.
 /// Editorial strategy: picks format based on recent posts.
 abstract final class EditorialStrategy {
-  /// Cotas semanais automáticas (Feed + Reels; Stories entram se a semana estiver vazia nelas).
-  /// Automatic weekly quotas (Feed + Reels; Stories if the week has none).
+  /// Cotas = grade fixa (máx. 3 posts/semana/marca; Stories fora do automático).
+  /// Quotas = fixed grid (max 3 posts/week/brand; Stories outside automatic).
   static const quotas = <PostBrand, BrandWeeklyQuota>{
-    PostBrand.angelsCare:
-        BrandWeeklyQuota(feed: 3, reels: 2, stories: 3),
-    PostBrand.diariaSegura:
-        BrandWeeklyQuota(feed: 2, reels: 2, stories: 2),
-    PostBrand.gadgetApps:
-        BrandWeeklyQuota(feed: 2, reels: 1, stories: 1),
+    PostBrand.angelsCare: BrandWeeklyQuota(feed: 2, reels: 1, stories: 0),
+    PostBrand.gadgetApps: BrandWeeklyQuota(feed: 2, reels: 1, stories: 0),
+    PostBrand.diariaSegura: BrandWeeklyQuota(feed: 1, reels: 2, stories: 0),
   };
 
   /// Prioridade quando empate de déficit: Feed → Reels → Stories.
@@ -128,6 +125,60 @@ abstract final class EditorialStrategy {
       for (final f in priority)
         if ((decision.deficits[f] ?? 0) > 0) f,
     ];
+  }
+
+  /// Legado: preenchimento livre por déficit — a home usa FixedWeeklyGrid.
+  /// Legacy: free fill by deficit — home uses FixedWeeklyGrid.
+  static Map<DateTime, PostFormat> suggestFormatsForEmptyDays({
+    required PostBrand brand,
+    required DateTime weekStart,
+    required Iterable<SocialPost> scheduledInWeek,
+    DateTime? now,
+  }) {
+    final clock = now ?? DateTime.now();
+    final today = DateTime(clock.year, clock.month, clock.day);
+    final start = DateTime(weekStart.year, weekStart.month, weekStart.day);
+    final quota = quotaFor(brand);
+
+    final weekCounts = <PostFormat, int>{
+      for (final f in PostFormat.values) f: 0,
+    };
+    final occupiedDays = <DateTime>{};
+    for (final p in scheduledInWeek) {
+      if (p.brand != brand || p.scheduleAt == null) continue;
+      final at = p.scheduleAt!;
+      final day = DateTime(at.year, at.month, at.day);
+      occupiedDays.add(day);
+      weekCounts[p.format] = (weekCounts[p.format] ?? 0) + 1;
+    }
+
+    final needed = <PostFormat>[];
+    for (final format in priority) {
+      final deficit = quota.targetOf(format) - (weekCounts[format] ?? 0);
+      for (var i = 0; i < deficit; i++) {
+        needed.add(format);
+      }
+    }
+    if (needed.isEmpty) return {};
+
+    final emptyDays = <DateTime>[
+      for (var i = 0; i < 7; i++) start.add(Duration(days: i)),
+    ].where((d) => !occupiedDays.contains(d)).toList();
+
+    // Futuro/hoje antes do passado — completa a grade pela frente.
+    // Future/today before past — fill the grid forward first.
+    emptyDays.sort((a, b) {
+      final aPast = a.isBefore(today);
+      final bPast = b.isBefore(today);
+      if (aPast != bPast) return aPast ? 1 : -1;
+      return a.compareTo(b);
+    });
+
+    final out = <DateTime, PostFormat>{};
+    for (var i = 0; i < emptyDays.length && i < needed.length; i++) {
+      out[emptyDays[i]] = needed[i];
+    }
+    return out;
   }
 
   static String _reason(

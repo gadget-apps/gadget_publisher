@@ -78,6 +78,7 @@ void main() {
       recentPosts: const [],
       now: now,
     );
-    expect(behind, containsAll([PostFormat.feed, PostFormat.reels, PostFormat.stories]));
+    expect(behind, containsAll([PostFormat.feed, PostFormat.reels]));
+    expect(behind, isNot(contains(PostFormat.stories)));
   });
 }

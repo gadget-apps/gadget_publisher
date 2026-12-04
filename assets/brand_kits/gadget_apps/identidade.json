@@ -1,7 +1,7 @@
 {
   "brandId": "gadget_apps",
   "label": "Gadget Apps",
-  "version": "1.1",
+  "version": "1.6",
   "essencePt": "Método ponta a ponta: análise → proposta → desenvolvimento → implantação — tecnologia com entrega real.",
   "essenceEn": "End-to-end method: analysis → proposal → development → deployment — technology with real delivery.",
   "positioningPt": "B2B técnico e sóbrio; substância acima de hype; mascote oficial + foguete como marca.",
@@ -9,10 +9,41 @@
   "mascot": {
     "officialName": "Mascote GAT",
     "nickname": "Mascote GAT",
-    "mark": "floating white-silver humanoid torso; orange accent lights; rocket chest logo; hover disc base with orange ring",
+    "mark": "simple white rounded robot (egg/torso); black visor with two horizontal orange eye bars; orange joint rings; official GAT rocket mark on chest; thin white hover tray with orange rim; no legs",
     "role": "official 3D character hero — same editorial role as Anjelino for Angel's Care",
-    "usage": "Style Reference only; do not redesign; ~45–55% height on 1:1 when hero; rocket/wordmark still required with safe margin",
-    "asset": "mascote_oficial.jpg"
+    "usage": "OPTIONAL per piece — operator opts in; not mandatory on every post. When ON: Style Reference only (mascote_oficial.png / .jpg); do not redesign; ~45–55% height on 1:1 when hero — SAME proportions; rocket/wordmark still required with safe margin",
+    "wardrobeRuleEn": "SAME look every post: simple white rounded body, black visor with two orange eye bars, orange joints, official GAT rocket on chest, hover tray with orange rim only (no head halo, no modular detached limbs).",
+    "seriesConsistencyEn": "GAT posts form one series: same simple mascot proportions, same official rocket chest mark, sober B2B wardrobe if humans appear.",
+    "asset": "mascote_oficial.png",
+    "assetJpg": "mascote_oficial.jpg",
+    "assetAlpha": "mascote_oficial_alpha.png",
+    "designLocked": "v3_simples_oficial",
+    "matricesStatus": "approved",
+    "matricesNotePt": "Matrizes espelho Angelino aprovadas: alpha, bokeh, logo branca no canto, 9x16 creme→laranja. Corpo inteiro com margem. Logo de canto em fundo laranja = branca.",
+    "matricesNoteEn": "Angelino-mirror matrices approved: alpha, bokeh, white corner logo, 9x16 cream→orange. Full body with margin. Corner logo on orange = white.",
+    "voiceStatus": "official",
+    "voiceOption": "A_nucleo_tecnico_thalita_robotize",
+    "voice": {
+      "engine": "edge_tts",
+      "voice": "pt-BR-ThalitaMultilingualNeural",
+      "rate": "-12%",
+      "language": "pt-BR",
+      "sex": "female",
+      "labelPt": "Núcleo técnico — Thalita + robotize espectral",
+      "labelEn": "Technical core — Thalita + spectral robotize",
+      "characterPt": "Feminina B2B robótica LINEAR: modelo Thalita + afftfilt robotize (buzz sintético estável) + metal leve + eco discreto.",
+      "characterEn": "Feminine B2B LINEAR robot: Thalita model + afftfilt robotize (stable synthetic buzz) + light metal + discreet echo.",
+      "pipelinePt": "1) Edge TTS ThalitaMultilingualNeural 2) afftfilt robotize 3) EQ/crystalizer leve 4) eco ~70ms 5) loudnorm",
+      "ffmpegFilter": "afftfilt=real='hypot(re,im)*sin(0)':imag='hypot(re,im)*cos(0)':win_size=512:overlap=0.75,highpass=f=150,lowpass=f=5200,equalizer=f=1800:t=q:w=1.2:g=4,equalizer=f=2800:t=q:w=1.3:g=5,crystalizer=i=2,aecho=0.8:0.9:70:0.10,acompressor=threshold=-18dB:ratio=3:attack=5:release=60:makeup=2,alimiter=limit=0.92,loudnorm=I=-16:TP=-1.5:LRA=11",
+      "echoDelayMs": 70,
+      "robotization": "afftfilt_spectral_robotize",
+      "modulation": "off",
+      "pitchChild": false,
+      "pitchShift": false,
+      "sampleFile": "mascote_gat_voz.mp3",
+      "configFile": "config_voz_mascote_gat.txt",
+      "abandonedApproachPt": "Francisca + bitcrush/EQ bruto — descartado"
+    }
   },
   "palette": {
     "primary": "#E67E22",
@@ -31,7 +62,8 @@
   "visualLanguage": {
     "world": "clean tech workspace or dark/neutral ground; metallic copper–orange accents",
     "subjects": "method steps, AI orchestration + process analysis, delivery outcomes; mascot as guide/hero when requested",
-    "composition": "single visual focus; breathing room on 1:1 and 9:16",
+    "proWardrobeEn": "B2B humans if any: navy/charcoal blazer or polo + neutral trousers — same sober wardrobe across posts; never AC scrubs or DS apron",
+    "composition": "single visual focus; breathing room on 1:1 and 9:16; logo transparent cutout ≥6% margin; series-consistent",
     "motion": "light corporate electronic bed; presentation-site energy without carnival"
   },
   "voiceTone": {
@@ -43,7 +75,11 @@
   },
   "do": [
     "official rocket/wordmark colors",
-    "official mascot via Style Reference when requested",
+    "official mascot v3 via Style Reference + approved matrices when requested",
+    "same mascot look and scale across GAT posts",
+    "full body + hover tray visible with safe margin",
+    "corner GAT logo WHITE on orange/cream→orange ambients",
+    "when mascot narrates: official Option A voice (ThalitaMultilingualNeural + spectral robotize)",
     "one focus per piece",
     "B2B clarity and method narrative",
     "Feed 1:1 or Reels 9:16 with margin"
@@ -56,27 +92,49 @@
     "handshake stock cliché",
     "empty hype",
     "recolor/redraw the rocket or mascot incorrectly",
-    "halo/auréola extras beyond the official hover-ring base"
+    "changing mascot proportions between posts",
+    "cropping mascot head or tray",
+    "orange-on-orange corner wordmark",
+    "old modular multi-part GAT robot designs",
+    "halo/auréola extras beyond the official hover-tray rim",
+    "male voice for GAT mascot",
+    "Lino child-pitch filter on GAT voice",
+    "Francisca+bitcrush crude FX as GAT voice",
+    "heavy industrial / 80s flanger robot as default"
   ],
   "assets": {
     "logoTransparent": "logo_sem_fundo.png",
-    "mascotOfficial": "mascote_oficial.jpg",
+    "mascotOfficial": "mascote_oficial.png",
+    "mascotOfficialJpg": "mascote_oficial.jpg",
+    "mascotOfficialAlpha": "mascote_oficial_alpha.png",
+    "mascotMatrices": [
+      "mascote_gat.png",
+      "mascote_gat_transparent.png",
+      "mascote_gat_9x16_transparent.png",
+      "mascote_gat_ambiente_bokeh_laranja.jpg",
+      "mascote_gat_ambiente_logo_laranja.jpg",
+      "mascote_gat_ambiente_9x16_creme_laranja.jpg",
+      "mascote_gat_ambiente_laranja.jpg"
+    ],
     "toneVideo": "tom_apresentacao_site_background.mp4",
     "postsRoot": "G:\\Meu Drive\\GadgetApps\\Marketing\\Posts Redes Sociais\\Marcas\\gadget_apps",
     "postsFolders": {
       "logomarcas": "01_logomarcas",
       "mascote": "02_mascote",
+      "voz": "04_voz",
       "postsGerados": "05_posts"
     },
+    "voiceSample": "mascote_gat_voz.mp3",
     "originRoot": "G:\\Meu Drive\\GadgetApps\\Marketing\\Gadget Apps",
     "originFiles": {
       "mascotOfficial": "Avatares IA\\gadgetapps-mascote-oficial.jpg",
       "logoTransparent": "Logomarcas\\logo_gadget_apps_laranja_sem_fundo.png",
-      "toneVideo": "site_gadgetapps_background.mp4"
+      "toneVideo": "site_gadgetapps_background.mp4",
+      "voiceSample": "Avatares IA\\Voz Mascote\\mascote_gat_voz.mp3"
     }
   },
   "imagineArt": {
-    "styleReferencePriority": ["mascote_oficial.jpg", "logo_sem_fundo.png"],
+    "styleReferencePriority": ["mascote_oficial.png", "mascote_oficial.jpg", "logo_sem_fundo.png"],
     "brandRefKey": "gadget_apps"
   },
   "gapsPt": []

@@ -1,5 +1,6 @@
 import '../../queue/domain/creative_brief.dart';
 import '../../queue/domain/social_post.dart';
+import 'brand_golden_rule.dart';
 
 /// Perfil visual por marca (kits unificados em assets/brand_kits + identidade.json).
 /// Per-brand visual profile (unified assets/brand_kits + identidade.json).
@@ -49,8 +50,8 @@ class BrandVisualProfile {
   /// Bloco de identidade em inglês para a API ImagineArt.
   /// English identity block for the ImagineArt API.
   String toPromptBlock({required CreativeBrief brief}) {
-    // AC: com Lino → pessoas fotorealistas; sem Lino → mundo Pixar ok.
-    // AC: with Lino → photoreal humans; without Lino → Pixar world ok.
+    // AC: com Lino → pessoas fotorealistas; sem Lino → série = mundo 3D CGI estilizado (obrigatório).
+    // AC: with Lino → photoreal humans; without Lino → series = stylized 3D CGI world (mandatory).
     final String styleLock;
     final String anjelino;
     if (brand == PostBrand.angelsCare && brief.useAnjelino) {
@@ -58,43 +59,47 @@ class BrandVisualProfile {
           'STYLE LOCK (Lino ON — NON-NEGOTIABLE): hybrid scene. '
           'Lino remains the official stylized 3D mascot (Style Reference only). '
           'ALL human characters MUST be photorealistic / live-action Brazilian people '
-          '(at most 3 personas + LINO — caregiver, family, elderly) — NOT cartoon, '
-          'NOT Pixar humans, NOT illustrated people. '
+          '(essential humans: caregiver + elderly 80+; family OPTIONAL; '
+          'at most 3 personas + LINO) — NOT cartoon, NOT stylized-3D cartoon humans, NOT illustrated people. '
           'Lino interacts with real people in a real Brazilian home. '
-          'FORBIDDEN: turning humans into drawings to “match” Lino.';
+          'FORBIDDEN: turning humans into drawings to “match” Lino. '
+          'Mascot is OPTIONAL per piece — only when the brief turns Lino ON.';
       anjelino =
-          'USE the official Anjelino mascot (nickname Lino) as the visual hero '
-          '(~45–55% of height on 1:1); official Style Reference only — '
-          'do not redraw, no blob substitute; small glowing golden wings, orange '
-          'hoodie with AC logo, light denim, white sneakers. '
+          'USE the official Anjelino mascot (nickname Lino). '
+          '${BrandGoldenRule.linoSizeLockEn} '
+          '${BrandGoldenRule.linoWardrobeLockEn} '
+          'Official Style Reference only — do not redraw, no blob substitute. '
           'PRESENCE LOCK (NON-NEGOTIABLE): Lino must be grounded and contextualized '
           'in the environment — standing/sitting/leaning on real furniture or floor, '
           'participating in the tip with a purposeful gesture and posture (e.g. pointing '
           'to the tip, guiding a hand toward eyeglasses/water glass, showing the routine). '
           'FORBIDDEN: flying/floating unanchored in mid-air; pasted sticker look; '
           'random idle T-pose or decorative pose with no action in context. '
-          'He interacts with photoreal humans — do not redraw people as cartoons. '
-          'NO extra halo/auréola above the head — only official wings.';
+          'He interacts with photoreal humans — do not redraw people as cartoons.';
     } else if (brand == PostBrand.angelsCare) {
       styleLock =
-          'STYLE LOCK (Lino OFF): full Pixar-like 3D stylized world is preferred — '
-          'warm cream/orange Brazilian home, soft cinematic light, friendly rounded forms. '
-          'No Lino/Anjelino in frame.';
+          'STYLE LOCK (Lino OFF — NON-NEGOTIABLE SERIES DEFAULT): full friendly stylized 3D CGI '
+          'animated-film look for the entire scene (humans + environment same CGI render) — NOT photoreal, '
+          'NOT live-action photography. Warm cream/orange Brazilian home, soft cinematic light, '
+          'friendly rounded forms. No Lino/Anjelino in frame. Never print third-party studio/film '
+          'brand names on badges, clothes, props, or watermarks.';
       anjelino = anjelinoRule;
     } else if (brand == PostBrand.gadgetApps && brief.useAnjelino) {
       styleLock =
           'STYLE LOCK (GAT mascot ON — NON-NEGOTIABLE): hybrid B2B scene. '
-          'Official Gadget Apps 3D mascot via Style Reference only (floating white-silver '
-          'humanoid torso, orange accent lights, rocket chest logo, hover disc base). '
+          'Official Gadget Apps 3D mascot v3 via Style Reference only '
+          '(simple white rounded body; black visor with two orange eye bars; '
+          'official GAT rocket on chest; thin hover tray with orange rim). '
           'Humans if any MUST be photorealistic Brazilian B2B professionals — not cartoon. '
-          'FORBIDDEN: Anjelino/Lino; caregiving AC scenes; redrawing the mascot.';
+          'FORBIDDEN: Anjelino/Lino; caregiving AC scenes; redrawing the mascot; '
+          'old modular multi-part robot designs.';
       anjelino =
-          'USE the official Gadget Apps mascot as the visual hero '
+          'USE the official Gadget Apps mascot v3 as the visual hero '
           '(~45–55% of height on 1:1); Style Reference only — do not redesign. '
-          'White/silver pearlescent body, black visor with two orange eye slits, '
-          'orange joint lights, rocket logo on chest, floating above a disc base '
-          'with a thin orange energy ring at the base only (that ring is part of the '
-          'official design — no extra halo above the head). '
+          'Simple white rounded body, black visor with two horizontal orange eye bars, '
+          'orange joint rings, official GAT rocket mark on chest, floating above a '
+          'thin white hover tray with orange rim only (no head halo; no complex '
+          'detached modular limbs). '
           'Welcoming/guiding pose toward the tip or method focus.';
     } else {
       styleLock = toneLine;
@@ -110,8 +115,11 @@ Typical subjects / scene: $subjectsLine
 Do: $doLine
 Don't: $dontLine
 Anjelino / Lino: $anjelino
+${BrandGoldenRule.crossPostConsistencyLockEn}
+${BrandGoldenRule.logoHardLockEn}
 Never mix Angel's Care, Gadget Apps, and DiáriaSegura identities, palettes, logos, or mascots in the same piece.
 Reject any off-brand color, stock, or tone that breaks ${brand.label}.
+Prior ${brand.label} posts define the series look — match wardrobe, scale, logo, and casting ages.
 '''.trim();
   }
 
@@ -125,51 +133,60 @@ Reject any off-brand color, stock, or tone that breaks ${brand.label}.
     toneLine:
         'warm welcoming Angel\'s Care home; caregiving TIPS (how to care); trust not fear; '
         'testimonial rhythm when storytelling. Style splits by Lino: '
-        'WITH Lino = mascot + photoreal humans; WITHOUT Lino = Pixar-like 3D world',
+        'WITH Lino = mascot + photoreal humans; WITHOUT Lino = stylized 3D CGI series default (not photoreal)',
     ambientLockEn:
         'Brazilian home interior only — cream/warm living room or soft residential room, '
         'window daylight, cozy furniture. FORBIDDEN: stadium, hospital corridor, office tower, '
         'Korean/Asian cityscape, nightclub, unrelated public places.',
     castLockEn:
-        'ONLY allowed humans: Brazilian family member(s), professional caregiver, elderly care recipient. '
-        'Lino/Anjelino when requested. CAST COUNT LOCK (NON-NEGOTIABLE): entire scene = at most '
-        '3 personas + LINO. Never a 4th human. Never invent extra people. '
-        'AGE LOCK (NON-NEGOTIABLE): the care recipient (assistido) MUST look 70+ years old '
-        '(visible advanced age — gray/white hair, aged skin; never middle-aged or young elderly). '
-        'TOUCH LOCK (CRITICAL — NEVER VIOLATE): ZERO physical contact between family member and '
-        'professional caregiver. Forbidden between those two roles: hand on back/shoulder/arm/waist, '
-        'hug, caress, hold hands, lean-on, cheek kiss, or any body contact. Keep a clear visible gap '
-        'of empty space between family and professional at all times. '
+        'ESSENTIAL humans (every care scene): professional caregiver + elderly care recipient (80+). '
+        'OPTIONAL human: Brazilian family member — only when the brief/audience asks; never invent family. '
+        'Lino/Anjelino ONLY when the brief turns mascot ON (not mandatory every post). '
+        'CAST COUNT LOCK (NON-NEGOTIABLE): entire scene = at most 3 personas + LINO. '
+        'Never a 4th human. Never invent extra people. '
+        '${BrandGoldenRule.assistidoAgeLockEn} '
+        'TOUCH LOCK (CRITICAL — NEVER VIOLATE): when family IS present, ZERO physical contact between '
+        'family member and professional caregiver. Forbidden between those two roles: hand on '
+        'back/shoulder/arm/waist, hug, caress, hold hands, lean-on, cheek kiss, or any body contact. '
+        'Keep a clear visible gap of empty space between family and professional at all times. '
         'Affectionate touch is allowed ONLY involving the care recipient '
         '(family↔recipient OK; caregiver↔recipient OK). '
         'If the composition would place family next to the professional, move them apart — '
         'never solve proximity with a touch. '
         'When Lino is ON, humans must look real/photoreal (not drawings). '
-        'CAREGIVER UNIFORM LOCK (NON-NEGOTIABLE): every character in the professional caregiver role '
-        'MUST wear a clear caregiver uniform (identifiable work attire) — never casual/home clothes '
-        'for that role. FORBIDDEN: football players, celebrities, hospital/clinic doctor as hero, '
+        '${BrandGoldenRule.caregiverUniformLockEn} '
+        'FORBIDDEN: football players, celebrities, hospital/clinic doctor as hero, '
         'models, influencers, children as main subject unless the brief explicitly asks, military, police.',
     subjectsLine:
-        'at most 3 personas + LINO (caregiver in uniform, family, elderly); soft domestic interiors; '
-        'Angel\'s Care wing+heart logo with safe margin',
+        'essential: caregiver in fixed uniform + elderly 80+; family optional; Lino optional; '
+        'soft domestic interiors; Angel\'s Care wing+heart logo with safe margin',
     doLine:
-        'official colors; rounded friendly sans; Lino via Style Reference as hero (not a sticker); '
-        'with Lino: photoreal cast; without Lino: Pixar-like world ok; '
-        'caregiver always in uniform; care recipient looks 70+; '
-        'touch/affection only with the care recipient (never family↔professional); '
-        'Lino grounded with contextual action gesture; max 3 personas + LINO; '
-        'clean hierarchy; avoid heavy white cards; "two sides, one place" framing',
+        'official colors; rounded friendly sans; Lino via Style Reference ONLY when opted in; '
+        'with Lino: photoreal cast; without Lino: stylized 3D CGI world mandatory (series default); '
+        'caregiver always in the SAME scrub/polo uniform; care recipient looks 80+; '
+        'family only when requested; touch/affection only with the care recipient '
+        '(never family↔professional when family is present); '
+        'when Lino ON: MAX 1.50 m + SAME wardrobe every post; grounded contextual gesture; '
+        'max 3 personas + LINO; match prior AC posts (series consistency); '
+        'clean hierarchy; avoid heavy white cards',
     dontLine:
-        'redraw Lino/Anjelino; cartoon/Pixar humans when Lino is in the frame; '
-        'Lino flying/floating or pasted with random pose; 4+ human personas; '
-        'care recipient under 70 appearance; ANY contact family↔professional '
+        'force Lino into every post; force family into every post; '
+        'redraw Lino/Anjelino; cartoon/stylized-3D cartoon humans when Lino is in the frame; '
+        'photoreal/live-action when Lino is OFF (CGI series default); '
+        'third-party studio/film brand names or watermarks on badges/clothes/props; '
+        'Lino flying/floating or pasted with random pose; '
+        'giant Lino / adult-sized Lino / forced-perspective scale inflate; '
+        'changing Lino outfit or scale between posts; '
+        '4+ human personas; '
+        'care recipient under 80 appearance; ANY contact family↔professional '
         '(hand on back/shoulder, hug, caress — instant reject); '
         'fear/alarm tone; mix GAT rocket or DiáriaSegura blue; '
-        'distort logo; purple/neon generic AI look; Korean/East-Asian default humans; '
-        'caregiver without uniform / in casual clothes; '
+        'distort logo / logo on plate; purple/neon generic AI look; Korean/East-Asian default humans; '
+        'caregiver without uniform / casual clothes / random new uniform colors each post; '
         'off-cast roles (athlete, celebrity, random professions)',
     anjelinoRule:
-        'NO Lino/Anjelino in this piece — palette + official logo only; Pixar-like 3D world preferred.',
+        'NO Lino/Anjelino in this piece (mascot optional/OFF) — palette + official logo only; '
+        'stylized 3D CGI world is the NON-NEGOTIABLE series default (not photoreal).',
   );
 
   // Fonte: brand_kits/gadget_apps/identidade.json + logo foguete + tom site.
@@ -189,21 +206,32 @@ Reject any off-brand color, stock, or tone that breaks ${brand.label}.
         'FORBIDDEN: caregiving home scenes, blue DiáriaSegura neighborhoods, stadiums, beaches, hospitals.',
     castLockEn:
         'ONLY allowed humans (if any): Brazilian B2B professionals in a sober work context. '
-        'Official GAT mascot when requested. FORBIDDEN: Lino/Anjelino, caregivers, '
-        'elderly care scenes, football players, celebrities, diaristas.',
+        'GAT PRO WARDROBE LOCK (SAME ACROSS POSTS): dark navy/charcoal blazer or polo + '
+        'neutral trousers; no casual beachwear, no AC caregiver scrubs, no DS apron. '
+        'Official GAT mascot when requested — SAME proportions every post '
+        '(~45–55% height on 1:1 when hero; simple white rounded body; black visor with two '
+        'orange eye bars; official GAT rocket on chest; thin hover tray + orange rim only). '
+        'FORBIDDEN: Lino/Anjelino, caregivers, elderly care scenes, football players, '
+        'celebrities, diaristas.',
     subjectsLine:
         'clean tech workspace or dark/neutral ground; official rocket + orbital rings wordmark; '
         'official floating humanoid mascot as guide/hero when requested; '
         'consulting + AI orchestration with real delivery',
     doLine:
-        'official logo/colors; mascot via Style Reference when on; one focus per piece; '
+        'official logo/colors; mascot via Style Reference ONLY when opted in (never redesign); '
+        'when mascot ON: use approved v3 matrices (alpha / bokeh / white corner logo / 9x16); '
+        'same look/scale across GAT posts; full body + tray with margin; one focus per piece; '
+        'on orange ambients corner logo MUST be white; '
         'Feed 1:1 or Reels 9:16 with breathing room; method narrative, not carnival',
     dontLine:
-        'Lino/Anjelino; DiáriaSegura blue; AC cream caregiving scenes as if GAT; '
+        'force GAT mascot into every post; Lino/Anjelino; DiáriaSegura blue; '
+        'AC cream caregiving scenes as if GAT; '
         'purple/neon; handshake stock; empty hype; recolor/redraw the rocket or mascot wrongly; '
-        'extra head halo beyond the official base ring; Korean/East-Asian default humans; off-cast roles',
+        'changing mascot proportions between posts; cropping head/tray; '
+        'orange-on-orange corner wordmark; old modular multi-part robot; '
+        'extra head halo beyond the official tray rim; Korean/East-Asian default humans; off-cast roles',
     anjelinoRule:
-        'NO GAT mascot in this piece — rocket/wordmark + palette only. '
+        'NO GAT mascot in this piece (mascot optional/OFF) — rocket/wordmark + palette only. '
         'FORBIDDEN: Anjelino (Lino) — Angel\'s Care mascot only.',
   );
 
@@ -223,18 +251,22 @@ Reject any off-brand color, stock, or tone that breaks ${brand.label}.
         'FORBIDDEN: Angel\'s Care cream/orange care rooms, GAT dark tech workspace, stadiums, hospitals.',
     castLockEn:
         'ONLY allowed humans: Brazilian domestic worker (diarista) and/or simple home context. '
+        'DIARISTA WARDROBE LOCK (SAME ACROSS POSTS): practical work clothes — solid apron '
+        'or plain solid top + comfortable work pants; closed shoes; no fashion runway look; '
+        'keep the same practical wardrobe family across DiáriaSegura posts. '
         'FORBIDDEN: Lino/Anjelino, elderly-care heroes, football players, celebrities, '
-        'corporate GAT executives as main subject.',
+        'corporate GAT executives as main subject, AC caregiver scrubs as DS uniform.',
     subjectsLine:
         'organizing places, rates, schedule and money due; agenda / recebimentos / lembretes; '
-        'house-shield logo (worker silhouette + check + DIA/\$ badge); official wordmark',
+        'house-shield logo (worker silhouette + check + DIA/\$ badge); official wordmark '
+        '(Diária navy / Segura sky) as transparent cutout',
     doLine:
         'official blue palette only; plainspoken concrete benefit; clean readable piece; '
-        'optional feature pills; logo safe margin',
+        'optional feature pills; logo safe margin; match prior DS posts (series consistency)',
     dontLine:
         'Lino/Anjelino; Angel\'s Care orange/cream world; GAT rocket/copper tech look; '
         'hype or fear; colors outside the blue–gray family; Korean/East-Asian default humans; '
-        'off-cast roles',
+        'photoreal hospital; reinventing diarista outfit every post; off-cast roles',
     anjelinoRule: 'FORBIDDEN: Anjelino (Lino) — Angel\'s Care mascot only.',
   );
 }

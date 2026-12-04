@@ -1,6 +1,7 @@
 import '../../queue/domain/creative_brief.dart';
 import '../../queue/domain/scene_direction.dart';
 import '../../queue/domain/social_post.dart';
+import 'brand_voice_profile.dart';
 import 'imagineart_catalog.dart';
 
 /// Resultado da decisão: brief normalizado + plano + confiança.
@@ -39,10 +40,15 @@ class ImagineArtRouter {
       brief = brief.copyWith(pieceKind: PieceKind.motionVideo);
       fixes.add('Formato Reels → peça forçada para Motion/vídeo.');
     }
+    // Animação simples a partir do still mantém motion mesmo em Feed/Stories.
+    // Simple still animation keeps motion even on Feed/Stories.
+    final keepSimpleMotion =
+        brief.motionStyle == MotionStyle.simpleFromStill;
     if (format == PostFormat.feed &&
         brief.pieceKind == PieceKind.motionVideo &&
         !brief.audioPlan.needsNarration &&
-        !brief.useTalkingAvatar) {
+        !brief.useTalkingAvatar &&
+        !keepSimpleMotion) {
       // Feed com motion sem áudio costuma ser desperdício; preferir estático.
       // Feed motion without audio is often wasteful; prefer static.
       brief = brief.copyWith(pieceKind: PieceKind.staticImage);
@@ -53,7 +59,8 @@ class ImagineArtRouter {
     if (format == PostFormat.stories &&
         brief.pieceKind == PieceKind.motionVideo &&
         brief.audioPlan == AudioPlan.none &&
-        !brief.useTalkingAvatar) {
+        !brief.useTalkingAvatar &&
+        !keepSimpleMotion) {
       brief = brief.copyWith(pieceKind: PieceKind.staticImage);
       fixes.add(
         'Stories sem áudio → Estático (Stories motion sem trilha raramente vale o crédito).',
@@ -71,6 +78,18 @@ class ImagineArtRouter {
       fixes.add('Avatar falante → plano de áudio ajustado para incluir narração.');
     }
 
+    // Narração exigida sem roteiro → preenche padrão da marca (evita bloqueio vazio).
+    // Narration required without script → fill brand default (avoids empty blocker).
+    if (brief.audioPlan.needsNarration &&
+        brief.narrationScript.trim().length < 20) {
+      final fallback = defaultNarrationScript(brand);
+      brief = brief.copyWith(narrationScript: fallback);
+      fixes.add(
+        'Roteiro de narração preenchido com texto padrão da marca '
+        '(revise se quiser outro).',
+      );
+    }
+
     // Mascote oficial + avatar genérico: avatar vira narração, não troca de mascote.
     // Official mascot + generic avatar: avatar becomes narration, not mascot swap.
     if (brief.useAnjelino &&
@@ -82,16 +101,16 @@ class ImagineArtRouter {
       );
     }
 
-    // Feed: se não marcou mascote nem avatar, preferir mascote oficial (AC/GAT).
-    // Feed: if neither mascot nor avatar, prefer official mascot (AC/GAT).
-    if (CreativeBrief.officialMascotAllowed(brand) &&
-        !brief.useAnjelino &&
-        !brief.useTalkingAvatar &&
-        format == PostFormat.feed) {
-      brief = brief.copyWith(useAnjelino: true);
+    // Mascote NÃO é auto-ligado: só entra se o operador marcar no brief.
+    // Mascot is NOT auto-enabled: only when the operator opts in on the brief.
+
+    // Cast inválido (voz de mascote sem mascote) → narrador masculino.
+    // Invalid cast (mascot voice without mascot) → male narrator.
+    if (brief.voiceCast.usesMascotVoice && !brief.useAnjelino) {
+      brief = brief.copyWith(voiceCast: VoiceCast.narratorOnly);
       fixes.add(
-        '${brand.label} / Feed sem mascote definido → '
-        '${CreativeBrief.officialMascotLabelPt(brand)} ligado (kit oficial).',
+        'Quem fala ajustado para "Só narrador" (voz masculina) — '
+        'mascote oficial está desligado.',
       );
     }
 
@@ -134,10 +153,16 @@ class ImagineArtRouter {
     final blockers = <String>[...brief.validationErrors(brand)];
 
     final wantsMotion = brief.pieceKind == PieceKind.motionVideo;
-    final wantsMusic = brief.audioPlan.needsMusic;
-    final wantsNarration = brief.audioPlan.needsNarration;
-    final talkingAvatar = brief.useTalkingAvatar && wantsNarration;
+    final simpleFromStill =
+        wantsMotion && brief.motionStyle == MotionStyle.simpleFromStill;
+    final wantsMusic = brief.audioPlan.needsMusic && !simpleFromStill;
+    final wantsSfx = simpleFromStill;
+    final wantsNarration =
+        brief.audioPlan.needsNarration && !simpleFromStill;
+    final talkingAvatar =
+        brief.useTalkingAvatar && wantsNarration && !simpleFromStill;
     final anjelino = brief.useAnjelino && CreativeBrief.anjelinoAllowed(brand);
+    final durationSec = brief.videoDuration.seconds;
 
     // Cena/objetivo vagos demais → bloqueia crédito mesmo se campos mínimos passam.
     // Scene/objective too vague → block credit even if minimum fields pass.
@@ -165,7 +190,9 @@ class ImagineArtRouter {
 
     rationale.add(
       wantsMotion
-          ? 'Peça em motion (vídeo).'
+          ? (simpleFromStill
+              ? 'Animação simples a partir do still (${durationSec}s).'
+              : 'Peça em motion completo (vídeo ${durationSec}s).')
           : 'Peça estática (imagem única).',
     );
     rationale.add('Formato de rede: ${format.label}.');
@@ -183,13 +210,37 @@ class ImagineArtRouter {
 
     // ——— Montagem do pipeline ———
     // ——— Pipeline assembly ———
-    if (anjelino && talkingAvatar) {
+    if (simpleFromStill) {
+      // Still aprovado → Image to Video leve + SFX (sem recriar frame).
+      // Approved still → light Image to Video + SFX (no frame recreate).
+      steps.add(
+        ImagineArtStep(
+          capability: ImagineArtCapability.imageToVideo,
+          reasonPt:
+              'Animar o still aprovado por ${durationSec}s: só movimentos básicos '
+              'nos objetos (float/shimmer/pulse); tipografia e logo travados; sem reframe.',
+        ),
+      );
+      steps.add(
+        ImagineArtStep(
+          capability: ImagineArtCapability.soundEffects,
+          reasonPt:
+              'SFX curto (${brief.musicMood.trim().isEmpty ? 'digital, fade rápido' : brief.musicMood.trim()}).',
+        ),
+      );
+      rationale.add(
+        'Animação simples: I2V no still + SFX — sem Create Image / sem narração.',
+      );
+    } else if (anjelino && talkingAvatar) {
       steps.addAll(_anjelinoStillPipeline(motion: wantsMotion));
       steps.add(
-        const ImagineArtStep(
+        ImagineArtStep(
           capability: ImagineArtCapability.textToSpeech,
-          reasonPt:
-              'Voice-over PT-BR. Anjelino não é substituído por Avatar/Lipsync genérico.',
+          reasonPt: _ttsReasonPt(
+            brand,
+            officialMascotOn: anjelino,
+            voiceCast: brief.voiceCast,
+          ),
         ),
       );
       rationale.add(
@@ -228,9 +279,13 @@ class ImagineArtRouter {
       );
       if (wantsNarration) {
         steps.add(
-          const ImagineArtStep(
+          ImagineArtStep(
             capability: ImagineArtCapability.textToSpeech,
-            reasonPt: 'Voice-over sobre imagem (Stories/carrossel com áudio).',
+            reasonPt: _ttsReasonPt(
+              brand,
+              officialMascotOn: anjelino,
+              voiceCast: brief.voiceCast,
+            ),
           ),
         );
       }
@@ -256,18 +311,22 @@ class ImagineArtRouter {
         ),
       );
       steps.add(
-        const ImagineArtStep(
+        ImagineArtStep(
           capability: ImagineArtCapability.imageToVideo,
           reasonPt:
-              'Animar o frame aprovado. Text to Video é fallback só se o frame falhar '
-              '(pior controle de marca).',
+              'Animar o frame aprovado por ${durationSec}s. Text to Video é fallback '
+              'só se o frame falhar (pior controle de marca).',
         ),
       );
       if (wantsNarration) {
         steps.add(
-          const ImagineArtStep(
+          ImagineArtStep(
             capability: ImagineArtCapability.textToSpeech,
-            reasonPt: 'Narração sincronizável ao motion.',
+            reasonPt: _ttsReasonPt(
+              brand,
+              officialMascotOn: anjelino,
+              voiceCast: brief.voiceCast,
+            ),
           ),
         );
       }
@@ -284,6 +343,15 @@ class ImagineArtRouter {
         ),
       );
       rationale.add('Música só depois do visual/narração definidos.');
+    }
+    if (wantsSfx &&
+        !steps.any((s) => s.capability == ImagineArtCapability.soundEffects)) {
+      steps.add(
+        ImagineArtStep(
+          capability: ImagineArtCapability.soundEffects,
+          reasonPt: 'SFX curto alinhado ao still (${durationSec}s).',
+        ),
+      );
     }
 
     // Upscale: só Feed estático sem avatar (etapa final cara — opcional na revisão).
@@ -347,9 +415,11 @@ class ImagineArtRouter {
         brand: brand,
         format: format,
         wantsMotion: wantsMotion,
+        simpleFromStill: simpleFromStill,
+        durationSec: durationSec,
         talkingAvatar: talkingAvatar,
         anjelino: anjelino,
-        wantsMusic: wantsMusic,
+        wantsMusic: wantsMusic || wantsSfx,
         wantsNarration: wantsNarration,
       ),
       creditWarningPt: creditParts.join('; '),
@@ -381,6 +451,20 @@ class ImagineArtRouter {
     ];
   }
 
+  /// Motivo do passo TTS conforme VoiceCast (narrador masculino ± mascote).
+  /// TTS step reason from VoiceCast (male narrator ± mascot).
+  String _ttsReasonPt(
+    PostBrand brand, {
+    required bool officialMascotOn,
+    required VoiceCast voiceCast,
+  }) {
+    return BrandVoiceProfile.ttsStepReasonPt(
+      brand: brand,
+      voiceCast: voiceCast,
+      officialMascotOn: officialMascotOn,
+    );
+  }
+
   bool _looksVague(String raw) {
     final t = raw.trim().toLowerCase();
     if (t.length < 24) return true;
@@ -397,17 +481,40 @@ class ImagineArtRouter {
     return weak.any(t.contains) && t.length < 50;
   }
 
+  /// Roteiro falado padrão por marca (quando narração é exigida e o campo veio vazio).
+  /// Default spoken script per brand (when narration is required and the field was empty).
+  static String defaultNarrationScript(PostBrand brand) {
+    switch (brand) {
+      case PostBrand.angelsCare:
+        return 'Uma dica simples pode tornar o cuidado mais leve, '
+            'seguro e afetuoso no dia a dia.';
+      case PostBrand.gadgetApps:
+        return 'Na Gadget Apps Technology unimos análise de processos '
+            'e orquestração de IA com entrega real.';
+      case PostBrand.diariaSegura:
+        return 'Uma curiosidade simples sobre limpeza doméstica '
+            'pode facilitar o dia a dia na casa.';
+    }
+  }
+
   String _summary({
     required PostBrand brand,
     required PostFormat format,
     required bool wantsMotion,
+    required bool simpleFromStill,
+    required int durationSec,
     required bool talkingAvatar,
     required bool anjelino,
     required bool wantsMusic,
     required bool wantsNarration,
   }) {
+    if (simpleFromStill) {
+      return '${brand.label}/${format.label}: still → Image to Video '
+          '(${durationSec}s) + SFX.';
+    }
     if (anjelino && talkingAvatar) {
-      return '${brand.label}/${format.label}: Anjelino oficial + voice-over '
+      return '${brand.label}/${format.label}: '
+          '${CreativeBrief.officialMascotLabelPt(brand)} + voice-over '
           '(Avatar genérico bloqueado).';
     }
     if (talkingAvatar) {
@@ -418,7 +525,8 @@ class ImagineArtRouter {
           '${anjelino ? ' + Style Reference' : ''}).';
     }
     if (wantsMotion) {
-      return '${brand.label}/${format.label}: frame → Image to Video'
+      return '${brand.label}/${format.label}: frame → Image to Video '
+          '(${durationSec}s)'
           '${wantsNarration ? ' + TTS' : ''}'
           '${wantsMusic ? ' + Music' : ''}.';
     }

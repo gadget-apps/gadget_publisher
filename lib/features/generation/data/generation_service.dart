@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:cloud_functions/cloud_functions.dart';
 
 import '../../queue/data/social_posts_repository.dart';
@@ -8,7 +11,20 @@ import '../../queue/domain/social_post.dart';
 import '../../queue/domain/text_engine.dart';
 import '../domain/image_prompt_builder.dart';
 import '../domain/imagineart_catalog.dart';
+import '../domain/imagineart_credit.dart';
 import '../domain/imagineart_router.dart';
+import 'media_upload_service.dart';
+
+/// ImagineArt sem saldo → UI mostra aviso e o fluxo já está no Cursor.
+/// ImagineArt no credit → UI shows notice and flow is already on Cursor.
+class ArtEngineFallbackException implements Exception {
+  ArtEngineFallbackException(this.messagePt, {required this.toEngine});
+  final String messagePt;
+  final ArtEngine toEngine;
+
+  @override
+  String toString() => messagePt;
+}
 
 /// Orquestra geração em dois passos confirmáveis:
 /// 1) Monta legenda + prompt detalhado (sem gastar crédito de arte)
@@ -19,14 +35,17 @@ import '../domain/imagineart_router.dart';
 class GenerationService {
   GenerationService({
     required SocialPostsRepository posts,
+    MediaUploadService? media,
     ImagePromptBuilder? promptBuilder,
     FirebaseFunctions? functions,
   })  : _posts = posts,
+        _media = media ?? MediaUploadService(),
         _promptBuilder = promptBuilder ?? const ImagePromptBuilder(),
         _functions = functions ??
             FirebaseFunctions.instanceFor(region: 'us-central1');
 
   final SocialPostsRepository _posts;
+  final MediaUploadService _media;
   final ImagePromptBuilder _promptBuilder;
   final FirebaseFunctions _functions;
 
@@ -39,7 +58,9 @@ class GenerationService {
     required String briefing,
     required CreativeBrief creativeBrief,
     ArtEngine artEngine = ArtEngine.imagineArt,
-    TextEngine textEngine = TextEngine.cursor,
+    TextEngine textEngine = TextEngine.gemini,
+    bool fromWeeklyGrid = false,
+    DateTime? gridScheduleAt,
   }) async {
     // Pré-valida com o motor (normaliza + bloqueia brief inseguro).
     // Pre-validates with the engine (normalizes + blocks unsafe briefs).
@@ -75,6 +96,8 @@ class GenerationService {
       captionSuggested: pack.caption,
       imagePrompt: pack.imagePrompt,
       imagineArtPlan: pack.imagineArtPlan,
+      fromWeeklyGrid: fromWeeklyGrid,
+      gridScheduleAt: gridScheduleAt,
     );
 
     await _posts.updateFields(id, {
@@ -92,6 +115,8 @@ class GenerationService {
       // review instead of trapping the operator in endless CF text errors.
       if (pack.imagePrompt.trim().length >= 80 &&
           pack.caption.trim().length >= 20) {
+        // Kit local é caminho válido de revisão — sem banner vermelho de falha.
+        // Local kit is a valid review path — no red failure banner.
         await _posts.updateFields(id, {
           'status': PostStatus.revisaoPrompt.id,
           'caption': pack.caption,
@@ -99,9 +124,10 @@ class GenerationService {
           'imagePrompt': pack.imagePrompt,
           'imagineArtPlan': pack.imagineArtPlan.toMap(),
           'generationProvider': 'text_local_kit',
-          'errorMessage':
-              'IA de texto indisponível ($e). Proposta montada pelo kit local — '
-              'revise legenda/prompt antes de gerar still/arte.',
+          'textEngine': TextEngine.gemini.id,
+          'errorMessage': null,
+          'lastTextNotesPt':
+              'Proposta do kit local (CF remota falhou: $e). Revise legenda/prompt.',
         });
         return id;
       }
@@ -156,6 +182,9 @@ class GenerationService {
       );
     }
     final edited = caption.trim() != post.captionSuggested.trim();
+    // Still antigo sai do Storage ao liberar novo handoff.
+    // Old still leaves Storage when releasing a new handoff.
+    await _media.deleteOwnedUrl(post.stillUrl);
     await _posts.updateFields(post.id, {
       'status': PostStatus.aguardandoStillCursor.id,
       'caption': caption,
@@ -187,6 +216,10 @@ class GenerationService {
     if (url.isEmpty) {
       throw ArgumentError('Informe a URL/arquivo do still.');
     }
+    final previous = (post.stillUrl ?? '').trim();
+    if (previous.isNotEmpty && previous != url) {
+      await _media.deleteOwnedUrl(previous);
+    }
     await _posts.updateFields(post.id, {
       'status': PostStatus.revisaoStill.id,
       'stillUrl': url,
@@ -196,13 +229,159 @@ class GenerationService {
     });
   }
 
-  /// Após still: escolhe motor final (ImagineArt API ou Cursor chat).
-  /// After still: choose final engine (ImagineArt API or Cursor chat).
+  /// Escolhe arquivo na UI → Storage (ou data-URL) → revisão de still.
+  /// Pick file in the UI → Storage (or data-URL) → still review.
+  Future<void> attachCursorStillBytes({
+    required SocialPost post,
+    required Uint8List bytes,
+    required String fileName,
+  }) async {
+    if (bytes.isEmpty) {
+      throw ArgumentError('Arquivo do still vazio.');
+    }
+    final lower = fileName.toLowerCase();
+    final contentType = lower.endsWith('.jpg') || lower.endsWith('.jpeg')
+        ? 'image/jpeg'
+        : lower.endsWith('.webp')
+            ? 'image/webp'
+            : 'image/png';
+    String url;
+    try {
+      url = await _media.uploadBytes(
+        bytes: bytes,
+        fileName: fileName.isEmpty ? 'still.png' : fileName,
+        contentType: contentType,
+      );
+    } catch (e) {
+      // Storage fora/regras: ainda permite revisão com data-URL (limite ~1.5MB).
+      // Storage down/rules: still allow review via data-URL (~1.5MB cap).
+      if (bytes.lengthInBytes > 1_500_000) {
+        throw StateError(
+          'Upload no Storage falhou e a imagem é grande demais para fallback. '
+          'Detalhe: $e',
+        );
+      }
+      url = 'data:$contentType;base64,${base64Encode(bytes)}';
+    }
+    await deliverCursorStill(post: post, stillUrl: url);
+  }
+
+  /// Estático: still aprovado vira a arte final (sem ImagineArt).
+  /// Static: approved still becomes final art (no ImagineArt).
+  Future<void> approveStillAsFinalArt({
+    required SocialPost post,
+    required String caption,
+  }) async {
+    if (!post.isStaticPiece) {
+      throw StateError(
+        'Só peça estática promove o still direto a arte final.',
+      );
+    }
+    if (post.status != PostStatus.revisaoStill &&
+        post.status != PostStatus.erroGeracao) {
+      throw StateError(
+        'Aprove o still só em revisão de still (status: ${post.status.id}).',
+      );
+    }
+    final still = (post.stillUrl ?? '').trim();
+    if (still.isEmpty) {
+      throw ArgumentError('Still obrigatório para finalizar a peça estática.');
+    }
+    final edited = caption.trim() != post.captionSuggested.trim();
+    await _posts.updateFields(post.id, {
+      'status': PostStatus.pendente.id,
+      'caption': caption,
+      'captionEdited': edited,
+      'mediaUrl': still,
+      'stillUrl': still,
+      'artEngine': ArtEngine.cursor.id,
+      'generationProvider': 'still_as_final_static',
+      'errorMessage': null,
+    });
+  }
+
+  /// Estático → motion simples: flip brief + plano I2V/SFX (still permanece).
+  /// Static → simple motion: flip brief + I2V/SFX plan (still stays).
+  Future<void> enableSimpleStillAnimation({
+    required SocialPost post,
+    VideoDurationPreset duration = VideoDurationPreset.s5,
+  }) async {
+    if (!post.canAnimateStillSimple) {
+      throw StateError(
+        'Animação simples só a partir de still em peça estática revisável.',
+      );
+    }
+    final brief = post.creativeBrief
+        .asSimpleStillAnimation(duration: duration)
+        .normalizedFor(post.brand);
+    final decision = const ImagineArtRouter().decideAndNormalize(
+      brand: post.brand,
+      format: post.format,
+      creativeBrief: brief,
+    );
+    if (decision.plan.blockersPt.isNotEmpty) {
+      throw ArgumentError(decision.plan.blockersPt.join('\n'));
+    }
+    final pack = _promptBuilder.buildWithPlan(
+      brand: post.brand,
+      format: post.format,
+      briefing: post.briefing,
+      creativeBrief: decision.brief,
+    );
+    await _posts.updateFields(post.id, {
+      'creativeBrief': pack.brief.toMap(),
+      'imagineArtPlan': pack.plan.toMap(),
+      'imagePrompt': pack.prompt,
+      'errorMessage': null,
+    });
+  }
+
+  /// Atualiza duração/estilo de motion e reconstrói o plano ImagineArt.
+  /// Updates motion duration/style and rebuilds the ImagineArt plan.
+  Future<CreativeBrief> persistMotionOptions({
+    required SocialPost post,
+    required VideoDurationPreset videoDuration,
+    required MotionStyle motionStyle,
+  }) async {
+    var brief = post.creativeBrief.copyWith(
+      pieceKind: PieceKind.motionVideo,
+      videoDuration: videoDuration,
+      motionStyle: motionStyle,
+      audioPlan: motionStyle == MotionStyle.simpleFromStill
+          ? AudioPlan.musicOnly
+          : post.creativeBrief.audioPlan,
+      musicMood: motionStyle == MotionStyle.simpleFromStill &&
+              post.creativeBrief.musicMood.trim().isEmpty
+          ? 'SFX curto, digital, sem letra, fade rápido'
+          : post.creativeBrief.musicMood,
+      useTalkingAvatar: motionStyle == MotionStyle.simpleFromStill
+          ? false
+          : post.creativeBrief.useTalkingAvatar,
+    );
+    final decision = const ImagineArtRouter().decideAndNormalize(
+      brand: post.brand,
+      format: post.format,
+      creativeBrief: brief,
+    );
+    brief = decision.brief;
+    await _posts.updateFields(post.id, {
+      'creativeBrief': brief.toMap(),
+      'imagineArtPlan': decision.plan.toMap(),
+      'videoDurationSeconds': brief.videoDuration.seconds,
+      'motionStyle': brief.motionStyle.id,
+    });
+    return brief;
+  }
+
+  /// Motion: após still, escolhe motor da cena final (ImagineArt API ou Cursor).
+  /// Motion: after still, choose final-scene engine (ImagineArt API or Cursor).
   Future<void> confirmArtGeneration({
     required SocialPost post,
     required String caption,
     required String imagePrompt,
     ArtEngine? artEngine,
+    VideoDurationPreset? videoDuration,
+    MotionStyle? motionStyle,
   }) async {
     final engine = artEngine ?? post.artEngine;
     final prompt = imagePrompt.trim();
@@ -211,10 +390,16 @@ class GenerationService {
         'Prompt curto demais. Detalhe cena, paleta, texto na arte e proibições.',
       );
     }
-    if (post.status != PostStatus.revisaoStill &&
-        post.status != PostStatus.aguardandoArteCursor) {
+    if (post.isStaticPiece) {
       throw StateError(
-        'Escolha o motor final só depois de revisar o still '
+        'Peça estática: aprove o still como arte final (sem motor ImagineArt).',
+      );
+    }
+    if (post.status != PostStatus.revisaoStill &&
+        post.status != PostStatus.aguardandoArteCursor &&
+        post.status != PostStatus.erroGeracao) {
+      throw StateError(
+        'Escolha a cena final só depois de revisar o still '
         '(status: ${post.status.id}).',
       );
     }
@@ -234,6 +419,24 @@ class GenerationService {
 
     final edited = caption.trim() != post.captionSuggested.trim();
 
+    // Persiste duração/estilo e usa o plano reconstruído para validar crédito.
+    // Persist duration/style and use the rebuilt plan to validate credit spend.
+    final resolvedDuration =
+        videoDuration ?? post.creativeBrief.videoDuration;
+    final resolvedStyle = motionStyle ?? post.creativeBrief.motionStyle;
+    final brief = await persistMotionOptions(
+      post: post,
+      videoDuration: resolvedDuration,
+      motionStyle: resolvedStyle,
+    );
+    final plan = const ImagineArtRouter()
+        .decideAndNormalize(
+          brand: post.brand,
+          format: post.format,
+          creativeBrief: brief,
+        )
+        .plan;
+
     // Cursor: libera pedido para o chat gerar e entregar a arte no post.
     // Cursor: releases the request for chat to generate and deliver art to the post.
     if (engine == ArtEngine.cursor) {
@@ -246,6 +449,8 @@ class GenerationService {
         'generationProvider': 'cursor_chat',
         'mediaUrl': null,
         'errorMessage': null,
+        'videoDurationSeconds': brief.videoDuration.seconds,
+        'motionStyle': brief.motionStyle.id,
       });
       return;
     }
@@ -253,12 +458,12 @@ class GenerationService {
     if (engine != ArtEngine.imagineArt) {
       throw ArgumentError('Motor não suportado: ${engine.label}');
     }
-    if (!post.imagineArtPlan.canSpendCredits) {
-      final gaps = post.imagineArtPlan.blockersPt.isEmpty
+    if (!plan.canSpendCredits) {
+      final gaps = plan.blockersPt.isEmpty
           ? [
-              'Confiança ${post.imagineArtPlan.confidence.labelPt} — refine cena/objetivo.',
+              'Confiança ${plan.confidence.labelPt} — refine cena/objetivo.',
             ]
-          : post.imagineArtPlan.blockersPt;
+          : plan.blockersPt;
       throw ArgumentError(
         'Decisão insegura — não gaste crédito ImagineArt:\n${gaps.join('\n')}',
       );
@@ -275,6 +480,9 @@ class GenerationService {
       'generationProvider': 'imagineart',
       'mediaUrl': null,
       'errorMessage': null,
+      'videoDurationSeconds': brief.videoDuration.seconds,
+      'motionStyle': brief.motionStyle.id,
+      'imagineArtPlan': plan.toMap(),
     });
 
     try {
@@ -284,20 +492,82 @@ class GenerationService {
         'generatePublisherImagineArt',
         options: HttpsCallableOptions(timeout: const Duration(seconds: 300)),
       );
-      await callable.call(<String, dynamic>{'postId': post.id});
+      final res = await callable.call(<String, dynamic>{'postId': post.id});
+      final data = res.data;
+      if (data is Map && data['fallbackTo'] == 'cursor') {
+        final reason = '${data['reasonPt'] ?? imagineArtNoCreditFallbackPt}';
+        throw ArtEngineFallbackException(
+          reason,
+          toEngine: ArtEngine.cursor,
+        );
+      }
+    } on ArtEngineFallbackException {
+      rethrow;
     } on FirebaseFunctionsException catch (e) {
+      if (isImagineArtNoCreditError(e) ||
+          isImagineArtNoCreditError(e.message ?? e.code)) {
+        await _fallbackImagineArtNoCreditToCursor(
+          postId: post.id,
+          caption: caption,
+          captionEdited: edited,
+          imagePrompt: prompt,
+          brief: brief,
+        );
+        throw ArtEngineFallbackException(
+          imagineArtNoCreditFallbackPt,
+          toEngine: ArtEngine.cursor,
+        );
+      }
       await _posts.updateFields(post.id, {
         'status': PostStatus.erroGeracao.id,
         'errorMessage': 'ImagineArt: ${e.message ?? e.code}',
       });
       rethrow;
     } catch (e) {
+      if (e is ArtEngineFallbackException) rethrow;
+      if (isImagineArtNoCreditError(e)) {
+        await _fallbackImagineArtNoCreditToCursor(
+          postId: post.id,
+          caption: caption,
+          captionEdited: edited,
+          imagePrompt: prompt,
+          brief: brief,
+        );
+        throw ArtEngineFallbackException(
+          imagineArtNoCreditFallbackPt,
+          toEngine: ArtEngine.cursor,
+        );
+      }
       await _posts.updateFields(post.id, {
         'status': PostStatus.erroGeracao.id,
         'errorMessage': 'ImagineArt: $e',
       });
       rethrow;
     }
+  }
+
+  /// ImagineArt sem saldo → Cursor (próximo motor disponível).
+  /// ImagineArt no credit → Cursor (next available engine).
+  Future<void> _fallbackImagineArtNoCreditToCursor({
+    required String postId,
+    required String caption,
+    required bool captionEdited,
+    required String imagePrompt,
+    required CreativeBrief brief,
+  }) async {
+    await _posts.updateFields(postId, {
+      'status': PostStatus.aguardandoArteCursor.id,
+      'caption': caption,
+      'captionEdited': captionEdited,
+      'imagePrompt': imagePrompt,
+      'artEngine': ArtEngine.cursor.id,
+      'generationProvider': 'cursor_chat_fallback_no_credits',
+      'mediaUrl': null,
+      'errorMessage': null,
+      'engineFallbackNotePt': imagineArtNoCreditFallbackPt,
+      'videoDurationSeconds': brief.videoDuration.seconds,
+      'motionStyle': brief.motionStyle.id,
+    });
   }
 
   /// Entrega a arte gerada no Cursor e manda o post para aprovação.
@@ -361,6 +631,45 @@ class GenerationService {
     });
   }
 
+  /// Still foi aprovado/agendado no lugar do vídeo — volta para gerar motion.
+  /// Still was approved/scheduled instead of the video — return to generate motion.
+  Future<void> reopenMistakenStillForMotion(SocialPost post) async {
+    if (!post.canReopenMistakenStillAsMotion) {
+      throw StateError(
+        'Só reabre quando o still foi usado no lugar do vídeo '
+        '(pendente/aprovado, ainda não publicado).',
+      );
+    }
+    final still = (post.stillUrl ?? post.mediaUrl ?? '').trim();
+    if (still.isEmpty) {
+      throw StateError('Still ausente — não dá para reabrir motion.');
+    }
+    final brief = post.creativeBrief
+        .copyWith(pieceKind: PieceKind.motionVideo)
+        .normalizedFor(post.brand);
+    final decision = const ImagineArtRouter().decideAndNormalize(
+      brand: post.brand,
+      format: post.format,
+      creativeBrief: brief,
+    );
+    await _posts.updateFields(post.id, {
+      'status': PostStatus.revisaoStill.id,
+      'mediaUrl': null,
+      'stillUrl': still,
+      'artEngine': null,
+      'generationProvider': 'still→cursor_chat',
+      'agendarEm': null,
+      'statusPublishQueued': false,
+      'approvedAt': null,
+      'approvedByUid': null,
+      'publishNote':
+          'Reaberto: still não conta como vídeo. Escolha o motor da cena final.',
+      'errorMessage': null,
+      'creativeBrief': decision.brief.toMap(),
+      'imagineArtPlan': decision.plan.toMap(),
+    });
+  }
+
   Future<void> setArtEngine(String postId, ArtEngine engine) {
     return _posts.updateFields(postId, {'artEngine': engine.id});
   }
@@ -372,6 +681,8 @@ class GenerationService {
     required String briefing,
     required CreativeBrief creativeBrief,
     required String mediaUrl,
+    bool fromWeeklyGrid = false,
+    DateTime? gridScheduleAt,
   }) async {
     final brief = creativeBrief.normalizedFor(brand);
     final pack = _buildTextPack(
@@ -395,6 +706,8 @@ class GenerationService {
       captionSuggested: pack.caption,
       imagePrompt: pack.imagePrompt,
       imagineArtPlan: pack.imagineArtPlan,
+      fromWeeklyGrid: fromWeeklyGrid,
+      gridScheduleAt: gridScheduleAt,
     );
   }
 
@@ -414,6 +727,9 @@ class GenerationService {
       throw ArgumentError('Descreva o que deve ser melhorado.');
     }
 
+    // Arte descartada na melhoria também sai do Storage.
+    // Art discarded on improvement also leaves Storage.
+    await _media.deleteOwnedUrl(post.mediaUrl);
     await _posts.updateFields(post.id, {
       'status': PostStatus.gerando.id,
       'lastImprovementAsk': trimmed,
@@ -441,8 +757,8 @@ class GenerationService {
     }
   }
 
-  /// Reprova, avança a IA de texto e gera nova proposta automaticamente.
-  /// Rejects, advances the text AI and generates a new proposal automatically.
+  /// Reprova, apaga mídia do Storage, avança IA de texto e remonta proposta.
+  /// Rejects, deletes Storage media, advances text AI and rebuilds proposal.
   Future<void> rejectAndRotateTextEngine({
     required SocialPost post,
     required String reason,
@@ -451,10 +767,15 @@ class GenerationService {
     if (trimmed.isEmpty) {
       throw ArgumentError('Motivo de reprovação é obrigatório.');
     }
+    // Remove still/arte reprovados do bucket (evita custo de órfãos).
+    // Remove rejected still/art from the bucket (avoids orphan storage cost).
+    await _media.deleteOwnedUrls([post.stillUrl, post.mediaUrl]);
     await _posts.updateFields(post.id, {
       'status': PostStatus.gerando.id,
       'rejectReason': trimmed,
       'mediaUrl': null,
+      'stillUrl': null,
+      'stillEngine': null,
       'errorMessage': null,
     });
     try {
@@ -548,48 +869,120 @@ class GenerationService {
     );
   }
 
+  /// Legenda pronta para publicar (PT-BR) — nunca objective/cena/instrução de brief.
+  /// Ready-to-post caption (PT-BR) — never objective/scene/brief instructions.
   String _captionFor(
     PostBrand brand,
     PostFormat format,
     String briefing,
     CreativeBrief creativeBrief,
   ) {
-    final tip = StringBuffer();
-    if (creativeBrief.objective.trim().isNotEmpty) {
-      tip.writeln();
-      tip.writeln(creativeBrief.objective.trim());
+    final hook = creativeBrief.hookOnArt.trim();
+    final support = creativeBrief.supportOnArt.trim();
+    final body = StringBuffer();
+    if (hook.isNotEmpty) {
+      body.writeln(hook);
     }
-    if (briefing.trim().isNotEmpty) {
-      tip.writeln();
-      tip.write(briefing.trim());
+    if (support.isNotEmpty) {
+      if (body.isNotEmpty) body.writeln();
+      body.writeln(support);
     }
-    final tipStr = tip.isEmpty ? '' : '\n$tip';
+    // Briefing só se parecer copy curta, não meta-instrução.
+    // Briefing only if it looks like short copy, not a meta-instruction.
+    final note = briefing.trim();
+    if (note.isNotEmpty &&
+        note.length <= 180 &&
+        !_looksLikeCaptionInstruction(note) &&
+        body.isEmpty) {
+      body.writeln(note);
+    }
+    if (body.isEmpty) {
+      body.write(_defaultCaptionLead(brand));
+    }
+
     switch (brand) {
       case PostBrand.angelsCare:
-        return 'Cuidado com presença. Angel\'s Care conecta famílias e profissionais '
-            'com segurança e acolhimento. ${_formatTag(format)}'
-            '$tipStr\n\n#AngelsCare #CuidadoComCarinho';
+        return '${body.toString().trim()}\n\n'
+            'Angel\'s Care — cuidado com presença.\n\n'
+            '#AngelsCare #CuidadoComCarinho';
       case PostBrand.gadgetApps:
-        return 'Do problema à implantação: análise → proposta → desenvolvimento → entrega. '
-            'Orquestração de IA com consultoria de processos.'
-            ' ${_formatTag(format)}$tipStr\n\n'
-            'Márcio Mazzei\nCEO | Gadget Apps Technology\n#GadgetApps #IA';
+        return '${body.toString().trim()}\n\n'
+            'Gadget Apps Technology — método e entrega real.\n\n'
+            'Márcio Mazzei\nCEO | Gadget Apps Technology\n'
+            '#GadgetApps #IA';
       case PostBrand.diariaSegura:
-        return 'Organize diárias, clientes e recebimentos no bolso. '
-            'DiáriaSegura — clareza para quem trabalha com diárias.'
-            ' ${_formatTag(format)}$tipStr\n\n#DiariaSegura #Diarista';
+        return '${body.toString().trim()}\n\n'
+            'DiáriaSegura — clareza no bolso de quem trabalha com diárias.\n\n'
+            '#DiariaSegura #Diarista';
     }
   }
 
-  String _formatTag(PostFormat format) {
-    switch (format) {
-      case PostFormat.feed:
-        return '[Feed]';
-      case PostFormat.reels:
-        return '[Reels]';
-      case PostFormat.stories:
-        return '[Stories]';
+  String _defaultCaptionLead(PostBrand brand) {
+    switch (brand) {
+      case PostBrand.angelsCare:
+        return 'Uma dica simples pode tornar o cuidado mais leve e afetuoso.';
+      case PostBrand.gadgetApps:
+        return 'Do problema à implantação: análise, proposta, desenvolvimento e entrega.';
+      case PostBrand.diariaSegura:
+        return 'Organize diárias, clientes e recebimentos com clareza.';
     }
+  }
+
+  /// Detecta texto que é instrução de geração, não legenda publicável.
+  /// Detects text that is a generation instruction, not a publishable caption.
+  bool _looksLikeCaptionInstruction(String raw) {
+    final t = raw.toLowerCase();
+    const markers = <String>[
+      'escreva a legenda',
+      'gere a legenda',
+      'gerar legenda',
+      'montar legenda',
+      'caption:',
+      'return only json',
+      'imageprompt',
+      'publicar uma dica',
+      'afirmar a gadget',
+      'objetivo:',
+      'briefing:',
+      'creative brief',
+      'execução',
+      'non-negotiable',
+      'golden rule',
+    ];
+    for (final m in markers) {
+      if (t.contains(m)) return true;
+    }
+    return false;
+  }
+
+  /// Dispara o tick do worker de publicação (dryRun ou Graph).
+  /// Triggers the publish-worker tick (dryRun or Graph).
+  Future<Map<String, dynamic>> runPublishTick() async {
+    final callable = _functions.httpsCallable(
+      'runPublisherPublishTick',
+      options: HttpsCallableOptions(timeout: const Duration(seconds: 120)),
+    );
+    final res = await callable.call(<String, dynamic>{});
+    final data = res.data;
+    if (data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    return {'raw': data};
+  }
+
+  /// Reenfileira post com erro de publicação e tenta de novo.
+  /// Requeues a publish-error post and retries.
+  Future<Map<String, dynamic>> retryPublish(String postId) async {
+    final callable = _functions.httpsCallable(
+      'retryPublisherPublish',
+      options: HttpsCallableOptions(timeout: const Duration(seconds: 120)),
+    );
+    final res = await callable.call(<String, dynamic>{'postId': postId});
+    final data = res.data;
+    if (data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    return {'raw': data};
   }
 }
 

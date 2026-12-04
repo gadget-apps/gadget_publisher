@@ -1,3 +1,4 @@
+import 'fixed_weekly_grid.dart';
 import 'social_post.dart';
 
 /// Sugestão de agenda com motivo (melhores práticas Meta BR).
@@ -39,15 +40,15 @@ abstract final class PostingSchedulePolicy {
     PostFormat.stories: [(8, 10), (12, 14), (18, 20)],
   };
 
-  /// Canais padrão Meta do Publisher.
-  /// Default Meta channels for the Publisher.
+  /// Canais padrão Meta do Publisher (YouTube só no Reels dual).
+  /// Default Meta channels for the Publisher (YouTube only on dual Reels).
   static const defaultChannels = <PostChannel>[
     PostChannel.facebookPage,
     PostChannel.instagram,
   ];
 
-  /// Normaliza canais: FB Página + Instagram quando vazio.
-  /// Normalizes channels: FB Page + Instagram when empty.
+  /// Normaliza canais: FB+IG quando vazio; preserva YouTube se vier na lista.
+  /// Normalizes channels: FB+IG when empty; keeps YouTube if present.
   static List<PostChannel> normalizeChannels(List<PostChannel> channels) {
     if (channels.isEmpty) return List.of(defaultChannels);
     final out = <PostChannel>[];
@@ -60,8 +61,8 @@ abstract final class PostingSchedulePolicy {
     return out;
   }
 
-  /// Próximas sugestões de horário (evita colisão e respeita pico + gap).
-  /// Next time suggestions (avoids collision; respects peak + gap).
+  /// Próximos slots da grade DVI engessada (marca + formato).
+  /// Next locked DVI grid slots (brand + format).
   static List<ScheduleSuggestion> suggestOptions({
     required PostBrand brand,
     required PostFormat format,
@@ -72,24 +73,55 @@ abstract final class PostingSchedulePolicy {
   }) {
     final clock = now ?? DateTime.now();
     final ch = normalizeChannels(channels);
-    final windows = peakWindows[format] ?? peakWindows[PostFormat.feed]!;
     final occupied = _occupiedSlots(recentSameBrand, brand);
     final out = <ScheduleSuggestion>[];
 
+    // Stories (e formatos fora da grade) usam janela de pico como contingência.
+    // Stories (and off-grid formats) fall back to peak windows.
+    // Só slots Meta da grade (espelho YouTube não gera horário extra).
+    // Meta grid slots only (YouTube mirror does not add an extra time).
+    final gridSlots = FixedWeeklyGrid.slots
+        .where(
+          (s) =>
+              s.brand == brand && s.format == format && !s.youtubeMirror,
+        )
+        .toList();
+
+    if (gridSlots.isNotEmpty) {
+      final today = DateTime(clock.year, clock.month, clock.day);
+      final monday = today.subtract(
+        Duration(days: today.weekday - DateTime.monday),
+      );
+      for (var week = 0; week < 8 && out.length < count; week++) {
+        final weekMonday = monday.add(Duration(days: week * 7));
+        for (final slot in gridSlots) {
+          if (out.length >= count) break;
+          final candidate = slot.atOnWeek(weekMonday);
+          if (!candidate.isAfter(clock)) continue;
+          final busy = [...occupied, ...out.map((s) => s.when)];
+          if (_conflicts(candidate, busy)) continue;
+          out.add(
+            ScheduleSuggestion(
+              when: candidate,
+              reasonPt:
+                  'Slot fixo DVI · ${format.label} · '
+                  '${slot.timeLabel} $timezoneLabel · '
+                  '${ch.map((c) => c.label).join(' + ')}.',
+              channelLabels: ch.map((c) => c.label).toList(),
+              format: format,
+            ),
+          );
+        }
+      }
+      if (out.isNotEmpty) return out;
+    }
+
+    // Contingência: janelas de pico (Stories / sem slot DVI).
+    // Fallback: peak windows (Stories / no DVI slot).
+    final windows = peakWindows[format] ?? peakWindows[PostFormat.feed]!;
     for (var day = 0; day < 21 && out.length < count; day++) {
       final base = DateTime(clock.year, clock.month, clock.day)
           .add(Duration(days: day));
-      final dayCount = [
-        ...occupied,
-        ...out.map((s) => s.when),
-      ]
-          .where(
-            (t) =>
-                t.year == base.year && t.month == base.month && t.day == base.day,
-          )
-          .length;
-      if (dayCount >= maxPostsPerDayPerBrand) continue;
-
       for (final (start, end) in windows) {
         for (var hour = start; hour < end && out.length < count; hour++) {
           for (final minute in const [0, 30]) {
@@ -103,19 +135,12 @@ abstract final class PostingSchedulePolicy {
             if (!candidate.isAfter(clock)) continue;
             final busy = [...occupied, ...out.map((s) => s.when)];
             if (_conflicts(candidate, busy)) continue;
-
-            final postsThatDay = busy
-                .where(
-                  (t) =>
-                      t.year == candidate.year &&
-                      t.month == candidate.month &&
-                      t.day == candidate.day,
-                )
-                .length;
             out.add(
               ScheduleSuggestion(
                 when: candidate,
-                reasonPt: _reason(format, ch, candidate, postsThatDay),
+                reasonPt:
+                    'Contingência (fora da grade Feed/Reels) · '
+                    '${format.label} · pico $timezoneLabel.',
                 channelLabels: ch.map((c) => c.label).toList(),
                 format: format,
               ),
@@ -143,7 +168,7 @@ abstract final class PostingSchedulePolicy {
           when: fallback,
           reasonPt:
               'Contingência (+gap ${minGapSameBrand.inHours}h). '
-              'Prefira picos $timezoneLabel para ${format.label}.',
+              'Prefira slots DVI para Feed/Reels.',
           channelLabels: ch.map((c) => c.label).toList(),
           format: format,
         ),
@@ -176,7 +201,9 @@ abstract final class PostingSchedulePolicy {
     for (final p in posts) {
       if (p.brand != brand) continue;
       if (p.status == PostStatus.erroGeracao && p.mediaUrl == null) continue;
-      final at = p.scheduleAt ?? p.publishedAt ?? p.approvedAt ?? p.createdAt;
+      // Só horário real de agenda/publicação — createdAt não pode “ocupar” o slot.
+      // Only real schedule/publish times — createdAt must not “occupy” the slot.
+      final at = p.scheduleAt ?? p.publishedAt;
       if (at != null) list.add(at);
     }
     return list;
@@ -189,26 +216,4 @@ abstract final class PostingSchedulePolicy {
     return false;
   }
 
-  static String _reason(
-    PostFormat format,
-    List<PostChannel> channels,
-    DateTime when,
-    int postsThatDay,
-  ) {
-    final ch = channels.map((c) => c.label).join(' + ');
-    final weekday = const [
-      'segunda',
-      'terça',
-      'quarta',
-      'quinta',
-      'sexta',
-      'sábado',
-      'domingo',
-    ][when.weekday - 1];
-    return 'Melhor prática $timezoneLabel · ${format.label} · $ch · '
-        '$weekday ${when.hour.toString().padLeft(2, '0')}:'
-        '${when.minute.toString().padLeft(2, '0')} '
-        '(pico; ${postsThatDay + 1}/$maxPostsPerDayPerBrand no dia; '
-        'gap ≥ ${minGapSameBrand.inHours}h).';
-  }
 }

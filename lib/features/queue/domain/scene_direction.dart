@@ -101,14 +101,62 @@ class SceneDirection {
     required PostBrand brand,
     required CreativeBrief brief,
   }) {
-    final motion = brief.pieceKind == PieceKind.motionVideo;
+    final simple = brief.motionStyle == MotionStyle.simpleFromStill &&
+        brief.pieceKind == PieceKind.motionVideo;
+    final motion = brief.pieceKind == PieceKind.motionVideo && !simple;
     final withLino = brand == PostBrand.angelsCare && brief.useAnjelino;
     final withGatMascot =
         brand == PostBrand.gadgetApps && brief.useAnjelino;
-    final needsMusic = brief.audioPlan.needsMusic;
+    final needsMusic = brief.audioPlan.needsMusic && !simple;
+
+    // Animação simples: composição travada; só micro-movimento de objetos + SFX.
+    // Simple animation: locked composition; object micro-motion only + SFX.
+    if (simple) {
+      return SceneDirection(
+        cameraDistance: 'medium_shot',
+        cameraAngle: 'eye_level',
+        cameraMotion: 'static_locked',
+        cameraOrbit: 'no_orbit',
+        framingType: 'task_led',
+        environmentEmotion: brand == PostBrand.angelsCare
+            ? 'warm_safe'
+            : brand == PostBrand.gadgetApps
+                ? 'confident_professional'
+                : 'focused_practical',
+        personas: const [],
+        primaryInteraction: 'objects_subtle_float',
+        secondaryInteraction: 'light_shimmer_pulse',
+        lighting: brand == PostBrand.diariaSegura
+            ? 'cool_clean_daylight'
+            : brand == PostBrand.gadgetApps
+                ? 'neutral_studio_even'
+                : 'soft_window_daylight',
+        backgroundType: brand == PostBrand.angelsCare
+            ? 'brazilian_living_room'
+            : brand == PostBrand.gadgetApps
+                ? 'clean_tech_workspace'
+                : 'simple_home_interior_bluegray',
+        requiredProps: const [],
+        environmentDensity: 'sparse_clean',
+        motionPace: 'subtle_object_float',
+        logoZone: 'logo_top_left',
+        textZone: 'text_top_band',
+        peopleZone: 'people_center',
+        musicRole: 'short_sfx',
+        musicInstruments: const ['digital_chime', 'soft_whoosh'],
+        musicTempoBpm: 0,
+        musicDynamics: 'low',
+        musicNotes:
+            'Short SFX only (${brief.videoDuration.seconds}s clip); no full music bed; no narration; '
+            'fade in/out fast. Keep logo and on-image text perfectly still.',
+      );
+    }
 
     switch (brand) {
       case PostBrand.angelsCare:
+        // Essenciais: cuidador + assistido. Familiar só com público "Família".
+        // Essential: caregiver + elderly. Family only for "Family" audience.
+        final includeFamily = brief.audience == PieceAudience.family;
         return SceneDirection(
           cameraDistance: withLino ? 'medium_wide' : 'medium_shot',
           cameraAngle: 'eye_level',
@@ -118,11 +166,12 @@ class SceneDirection {
           cameraOrbit: motion
               ? (withLino ? 'interaction_orbit' : 'gentle_orbit_right')
               : 'no_orbit',
-          framingType:
-              withLino ? 'hero_plus_support' : 'two_person_dialogue',
+          framingType: withLino
+              ? 'hero_plus_support'
+              : (includeFamily ? 'two_person_dialogue' : 'caregiver_elderly_pair'),
           environmentEmotion: 'warm_safe',
-          // Teto fixo: no máximo 3 personas + LINO (cuidador + familiar + assistido + Lino).
-          // Hard ceiling: at most 3 personas + LINO (caregiver + family + elderly + Lino).
+          // Teto: no máximo 3 personas + LINO. Essenciais = cuidador + assistido.
+          // Ceiling: at most 3 personas + LINO. Essential = caregiver + elderly.
           personas: [
             if (withLino)
               const PersonaDirection(
@@ -140,40 +189,46 @@ class SceneDirection {
               roleLabelPt: 'Cuidador',
               emotion: 'reassuring',
               gaze: 'look_at_elderly_only',
-              // Uniforme; mãos só no assistido ou no objeto — NUNCA no familiar.
-              // Uniform; hands only on recipient or prop — NEVER on the family member.
+              // Uniforme; mãos só no assistido ou no objeto — NUNCA no familiar (se houver).
+              // Uniform; hands only on recipient or prop — NEVER on the family member (if any).
               gesture: 'reassuring_hand_toward_elderly_only',
               microAction:
                   'supports_elderly_or_prop_zero_contact_with_family',
-            ),
-            const PersonaDirection(
-              roleId: 'family',
-              roleLabelPt: 'Familiar',
-              emotion: 'hopeful',
-              gaze: 'shared_focus',
-              // Adulto; sem toque no profissional — espaço visível entre os dois.
-              // Adult; no touch with professional — visible gap between them.
-              gesture: 'listening_still_hands_to_self_or_elderly_only',
-              microAction: 'stands_apart_from_professional_no_contact',
             ),
             const PersonaDirection(
               roleId: 'elderly',
               roleLabelPt: 'Assistido',
               emotion: 'calm',
               gaze: 'look_at_other_person',
-              // Aparência 70+ obrigatória.
-              // Must appear 70+ years old.
-              gesture: 'relaxed_seated_age_70_plus',
+              // Aparência 80+ obrigatória (série visual AC).
+              // Must appear 80+ years old (AC visual series).
+              gesture: 'relaxed_seated_age_80_plus',
               microAction: 'soft_smile_onset',
             ),
+            if (includeFamily)
+              const PersonaDirection(
+                roleId: 'family',
+                roleLabelPt: 'Familiar',
+                emotion: 'hopeful',
+                gaze: 'shared_focus',
+                // Opcional; sem toque no profissional — espaço visível entre os dois.
+                // Optional; no touch with professional — visible gap between them.
+                gesture: 'listening_still_hands_to_self_or_elderly_only',
+                microAction: 'stands_apart_from_professional_no_contact',
+              ),
           ],
-          primaryInteraction:
-              withLino ? 'lino_guides_group' : 'caregiver_supports_elderly',
-          // Familiar↔profissional: sem toque. Toque/carinho só com o assistido.
-          // Family↔professional: no touch. Touch/affection only with the care recipient.
-          secondaryInteraction: withLino
-              ? 'caregiver_supports_elderly_no_family_pro_touch'
-              : 'family_and_caregiver_near_but_no_mutual_touch',
+          primaryInteraction: withLino
+              ? (includeFamily
+                  ? 'lino_guides_group'
+                  : 'lino_guides_caregiver_elderly')
+              : 'caregiver_supports_elderly',
+          // Familiar (se houver)↔profissional: sem toque. Toque/carinho só com o assistido.
+          // Family (if present)↔professional: no touch. Touch/affection only with the care recipient.
+          secondaryInteraction: includeFamily
+              ? (withLino
+                  ? 'caregiver_supports_elderly_no_family_pro_touch'
+                  : 'family_and_caregiver_near_but_no_mutual_touch')
+              : 'caregiver_elderly_focus_only',
           lighting: 'soft_window_daylight',
           backgroundType: 'brazilian_living_room',
           requiredProps: const [
@@ -186,7 +241,9 @@ class SceneDirection {
           motionPace: motion ? 'slow_care' : 'still_hold',
           logoZone: 'logo_top_left',
           textZone: 'text_top_band',
-          peopleZone: withLino ? 'people_center_low' : 'people_center',
+          // Mesmo plano/profundidade que os adultos — evita Lino gigante em close.
+          // Same plane/depth as adults — avoids giant close-up Lino.
+          peopleZone: 'people_midground_same_plane_as_adults',
           musicRole: needsMusic ? 'supportive_bed' : 'none',
           musicInstruments:
               needsMusic ? const ['soft_piano', 'soft_pads'] : const [],
@@ -386,55 +443,54 @@ class SceneDirection {
         .join('\n');
     final hasCaregiver = personas.any((p) => p.roleId == 'caregiver');
     final hasLino = personas.any((p) => p.roleId == 'lino');
-    final caregiverUniformLock = hasCaregiver
-        ? 'CAREGIVER UNIFORM LOCK: the professional caregiver character MUST wear a '
-            'clear caregiver uniform — never casual/home clothes for that role.\n'
-        : '';
-    final linoPresenceLock = hasLino
-        ? 'LINO PRESENCE LOCK: Lino must be grounded and contextualized in the environment '
-            '(feet/body supported by floor or furniture — standing, sitting, or leaning). '
-            'Gesture and posture must show a purposeful action tied to the tip/scene. '
-            'FORBIDDEN: flying/floating in mid-air; pasted sticker placement; random idle pose.\n'
-        : '';
+    final hasFamily = personas.any((p) => p.roleId == 'family');
     final humanCount = personas.where((p) => p.roleId != 'lino').length;
-    final castCountLock = hasLino || humanCount > 0
-        ? 'CAST COUNT LOCK (NON-NEGOTIABLE): the entire scene may have at most '
-            '3 personas + LINO. Lino is extra. Exactly these humans only — '
-            'NEVER a 4th human, NEVER background extras, NEVER crowd fillers. '
-            'Current humans in direction: $humanCount (max 3).\n'
-        : '';
-    final hasElderly = personas.any((p) => p.roleId == 'elderly');
-    final assistidoAgeLock = hasElderly
-        ? 'AGE LOCK (NON-NEGOTIABLE): the care recipient (assistido) MUST appear '
-            '70+ years old (advanced age cues). Never middle-aged or young-elderly look.\n'
-        : '';
-    final touchLock = hasCaregiver || personas.any((p) => p.roleId == 'family')
-        ? 'TOUCH LOCK (CRITICAL — HARD FAIL IF BROKEN): '
-            'Family member and professional caregiver must have ZERO physical contact. '
-            'FORBIDDEN between family↔professional: hand on back, shoulder, arm, waist, or head; '
-            'hug; caress; hold hands; lean against each other; any skin/clothing contact. '
-            'Keep a clear empty gap between family and professional bodies. '
-            'Caregiver hands may touch ONLY the care recipient (70+) or a prop (glass/eyeglasses). '
-            'Family hands may touch ONLY the care recipient or a prop — never the professional. '
-            'Do NOT place the professional\'s hand near the family member\'s body.\n'
-        : '';
+    // Travas longas de identidade ficam no BRAND IDENTITY (1×). Aqui só cena.
+    // Long identity locks live in BRAND IDENTITY (1×). Here: scene ops only.
+    final sceneOps = StringBuffer();
+    if (hasCaregiver) {
+      sceneOps.writeln(
+        'SCENE OP — caregiver: keep the fixed scrub/polo from BRAND IDENTITY.',
+      );
+    }
+    if (hasLino) {
+      sceneOps.writeln(
+        'SCENE OP — Lino: grounded on floor/furniture with a purposeful tip gesture; '
+        'obey size/wardrobe from BRAND IDENTITY (no flying, no giant scale).',
+      );
+    }
+    if (hasLino || humanCount > 0) {
+      sceneOps.writeln(
+        'SCENE OP — cast count: humans listed below only (max 3). '
+        'Current humans: $humanCount. Do not invent family or extras.',
+      );
+    }
+    if (personas.any((p) => p.roleId == 'elderly')) {
+      sceneOps.writeln(
+        'SCENE OP — care recipient: keep 80+ look from BRAND IDENTITY.',
+      );
+    }
+    if (hasCaregiver && hasFamily) {
+      sceneOps.writeln(
+        'SCENE OP — TOUCH: ZERO contact family↔professional; visible gap; '
+        'affection only with the 80+ recipient or a prop.',
+      );
+    }
     return '''
-SCENE DIRECTION LOCKS (NON-NEGOTIABLE):
+SCENE DIRECTION (this piece only — identity locks are in BRAND IDENTITY above):
 CAMERA: distance=$cameraDistance; angle=$cameraAngle; motion=$cameraMotion; orbit=$cameraOrbit.
 FRAMING: $framingType.
 ENVIRONMENT EMOTION: $environmentEmotion — all personas must match this mood (nuance allowed, no conflict).
 PERSONAS:
 $personaLines
-$caregiverUniformLock$linoPresenceLock$castCountLock$assistidoAgeLock${touchLock}INTERACTION: primary=$primaryInteraction; secondary=$secondaryInteraction.
+${sceneOps.toString().trim()}
+INTERACTION: primary=$primaryInteraction; secondary=$secondaryInteraction.
 LIGHTING: $lighting.
 BACKGROUND: $backgroundType.
 REQUIRED PROPS: ${requiredProps.isEmpty ? '(none)' : requiredProps.join(', ')}.
 DENSITY: $environmentDensity.
 MOTION PACE: $motionPace.
 SPATIAL: people=$peopleZone; text=$textZone (speaker-style hierarchy, no heavy white card); logo=$logoZone.
-LOGO RULE: transparent cutout logo only — never on a plate/card/pill background.
-TEXT RULE: speaker/presenter typography on clear area; never cover faces or main interaction.
-If the frame is tight: remove props first, never compress people.
 SOUNDTRACK: role=$musicRole; instruments=${musicInstruments.join(', ')}; tempo=${musicTempoBpm > 0 ? '$musicTempoBpm BPM' : 'n/a'}; dynamics=$musicDynamics.
 ${musicNotes.trim().isEmpty ? '' : 'SOUND NOTES: $musicNotes'}
 '''.trim();

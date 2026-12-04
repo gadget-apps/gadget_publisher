@@ -4,7 +4,7 @@ Geradas a partir do material unificado em `brand_kits/` (logos, Lino, ambientes,
 
 | Marca | Essência | Assinatura visual | Proibido misturar |
 |---|---|---|---|
-| **Angel's Care** | Acolhimento + organização do cuidado | Creme/laranja, mundo 3D Pixar, **Lino (Anjelino)** | Azul DS, foguete GAT como herói |
+| **Angel's Care** | Acolhimento + organização do cuidado | Creme/laranja; **sem Lino = CGI 3D estilizado (padrão)**; **com Lino = híbrido fotoreal** | Azul DS, foguete GAT como herói |
 | **DiáriaSegura** | Clareza prática no bolso da diarista | Azul–cinza institucional, casa/escudo, benefício em pills | Laranja/creme AC, Lino, foguete GAT |
 | **Gadget Apps** | Método B2B com entrega | Cobre/laranja metálico, foguete + órbitas, workspace limpo | Lino, azul DS, cena de cuidado AC |
 

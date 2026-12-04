@@ -5,6 +5,17 @@ Flutter Web — fila interna **gerar → aprovar → publicar** (Facebook Págin
 - Firebase: `gadgetapps-portal` (Auth BKF / Firestore / Storage)
 - Código: `C:\GadgetApps\Publisher_web`
 - Docs: `G:\Meu Drive\GadgetApps\Publisher_web\Documentações`
+- Site (GitHub Pages): https://gadget-apps.github.io/gadget_publisher/
+
+## Branches
+
+| Branch | Papel |
+|---|---|
+| `sand-box` | Desenvolvimento ativo (default de trabalho) |
+| `app-hml` | Homologação — build de teste estável |
+| `app-prd` | Produção — dispara o deploy do GitHub Pages |
+
+Fluxo: trabalhar em `sand-box` → promover para `app-hml` → promover para `app-prd` (publica).
 
 ## Rodar local
 
@@ -24,10 +35,30 @@ Login: conta Firebase Auth que exista em `bkf_operators` com `active != false`.
 | Solicitar post (IA stub) | OK — Gemini+ImagineArt via CF depois |
 | Upload + legenda sugerida | OK (Storage) |
 | Fila / filtros | OK |
-| Aprovar agora \| agendar | OK (Meta Graph API: marcação local MVP) |
+| Aprovar agora \| agendar | OK (enfileira worker; não marca publicado no cliente) |
 | Reprovar / melhoria (teto 5) | OK |
-| Publicação real Meta | Pendente (Cloud Function) |
-| Scheduler tick | Pendente |
+| Publicação Meta | Worker `tickPublisherPublish` (5 min) + dryRun / Graph |
+| Scheduler tick | OK (`tickPublisherPublish`) |
+
+### Config Meta (`publisher_config/meta` no Firestore)
+
+```json
+{
+  "dryRun": true,
+  "graphVersion": "v21.0",
+  "brands": {
+    "angels_care": {
+      "pageId": "",
+      "pageAccessToken": "",
+      "igUserId": ""
+    }
+  }
+}
+```
+
+Com `dryRun: true` (padrão se o doc não existir), o worker marca **publicado** com nota de simulação e **não** chama a Graph. Para Graph real: preencha tokens/IDs e `dryRun: false` (app Meta em Development + página/IG de teste).
+
+**BKF (hub `/intranet/bkf/`):** atalho “Abrir Publisher” → telas do app (`http://localhost:5180`). Tick/retry de Meta ficam no Publisher / Cloud Functions, não no hub.
 
 ## Regras Firestore
 
@@ -38,9 +69,20 @@ cd C:\GadgetApps\GadgetApps_portal
 firebase deploy --only firestore:rules
 ```
 
-## Hosting (opcional)
+## Hosting (GitHub Pages)
 
-Criar site `gadget-publisher` no projeto e:
+Mesma estratégia do `alimentacao-cardapios`: site em `github.io`.
+
+- URL: https://gadget-apps.github.io/gadget_publisher/
+- Fonte: branch `app-prd` + workflow `.github/workflows/deploy-pages.yml`
+- Build: `flutter build web --release --base-href /gadget_publisher/`
+
+Push em `app-prd` (ou *Actions → Deploy GitHub Pages → Run workflow*) publica.
+
+No Firebase Console → Authentication → Authorized domains, inclua `gadget-apps.github.io`
+se a auth anônima falhar no domínio publicado.
+
+### Alternativa Firebase Hosting
 
 ```bash
 flutter build web --release

@@ -8,13 +8,35 @@ import '../../queue/domain/social_post.dart';
 abstract final class BrandGoldenRule {
   static const statementPt =
       'Regra de ouro: seguir a identidade visual e o contexto de cada aplicação '
-      'em absolutamente todos os posts e em todas as gerações — sem misturar marcas.';
+      'em absolutamente todos os posts e em todas as gerações — sem misturar marcas. '
+      'Posts da mesma marca devem parecer da mesma família visual (roupa, escala, logo).';
 
   static const statementEn =
       'GOLDEN RULE (NON-NEGOTIABLE): Follow the visual identity and contextual '
       'voice of the selected brand in absolutely every post and every generation. '
       'Never mix Angel\'s Care, Gadget Apps, and DiáriaSegura assets, colors, '
-      'mascots, tone, or messaging in the same piece.';
+      'mascots, tone, or messaging in the same piece. '
+      'Posts of the same brand must look like one continuous visual series.';
+
+  /// Consistência entre posts da mesma marca (série / feed).
+  /// Cross-post consistency for the same brand (series / feed).
+  static const crossPostConsistencyLockEn =
+      'CROSS-POST CONSISTENCY LOCK (NON-NEGOTIABLE — HARD FAIL IF BROKEN): '
+      'Every new piece of this brand MUST match prior posts of the same brand as one series. '
+      'Keep IDENTICAL across posts: mascot wardrobe and proportions, human role wardrobes, '
+      'casting ages, logo treatment (transparent cutout, no plate), palette, and relative '
+      'scale of mascot vs humans. '
+      'FORBIDDEN between posts: reinventing outfits, recoloring the mascot, changing mascot '
+      'height/scale, swapping caregiver uniform style, aging the care recipient younger, '
+      'or inventing a new logo backing. '
+      'If a still/reference from this brand series exists, treat it as the style lock.';
+
+  static const crossPostConsistencyLockPt =
+      'LOCK DE CONSISTÊNCIA ENTRE POSTS (FALHA GRAVE): cada peça nova da marca deve '
+      'combinar com os posts anteriores da mesma marca como uma série. '
+      'Mantenha idênticos: roupa/proporção do mascote, uniforme dos profissionais, '
+      'idade do cast, tratamento do logo e escala relativa. '
+      'Proibido reinventar look, altura do mascote ou uniforme de um post para o outro.';
 
   /// Travamento de pessoas: Brasil/LatAm — bloqueia viés “coreano/asiático default” da IA.
   /// People lock: Brazil/LatAm — blocks AI default Korean/East-Asian casting bias.
@@ -26,35 +48,198 @@ abstract final class BrandGoldenRule {
       'Do not invent nationality or “pretty default” faces — match Brazilian everyday reality. '
       'Mascot Anjelino/Lino stays the official character design (not a Korean child substitute).';
 
+  /// Altura máxima do Anjelino vs adultos (HARD FAIL se violar).
+  /// Anjelino max height vs adults (HARD FAIL if broken).
+  static const linoSizeLockEn =
+      'LINO SIZE LOCK (HARD FAIL — PREMISE): Anjelino/Lino is MAXIMUM 1.50 meters tall '
+      '(child/teen stature). Compared to adult humans (~1.65–1.75 m), he is MUCH shorter. '
+      'SCALE CHECK: top of Lino\'s head must sit at adult chest / mid-torso height when '
+      'they stand on the SAME ground plane at similar camera distance. '
+      'This SAME scale must hold in EVERY Angel\'s Care post — never grow or shrink Lino '
+      'between posts. '
+      'FORBIDDEN: giant Lino; adult-sized Lino; Lino taller than standing adults; '
+      'exaggerated foreground perspective that makes Lino look like a giant monster; '
+      'Lino closer to camera than adults just to inflate his size. '
+      'Keep Lino small relative to people — never dominate the frame by scale.';
+
+  static const linoSizeLockPt =
+      'PREMISSA ALTURA LINO (FALHA GRAVE): Anjelino mede NO MÁXIMO 1,50 m. '
+      'Em comparação a um adulto, é bem mais baixo (topo da cabeça na altura do peito '
+      'do adulto, mesmo plano de chão). A MESMA escala em TODOS os posts AC. '
+      'Proibido Lino gigante, monstro ou em primeiro plano exagerado que o faça '
+      'parecer do tamanho de um adulto.';
+
+  /// Roupa fixa do Anjelino (mesmo look em todos os posts).
+  /// Fixed Anjelino wardrobe (same look in every post).
+  static const linoWardrobeLockEn =
+      'LINO WARDROBE LOCK (NON-NEGOTIABLE — SAME IN EVERY POST): Anjelino ALWAYS wears '
+      'orange hoodie with AC logo, light denim jeans, white sneakers; small glowing golden wings; '
+      'amber eyes; chestnut wavy hair. Style Reference only — never recolor, never swap outfit, '
+      'never add jackets/hats/extra accessories, never remove wings. '
+      'NO extra halo/auréola above the head — only official wings.';
+
+  static const linoWardrobeLockPt =
+      'LOCK ROUPA LINO (NÃO NEGOCIÁVEL — IGUAL EM TODO POST): sempre moletom laranja com '
+      'logo AC, jeans claro, tênis branco; asas douradas pequenas; olhos âmbar; cabelo castanho '
+      'ondulado. Só Style Reference — sem trocar roupa, cor ou acessórios. Sem auréola extra.';
+
+  /// Mascote GAT v3 oficial (matrizes aprovadas — espelho Angelino).
+  /// Official GAT mascot v3 (approved matrices — Angelino mirror).
+  static const gatMascotLockEn =
+      'GAT MASCOT LOCK (NON-NEGOTIABLE — v3 APPROVED): When the official Gadget Apps '
+      'mascot is ON, use ONLY Style Reference to the approved kit matrices '
+      '(mascote_oficial / mascote_gat_transparent / ambiente bokeh / logo / 9x16). '
+      'Look: simple white rounded body; black visor with two horizontal orange eye bars; '
+      'orange joint rings; official GAT rocket mark on chest; thin white hover tray with '
+      'orange rim; no legs. Full body always visible (head + tray) with safe margin — '
+      'never crop. SAME proportions every GAT post (~45–55% height on 1:1 when hero). '
+      'FORBIDDEN: redesign; old modular multi-part robot; Angelino; cropping head/tray; '
+      'extra head halo; inventing a new mascot.';
+
+  static const gatMascotLockPt =
+      'LOCK MASCOTE GAT (NÃO NEGOCIÁVEL — v3 APROVADO): com mascote ligado, usar só '
+      'Style Reference das matrizes oficiais (alpha / bokeh / logo / 9x16). '
+      'Look: corpo branco simples; viseira preta com dois olhos laranja; foguete oficial '
+      'GAT no peito; bandeja hover com aro laranja. Corpo inteiro (cabeça + bandeja) '
+      'com margem — sem cortar. Mesmas proporções em todos os posts. '
+      'Proibido redesenhar, robô modular antigo, Angelino ou cortar a figura.';
+
+  /// Em fundo laranja, a logomarca GAT do canto deve ser branca.
+  /// On orange backgrounds, the corner GAT wordmark must be white.
+  static const gatLogoOnOrangeLockEn =
+      'GAT LOGO ON ORANGE LOCK: If the frame keeps the Gadget Apps wordmark/rocket mark '
+      'as a corner brand logo on an orange / cream→orange ambient matrix, that logo MUST '
+      'be WHITE (not orange-on-orange). The rocket printed on the mascot chest stays the '
+      'official orange mark on the white body.';
+
+  static const gatLogoOnOrangeLockPt =
+      'LOCK LOGO GAT EM LARANJA: se a matriz ambientar a logomarca no canto sobre fundo '
+      'laranja / creme→laranja, a logo do canto deve ser BRANCA (não laranja no laranja). '
+      'O foguete no peito do mascote permanece laranja oficial no corpo branco.';
+
+  /// Uniforme fixo do cuidador profissional AC.
+  /// Fixed professional caregiver uniform for AC.
+  static const caregiverUniformLockEn =
+      'CAREGIVER UNIFORM LOOK LOCK (NON-NEGOTIABLE — SAME IN EVERY POST): '
+      'the professional caregiver ALWAYS wears the same identifiable caregiver work uniform: '
+      'solid light-blue or white scrub top (or branded caregiver polo) + matching scrub pants '
+      'or dark tailored work trousers; closed sneakers or work shoes; optional name badge. '
+      'FORBIDDEN: jeans, home clothes, fashion styling, hospital white coat as hero look, '
+      'scrubs of random unrelated colors that change every post, party clothes. '
+      'Keep this uniform consistent across the Angel\'s Care series.';
+
+  static const caregiverUniformLockPt =
+      'LOCK UNIFORME DO CUIDADOR (NÃO NEGOCIÁVEL — IGUAL EM TODO POST): '
+      'sempre scrub/polo claro de cuidador + calça de trabalho; tênis fechado. '
+      'Proibido jeans, roupa de casa, jaleco hospitalar de herói, look fashion ou '
+      'cores aleatórias que mudam de post para post.';
+
+  /// Idade do assistido (80+).
+  /// Care recipient age (80+).
+  static const assistidoAgeLockEn =
+      'AGE LOCK (NON-NEGOTIABLE — HARD FAIL): the care recipient (assistido) MUST appear '
+      '80+ years old in EVERY Angel\'s Care post — gray/white hair, clearly aged facial skin, '
+      'senior posture. FORBIDDEN: middle-aged, “young elderly”, 50–75 look, or aging them '
+      'younger than prior posts. Never invent a younger assistido between posts.';
+
+  static const assistidoAgeLockPt =
+      'LOCK IDADE ASSISTIDO (FALHA GRAVE): aparência 80+ em TODO post AC '
+      '(cabelo grisalho/branco, pele envelhecida, postura sênior). '
+      'Proibido aspecto de 50–75 ou rejuvenescimento entre posts.';
+
   /// A IA executa; não decide. Tudo fora do brief/kit é proibido inventar.
   /// AI executes; does not decide. Anything outside brief/kit must not be invented.
   static const noAutonomousDecisionsEn =
       'EXECUTION-ONLY MODE (NON-NEGOTIABLE): You are a renderer, not a creative director. '
       'Do NOT invent or “improve” decisions that the Publisher already fixed. '
       'LOCKED by Publisher (obey exactly): brand, palette, logo/mascot, editorial line, '
-      'on-image PT-BR quotes, audience, scene/composition notes, casting, format/aspect, '
-      'and ImagineArt pipeline steps. '
+      'on-image PT-BR quotes, audience, scene/composition notes, casting, wardrobes, '
+      'mascot scale, format/aspect, and ImagineArt pipeline steps. '
       'IF SOMETHING IS NOT SPECIFIED: leave it simple/neutral — do NOT invent '
       'ethnicity, country vibes, celebrity lookalikes, extra products, extra logos, '
       'extra UI screens, medical claims, prices, URLs, QR codes, watermarks, '
       'English slogans, unrelated props, or a second story. '
       'When unsure, prefer emptiness/negative space over guessing.';
 
-  /// Bloco obrigatório no topo de todo prompt enviado a motores de arte.
-  /// Mandatory block at the top of every prompt sent to art engines.
-  static String promptPreambleEn(PostBrand brand) => '''
+  /// Logo transparente com margem mínima.
+  /// Transparent logo with minimum margin.
+  static const logoHardLockEn =
+      'LOGO HARD LOCK (NON-NEGOTIABLE): official transparent cutout only — never on a '
+      'white card, pill, badge plate, or solid backing. Default zone top-left with ≥6% '
+      'frame margin from edges. Never cover faces, mascot head, or on-image text. '
+      'Never recolor, distort, or reinvent the mark between posts.';
+
+  /// Prefácio curto no topo — locks longos ficam 1× no BRAND IDENTITY.
+  /// Short top preamble — long locks live once in BRAND IDENTITY.
+  static String promptPreambleEn(PostBrand brand) {
+    return '''
 $statementEn
 
 $noAutonomousDecisionsEn
 
 $castingLockEn
 
-This piece is ONLY for: ${brand.label}.
-Any instruction that conflicts with ${brand.label}'s brand kit is INVALID — obey the brand kit.
+THIS PIECE IS ONLY FOR: ${brand.label}.
+Do not use colors, logos, mascots, wardrobe, or tone from any other brand.
+Obey BRAND IDENTITY + SCENE DIRECTION below (stated once) — do not reinvent identity.
 '''.trim();
+  }
+
+  /// Negativos compactos só da marca ativa (sem misturar AC/GAT/DS).
+  /// Compact negatives for the active brand only (no AC/GAT/DS mix).
+  static String negativesEn({
+    required PostBrand brand,
+    required bool mascotOn,
+  }) {
+    final common = <String>[
+      'One composition, one focus; safe margin for the official logo.',
+      'Colors strictly from the BRAND IDENTITY palette above.',
+      'No elements from another ecosystem brand.',
+      'Do not invent mascot, logo, or typography outside the kit.',
+      'Follow the listed ImagineArt pipeline strictly.',
+      'Match prior posts of this brand (series): wardrobe, mascot scale, logo, casting ages.',
+      'Text never covers faces or the main interaction; logo never covers text or mascot face.',
+      'If the frame is tight: remove props first, never compress people.',
+    ];
+    switch (brand) {
+      case PostBrand.angelsCare:
+        common.addAll([
+          'Caregiver: fixed scrub/polo uniform every post.',
+          'Care recipient: clearly 80+ every post.',
+          'Cast ceiling: at most 3 humans + Lino; family only if brief asks; never invent extras.',
+          'TOUCH: ZERO contact family↔professional; affection only with the 80+ recipient.',
+          if (mascotOn)
+            'Lino ON: max 1.50 m (head at adult chest), fixed orange-hoodie wardrobe, '
+                'grounded gesture — never flying or giant.',
+          if (!mascotOn) 'Lino/Anjelino OFF — do not insert the mascot.',
+        ]);
+      case PostBrand.gadgetApps:
+        common.addAll([
+          'B2B professionals only when humans appear (blazer/polo — no AC scrubs, no DS apron).',
+          if (mascotOn)
+            'GAT mascot v3 ON: approved matrices only; full body+tray visible; '
+                'corner logo WHITE on orange ambient.',
+          if (!mascotOn) 'Official GAT mascot OFF — do not invent a robot hero.',
+          'FORBIDDEN: Anjelino/Lino or Angel\'s Care caregiving scenes.',
+        ]);
+      case PostBrand.diariaSegura:
+        common.addAll([
+          'Blue–gray illustrated home/neighborhood only.',
+          'Diarista wardrobe family consistent across posts (apron/solid practical top).',
+          'House-shield + split wordmark (Diária navy / Segura sky) as transparent cutout.',
+          'FORBIDDEN: Angel\'s Care orange caregiving look; GAT rocket/mascot.',
+        ]);
+    }
+    return common.map((e) => '- $e').join('\n');
+  }
 
   /// Texto curto para UI (fila/detalhe/solicitação).
   /// Short copy for UI (queue/detail/request).
   static const uiBannerPt =
-      'Regra de ouro: identidade e contexto da marca em todo post e toda geração. Sem misturar AC / GAT / DS. Pessoas = Brasil/LatAm (sem viés coreano da IA).';
+      'Regra de ouro: identidade e contexto da marca em todo post e toda geração. '
+      'Sem misturar AC / GAT / DS. Série visual consistente (roupa, escala, logo). '
+      'Pessoas = Brasil/LatAm. '
+      'Lino (AC): NO MÁXIMO 1,50 m; mesma roupa em todo post. '
+      'Cuidador: uniforme fixo. Assistido: 80+. '
+      'GAT mascote v3: matrizes oficiais; logo de canto branca em fundo laranja.';
 }

@@ -9,8 +9,8 @@ import '../data/social_posts_repository.dart';
 import '../domain/social_post.dart';
 import 'widgets/didactic_help.dart';
 
-/// Lista/filtro da fila (US-003) + exclusão em lote antes do ImagineArt.
-/// Queue list/filters (US-003) + batch delete before ImagineArt.
+/// Fila / histórico: cards, filtros e exclusão (fora do home).
+/// Queue / history: cards, filters and delete (off the home screen).
 class QueuePage extends StatefulWidget {
   const QueuePage({super.key});
 
@@ -112,14 +112,18 @@ class _QueuePageState extends State<QueuePage> {
         title: Text(
           _selectMode
               ? '${_selected.length} selecionado(s)'
-              : 'Gadget Publisher · Fila',
+              : 'Fila / histórico',
         ),
         leading: _selectMode
             ? IconButton(
                 icon: const Icon(Icons.close),
                 onPressed: _busyDelete ? null : _clearSelection,
               )
-            : null,
+            : IconButton(
+                icon: const Icon(Icons.arrow_back),
+                tooltip: 'Voltar à agenda',
+                onPressed: () => context.go('/'),
+              ),
         actions: [
           if (!_selectMode) ...[
             IconButton(
@@ -142,11 +146,11 @@ class _QueuePageState extends State<QueuePage> {
       floatingActionButton: _selectMode
           ? null
           : FloatingActionButton.extended(
-              onPressed: () => context.push('/solicitar'),
+              onPressed: () => context.push('/solicitar?mode=avulso'),
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
-              icon: const Icon(Icons.auto_awesome),
-              label: const Text('Solicitar post'),
+              icon: const Icon(Icons.flash_on),
+              label: const Text('Post avulso'),
             ),
       body: Column(
         children: [
@@ -154,8 +158,8 @@ class _QueuePageState extends State<QueuePage> {
             padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: TipBanner(
               text:
-                  'Esta é a sua fila de rascunhos. Nada aqui é público ainda. '
-                  'Toque em “Solicitar post” para criar um novo; toque em um item da lista para revisar e aprovar.',
+                  'Histórico e itens em andamento. A agenda da semana fica no início (☰). '
+                  'Toque em um item para revisar; nada aqui é público ainda.',
             ),
           ),
           const Padding(
@@ -167,7 +171,9 @@ class _QueuePageState extends State<QueuePage> {
                   '• Gerando still / Revisar still — confira o still; depois escolha ImagineArt ou Cursor.\n'
                   '• Gerando — o motor final produz a arte.\n'
                   '• Pendente — arte pronta; espera aprovação (agora ou agendar).\n'
-                  '• Aprovado / Publicado / Erro / Rascunho — demais estados.\n\n'
+                  '• Aprovado / Publicado — Meta (agora ou agendado).\n'
+                  '• Baixado / outros canais — arte validada só para download (sem Meta).\n'
+                  '• Erro / Rascunho — demais estados.\n\n'
                   'ImagineArt só no final (crédito). Upload pronto pula a proposta.\n'
                   'Exclusão bloqueada só com arte ImagineArt real.',
             ),
@@ -334,7 +340,7 @@ class _QueuePageState extends State<QueuePage> {
                                   const SizedBox(height: 6),
                                   Text(
                                     '${p.status.labelPt}'
-                                    '${p.createdAt != null ? ' · ${dateFmt.format(p.createdAt!)}' : ''}'
+                                    '${p.scheduleAt != null ? ' · agendado ${dateFmt.format(p.scheduleAt!)}' : (p.createdAt != null ? ' · ${dateFmt.format(p.createdAt!)}' : '')}'
                                     '${!canDelete && _selectMode ? ' · bloqueado (arte ImagineArt real)' : ''}'
                                     '${p.errorMessage != null ? ' · ${p.errorMessage}' : ''}',
                                     style: TextStyle(
@@ -413,6 +419,7 @@ class _StatusDot extends StatelessWidget {
       PostStatus.aguardandoArteCursor => const Color(0xFF6A1B9A),
       PostStatus.gerando => AppColors.accent,
       PostStatus.aprovado => AppColors.primaryHover,
+      PostStatus.usoExterno => const Color(0xFF1565C0),
       PostStatus.erro || PostStatus.erroGeracao => AppColors.exception,
       PostStatus.rascunho => Colors.grey,
     };

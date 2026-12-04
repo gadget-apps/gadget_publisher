@@ -26,12 +26,21 @@ void main() {
       ),
     );
     expect(prompt, contains('GOLDEN RULE'));
+    expect(prompt, contains('CROSS-POST CONSISTENCY LOCK'));
     expect(prompt, contains('LANGUAGE RULE'));
+    expect(prompt, contains('every art engine'));
     expect(prompt, contains('BRAND IDENTITY'));
+    expect(prompt, contains("NEGATIVES (Angel's Care only)"));
     expect(prompt, contains('#E67E22'));
     expect(prompt, contains('Anjelino'));
     expect(prompt, contains('Dois lados. Um lugar.'));
     expect(prompt, contains('IMAGINEART PIPELINE'));
+    expect(prompt, contains('LINO WARDROBE LOCK'));
+    expect(prompt, contains('orange hoodie'));
+    expect(prompt, contains('MAXIMUM 1.50'));
+    expect(prompt, contains('CAREGIVER UNIFORM LOOK LOCK'));
+    expect(prompt, contains('80+'));
+    expect(prompt, isNot(contains('If Gadget Apps')));
     expect(prompt, isNot(contains('FORBIDDEN: Anjelino')));
   });
 
@@ -77,5 +86,32 @@ void main() {
       ),
       throwsA(isA<ArgumentError>()),
     );
+  });
+
+  test('animação simples: prompt pede I2V leve + SFX e duração', () {
+    final prompt = builder.build(
+      brand: PostBrand.angelsCare,
+      format: PostFormat.feed,
+      briefing: '',
+      creativeBrief: const CreativeBrief(
+        pieceKind: PieceKind.motionVideo,
+        useAnjelino: false,
+        audioPlan: AudioPlan.musicOnly,
+        audience: PieceAudience.general,
+        objective:
+            'Animar o still de contratos digitais com micro-movimento dos objetos',
+        scene:
+            'Still aprovado 1:1 com smartphone, documento flutuante, puzzle e tipografia '
+            'já travados; animar só objetos com float e shimmer',
+        hookOnArt: 'Segurança jurídica',
+        musicMood: 'SFX curto, digital, sem letra, fade rápido',
+        videoDuration: VideoDurationPreset.s5,
+        motionStyle: MotionStyle.simpleFromStill,
+      ),
+    );
+    expect(prompt, contains('SIMPLE STILL ANIMATION (5s)'));
+    expect(prompt, contains('short SFX only'));
+    expect(prompt, contains('Image to Video'));
+    expect(prompt, contains('Sound Effects'));
   });
 }

@@ -1,5 +1,6 @@
 import '../../queue/domain/creative_brief.dart';
 import '../../queue/domain/social_post.dart';
+import 'brand_voice_profile.dart';
 
 /// Monta um roteiro didático em PT-BR para o operador validar a cena.
 /// Builds a didactic PT-BR script so the operator can validate the scene.
@@ -60,6 +61,14 @@ class DidacticScriptBuilder {
       buf.writeln('· Mood legado: ${_orDash(b.musicMood)}');
     }
     if (b.audioPlan.needsNarration) {
+      buf.writeln('· Quem fala: ${b.voiceCast.label}');
+      buf.writeln(
+        '· Voz: ${BrandVoiceProfile.castLockLinePt(
+          brand: brand,
+          voiceCast: b.voiceCast,
+          officialMascotOn: b.useAnjelino,
+        )}',
+      );
       buf.writeln('· Narração: "${b.narrationScript.trim()}"');
     }
     if (b.useTalkingAvatar) {
@@ -81,37 +90,64 @@ class DidacticScriptBuilder {
     switch (brand) {
       case PostBrand.angelsCare:
         return [
+          'Série visual: mesma roupa/escala/logo/idades em todos os posts AC',
+          'Cast essencial: cuidador + assistido 80+ (familiar OPCIONAL; mascote OPCIONAL)',
           if (b.useAnjelino)
-            'Lino (Anjelino): mascote oficial 3D; herói visual; Style Reference; não redesenhar',
+            'Lino (Anjelino): mascote oficial 3D LIGADO nesta peça; Style Reference; não redesenhar',
+          if (b.useAnjelino)
+            'Lino roupa (igual em todo post): moletom laranja AC, jeans claro, tênis branco, '
+                'asas douradas, olhos âmbar, cabelo castanho ondulado',
           if (b.useAnjelino)
             'Lino presença: ancorado no ambiente; gesto/ação no contexto — nunca voando nem pose aleatória',
-          'Cuidador profissional: permitido — sempre de uniforme',
-          'Familiar / contratante: permitido',
-          'Assistido (idoso): permitido',
           if (b.useAnjelino)
-            'Regra visual: Lino estilizado + humanos fotorealistas (não Pixar)',
+            'PREMISSA Lino: NO MÁXIMO 1,50 m vs adulto (cabeça na altura do peito); '
+                'mesma escala em todos os posts; '
+                'proibido gigante / monstro / escala de primeiro plano',
           if (!b.useAnjelino)
-            'Regra visual: sem Lino; mundo Pixar-like permitido',
-          'Regra cast: personagem cuidador → uniforme obrigatório',
+            'Lino: OFF nesta peça (opcional — ligar só se quiser)',
+          'Cuidador profissional: ESSENCIAL — SEMPRE o mesmo uniforme '
+              '(scrub/polo claro + calça de trabalho; nunca jeans/roupa de casa)',
+          'Familiar / contratante: OPCIONAL (não inventar se o brief não pedir)',
+          'Assistido (idoso): ESSENCIAL — aparência 80+',
+          if (b.useAnjelino)
+            'Regra visual: Lino estilizado + humanos fotorealistas (não cartoon/CGI 3D nos humanos)',
+          if (!b.useAnjelino)
+            'Regra visual: sem Lino; mundo 3D CGI estilizado obrigatório (padrão da série — não fotoreal)',
+          'Regra cast: personagem cuidador → uniforme fixo obrigatório',
           'Regra cast: toda a cena → no máximo 3 personas + LINO',
-          'Regra idade: assistido com aparência 70+',
-          'Regra toque (falha grave se violar): familiar↔profissional ZERO contato '
+          'Regra idade: assistido com aparência 80+',
+          'Regra toque (falha grave se violar): se houver familiar, familiar↔profissional ZERO contato '
               '(sem mão nas costas/ombro; espaço entre corpos); '
-              'carinho/toque só com o assistido 70+',
+              'carinho/toque só com o assistido 80+',
         ];
       case PostBrand.gadgetApps:
         return [
+          'Série visual: mesmas proporções do mascote e wardrobe B2B em todos os posts GAT',
+          'Mascote GAT: OPCIONAL (não é obrigatório em todo post)',
           if (b.useAnjelino)
-            'Mascote GAT: humanoide 3D oficial; herói visual; Style Reference; não redesenhar',
+            'Mascote GAT v3: LIGADO; Style Reference das matrizes oficiais; não redesenhar',
+          if (b.useAnjelino)
+            'Mascote GAT look (v3 aprovado): corpo branco simples; viseira preta + '
+                'dois olhos laranja; foguete oficial GAT no peito; bandeja hover '
+                'com aro laranja; corpo inteiro com margem (sem cortar)',
+          if (b.useAnjelino)
+            'Matrizes oficiais: transparente / 9x16 transparente / bokeh / '
+                'logo branca no canto / 9x16 creme→laranja',
+          if (b.useAnjelino)
+            'Logo no canto sobre laranja: SEMPRE branca (peito do mascote = foguete laranja)',
           if (b.useAnjelino)
             'Regra visual: mascote estilizado + humanos B2B fotorealistas (se houver)',
           if (!b.useAnjelino)
-            'Preferência: logo/foguete como foco; pessoas B2B só se necessárias',
-          'Proibido: Lino, cuidador, cena de cuidado, diarista',
+            'Mascote OFF: logo/foguete como foco; pessoas B2B só se necessárias',
+          'Profissionais B2B: blazer/polo sóbrio (sem scrub AC, sem avental DS)',
+          'Proibido: Lino, cuidador, cena de cuidado, diarista, robô modular antigo',
         ];
       case PostBrand.diariaSegura:
         return const [
+          'Série visual: mesmo guarda-roupa prático e mundo azul–cinza em todos os posts DS',
           'Diarista e/ou contexto doméstico simples',
+          'Diarista: avental ou top sólido prático + calça de trabalho',
+          'Logo: casa/escudo transparente (Diária navy / Segura sky)',
           'Proibido: Lino, cena de cuidado AC, foguete GAT',
         ];
     }

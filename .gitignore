@@ -52,3 +52,8 @@ app.*.map.json
 **/GoogleService-Info.plist
 serviceAccount*.json
 **/firebase_options_secret*
+
+# Artefatos locais de voz / scripts de matriz (não vão pro site).
+# Local voice raw / matrix scripts (not for the site).
+**/_raw_*.mp3
+**/_build_*.py

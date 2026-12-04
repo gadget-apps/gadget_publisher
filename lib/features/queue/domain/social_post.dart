@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../generation/domain/brand_golden_rule.dart';
+import '../../generation/domain/brand_voice_profile.dart';
 import '../../generation/domain/imagineart_catalog.dart';
 import 'art_engine.dart';
 import 'creative_brief.dart';
@@ -39,19 +41,24 @@ enum PostFormat {
       );
 }
 
-/// Canais Meta (sem grupos / LinkedIn).
-/// Meta channels (no groups / LinkedIn).
+/// Canais de publicação (Meta + YouTube Shorts no Reels dual).
+/// Publish channels (Meta + YouTube Shorts on dual Reels).
 enum PostChannel {
   facebookPage('facebook_page', 'Facebook Página'),
-  instagram('instagram', 'Instagram');
+  instagram('instagram', 'Instagram'),
+  youtube('youtube', 'YouTube');
 
   const PostChannel(this.id, this.label);
   final String id;
   final String label;
 
   static PostChannel? tryParse(String raw) {
+    final t = raw.trim().toLowerCase();
+    if (t == 'youtube_shorts' || t == 'yt') {
+      return PostChannel.youtube;
+    }
     for (final c in PostChannel.values) {
-      if (c.id == raw) return c;
+      if (c.id == t) return c;
     }
     return null;
   }
@@ -85,6 +92,9 @@ enum PostStatus {
   pendente('pendente'),
   aprovado('aprovado'),
   publicado('publicado'),
+  /// Arte validada e baixada para outros canais (sem Meta).
+  /// Validated art downloaded for other channels (no Meta).
+  usoExterno('uso_externo'),
   erro('erro'),
   erroGeracao('erro_geracao'),
   rascunho('rascunho');
@@ -117,6 +127,8 @@ enum PostStatus {
         return 'Aprovado';
       case PostStatus.publicado:
         return 'Publicado';
+      case PostStatus.usoExterno:
+        return 'Baixado / outros canais';
       case PostStatus.erro:
         return 'Erro';
       case PostStatus.erroGeracao:
@@ -161,6 +173,14 @@ class SocialPost {
     this.generationProvider,
     this.stillUrl,
     this.stillEngine,
+    this.publishNote,
+    this.engineFallbackNotePt,
+    this.statusPublishQueued = false,
+    this.youtubeVideoId,
+    this.youtubePublishNote,
+    this.youtubePublishedAt,
+    this.fromWeeklyGrid = false,
+    this.gridScheduleAt,
   });
 
   final String id;
@@ -207,6 +227,64 @@ class SocialPost {
   final String? errorMessage;
   final String? rejectReason;
   final String? generationProvider;
+  /// Nota do worker de publicação (dryRun / Graph / falha).
+  /// Publish-worker note (dryRun / Graph / failure).
+  final String? publishNote;
+  /// Aviso de fallback de motor (ex.: ImagineArt sem saldo → Cursor).
+  /// Engine fallback notice (e.g. ImagineArt no credit → Cursor).
+  final String? engineFallbackNotePt;
+  /// Na fila imediata do worker (publicar agora).
+  /// On the worker's immediate queue (publish now).
+  final bool statusPublishQueued;
+  /// Id do vídeo no YouTube após upload (Shorts).
+  /// YouTube video id after upload (Shorts).
+  final String? youtubeVideoId;
+  /// Nota do worker YouTube (dryRun / upload / falha).
+  /// YouTube worker note (dryRun / upload / failure).
+  final String? youtubePublishNote;
+  /// Quando o Shorts foi publicado no YouTube.
+  /// When the Shorts was published on YouTube.
+  final DateTime? youtubePublishedAt;
+  /// Veio do slot da grade (formato STILL/MOTION já travado).
+  /// Came from the weekly-grid slot (STILL/MOTION format already locked).
+  final bool fromWeeklyGrid;
+  /// Horário engessado do slot da grade (aprovação agenda neste instante).
+  /// Locked weekly-grid slot time (approval schedules at this instant).
+  final DateTime? gridScheduleAt;
+
+  /// Post inclui canal YouTube (Reels dual).
+  /// Post includes YouTube channel (dual Reels).
+  bool get wantsYoutube => channels.contains(PostChannel.youtube);
+
+  /// Só avulso pode converter still→motion. Grade: Feed=STILL, Reels/YT=MOTION.
+  /// Only one-off may convert still→motion. Grid: Feed=STILL, Reels/YT=MOTION.
+  bool get allowsStillToMotionConvert =>
+      !fromWeeklyGrid && isStaticPiece;
+
+  /// Rodapé do post-it YouTube na grade.
+  /// YouTube post-it footer on the grid.
+  String get youtubeGridFooter {
+    if ((youtubeVideoId ?? '').trim().isNotEmpty || youtubePublishedAt != null) {
+      return 'Publicado YT';
+    }
+    final note = (youtubePublishNote ?? '').toLowerCase();
+    if (note.contains('falha') || note.contains('erro') || note.contains('fail')) {
+      return 'Erro YT';
+    }
+    if (status == PostStatus.aprovado || statusPublishQueued) {
+      return 'Fila YT';
+    }
+    if (status == PostStatus.publicado && wantsYoutube) {
+      return note.contains('dryrun') ? 'YT dryRun' : 'Publicado YT';
+    }
+    return status.labelPt;
+  }
+
+  /// Caiu para Cursor por falta de saldo ImagineArt.
+  /// Fell back to Cursor due to ImagineArt no-credit.
+  bool get fellBackFromImagineArtNoCredit =>
+      (generationProvider ?? '').contains('fallback_no_credits') ||
+      ((engineFallbackNotePt ?? '').trim().isNotEmpty);
 
   /// Arte ainda é substituto local (placehold), não ImagineArt.
   /// Creative is still a local stand-in (placehold), not ImagineArt.
@@ -235,10 +313,38 @@ class SocialPost {
       status == PostStatus.aguardandoStillCursor &&
       imagePrompt.trim().isNotEmpty;
 
-  /// Pode escolher o motor final (ImagineArt | Cursor) após still.
-  /// May choose the final engine (ImagineArt | Cursor) after still.
+  /// Regra de produto: STILL (config) → aprovar still → agenda/publica.
+  /// Product rule: STILL (config) → approve still → schedule/publish.
+  /// Regra de produto: MOTION (config) → still é intermediário; validar motion
+  /// antes de agenda/publicar.
+  /// Product rule: MOTION (config) → still is intermediate; validate motion
+  /// before schedule/publish.
+  bool get isMotionPiece =>
+      creativeBrief.pieceKind == PieceKind.motionVideo ||
+      format == PostFormat.reels;
+
+  /// Peça sem movimento (Feed/Stories / brief estático).
+  /// Piece without motion (Feed/Stories / static brief).
+  bool get isStaticPiece => !isMotionPiece;
+
+  /// STILL: aprovar o still já finaliza e libera agenda/publicar.
+  /// STILL: approving the still finalizes and unlocks schedule/publish.
+  bool get canApproveStillAsFinal =>
+      isStaticPiece &&
+      (status == PostStatus.revisaoStill ||
+          status == PostStatus.erroGeracao) &&
+      (stillUrl ?? '').trim().isNotEmpty;
+
+  /// Opcional: peça STILL pode virar motion (aí passa a exigir validar vídeo).
+  /// Optional: STILL piece may become motion (then video validation is required).
+  bool get canAnimateStillSimple => canApproveStillAsFinal;
+
+  /// MOTION: still ok → gerar/validar cena final (ImagineArt | Cursor).
+  /// MOTION: still ok → generate/validate final scene (ImagineArt | Cursor).
   bool get canConfirmArt =>
-      status == PostStatus.revisaoStill &&
+      isMotionPiece &&
+      (status == PostStatus.revisaoStill ||
+          status == PostStatus.erroGeracao) &&
       (stillUrl ?? '').trim().isNotEmpty &&
       imagePrompt.trim().isNotEmpty;
 
@@ -268,58 +374,98 @@ class SocialPost {
   /// Compat: same single folder.
   String get postsGeneratedFolderWindows => postsPackageFolderWindows;
 
-  /// Pares rótulo → arquivos em Envio_IA\ (após prepare-post-package).
-  /// Label → files in Envio_IA\ (after prepare-post-package).
+  /// Pares rótulo → arquivos permanentes em Marcas\{brand}\ (sempre no disco).
+  /// Label → permanent files in Marcas\{brand}\ (always on disk).
   List<({String label, String path})> get handoffKitFiles {
-    final pkg = postsPackageFolderWindows;
+    final root = postsBrandFolderWindows;
     switch (brand) {
       case PostBrand.angelsCare:
         return [
           if (creativeBrief.useAnjelino)
             (
               label: 'Lino / Anjelino (Style Reference)',
-              path: '$pkg\\lino_mascote.png',
+              path: '$root\\02_mascote_lino\\Mascote Angel\'s Care.png',
             ),
           if (creativeBrief.useAnjelino)
             (
               label: 'Lino transparente',
-              path: '$pkg\\lino_transparente.png',
+              path:
+                  '$root\\02_mascote_lino\\Mascote_Angels_Care_transparent.png',
             ),
           (
             label: 'Logo Angel\'s Care',
-            path: '$pkg\\logo.png',
+            path: '$root\\01_logomarcas\\angels_logo_sem_fundo.png',
           ),
           (
             label: 'Ícone AC',
-            path: '$pkg\\icone.png',
+            path: '$root\\01_logomarcas\\angels_icon.png',
           ),
           if (creativeBrief.useAnjelino)
             (
               label: 'Cena sala residencial',
-              path: '$pkg\\cena_sala_residencial.jpg',
+              path:
+                  '$root\\03_cenas_refs\\angelino_cenario_A_sala_residencial.jpg',
             ),
         ];
       case PostBrand.gadgetApps:
         return [
           if (creativeBrief.useAnjelino)
             (
-              label: 'Mascote oficial GAT',
-              path: '$pkg\\mascote_oficial.jpg',
+              label: 'Mascote GAT v3 oficial (Style Reference / alpha)',
+              path: '$root\\02_mascote\\gadgetapps-mascote-oficial.png',
+            ),
+          if (creativeBrief.useAnjelino)
+            (
+              label: 'Mascote GAT transparente',
+              path: '$root\\02_mascote\\mascote_gat_transparent.png',
+            ),
+          if (creativeBrief.useAnjelino)
+            (
+              label: 'Mascote GAT 9x16 transparente',
+              path: '$root\\02_mascote\\mascote_gat_9x16_transparent.png',
+            ),
+          if (creativeBrief.useAnjelino)
+            (
+              label: 'Matriz ambiente bokeh laranja',
+              path: '$root\\02_mascote\\mascote_gat_ambiente_bokeh_laranja.jpg',
+            ),
+          if (creativeBrief.useAnjelino)
+            (
+              label: 'Matriz ambiente + logo branca',
+              path: '$root\\02_mascote\\mascote_gat_ambiente_logo_laranja.jpg',
+            ),
+          if (creativeBrief.useAnjelino)
+            (
+              label: 'Matriz 9x16 creme→laranja + logo branca',
+              path:
+                  '$root\\02_mascote\\mascote_gat_ambiente_9x16_creme_laranja.jpg',
+            ),
+          if (creativeBrief.useAnjelino)
+            (
+              label: 'Voz oficial GAT (Opção A — config)',
+              path: '$root\\04_voz\\config_voz_mascote_gat.txt',
+            ),
+          if (creativeBrief.useAnjelino)
+            (
+              label: 'Amostra voz GAT',
+              path: '$root\\04_voz\\mascote_gat_voz.mp3',
             ),
           (
             label: 'Logo Gadget Apps',
-            path: '$pkg\\logo.png',
+            path:
+                '$root\\01_logomarcas\\logo_gadget_apps_laranja_sem_fundo.png',
           ),
         ];
       case PostBrand.diariaSegura:
         return [
           (
             label: 'Logo DiáriaSegura',
-            path: '$pkg\\logo.png',
+            path:
+                '$root\\01_logomarcas\\LOGO3_full_from_original_4096×1740.png',
           ),
           (
             label: 'Ícone DiáriaSegura',
-            path: '$pkg\\icone.png',
+            path: '$root\\01_logomarcas\\LOGO3_icon_1024x1024.png',
           ),
         ];
     }
@@ -372,14 +518,14 @@ class SocialPost {
   /// Pasteable block: real file paths for you to attach in the AI (Gemini etc.).
   String get handoffObjectsBlockPt {
     final buf = StringBuffer()
-      ..writeln('=== PASTA UNICA Envio_IA ===')
+      ..writeln('=== KIT PERMANENTE Marcas\\${brand.id} ===')
       ..writeln('postId: $id')
       ..writeln('marca: ${brand.label}')
-      ..writeln(postsPackageFolderWindows)
+      ..writeln(postsBrandFolderWindows)
       ..writeln()
       ..writeln(
-        'Todos os arquivos estao nesta pasta (sem subpasta). '
-        'Anexe um a um na IA. Apos aprovacao final, apague se quiser.',
+        'Caminhos apontam para a biblioteca oficial da marca (sempre no disco). '
+        'Anexe um a um na IA. Envio_IA e so staging opcional via script.',
       )
       ..writeln();
     final files = handoffKitFiles;
@@ -408,25 +554,74 @@ class SocialPost {
         buf.writeln('- $o');
       }
     }
+    buf.writeln();
+    buf.writeln('=== LOCKS DE SÉRIE (colar no prompt da IA) ===');
+    buf.writeln(
+      '- Consistência entre posts: mesma roupa/escala do mascote, mesmo uniforme '
+      'dos profissionais, mesmo tratamento de logo e mesmas idades do cast. '
+      'Não reinventar identidade de um post para o outro.',
+    );
     if (brand == PostBrand.angelsCare) {
-      buf.writeln();
-      buf.writeln('=== LOCKS (colar no prompt da IA) ===');
-      buf.writeln('- No máximo 3 personas + LINO');
-      buf.writeln('- Cuidador sempre de uniforme');
-      buf.writeln('- Assistido com aparência 70+');
       buf.writeln(
-        '- TOQUE (falha grave): familiar↔profissional ZERO contato '
+        '- Cast essencial: cuidador + assistido 80+. Familiar OPCIONAL. '
+        'Mascote OPCIONAL (só se o brief ligar). Teto: 3 personas + LINO',
+      );
+      buf.writeln(
+        '- Cuidador: SEMPRE o mesmo uniforme (scrub/polo claro + calça de trabalho; '
+        'nunca jeans/roupa de casa)',
+      );
+      buf.writeln('- Assistido com aparência 80+ (nunca 50–75)');
+      buf.writeln(
+        '- TOQUE (falha grave): se houver familiar, familiar↔profissional ZERO contato '
         '(proibido mão nas costas/ombro/cintura, abraço, carícia; '
         'deixar espaço visível entre os dois). '
-        'Toque/carinho SÓ com o assistido 70+. '
+        'Toque/carinho SÓ com o assistido 80+. '
         'Mãos do cuidador: só assistido ou objeto — nunca o familiar.',
       );
       if (creativeBrief.useAnjelino) {
+        buf.writeln(
+          '- PREMISSA LINO (FALHA GRAVE): NO MÁXIMO 1,50 m vs adulto '
+          '(topo da cabeça na altura do peito do adulto, mesmo plano de chão). '
+          'MESMA escala em todos os posts. '
+          'Proibido Lino gigante, monstro ou primeiro plano que o faça parecer adulto.',
+        );
+        buf.writeln(
+          '- ROUPA LINO (igual em todo post): moletom laranja com logo AC, '
+          'jeans claro, tênis branco, asas douradas, olhos âmbar, cabelo castanho ondulado',
+        );
         buf.writeln(
           '- Lino ancorado no ambiente, gesto de ação no contexto '
           '(nunca voando / pose aleatória)',
         );
       }
+    } else if (brand == PostBrand.gadgetApps) {
+      buf.writeln('- ${BrandGoldenRule.gatMascotLockPt}');
+      buf.writeln('- ${BrandGoldenRule.gatLogoOnOrangeLockPt}');
+      buf.writeln(
+        '- Matrizes oficiais aprovadas (espelho Angelino): transparente, '
+        '9x16 transparente, bokeh laranja, logo branca no canto, '
+        '9x16 creme→laranja + logo branca',
+      );
+      buf.writeln(
+        '- Profissionais B2B: blazer/polo sóbrio (sem scrub AC, sem avental DS)',
+      );
+    } else if (brand == PostBrand.diariaSegura) {
+      buf.writeln(
+        '- Diarista: avental ou top sólido prático (mesmo guarda-roupa familiar na série)',
+      );
+      buf.writeln(
+        '- Mundo azul–cinza ilustrado; logo casa/escudo transparente (Diária navy / Segura sky)',
+      );
+    }
+    if (creativeBrief.audioPlan.needsNarration) {
+      buf.writeln('- QUEM FALA: ${creativeBrief.voiceCast.label}');
+      buf.writeln(
+        '- ${BrandVoiceProfile.castLockLinePt(
+          brand: brand,
+          voiceCast: creativeBrief.voiceCast,
+          officialMascotOn: creativeBrief.useAnjelino,
+        )}',
+      );
     }
     return buf.toString().trimRight();
   }
@@ -484,7 +679,38 @@ class SocialPost {
     return buf.toString();
   }
 
-  bool get canApprove => status == PostStatus.pendente && mediaUrl != null;
+  /// Arte ainda é só o still (frame), não o motion validado.
+  /// Art is still only the still (frame), not validated motion.
+  bool get mediaIsStillOnly {
+    final media = (mediaUrl ?? '').trim();
+    final still = (stillUrl ?? '').trim();
+    if (media.isEmpty) return false;
+    if (generationProvider == 'still_as_final_static') return true;
+    return still.isNotEmpty && media == still;
+  }
+
+  /// STILL: still finalizado basta. MOTION: exige arte ≠ still (vídeo validado).
+  /// STILL: finalized still is enough. MOTION: requires art ≠ still (validated video).
+  bool get hasPublishableFinalArt {
+    final media = (mediaUrl ?? '').trim();
+    if (media.isEmpty) return false;
+    if (isStaticPiece) return true;
+    return !mediaIsStillOnly;
+  }
+
+  /// Pendente + arte publicada correta (still se STILL; motion se MOTION).
+  /// Pending + correct publishable art (still if STILL; motion if MOTION).
+  bool get canApprove =>
+      status == PostStatus.pendente &&
+      mediaUrl != null &&
+      hasPublishableFinalArt;
+
+  /// MOTION aprovado/pendente com still no lugar do vídeo — reabrir.
+  /// MOTION approved/pending with still instead of video — reopen.
+  bool get canReopenMistakenStillAsMotion =>
+      isMotionPiece &&
+      mediaIsStillOnly &&
+      (status == PostStatus.pendente || status == PostStatus.aprovado);
 
   /// Houve gasto real de arte ImagineArt (não conta stub nem caminho Cursor).
   /// Real ImagineArt art spend (stub and Cursor path do not count).
@@ -554,6 +780,30 @@ class SocialPost {
       generationProvider: d['generationProvider'] as String?,
       stillUrl: d['stillUrl'] as String?,
       stillEngine: d['stillEngine'] as String?,
+      publishNote: d['publishNote'] as String?,
+      engineFallbackNotePt: d['engineFallbackNotePt'] as String?,
+      statusPublishQueued: d['statusPublishQueued'] == true,
+      youtubeVideoId: d['youtubeVideoId'] as String?,
+      youtubePublishNote: d['youtubePublishNote'] as String?,
+      youtubePublishedAt: (d['youtubePublishedAt'] as Timestamp?)?.toDate(),
+      fromWeeklyGrid: d['fromWeeklyGrid'] == true ||
+          // Posts antigos da grade: briefing padrão “Proposta automática”.
+          // Legacy grid posts: default briefing “Proposta automática”.
+          '${d['briefing'] ?? ''}'.trim().startsWith('Proposta automática'),
+      gridScheduleAt: (d['gridScheduleAt'] as Timestamp?)?.toDate(),
     );
+  }
+
+  /// Falha na publicação Meta (status erro com nota/mensagem de publish).
+  /// Meta publish failure (erro status with publish note/message).
+  bool get isPublishFailure {
+    if (status != PostStatus.erro) return false;
+    final blob =
+        '${errorMessage ?? ''} ${publishNote ?? ''}'.toLowerCase();
+    return blob.contains('meta') ||
+        blob.contains('publica') ||
+        blob.contains('graph') ||
+        blob.contains('dryrun') ||
+        blob.contains('worker');
   }
 }

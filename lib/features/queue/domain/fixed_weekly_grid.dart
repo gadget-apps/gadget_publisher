@@ -1,0 +1,247 @@
+import 'creative_brief.dart';
+import 'social_post.dart';
+
+/// Slot fixo do calendário editorial — Meta (3) + espelho YouTube no Reels dual.
+/// Fixed editorial-calendar slot — Meta (3) + YouTube mirror on dual Reels.
+class FixedEditorialSlot {
+  const FixedEditorialSlot({
+    required this.brand,
+    required this.format,
+    required this.weekday,
+    required this.hour,
+    required this.minute,
+    this.youtubeMirror = false,
+  });
+
+  final PostBrand brand;
+
+  /// Formato da peça gerada (YouTube espelha sempre um Reels).
+  /// Generated piece format (YouTube always mirrors a Reels).
+  final PostFormat format;
+
+  /// 1 = segunda … 7 = domingo (DateTime.weekday).
+  /// 1 = Monday … 7 = Sunday (DateTime.weekday).
+  final int weekday;
+  final int hour;
+  final int minute;
+
+  /// Post-it YouTube separado, mesmo horário — reusa o vídeo do Reels.
+  /// Separate YouTube post-it, same time — reuses the Reels video.
+  final bool youtubeMirror;
+
+  DateTime atOnWeek(DateTime weekMonday) {
+    final start = DateTime(weekMonday.year, weekMonday.month, weekMonday.day);
+    final day = start.add(Duration(days: weekday - DateTime.monday));
+    return DateTime(day.year, day.month, day.day, hour, minute);
+  }
+
+  String get timeLabel =>
+      '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+
+  /// Rótulo do post-it na grade.
+  /// Grid post-it label.
+  String get gridLabel => youtubeMirror ? 'YouTube' : format.label;
+}
+
+/// Grade engessada: 3 posts Meta/marca + 1 slot YT (espelho do Reels dual).
+/// Locked grid: 3 Meta posts/brand + 1 YT slot (mirror of dual Reels).
+abstract final class FixedWeeklyGrid {
+  /// Teto de geração: 3 peças novas por marca por semana (YT não gera de novo).
+  /// Generation cap: 3 new pieces per brand per week (YT does not regenerate).
+  static const maxPostsPerBrandPerWeek = 3;
+
+  /// Stories ficam manuais (fase 1) — fora desta grade.
+  /// Stories stay manual (phase 1) — outside this grid.
+  static const slots = <FixedEditorialSlot>[
+    // —— Angel's Care: 2 Feed + 1 Reels + YT (mesmo Reels) ——
+    FixedEditorialSlot(
+      brand: PostBrand.angelsCare,
+      format: PostFormat.feed,
+      weekday: DateTime.tuesday,
+      hour: 11,
+      minute: 30,
+    ),
+    FixedEditorialSlot(
+      brand: PostBrand.angelsCare,
+      format: PostFormat.reels,
+      weekday: DateTime.wednesday,
+      hour: 19,
+      minute: 0,
+    ),
+    FixedEditorialSlot(
+      brand: PostBrand.angelsCare,
+      format: PostFormat.reels,
+      weekday: DateTime.wednesday,
+      hour: 19,
+      minute: 0,
+      youtubeMirror: true,
+    ),
+    FixedEditorialSlot(
+      brand: PostBrand.angelsCare,
+      format: PostFormat.feed,
+      weekday: DateTime.friday,
+      hour: 11,
+      minute: 30,
+    ),
+
+    // —— Gadget Apps: 2 Feed + 1 Reels + YT ——
+    FixedEditorialSlot(
+      brand: PostBrand.gadgetApps,
+      format: PostFormat.feed,
+      weekday: DateTime.wednesday,
+      hour: 11,
+      minute: 30,
+    ),
+    FixedEditorialSlot(
+      brand: PostBrand.gadgetApps,
+      format: PostFormat.reels,
+      weekday: DateTime.thursday,
+      hour: 19,
+      minute: 0,
+    ),
+    FixedEditorialSlot(
+      brand: PostBrand.gadgetApps,
+      format: PostFormat.reels,
+      weekday: DateTime.thursday,
+      hour: 19,
+      minute: 0,
+      youtubeMirror: true,
+    ),
+    FixedEditorialSlot(
+      brand: PostBrand.gadgetApps,
+      format: PostFormat.feed,
+      weekday: DateTime.sunday,
+      hour: 11,
+      minute: 30,
+    ),
+
+    // —— DiáriaSegura: 1 Feed + 2 Reels; YT no Reels de sexta ——
+    FixedEditorialSlot(
+      brand: PostBrand.diariaSegura,
+      format: PostFormat.reels,
+      weekday: DateTime.tuesday,
+      hour: 19,
+      minute: 0,
+    ),
+    FixedEditorialSlot(
+      brand: PostBrand.diariaSegura,
+      format: PostFormat.feed,
+      weekday: DateTime.thursday,
+      hour: 11,
+      minute: 30,
+    ),
+    FixedEditorialSlot(
+      brand: PostBrand.diariaSegura,
+      format: PostFormat.reels,
+      weekday: DateTime.friday,
+      hour: 19,
+      minute: 0,
+    ),
+    FixedEditorialSlot(
+      brand: PostBrand.diariaSegura,
+      format: PostFormat.reels,
+      weekday: DateTime.friday,
+      hour: 19,
+      minute: 0,
+      youtubeMirror: true,
+    ),
+  ];
+
+  /// Slots da marca naquele dia civil (Meta e/ou YouTube).
+  /// Brand slots on that calendar day (Meta and/or YouTube).
+  static List<FixedEditorialSlot> slotsFor({
+    required PostBrand brand,
+    required DateTime day,
+  }) {
+    final wd = day.weekday;
+    return [
+      for (final s in slots)
+        if (s.brand == brand && s.weekday == wd) s,
+    ];
+  }
+
+  /// Este dia/marca é o Reels dual (também YouTube Shorts).
+  /// This brand/day is the dual Reels (also YouTube Shorts).
+  static bool isYoutubeDualReelsDay({
+    required PostBrand brand,
+    required DateTime day,
+  }) {
+    final wd = day.weekday;
+    return slots.any(
+      (s) =>
+          s.youtubeMirror &&
+          s.brand == brand &&
+          s.weekday == wd &&
+          s.format == PostFormat.reels,
+    );
+  }
+
+  /// Grade automática: Feed/Stories = STILL; Reels (+ YT dual) = MOTION.
+  /// Automatic grid: Feed/Stories = STILL; Reels (+ dual YT) = MOTION.
+  static PieceKind pieceKindForAutomatedFormat(PostFormat format) {
+    switch (format) {
+      case PostFormat.reels:
+        return PieceKind.motionVideo;
+      case PostFormat.feed:
+      case PostFormat.stories:
+        return PieceKind.staticImage;
+    }
+  }
+
+  /// Canais do Reels: Meta + YouTube quando o slot é dual.
+  /// Reels channels: Meta + YouTube when the slot is dual.
+  static List<PostChannel> channelsForGridSlot({
+    required PostBrand brand,
+    required PostFormat format,
+    DateTime? day,
+  }) {
+    final base = <PostChannel>[
+      PostChannel.facebookPage,
+      PostChannel.instagram,
+    ];
+    if (format == PostFormat.reels &&
+        day != null &&
+        isYoutubeDualReelsDay(brand: brand, day: day)) {
+      base.add(PostChannel.youtube);
+    }
+    return base;
+  }
+
+  /// Dia civil já passou (antes de hoje) — não gera material novo nesse slot.
+  /// Calendar day already passed (before today) — do not generate new material for that slot.
+  static bool isPastCalendarDay(DateTime day, {DateTime? now}) {
+    final n = now ?? DateTime.now();
+    final today = DateTime(n.year, n.month, n.day);
+    final d = DateTime(day.year, day.month, day.day);
+    return d.isBefore(today);
+  }
+
+  /// Converte `yyyy-MM-dd` em DateTime local (só data).
+  /// Parses `yyyy-MM-dd` into a local date-only DateTime.
+  static DateTime? tryParseDayKey(String? raw) {
+    final t = (raw ?? '').trim();
+    if (t.length < 10) return null;
+    final y = int.tryParse(t.substring(0, 4));
+    final m = int.tryParse(t.substring(5, 7));
+    final d = int.tryParse(t.substring(8, 10));
+    if (y == null || m == null || d == null) return null;
+    return DateTime(y, m, d);
+  }
+
+  /// Monta data/hora do slot da grade a partir de `day` + `HH:mm`.
+  /// Builds grid slot DateTime from `day` + `HH:mm`.
+  static DateTime? tryParseGridScheduleAt({
+    String? dayKey,
+    String? timeLabel,
+  }) {
+    final day = tryParseDayKey(dayKey);
+    if (day == null) return null;
+    final parts = (timeLabel ?? '').trim().split(':');
+    if (parts.length < 2) return null;
+    final h = int.tryParse(parts[0]);
+    final m = int.tryParse(parts[1]);
+    if (h == null || m == null) return null;
+    if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+    return DateTime(day.year, day.month, day.day, h, m);
+  }
+}
