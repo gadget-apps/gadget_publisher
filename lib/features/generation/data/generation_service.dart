@@ -19,6 +19,7 @@ import '../domain/imagineart_catalog.dart';
 import '../domain/imagineart_credit.dart';
 import '../domain/imagineart_router.dart';
 import 'media_upload_service.dart';
+import 'still_kit_prepare.dart' as still_kit;
 
 /// ImagineArt sem saldo → UI mostra aviso e o fluxo já está no Cursor.
 /// ImagineArt no credit → UI shows notice and flow is already on Cursor.
@@ -230,11 +231,16 @@ class GenerationService {
       'lastTextNotesPt':
           'Still liberado a partir do brief/prompt. '
           'Legenda final será gerada ao aprovar o still.',
-      // Pacote móvel em Envio_IA\{postId} (prepare-post-package.ps1).
-      // Movable package at Envio_IA\{postId} (prepare-post-package.ps1).
-      'packageFolderHint':
-          r'G:\Meu Drive\GadgetApps\Marketing\Posts Redes Sociais\Envio_IA',
+      // Pasta única do post: pegue tudo daqui para a IA gerar o still.
+      // Single post folder: take everything from here for the AI to make the still.
+      'packageFolderHint': post.stillKitFolderWindows,
     });
+  }
+
+  /// Monta Envio_IA\{postId} com logo/refs/pedido e devolve o caminho da pasta.
+  /// Builds Envio_IA\{postId} with logo/refs/request and returns the folder path.
+  Future<String> prepareStillKitFolder(SocialPost post) {
+    return still_kit.prepareStillKitFolder(post);
   }
 
   /// Anexa o still gerado fora do app e abre a revisão (ou troca o arquivo).

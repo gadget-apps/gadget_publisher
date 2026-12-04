@@ -1,0 +1,37 @@
+import 'dart:io';
+
+import '../../queue/domain/social_post.dart';
+
+/// Desktop/IO: monta Envio_IA\{postId} com o kit da marca + pedido_still.txt.
+/// Desktop/IO: builds Envio_IA\{postId} with brand kit + pedido_still.txt.
+Future<String> prepareStillKitFolder(SocialPost post) async {
+  final folder = post.stillKitFolderWindows;
+  final script = r'c:\GadgetApps\Publisher_web\scripts\prepare-post-package.ps1';
+  final promptFile = File('${Directory.systemTemp.path}\\publisher_still_${post.id}.txt');
+  await promptFile.writeAsString(post.cursorStillHandoffPt, flush: true);
+  final args = <String>[
+    '-ExecutionPolicy',
+    'Bypass',
+    '-File',
+    script,
+    '-PostId',
+    post.id,
+    '-Brand',
+    post.brand.id,
+    if (post.creativeBrief.useAnjelino) '-WithMascot',
+    '-PromptFile',
+    promptFile.path,
+  ];
+  final result = await Process.run(
+    'powershell.exe',
+    args,
+    runInShell: true,
+  );
+  if (result.exitCode != 0) {
+    throw StateError(
+      'Falha ao preparar pasta do kit (exit ${result.exitCode}): '
+      '${result.stderr}',
+    );
+  }
+  return folder;
+}

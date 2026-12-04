@@ -372,14 +372,19 @@ class SocialPost {
   String get postsBrandFolderWindows =>
       '$postsRootWindows\\Marcas\\${brand.id}';
 
-  /// Pasta ÚNICA de envio às IAs (sem subpasta por post).
-  /// Single folder for AI handoff (no per-post subfolder).
+  /// Raiz de envio às IAs (Envio_IA).
+  /// AI handoff root (Envio_IA).
   String get postsPackageFolderWindows =>
       '$postsRootWindows\\Envio_IA';
 
-  /// Compat: mesma pasta única.
-  /// Compat: same single folder.
-  String get postsGeneratedFolderWindows => postsPackageFolderWindows;
+  /// Pasta do kit deste post — pegue TUDO daqui para gerar o still.
+  /// This post's kit folder — take EVERYTHING from here to generate the still.
+  String get stillKitFolderWindows =>
+      '$postsPackageFolderWindows\\$id';
+
+  /// Compat: pasta do post (kit do still).
+  /// Compat: post folder (still kit).
+  String get postsGeneratedFolderWindows => stillKitFolderWindows;
 
   /// Pares rótulo → arquivos permanentes em Marcas\{brand}\ (sempre no disco).
   /// Label → permanent files in Marcas\{brand}\ (always on disk).
