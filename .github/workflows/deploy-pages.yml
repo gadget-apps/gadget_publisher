@@ -37,6 +37,11 @@ jobs:
         # base-href = GitHub project-site path on github.io
         run: flutter build web --release --base-href /gadget_publisher/
 
+      - name: SPA deep-link fallback (404.html)
+        # GitHub Pages serve 404.html em rotas sem arquivo (/post/:id, /fila…).
+        # GitHub Pages serves 404.html for paths without a file (/post/:id, /fila…).
+        run: cp build/web/index.html build/web/404.html
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

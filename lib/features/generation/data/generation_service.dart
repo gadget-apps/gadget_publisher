@@ -9,6 +9,7 @@ import '../../queue/domain/creative_brief.dart';
 import '../../queue/domain/posting_schedule_policy.dart';
 import '../../queue/domain/social_post.dart';
 import '../../queue/domain/text_engine.dart';
+import '../domain/gadget_apps_caption_bank.dart';
 import '../domain/image_prompt_builder.dart';
 import '../domain/imagineart_catalog.dart';
 import '../domain/imagineart_credit.dart';
@@ -877,44 +878,63 @@ class GenerationService {
     String briefing,
     CreativeBrief creativeBrief,
   ) {
-    final hook = creativeBrief.hookOnArt.trim();
-    final support = creativeBrief.supportOnArt.trim();
-    final body = StringBuffer();
-    if (hook.isNotEmpty) {
-      body.writeln(hook);
-    }
-    if (support.isNotEmpty) {
-      if (body.isNotEmpty) body.writeln();
-      body.writeln(support);
-    }
-    // Briefing só se parecer copy curta, não meta-instrução.
-    // Briefing only if it looks like short copy, not a meta-instruction.
-    final note = briefing.trim();
-    if (note.isNotEmpty &&
-        note.length <= 180 &&
-        !_looksLikeCaptionInstruction(note) &&
-        body.isEmpty) {
-      body.writeln(note);
-    }
-    if (body.isEmpty) {
-      body.write(_defaultCaptionLead(brand));
-    }
+    final body = _captionBody(brand, briefing, creativeBrief);
 
     switch (brand) {
       case PostBrand.angelsCare:
-        return '${body.toString().trim()}\n\n'
+        return '$body\n\n'
             'Angel\'s Care — cuidado com presença.\n\n'
             '#AngelsCare #CuidadoComCarinho';
       case PostBrand.gadgetApps:
-        return '${body.toString().trim()}\n\n'
-            'Gadget Apps Technology — método e entrega real.\n\n'
-            'Márcio Mazzei\nCEO | Gadget Apps Technology\n'
-            '#GadgetApps #IA';
+        // GAT: corpo já vem do banco oficial (GAT-01…08) ou copy no mesmo padrão.
+        // GAT: body already from official bank (GAT-01…08) or same-pattern copy.
+        return body;
       case PostBrand.diariaSegura:
-        return '${body.toString().trim()}\n\n'
+        return '$body\n\n'
             'DiáriaSegura — clareza no bolso de quem trabalha com diárias.\n\n'
             '#DiariaSegura #Diarista';
     }
+  }
+
+  /// Corpo da legenda: GAT = banco GAT-01…08; AC/DS = narração/gancho.
+  /// Caption body: GAT = bank GAT-01…08; AC/DS = narration/hook.
+  String _captionBody(
+    PostBrand brand,
+    String briefing,
+    CreativeBrief creativeBrief,
+  ) {
+    // Gadget Apps: sempre o padrão oficial (banco), nunca slogan empilhado.
+    // Gadget Apps: always the official standard (bank), never stacked slogans.
+    if (brand == PostBrand.gadgetApps) {
+      return GadgetAppsCaptionBank.pick();
+    }
+
+    final narration = creativeBrief.narrationScript.trim();
+    if (narration.isNotEmpty &&
+        narration.length >= 40 &&
+        !_looksLikeCaptionInstruction(narration)) {
+      return narration;
+    }
+
+    final note = briefing.trim();
+    if (note.isNotEmpty &&
+        note.length <= 280 &&
+        !_looksLikeCaptionInstruction(note)) {
+      return note;
+    }
+
+    final hook = creativeBrief.hookOnArt.trim();
+    final support = creativeBrief.supportOnArt.trim();
+    final tip = StringBuffer();
+    if (hook.isNotEmpty) tip.writeln(hook);
+    if (support.isNotEmpty) {
+      if (tip.isNotEmpty) tip.writeln();
+      tip.writeln(support);
+    }
+    final t = tip.toString().trim();
+    if (t.isNotEmpty) return t;
+
+    return _defaultCaptionLead(brand);
   }
 
   String _defaultCaptionLead(PostBrand brand) {
@@ -922,7 +942,7 @@ class GenerationService {
       case PostBrand.angelsCare:
         return 'Uma dica simples pode tornar o cuidado mais leve e afetuoso.';
       case PostBrand.gadgetApps:
-        return 'Do problema à implantação: análise, proposta, desenvolvimento e entrega.';
+        return GadgetAppsCaptionBank.pick();
       case PostBrand.diariaSegura:
         return 'Organize diárias, clientes e recebimentos com clareza.';
     }

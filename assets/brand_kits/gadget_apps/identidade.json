@@ -67,11 +67,15 @@
     "motion": "light corporate electronic bed; presentation-site energy without carnival"
   },
   "voiceTone": {
-    "words": ["método", "análise", "proposta", "desenvolvimento", "implantação", "entrega", "mercado"],
+    "words": ["método", "análise", "proposta", "desenvolvimento", "implantação", "entrega", "mercado", "processo", "disciplina"],
     "editorialLinePt": "Afirmação da marca perante o mercado (método + entrega real).",
     "editorialLineEn": "Brand affirmation in the market (method + real delivery).",
+    "captionTonePt": "Usar banco oficial GAT-01…GAT-08: gancho forte, 2–4 parágrafos (ciclo + consultoria processos + orquestração IA), fecho + CTA site. Proibido slogan infantil empilhado. Sem CEO por padrão.",
+    "captionToneEn": "Use official bank GAT-01…GAT-08: strong hook, 2–4 paragraphs (cycle + process consulting + AI orchestration), close + site CTA. Forbid childish slogan stacks. No CEO by default.",
+    "captionBank": "lib/features/generation/domain/gadget_apps_caption_bank.dart",
+    "siteUrl": "https://gadgetapps-portal.web.app/",
     "editorialRefs": ["tom_apresentacao_site_background.mp4"],
-    "hooksSeed": ["Método, não improviso."]
+    "hooksSeed": ["Método. Entrega.", "Se prova em delivery.", "Discovery, delivery e ownership."]
   },
   "do": [
     "official rocket/wordmark colors",

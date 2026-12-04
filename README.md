@@ -76,6 +76,7 @@ Mesma estratégia do `alimentacao-cardapios`: site em `github.io`.
 - URL: https://gadget-apps.github.io/gadget_publisher/
 - Fonte: branch `app-prd` + workflow `.github/workflows/deploy-pages.yml`
 - Build: `flutter build web --release --base-href /gadget_publisher/`
+- Deep links (`/post/:id`, `/fila`…): o workflow copia `index.html` → `404.html` (SPA no GitHub Pages)
 
 Push em `app-prd` (ou *Actions → Deploy GitHub Pages → Run workflow*) publica.
 

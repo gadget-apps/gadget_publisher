@@ -218,14 +218,19 @@ class CreativeDirector {
               : 'AMBIENTE FIXO: workspace técnico limpo ou fundo neutro/escuro. PAPÉIS: só B2B (preferir sem pessoas). '
                   'Foguete metálico cobre/laranja + wordmark; paleta #E67E22 / #2C3E50 / #F4F4F4; um foco; '
                   'série visual GAT consistente; sem Lino, sem azul DS, sem cena de cuidado.',
-          hook: 'Método, não improviso.',
-          support: 'Análise, proposta, desenvolvimento e implantação.',
+          // Gancho na arte = curto; legenda oficial = banco GAT-01…08.
+          // On-art hook = short; official caption = bank GAT-01…08.
+          hook: 'Método. Entrega.',
+          support: 'Análise → proposta → desenvolvimento → implantação.',
           music: 'eletrônico leve corporativo, sem letra',
           narration:
-              'Na Gadget Apps Technology unimos análise de processos e orquestração de IA com entrega real.',
+              'Startup de Inteligência Artificial não se prova em slide. Se prova em delivery. '
+              'Ciclo completo + consultoria em processos e orquestração de IA '
+              '(padrão banco GAT-01…08).',
           avoid:
               'Sem hype vazio; sem stock de aperto de mão; sem Lino/Anjelino; sem neon/roxo genérico; '
-              'sem redesenhar o mascote oficial.',
+              'sem redesenhar o mascote oficial; sem legenda infantil ou slogan empilhado; '
+              'legenda deve seguir o banco oficial GAT-01…08.',
         ),
       PostBrand.diariaSegura => (
           // Linha editorial DS: curiosidades sobre limpeza doméstica (canais prontos pré go-live).
@@ -271,7 +276,9 @@ class CreativeDirector {
       hookOnArt: seed.hook,
       supportOnArt: seed.support,
       musicMood: motion ? seed.music : '',
-      narrationScript: '',
+      // Narração também alimenta a legenda local quando a CF não roda.
+      // Narration also feeds the local caption when the CF does not run.
+      narrationScript: seed.narration,
       avoidNotes: seed.avoid,
       videoDuration: duration,
     );
