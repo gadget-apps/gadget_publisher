@@ -202,15 +202,18 @@ class GenerationService {
     });
   }
 
-  /// Anexa o still gerado fora do app e abre a revisão.
-  /// Attaches the still generated outside the app and opens review.
+  /// Anexa o still gerado fora do app e abre a revisão (ou troca o arquivo).
+  /// Attaches the still generated outside the app and opens review (or replaces the file).
   Future<void> deliverCursorStill({
     required SocialPost post,
     required String stillUrl,
   }) async {
-    if (post.status != PostStatus.aguardandoStillCursor) {
+    final mayAttach = post.status == PostStatus.aguardandoStillCursor;
+    final mayReplace = post.canReplaceAttachedStill;
+    if (!mayAttach && !mayReplace) {
       throw StateError(
-        'Anexe still só com status “Aguardando still Cursor”.',
+        'Anexe ou troque still só em “Aguardando still Cursor” '
+        'ou na revisão do still.',
       );
     }
     final url = stillUrl.trim();

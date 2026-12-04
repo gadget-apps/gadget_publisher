@@ -598,8 +598,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
     );
   }
 
-  /// Anexa o still pela própria aplicação (file picker → Storage → revisão).
-  /// Attaches the still from the app itself (file picker → Storage → review).
+  /// Anexa ou troca o still pela aplicação (file picker → Storage → revisão).
+  /// Attaches or replaces the still from the app (file picker → Storage → review).
   Future<void> _attachStillFromApp(SocialPost post) async {
     // FileType.image evita filtro Windows só em *.png; blur:false no web.
     // FileType.image avoids Windows *.png-only filter; blur:false on web.
@@ -647,10 +647,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
       if (!mounted) return;
       // Próximo passo é neste post — sem atalho para a fila.
       // Next step is on this post — no queue shortcut.
+      final replacing = post.canReplaceAttachedStill;
       final action = await showFlowOutcomeDialog(
         context,
         success: true,
-        title: 'Still anexado',
+        title: replacing ? 'Still trocado' : 'Still anexado',
         body: post.isStaticPiece
             ? 'Config STILL: revise e use “Aprovar still → agenda / publica”.'
             : 'Config MOTION: still é intermediário — escolha o motor, '
@@ -1242,6 +1243,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                   ],
                   const SizedBox(height: 10),
                   DidacticHelp(
+                    initiallyExpanded: reviewingStill || waitingStill,
                     title: reviewingPrompt
                         ? 'Passo 1 — texto (sem crédito ImagineArt)'
                         : waitingStill
@@ -1262,12 +1264,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 '4) Sem crédito ImagineArt neste passo.'
                             : post.canApproveStillAsFinal
                                 ? '1) Confira o still anexado.\n'
-                                    '2) Aprovar still = arte final (sem ImagineArt).\n'
-                                    '3) Em seguida publique agora ou agende.'
+                                    '2) Se errou o arquivo, use Trocar still.\n'
+                                    '3) Aprovar still = arte final (sem ImagineArt).\n'
+                                    '4) Em seguida publique agora ou agende.'
                                 : reviewingStill
                                     ? '1) Confira o still anexado.\n'
-                                        '2) Aprove o still e escolha o motor da cena final.\n'
-                                        '3) ImagineArt/Cursor gera a motion a partir do still.'
+                                        '2) Se errou o arquivo, use Trocar still.\n'
+                                        '3) Aprove o still e escolha o motor da cena final.\n'
+                                        '4) ImagineArt/Cursor gera a motion a partir do still.'
                                 : post.status == PostStatus.aguardandoArteCursor
                                     ? '1) Copiar pedido (texto).\n'
                                         '2) Copiar caminhos dos arquivos do kit e anexar um a um na IA.\n'
@@ -1279,6 +1283,18 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     '• Reprovar = devolver para rascunho com um motivo (obrigatório).\n\n'
                                     'Lembrete: aprovar não é o mesmo que “já postei no Instagram à mão”. '
                                     'É liberar este sistema a enviar (agora ou no horário agendado).',
+                    action: post.canReplaceAttachedStill
+                        ? Align(
+                            alignment: Alignment.centerLeft,
+                            child: FilledButton.tonalIcon(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _attachStillFromApp(post),
+                              icon: const Icon(Icons.upload_file),
+                              label: const Text('Trocar still'),
+                            ),
+                          )
+                        : null,
                   ),
                   const SizedBox(height: 12),
                   Card(
@@ -1764,6 +1780,16 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 'Aprovar still → agenda / publica',
                               ),
                             ),
+                            if (post.canReplaceAttachedStill) ...[
+                              const SizedBox(height: 8),
+                              OutlinedButton.icon(
+                                onPressed: _busy
+                                    ? null
+                                    : () => _attachStillFromApp(post),
+                                icon: const Icon(Icons.upload_file),
+                                label: const Text('Trocar still'),
+                              ),
+                            ],
                             // Grade automática: formato já decidido (Feed/Reels).
                             // Automatic grid: format already decided (Feed/Reels).
                             if (post.allowsStillToMotionConvert) ...[
@@ -2005,6 +2031,16 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                             : 'Confirmar → Cursor gera a cena final'),
                               ),
                             ),
+                            if (post.canReplaceAttachedStill) ...[
+                              const SizedBox(height: 8),
+                              OutlinedButton.icon(
+                                onPressed: _busy
+                                    ? null
+                                    : () => _attachStillFromApp(post),
+                                icon: const Icon(Icons.upload_file),
+                                label: const Text('Trocar still'),
+                              ),
+                            ],
                             const SizedBox(height: 16),
                           ],
                         );

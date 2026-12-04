@@ -10,11 +10,16 @@ class DidacticHelp extends StatelessWidget {
     required this.title,
     required this.body,
     this.initiallyExpanded = false,
+    this.action,
   });
 
   final String title;
   final String body;
   final bool initiallyExpanded;
+
+  /// Ação no rodapé do guia (ex.: Trocar still no Passo 3).
+  /// Footer action in the guide (e.g. Replace still on Step 3).
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +60,10 @@ class DidacticHelp extends StatelessWidget {
               ),
             ),
           ),
+          if (action != null) ...[
+            const SizedBox(height: 12),
+            action!,
+          ],
         ],
       ),
     );

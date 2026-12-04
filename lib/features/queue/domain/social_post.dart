@@ -313,6 +313,13 @@ class SocialPost {
       status == PostStatus.aguardandoStillCursor &&
       imagePrompt.trim().isNotEmpty;
 
+  /// Still já anexado em revisão — pode trocar o arquivo sem aprovar o errado.
+  /// Still already attached in review — may replace the file without approving the wrong one.
+  bool get canReplaceAttachedStill =>
+      (status == PostStatus.revisaoStill ||
+          status == PostStatus.erroGeracao) &&
+      (stillUrl ?? '').trim().isNotEmpty;
+
   /// Regra de produto: STILL (config) → aprovar still → agenda/publica.
   /// Product rule: STILL (config) → approve still → schedule/publish.
   /// Regra de produto: MOTION (config) → still é intermediário; validar motion
