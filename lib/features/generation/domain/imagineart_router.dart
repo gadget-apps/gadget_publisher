@@ -486,8 +486,10 @@ class ImagineArtRouter {
   static String defaultNarrationScript(PostBrand brand) {
     switch (brand) {
       case PostBrand.angelsCare:
-        return 'Uma dica simples pode tornar o cuidado mais leve, '
-            'seguro e afetuoso no dia a dia.';
+        // Dica concreta — nunca meta “uma dica simples…”.
+        // Concrete tip — never meta “a simple tip…”.
+        return 'Antes de ajudar no banho, na troca ou na alimentação, diga em '
+            'voz calma o que vai fazer — uma frase por vez.';
       case PostBrand.gadgetApps:
         return 'Na Gadget Apps Technology unimos análise de processos '
             'e orquestração de IA com entrega real.';

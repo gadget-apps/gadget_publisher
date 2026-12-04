@@ -11,6 +11,7 @@ import '../../queue/domain/creative_brief.dart';
 import '../../queue/domain/posting_schedule_policy.dart';
 import '../../queue/domain/social_post.dart';
 import '../../queue/domain/text_engine.dart';
+import '../domain/angels_care_caption_bank.dart';
 import '../domain/gadget_apps_caption_bank.dart';
 import '../domain/image_prompt_builder.dart';
 import '../domain/imagineart_catalog.dart';
@@ -111,6 +112,11 @@ class GenerationService {
 
     try {
       await _callTextProposal(postId: id, advance: false);
+      // AC: se a CF devolver filler meta, força o banco concreto.
+      // AC: if CF returns meta filler, force the concrete bank.
+      if (brand == PostBrand.angelsCare) {
+        await _forceAngelsCareConcreteCaption(id);
+      }
     } catch (e) {
       // Pack local já veio do ImagePromptBuilder (kit + brief) — abre revisão
       // em vez de travar o operador em erro eterno se a CF de texto cair.
@@ -165,6 +171,23 @@ class GenerationService {
     });
   }
 
+  /// Substitui legenda AC meta (“uma dica simples…”) pelo banco concreto.
+  /// Replaces AC meta caption (“a simple tip…”) with the concrete bank.
+  Future<void> _forceAngelsCareConcreteCaption(String postId) async {
+    final post = await _posts.getById(postId);
+    if (post == null || post.brand != PostBrand.angelsCare) return;
+    final next = AngelsCareCaptionBank.ensureConcrete(candidate: post.caption);
+    if (next == post.caption.trim()) return;
+    await _posts.updateFields(postId, {
+      'caption': next,
+      'captionSuggested': next,
+      'captionEdited': false,
+      'generationProvider': 'caption→ac_bank',
+      'lastTextNotesPt':
+          'Legenda AC trocada: filler meta → dica concreta do banco.',
+    });
+  }
+
   /// Aprova a legenda e libera still fora do app (prompt travado na legenda).
   /// Approves the caption and releases still outside the app (prompt locked to caption).
   Future<void> confirmStillGeneration({
@@ -172,7 +195,11 @@ class GenerationService {
     required String caption,
     required String imagePrompt,
   }) async {
-    final cap = caption.trim();
+    // AC: bloqueia filler meta — troca pelo banco se a legenda não for dica concreta.
+    // AC: block meta filler — swap to bank if the caption is not a concrete tip.
+    final cap = post.brand == PostBrand.angelsCare
+        ? AngelsCareCaptionBank.ensureConcrete(candidate: caption)
+        : caption.trim();
     if (cap.length < 20) {
       throw ArgumentError(
         'Legenda curta demais. Feche a legenda antes de liberar o still.',
@@ -407,10 +434,15 @@ class GenerationService {
     if (still.isEmpty) {
       throw ArgumentError('Still obrigatório para finalizar a peça estática.');
     }
-    final edited = caption.trim() != post.captionSuggested.trim();
+    final cap = post.brand == PostBrand.angelsCare
+        ? AngelsCareCaptionBank.ensureConcrete(candidate: caption)
+        : caption.trim();
+    final edited = cap != post.captionSuggested.trim();
     await _posts.updateFields(post.id, {
       'status': PostStatus.pendente.id,
-      'caption': caption,
+      'caption': cap,
+      'captionSuggested':
+          post.brand == PostBrand.angelsCare ? cap : post.captionSuggested,
       'captionEdited': edited,
       'mediaUrl': still,
       'stillUrl': still,
@@ -999,48 +1031,41 @@ class GenerationService {
     String briefing,
     CreativeBrief creativeBrief,
   ) {
-    final body = _captionBody(brand, briefing, creativeBrief);
-
-    switch (brand) {
-      case PostBrand.angelsCare:
-        return '$body\n\n'
-            'Angel\'s Care — cuidado com presença.\n\n'
-            '#AngelsCare #CuidadoComCarinho';
-      case PostBrand.gadgetApps:
-        // GAT: corpo já vem do banco oficial (GAT-01…08) ou copy no mesmo padrão.
-        // GAT: body already from official bank (GAT-01…08) or same-pattern copy.
-        return body;
-      case PostBrand.diariaSegura:
-        return '$body\n\n'
-            'DiáriaSegura — clareza no bolso de quem trabalha com diárias.\n\n'
-            '#DiariaSegura #Diarista';
+    // AC e GAT: banco oficial (dica/afirmação concreta) — sem filler meta.
+    // AC and GAT: official bank (concrete tip/affirmation) — no meta filler.
+    if (brand == PostBrand.angelsCare) {
+      return AngelsCareCaptionBank.pick();
     }
+    if (brand == PostBrand.gadgetApps) {
+      return GadgetAppsCaptionBank.pick();
+    }
+
+    final body = _captionBody(brand, briefing, creativeBrief);
+    return '$body\n\n'
+        'DiáriaSegura — clareza no bolso de quem trabalha com diárias.\n\n'
+        '#DiariaSegura #Diarista';
   }
 
-  /// Corpo da legenda: GAT = banco GAT-01…08; AC/DS = narração/gancho.
-  /// Caption body: GAT = bank GAT-01…08; AC/DS = narration/hook.
+  /// Corpo da legenda (DS / fallbacks). AC/GAT não passam por aqui.
+  /// Caption body (DS / fallbacks). AC/GAT do not go through here.
   String _captionBody(
     PostBrand brand,
     String briefing,
     CreativeBrief creativeBrief,
   ) {
-    // Gadget Apps: sempre o padrão oficial (banco), nunca slogan empilhado.
-    // Gadget Apps: always the official standard (bank), never stacked slogans.
-    if (brand == PostBrand.gadgetApps) {
-      return GadgetAppsCaptionBank.pick();
-    }
-
     final narration = creativeBrief.narrationScript.trim();
     if (narration.isNotEmpty &&
         narration.length >= 40 &&
-        !_looksLikeCaptionInstruction(narration)) {
+        !_looksLikeCaptionInstruction(narration) &&
+        !AngelsCareCaptionBank.isMetaFiller(narration)) {
       return narration;
     }
 
     final note = briefing.trim();
     if (note.isNotEmpty &&
         note.length <= 280 &&
-        !_looksLikeCaptionInstruction(note)) {
+        !_looksLikeCaptionInstruction(note) &&
+        !AngelsCareCaptionBank.isMetaFiller(note)) {
       return note;
     }
 
@@ -1053,7 +1078,7 @@ class GenerationService {
       tip.writeln(support);
     }
     final t = tip.toString().trim();
-    if (t.isNotEmpty) return t;
+    if (t.isNotEmpty && !AngelsCareCaptionBank.isMetaFiller(t)) return t;
 
     return _defaultCaptionLead(brand);
   }
@@ -1061,7 +1086,7 @@ class GenerationService {
   String _defaultCaptionLead(PostBrand brand) {
     switch (brand) {
       case PostBrand.angelsCare:
-        return 'Uma dica simples pode tornar o cuidado mais leve e afetuoso.';
+        return AngelsCareCaptionBank.pick();
       case PostBrand.gadgetApps:
         return GadgetAppsCaptionBank.pick();
       case PostBrand.diariaSegura:

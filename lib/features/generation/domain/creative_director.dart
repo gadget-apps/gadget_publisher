@@ -189,13 +189,17 @@ class CreativeDirector {
                   'CUIDADOR: SEMPRE o mesmo uniforme profissional (scrub/polo claro). '
                   'ASSISTIDO: aparência 80+. Série visual consistente com posts AC anteriores. '
                   'Logo Angel\'s Care topo; dica tipográfica; #E67E22. Sem papéis fora do cast.',
-          hook: 'Uma dica de cuidado.',
-          support: 'Pequenos gestos organizam o dia a dia de quem cuida e de quem é cuidado.',
+          // Gancho curto na arte; legenda completa = AngelsCareCaptionBank.
+          // Short on-art hook; full caption = AngelsCareCaptionBank.
+          hook: 'Antes de ajudar, diga o que vai fazer.',
+          support: 'Uma frase por vez — calma, clareza, respeito.',
           music: 'piano suave acolhedor, sem letra, ritmo calmo de depoimento',
           narration:
-              'Uma dica simples pode tornar o cuidado mais leve, seguro e afetuoso no dia a dia.',
+              'Antes de ajudar no banho, na troca ou na alimentação, diga em voz calma '
+              'o que vai fazer — uma frase por vez. Essa pausa reduz susto e aumenta cooperação.',
           avoid:
               'Sem tom de medo; sem redesenhar Lino/Anjelino; sem misturar identidade GAT/DS; '
+              'sem legenda meta “uma dica simples…” sem dizer qual é a dica; '
               'sem virar só propaganda sem dica útil.',
         ),
       PostBrand.gadgetApps => (
