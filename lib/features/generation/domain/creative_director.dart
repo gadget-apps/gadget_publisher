@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../../queue/domain/creative_brief.dart';
 import '../../queue/domain/scene_direction.dart';
 import '../../queue/domain/social_post.dart';
+import '../../queue/domain/weekly_creative_mix.dart';
 import 'brand_visual_profile.dart';
 import 'imagineart_catalog.dart';
 import 'imagineart_router.dart';
@@ -87,16 +88,31 @@ class CreativeDirector {
       PostChannel.facebookPage,
       PostChannel.instagram,
     ],
+    /// Dia da grade `yyyy-MM-dd` parseado — ativa mix uniforme da semana.
+    /// Parsed grid day — enables uniform weekly mix.
+    DateTime? gridDay,
+    /// Horário da grade `HH:mm`.
+    /// Grid time `HH:mm`.
+    String? gridTime,
     math.Random? random,
   }) {
     final notes = <String>[];
     final profile = BrandVisualProfile.forBrand(brand);
+    final weekly = (gridDay != null && (gridTime ?? '').trim().isNotEmpty)
+        ? WeeklyCreativeMix.planFor(
+            brand: brand,
+            format: format,
+            day: gridDay,
+            timeLabel: gridTime!.trim(),
+          )
+        : null;
     final draft = _seedBrief(
       brand: brand,
       format: format,
       userNote: userNote,
       profile: profile,
       notes: notes,
+      weekly: weekly,
       random: random,
     );
 
@@ -130,63 +146,80 @@ class CreativeDirector {
     required String userNote,
     required BrandVisualProfile profile,
     required List<String> notes,
+    WeeklyCreativePlan? weekly,
     math.Random? random,
   }) {
-    // Semente estável ~30s: mesma proposta se clicar duas vezes seguidas; varia no tempo.
-    // ~30s-stable seed: same proposal on a quick double-click; varies over time.
-    final roll = random ??
-        math.Random(
-          Object.hash(
-            brand.id,
-            format.id,
-            userNote.trim(),
-            DateTime.now().millisecondsSinceEpoch ~/ 30000,
-          ),
-        );
-
-    // Reels = sempre motion; Feed/Stories = sistema escolhe still ou motion.
-    // Reels = always motion; Feed/Stories = system picks still or motion.
-    final motion = format == PostFormat.reels ||
-        (format == PostFormat.feed && roll.nextInt(100) < 45) ||
-        (format == PostFormat.stories && roll.nextInt(100) < 20);
-
-    final audiences = PieceAudience.forBrand(brand);
-    final audience = audiences[roll.nextInt(audiences.length)];
-
-    // Mascote ~50% ON em marca ativa (AC/GAT/DS); marca pausada nem chega aqui.
-    // Mascot ~50% ON for active brands (AC/GAT/DS); paused brands never reach here.
-    final useOfficialMascot = CreativeBrief.officialMascotAllowed(brand) &&
-        roll.nextBool();
-
-    final duration = motion
-        ? VideoDurationPreset.values[roll.nextInt(VideoDurationPreset.values.length)]
-        : VideoDurationPreset.s5;
-
+    final bool motion;
+    final bool useOfficialMascot;
+    final bool useTalkingAvatar;
     final AudioPlan audio;
-    if (!motion) {
-      audio = AudioPlan.none;
+    final VideoDurationPreset duration;
+    final PieceAudience audience;
+    final VoiceCast voiceCast;
+    final MotionStyle motionStyle;
+
+    if (weekly != null) {
+      // Grade: distribuição uniforme na semana (avatar / áudio / narrativa).
+      // Grid: uniform weekly distribution (avatar / audio / narration).
+      motion = weekly.motion;
+      useOfficialMascot = weekly.useOfficialMascot;
+      useTalkingAvatar = weekly.useTalkingAvatar;
+      audio = weekly.audioPlan;
+      duration = weekly.duration;
+      audience = weekly.audience;
+      voiceCast = weekly.voiceCast;
+      motionStyle = weekly.motionStyle;
+      notes.add(
+        'Mix uniforme da semana (slot ${weekly.slotIndex + 1}/${weekly.slotCount}): '
+        'avatar/áudio/narrativa equilibrados entre os posts Meta.',
+      );
     } else {
-      const motionAudios = <AudioPlan>[
-        AudioPlan.musicOnly,
-        AudioPlan.narrationOnly,
-        AudioPlan.musicAndNarration,
-      ];
-      audio = motionAudios[roll.nextInt(motionAudios.length)];
+      // Avulso: variação por semente (~30s) — sem grade semanal.
+      // One-off: seed variation (~30s) — no weekly grid.
+      final roll = random ??
+          math.Random(
+            Object.hash(
+              brand.id,
+              format.id,
+              userNote.trim(),
+              DateTime.now().millisecondsSinceEpoch ~/ 30000,
+            ),
+          );
+      motion = format == PostFormat.reels ||
+          (format == PostFormat.feed && roll.nextInt(100) < 45) ||
+          (format == PostFormat.stories && roll.nextInt(100) < 20);
+      final audiences = PieceAudience.forBrand(brand);
+      audience = audiences[roll.nextInt(audiences.length)];
+      useOfficialMascot = CreativeBrief.officialMascotAllowed(brand) &&
+          roll.nextBool();
+      duration = motion
+          ? VideoDurationPreset
+              .values[roll.nextInt(VideoDurationPreset.values.length)]
+          : VideoDurationPreset.s5;
+      if (!motion) {
+        audio = AudioPlan.none;
+      } else {
+        const motionAudios = <AudioPlan>[
+          AudioPlan.musicOnly,
+          AudioPlan.narrationOnly,
+          AudioPlan.musicAndNarration,
+        ];
+        audio = motionAudios[roll.nextInt(motionAudios.length)];
+      }
+      useTalkingAvatar = motion &&
+          audio.needsNarration &&
+          !useOfficialMascot &&
+          roll.nextInt(100) < 20;
+      voiceCast = VoiceCast.suggest(
+        brand: brand,
+        officialMascotOn: useOfficialMascot,
+        audioPlan: audio,
+        duration: duration,
+      );
+      motionStyle = motion && roll.nextBool()
+          ? MotionStyle.simpleFromStill
+          : MotionStyle.fullScene;
     }
-
-    // Avatar falante: raro, só em motion com narração e sem mascote oficial.
-    // Talking avatar: rare, only on motion with narration and without official mascot.
-    final useTalkingAvatar = motion &&
-        audio.needsNarration &&
-        !useOfficialMascot &&
-        roll.nextInt(100) < 20;
-
-    final voiceCast = VoiceCast.suggest(
-      brand: brand,
-      officialMascotOn: useOfficialMascot,
-      audioPlan: audio,
-      duration: duration,
-    );
 
     final anjelino = brand == PostBrand.angelsCare && useOfficialMascot;
     final gatMascot = brand == PostBrand.gadgetApps && useOfficialMascot;
@@ -355,9 +388,7 @@ class CreativeDirector {
       narrationScript: seed.narration,
       avoidNotes: seed.avoid,
       videoDuration: duration,
-      motionStyle: motion && roll.nextBool()
-          ? MotionStyle.simpleFromStill
-          : MotionStyle.fullScene,
+      motionStyle: motionStyle,
     );
     // Diretrizes 1–11 preenchidas com defaults validados por marca.
     // Direction locks 1–11 filled with validated brand defaults.

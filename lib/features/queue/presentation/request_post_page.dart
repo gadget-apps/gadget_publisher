@@ -205,6 +205,10 @@ class _RequestPostPageState extends State<RequestPostPage> {
         format: format,
         userNote: _userNote.text,
         channels: channels,
+        // Grade: mix uniforme de avatar/áudio/narrativa na semana.
+        // Grid: uniform avatar/audio/narration mix across the week.
+        gridDay: gridDay,
+        gridTime: widget.lockedTime,
       );
       setState(() {
         _proposal = proposal;
