@@ -598,6 +598,20 @@ class _PostDetailPageState extends State<PostDetailPage> {
     );
   }
 
+  /// Copia o caminho da pasta do kit para colar no Explorer.
+  /// Copies the kit folder path to paste into Explorer.
+  Future<void> _copyStillKitFolderPath(SocialPost post) async {
+    final folder = post.stillKitFolderWindows;
+    await Clipboard.setData(ClipboardData(text: folder));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Caminho copiado — cole no Explorer (Ctrl+V):\n$folder'),
+        duration: const Duration(seconds: 4),
+      ),
+    );
+  }
+
   /// Anexa ou troca o still pela aplicação (file picker → Storage → revisão).
   /// Attaches or replaces the still from the app (file picker → Storage → review).
   Future<void> _attachStillFromApp(SocialPost post) async {
@@ -1673,7 +1687,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             ),
                             const SizedBox(height: 6),
                             const Text(
-                              '1) Monte a pasta do kit (manual) no caminho abaixo.\n'
+                              '1) Copie o caminho da pasta e cole na barra do Explorer.\n'
                               '2) Copiar pedido do still e colar na IA.\n'
                               '3) Na IA, anexar TODOS os arquivos da pasta.\n'
                               '4) Gerar o still e anexar aqui na aplicação.\n'
@@ -1681,8 +1695,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               style: TextStyle(fontSize: 13, height: 1.35),
                             ),
                             const SizedBox(height: 10),
-                            // Só o caminho — preparar/copiar pasta fica manual.
-                            // Path only — prepare/copy folder stays manual.
                             const Text(
                               'Pasta do kit (pegue tudo daqui):',
                               style: TextStyle(
@@ -1700,6 +1712,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               ),
                             ),
                             const SizedBox(height: 12),
+                            FilledButton.tonalIcon(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _copyStillKitFolderPath(post),
+                              icon: const Icon(Icons.folder_open),
+                              label: const Text('Copiar caminho da pasta'),
+                            ),
+                            const SizedBox(height: 8),
                             FilledButton.tonalIcon(
                               onPressed: _busy
                                   ? null
