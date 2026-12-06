@@ -198,12 +198,15 @@ class ImagineArtRouter {
     rationale.add('Formato de rede: ${format.label}.');
     rationale.add('Marca: ${brand.label} (kit visual travado).');
     if (anjelino) {
-      rationale.add('Anjelino oficial obrigatório nesta peça.');
+      rationale.add(
+        '${CreativeBrief.officialMascotLabelPt(brand)} oficial obrigatório nesta peça.',
+      );
     }
     if (talkingAvatar) {
       rationale.add(
         anjelino
-            ? 'Pedido de avatar falante reinterpretado como narração + Anjelino.'
+            ? 'Pedido de avatar falante reinterpretado como narração + '
+                '${CreativeBrief.officialMascotLabelPt(brand)}.'
             : 'Narração com avatar falante (Avatar Studio).',
       );
     }
@@ -232,7 +235,9 @@ class ImagineArtRouter {
         'Animação simples: I2V no still + SFX — sem Create Image / sem narração.',
       );
     } else if (anjelino && talkingAvatar) {
-      steps.addAll(_anjelinoStillPipeline(motion: wantsMotion));
+      steps.addAll(
+        _officialMascotStillPipeline(brand: brand, motion: wantsMotion),
+      );
       steps.add(
         ImagineArtStep(
           capability: ImagineArtCapability.textToSpeech,
@@ -262,10 +267,11 @@ class ImagineArtRouter {
     } else if (!wantsMotion) {
       if (anjelino) {
         steps.add(
-          const ImagineArtStep(
+          ImagineArtStep(
             capability: ImagineArtCapability.styleReference,
             reasonPt:
-                'Referência oficial do Anjelino (não redesenhar / não blob).',
+                'Referência oficial de ${CreativeBrief.officialMascotLabelPt(brand)} '
+                '(não redesenhar / não blob).',
           ),
         );
       }
@@ -273,7 +279,8 @@ class ImagineArtRouter {
         ImagineArtStep(
           capability: ImagineArtCapability.createImage,
           reasonPt: anjelino
-              ? 'Frame estático AC com Anjelino, paleta creme/laranja e textos da peça.'
+              ? 'Frame estático ${brand.label} com '
+                  '${CreativeBrief.officialMascotLabelPt(brand)} e textos da peça.'
               : 'Frame estático ${format.label} com kit de ${brand.label}.',
         ),
       );
@@ -297,9 +304,11 @@ class ImagineArtRouter {
       // Brand-controlled motion: ALWAYS keyframe → Image to Video (not Text to Video first).
       if (anjelino) {
         steps.add(
-          const ImagineArtStep(
+          ImagineArtStep(
             capability: ImagineArtCapability.styleReference,
-            reasonPt: 'Anjelino oficial no frame-chave antes de animar.',
+            reasonPt:
+                '${CreativeBrief.officialMascotLabelPt(brand)} oficial no '
+                'frame-chave antes de animar.',
           ),
         );
       }
@@ -430,23 +439,29 @@ class ImagineArtRouter {
     );
   }
 
-  List<ImagineArtStep> _anjelinoStillPipeline({required bool motion}) {
+  /// Pipeline still com mascote oficial da marca (Style Reference + Create Image).
+  /// Still pipeline with the brand official mascot (Style Reference + Create Image).
+  List<ImagineArtStep> _officialMascotStillPipeline({
+    required PostBrand brand,
+    required bool motion,
+  }) {
+    final label = CreativeBrief.officialMascotLabelPt(brand);
     return [
-      const ImagineArtStep(
+      ImagineArtStep(
         capability: ImagineArtCapability.styleReference,
         reasonPt:
-            'Travamento do Anjelino oficial (asset do kit). Proibido AI Influencer no lugar.',
+            'Travamento de $label oficial (asset do kit). Proibido AI Influencer no lugar.',
       ),
-      const ImagineArtStep(
+      ImagineArtStep(
         capability: ImagineArtCapability.createImage,
         reasonPt:
-            'Frame com Anjelino + paleta AC (#E67E22 / #FFF8F5) + textos da peça.',
+            'Frame com $label + identidade ${brand.label} + textos da peça.',
       ),
       if (motion)
         const ImagineArtStep(
           capability: ImagineArtCapability.imageToVideo,
           reasonPt:
-              'Motion leve (respiração/asa). Mantém o mascote; sem redesenho.',
+              'Motion leve. Mantém o mascote; sem redesenho.',
         ),
     ];
   }

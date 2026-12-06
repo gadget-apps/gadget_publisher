@@ -13,6 +13,7 @@ import '../../queue/domain/posting_schedule_policy.dart';
 import '../../queue/domain/social_post.dart';
 import '../../queue/domain/text_engine.dart';
 import '../domain/angels_care_caption_bank.dart';
+import '../domain/diaria_segura_caption_bank.dart';
 import '../domain/gadget_apps_caption_bank.dart';
 import '../domain/image_prompt_builder.dart';
 import '../domain/imagineart_catalog.dart';
@@ -481,10 +482,7 @@ class GenerationService {
       final fallback = switch (post.brand) {
         PostBrand.angelsCare => AngelsCareCaptionBank.pick(),
         PostBrand.gadgetApps => GadgetAppsCaptionBank.pick(),
-        PostBrand.diariaSegura =>
-          '${_captionBody(post.brand, post.briefing, post.creativeBrief)}\n\n'
-              'DiáriaSegura — clareza no bolso de quem trabalha com diárias.\n\n'
-              '#DiariaSegura #Diarista',
+        PostBrand.diariaSegura => DiariaSeguraCaptionBank.pick(),
       };
       await _posts.updateFields(post.id, {
         'lastTextNotesPt':
@@ -517,8 +515,12 @@ class GenerationService {
         'EDITORIAL Gadget Apps: afirmação B2B completa (padrão GAT-01…08). '
             '${GadgetAppsCaptionBank.styleGuidePt}',
       PostBrand.diariaSegura =>
-        'EDITORIAL DiáriaSegura: curiosidade útil de limpeza doméstica, '
-            'completa, prática; fecho da marca; #DiariaSegura #Diarista.',
+        'EDITORIAL DiáriaSegura: curiosidade CONCRETA de limpeza (o quê + por quê) '
+            'na abertura; 2–3 parágrafos práticos; ponte rotina/agenda da diarista; '
+            'fecho DiáriaSegura; hashtags #DiariaSegura #Diarista #LimpezaDomestica. '
+            'PROIBIDO meta “uma dica simples pode…” sem dizer a curiosidade. '
+            'Estilo banco DS-01…08 (legenda LONGA e completa). '
+            '${DiariaSeguraCaptionBank.styleGuidePt}',
     };
     final prompt = [
       'You are the Gadget Publisher social copywriter.',
@@ -569,6 +571,10 @@ class GenerationService {
     if (post.brand == PostBrand.angelsCare &&
         AngelsCareCaptionBank.isMetaFiller(caption)) {
       caption = AngelsCareCaptionBank.pick();
+    }
+    if (post.brand == PostBrand.diariaSegura &&
+        DiariaSeguraCaptionBank.isMetaFiller(caption)) {
+      caption = DiariaSeguraCaptionBank.pick();
     }
     return caption;
   }
@@ -1158,54 +1164,6 @@ class GenerationService {
     CreativeBrief creativeBrief,
   ) {
     return _captionPendingStillPlaceholder(brand);
-  }
-
-  /// Corpo da legenda (DS / fallbacks). AC/GAT não passam por aqui.
-  /// Caption body (DS / fallbacks). AC/GAT do not go through here.
-  String _captionBody(
-    PostBrand brand,
-    String briefing,
-    CreativeBrief creativeBrief,
-  ) {
-    final narration = creativeBrief.narrationScript.trim();
-    if (narration.isNotEmpty &&
-        narration.length >= 40 &&
-        !_looksLikeCaptionInstruction(narration) &&
-        !AngelsCareCaptionBank.isMetaFiller(narration)) {
-      return narration;
-    }
-
-    final note = briefing.trim();
-    if (note.isNotEmpty &&
-        note.length <= 280 &&
-        !_looksLikeCaptionInstruction(note) &&
-        !AngelsCareCaptionBank.isMetaFiller(note)) {
-      return note;
-    }
-
-    final hook = creativeBrief.hookOnArt.trim();
-    final support = creativeBrief.supportOnArt.trim();
-    final tip = StringBuffer();
-    if (hook.isNotEmpty) tip.writeln(hook);
-    if (support.isNotEmpty) {
-      if (tip.isNotEmpty) tip.writeln();
-      tip.writeln(support);
-    }
-    final t = tip.toString().trim();
-    if (t.isNotEmpty && !AngelsCareCaptionBank.isMetaFiller(t)) return t;
-
-    return _defaultCaptionLead(brand);
-  }
-
-  String _defaultCaptionLead(PostBrand brand) {
-    switch (brand) {
-      case PostBrand.angelsCare:
-        return AngelsCareCaptionBank.pick();
-      case PostBrand.gadgetApps:
-        return GadgetAppsCaptionBank.pick();
-      case PostBrand.diariaSegura:
-        return 'Organize diárias, clientes e recebimentos com clareza.';
-    }
   }
 
   /// Detecta texto que é instrução de geração, não legenda publicável.

@@ -107,6 +107,8 @@ class SceneDirection {
     final withLino = brand == PostBrand.angelsCare && brief.useAnjelino;
     final withGatMascot =
         brand == PostBrand.gadgetApps && brief.useAnjelino;
+    final withDsMascot =
+        brand == PostBrand.diariaSegura && brief.useAnjelino;
     final needsMusic = brief.audioPlan.needsMusic && !simple;
 
     // Animação simples: composição travada; só micro-movimento de objetos + SFX.
@@ -320,15 +322,15 @@ class SceneDirection {
         );
       case PostBrand.diariaSegura:
         return SceneDirection(
-          cameraDistance: 'medium_shot',
+          cameraDistance: withDsMascot ? 'medium_wide' : 'medium_shot',
           cameraAngle: 'eye_level',
           cameraMotion: motion ? 'soft_lateral_slide' : 'static_locked',
           cameraOrbit:
               motion ? 'environment_reveal_orbit' : 'no_orbit',
-          framingType: 'task_led',
+          framingType: withDsMascot ? 'hero_plus_support' : 'task_led',
           environmentEmotion: 'focused_practical',
-          personas: const [
-            PersonaDirection(
+          personas: [
+            const PersonaDirection(
               roleId: 'diarista',
               roleLabelPt: 'Diarista',
               emotion: 'focused',
@@ -336,21 +338,41 @@ class SceneDirection {
               gesture: 'hands_on_task',
               microAction: 'wipes_or_organizes',
             ),
+            if (withDsMascot)
+              const PersonaDirection(
+                roleId: 'ds_mascot',
+                roleLabelPt: 'Mascote DS',
+                emotion: 'helpful',
+                gaze: 'look_at_task',
+                gesture: 'points_or_guides',
+                microAction: 'assists_cleaning_tip',
+              ),
           ],
-          primaryInteraction: 'shared_attention_on_routine',
-          secondaryInteraction: 'task_handoff',
+          primaryInteraction: withDsMascot
+              ? 'mascot_guides_diarista_tip'
+              : 'shared_attention_on_routine',
+          secondaryInteraction:
+              withDsMascot ? 'shared_attention_on_routine' : 'task_handoff',
           lighting: 'cool_clean_daylight',
           backgroundType: 'simple_home_interior_bluegray',
-          requiredProps: const [
-            'cleaning_caddy',
-            'checklist_or_agenda',
-            'organized_shelf',
-          ],
+          requiredProps: withDsMascot
+              ? const [
+                  'mascot_official_ref',
+                  'cleaning_caddy',
+                  'checklist_or_agenda',
+                  'organized_shelf',
+                ]
+              : const [
+                  'cleaning_caddy',
+                  'checklist_or_agenda',
+                  'organized_shelf',
+                ],
           environmentDensity: 'balanced_lived_in',
           motionPace: motion ? 'practical_pace' : 'still_hold',
           logoZone: 'logo_top_left',
           textZone: 'text_top_band',
-          peopleZone: 'people_center',
+          peopleZone:
+              withDsMascot ? 'people_center_low' : 'people_center',
           musicRole: needsMusic ? 'practical_bed' : 'none',
           musicInstruments:
               needsMusic ? const ['clean_plucks'] : const [],

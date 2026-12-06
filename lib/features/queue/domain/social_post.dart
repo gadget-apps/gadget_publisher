@@ -479,6 +479,16 @@ class SocialPost {
             label: 'Ícone DiáriaSegura',
             path: '$root\\01_logomarcas\\LOGO3_icon_1024x1024.png',
           ),
+          if (creativeBrief.useAnjelino)
+            (
+              label: 'Mascote DS oficial (Style Reference)',
+              path: '$root\\02_mascote\\mascote_ds_oficial.png',
+            ),
+          if (creativeBrief.useAnjelino)
+            (
+              label: 'Mascote DS transparente',
+              path: '$root\\02_mascote\\mascote_ds_transparent.png',
+            ),
         ];
     }
   }
@@ -624,6 +634,16 @@ class SocialPost {
       buf.writeln(
         '- Mundo azul–cinza ilustrado; logo casa/escudo transparente (Diária navy / Segura sky)',
       );
+      buf.writeln(
+        '- Mascote DS: OPCIONAL (só se o brief ligar). Com ON: Style Reference '
+        'oficial em Marcas\\diaria_segura\\02_mascote — mesma escala/look na série.',
+      );
+      if (creativeBrief.useAnjelino) {
+        buf.writeln(
+          '- Mascote DS ON: ancorado na cena de limpeza/casa; sem redesenhar; '
+          'sem Lino/AC; sem foguete GAT',
+        );
+      }
     }
     if (creativeBrief.audioPlan.needsNarration) {
       buf.writeln('- QUEM FALA: ${creativeBrief.voiceCast.label}');

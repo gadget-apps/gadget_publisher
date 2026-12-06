@@ -333,7 +333,8 @@ class CreativeDirector {
               'Uma curiosidade simples sobre limpeza doméstica pode facilitar o dia a dia na casa.',
           avoid:
               'Sem Lino/Anjelino; sem laranja AC; sem misturar identidade GAT; '
-              'sem virar só venda do app sem curiosidade útil.',
+              'sem virar só venda do app sem curiosidade útil; '
+              'legenda deve seguir o banco oficial DS-01…08.',
         ),
     };
 

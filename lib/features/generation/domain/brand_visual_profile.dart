@@ -101,6 +101,16 @@ class BrandVisualProfile {
           'thin white hover tray with orange rim only (no head halo; no complex '
           'detached modular limbs). '
           'Welcoming/guiding pose toward the tip or method focus.';
+    } else if (brand == PostBrand.diariaSegura && brief.useAnjelino) {
+      styleLock =
+          'STYLE LOCK (DS mascot ON — NON-NEGOTIABLE): DiáriaSegura blue–gray world '
+          'with the official DS mascot via Style Reference only when kit matrices exist. '
+          'Diarista remains practical wardrobe lock; mascot participates in the cleaning tip. '
+          'FORBIDDEN: Lino/Anjelino; GAT rocket robot; inventing a new mascot design.';
+      anjelino =
+          'USE the official DiáriaSegura mascot (Style Reference from Marcas/diaria_segura). '
+          'Same look/scale across DS posts; grounded in the home scene; never flying sticker. '
+          'Do not redesign; do not swap in AC or GAT mascots.';
     } else {
       styleLock = toneLine;
       anjelino = anjelinoRule;

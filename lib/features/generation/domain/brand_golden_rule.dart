@@ -227,6 +227,10 @@ Obey BRAND IDENTITY + SCENE DIRECTION below (stated once) — do not reinvent id
           'Blue–gray illustrated home/neighborhood only.',
           'Diarista wardrobe family consistent across posts (apron/solid practical top).',
           'House-shield + split wordmark (Diária navy / Segura sky) as transparent cutout.',
+          if (mascotOn)
+            'DS mascot ON: Style Reference from official kit only; same scale/look '
+                'across posts; grounded in the scene — never invent a new character.',
+          if (!mascotOn) 'Official DS mascot OFF — do not invent a DS mascot hero.',
           'FORBIDDEN: Angel\'s Care orange caregiving look; GAT rocket/mascot.',
         ]);
     }

@@ -208,7 +208,7 @@ class _HomePageState extends State<HomePage> {
       case PostBrand.gadgetApps:
         return const Color(0xFF1565C0);
       case PostBrand.diariaSegura:
-        return const Color(0xFF2E7D32);
+        return const Color(0xFF1B6CA8);
     }
   }
 

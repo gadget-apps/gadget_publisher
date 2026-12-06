@@ -1,0 +1,128 @@
+/// Banco oficial de legendas DiáriaSegura (DS-01…DS-08) — curiosidades úteis.
+/// Official DiáriaSegura caption bank (DS-01…DS-08) — useful curiosities.
+///
+/// Tom: prático e azul — curiosidade (o quê + por quê) → dica → benefício → marca.
+/// Tone: practical blue — curiosity (what + why) → tip → benefit → brand.
+abstract final class DiariaSeguraCaptionBank {
+  static const captions = <String>[
+    // DS-01 — ordem de limpeza
+    'Limpar de cima para baixo não é frescura — é física.\n\n'
+        'Poeira e respingos caem. Se você começar pelo chão, limpa duas vezes. '
+        'Teto/ventilador → móveis altos → bancadas → por último o piso. '
+        'Uma sequência só; menos retrabalho; casa pronta mais rápido.\n\n'
+        'Combine com a cliente o que entra na diária e o que fica para outro dia. '
+        'Clareza evita “achismo” na hora de cobrar e de entregar.\n\n'
+        'Na DiáriaSegura, a rotina da diarista ganha método: agenda, clientes e '
+        'recebimentos no mesmo lugar — sem bagunça no bolso nem na cabeça.\n\n'
+        'DiáriaSegura — clareza no bolso de quem trabalha com diárias.\n\n'
+        '#DiariaSegura #Diarista #LimpezaDomestica #Organizacao',
+
+    // DS-02 — pano úmido vs seco
+    'Pano seco espalha poeira; pano levemente úmido segura.\n\n'
+        'Em móveis e prateleiras, um pano só umedecido (não encharcado) prende a '
+        'sujeira em vez de jogar no ar. Troque o lado do pano com frequência — '
+        'pano sujo só empurra a sujeira de um canto para o outro.\n\n'
+        'Para eletrônicos e madeira clara, menos água ainda: quase seco, movimento '
+        'suave, sem produtos abrasivos sem combinado com a casa.\n\n'
+        'Pequeno ajuste, resultado visível — e menos tempo “limpando de novo”.\n\n'
+        'DiáriaSegura — método simples, casa em ordem.\n\n'
+        '#DiariaSegura #Diarista #LimpezaDomestica #DicasDeLimpeza',
+
+    // DS-03 — banheiro primeiro ou por último
+    'Banheiro no começo da diária libera o resto do ritmo.\n\n'
+        'Enquanto produtos de sanitário agem (se a casa usar), você organiza '
+        'quartos e cozinha. Depois volta só para o enxágue e o brilho final. '
+        'Evita cruzar caminho sujo com área já limpa.\n\n'
+        'Separe panos: um só para banheiro, outro para cozinha/área seca. '
+        'Essa regra sozinha já reduz contaminação cruzada no dia a dia.\n\n'
+        'Método claro = diária mais previsível para você e para quem contrata.\n\n'
+        'DiáriaSegura — organização que protege o seu tempo.\n\n'
+        '#DiariaSegura #Diarista #LimpezaDomestica #Banheiro',
+
+    // DS-04 — vinagre e bicarbonato
+    'Vinagre e bicarbonato ajudam — mas não resolvem tudo sozinhos.\n\n'
+        'São ótimos em cheiro de geladeira, box com sabão leve e destapar '
+        'lentamente a pia com cuidado. Não substituem produtos certos em '
+        'pedra sensível, inox específico ou manchas antigas sem teste.\n\n'
+        'Regra de ouro: teste num cantinho, pergunte o que a casa já usa, '
+        'e anote o que funcionou. Improviso sem combinado vira prejuízo.\n\n'
+        'Curiosidade útil vira rotina quando vira combinado — não achismo.\n\n'
+        'DiáriaSegura — clareza prática para quem vive de diária.\n\n'
+        '#DiariaSegura #Diarista #LimpezaDomestica #DicasCaseiras',
+
+    // DS-05 — microfibra
+    'Microfibra limpa melhor com menos produto — se estiver limpa.\n\n'
+        'Fibra suja risca e espalha gordura. Lave as flanelas com frequência, '
+        'separe cores (banheiro x cozinha) e não misture com amaciante em excesso '
+        '(reduz a aderência da fibra).\n\n'
+        'Um jogo de panos em bom estado rende mais que produto caro em pano velho.\n\n'
+        'Ferramenta certa + hábito simples = menos esforço no mesmo tempo de diária.\n\n'
+        'DiáriaSegura — método no dia a dia, bolso no controle.\n\n'
+        '#DiariaSegura #Diarista #LimpezaDomestica #Organizacao',
+
+    // DS-06 — agenda e recebimento
+    'Diária sem agenda vira “combinado de cabeça” — e dinheiro esquecido.\n\n'
+        'Anote cliente, dia, valor e se já recebeu. Confirme o próximo encaixe '
+        'antes de sair. Um lembrete no fim da semana evita buraco no mês.\n\n'
+        'Clareza com a cliente (o que entra na diária, o que é extra) protege '
+        'os dois lados e reduz conversa difícil na porta.\n\n'
+        'Organizar a casa dos outros começa organizando a sua rotina de trabalho.\n\n'
+        'DiáriaSegura — agenda, clientes e recebimentos no mesmo lugar.\n\n'
+        '#DiariaSegura #Diarista #Organizacao #Recebimentos',
+
+    // DS-07 — chão por último
+    'Chão por último: o truque que parece óbvio e muita gente pula.\n\n'
+        'Depois de mexer em móveis, prateleiras e banheiro, sempre sobra resíduo '
+        'no piso. Se passar o chão no meio, você suja de novo. Feche a diária '
+        'com aspirar/varrer e só então o úmido — caminho de saída limpo.\n\n'
+        'Deixe o balde e os produtos já separados para não cruzar área limpa '
+        'carregando material sujo.\n\n'
+        'Ordem certa economiza minutos que, no mês, viram diária a mais de paz.\n\n'
+        'DiáriaSegura — prática que cabe na sua rotina.\n\n'
+        '#DiariaSegura #Diarista #LimpezaDomestica #Produtividade',
+
+    // DS-08 — respeito ao espaço
+    'Limpar bem também é não mexer no que não foi pedido.\n\n'
+        'Guardar “do seu jeito” sem combinado vira reclamação. Pergunte onde '
+        'fica cada coisa, fotografe a organização se a cliente autorizar, e '
+        'devolva objetos ao lugar. Confiança vale mais que brilho extra num '
+        'canto que ninguém pediu.\n\n'
+        'Curiosidade profissional: casas felizes com a diarista repetem a '
+        'contratação — e indicam. Método + respeito = agenda cheia com menos atrito.\n\n'
+        'DiáriaSegura — clareza no trabalho e no bolso.\n\n'
+        '#DiariaSegura #Diarista #LimpezaDomestica #Profissionalismo',
+  ];
+
+  /// Escolhe legenda do banco (rotação estável por semente).
+  /// Picks a bank caption (stable rotation by seed).
+  static String pick({DateTime? now, int? seed}) {
+    final s = seed ??
+        (now ?? DateTime.now()).millisecondsSinceEpoch ~/
+            Duration.millisecondsPerHour;
+    return captions[s.abs() % captions.length];
+  }
+
+  /// Resumo de estilo para prompts de IA (não é a legenda final).
+  /// Style summary for AI prompts (not the final caption).
+  static const styleGuidePt =
+      'Legendas DS oficiais: curiosidade útil de limpeza na abertura (o quê + por quê); '
+      '2–3 parágrafos práticos; ponte com rotina/agenda/recebimento da diarista; '
+      'fecho DiáriaSegura; hashtags #DiariaSegura #Diarista #LimpezaDomestica. '
+      'PROIBIDO meta “uma dica simples pode…” sem dizer a curiosidade. '
+      'Estilo banco DS-01…08 (legenda LONGA e completa).';
+
+  /// Detecta filler meta sem curiosidade concreta.
+  /// Detects meta filler without a concrete curiosity.
+  static bool isMetaFiller(String raw) {
+    final t = raw.toLowerCase().trim();
+    if (t.length < 80) return true;
+    const markers = <String>[
+      'uma dica simples pode',
+      'uma curiosidade simples pode',
+      'pode facilitar o dia a dia',
+      'escreva a legenda',
+      'gere a legenda',
+    ];
+    return markers.any(t.contains);
+  }
+}

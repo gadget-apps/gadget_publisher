@@ -60,6 +60,13 @@ switch ($Brand) {
   'diaria_segura' {
     Copy-Ref (Join-Path $brandRoot '01_logomarcas\LOGO3_full_from_original_4096×1740.png') 'logo.png'
     Copy-Ref (Join-Path $brandRoot '01_logomarcas\LOGO3_icon_1024x1024.png') 'icone.png'
+    if ($WithMascot) {
+      # Copia matrizes se existirem em Marcas\diaria_segura\02_mascote.
+      # Copies matrices when present under Marcas\diaria_segura\02_mascote.
+      Copy-Ref (Join-Path $brandRoot '02_mascote\mascote_ds_oficial.png') 'mascote_oficial.png'
+      Copy-Ref (Join-Path $brandRoot '02_mascote\mascote_ds_transparent.png') 'mascote_transparente.png'
+      Copy-Ref (Join-Path $brandRoot '02_mascote\mascote_ds_9x16_transparent.png') 'mascote_9x16_transparente.png'
+    }
   }
 }
 
