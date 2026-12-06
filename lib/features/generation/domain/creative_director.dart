@@ -226,12 +226,18 @@ class CreativeDirector {
     final dsMascot = brand == PostBrand.diariaSegura && useOfficialMascot;
 
     notes.add('Formato ${format.label} decidido para ${brand.label}.');
+    final whoPt = useTalkingAvatar && !useOfficialMascot
+        ? 'Avatar fala o roteiro'
+        : voiceCast.label;
+    final audioPt = useTalkingAvatar && !useOfficialMascot && audio.needsNarration
+        ? 'Fala do avatar (${audio.label})'
+        : audio.label;
     notes.add(
       'Escolha automática da proposta: '
       '${motion ? 'motion' : 'estático'} · '
       'mascote ${useOfficialMascot ? 'ON' : 'OFF'} · '
-      'avatar ${useTalkingAvatar ? 'ON' : 'OFF'} · '
-      '${audio.label} · ${voiceCast.label} · ${audience.label}.',
+      'avatar ${useTalkingAvatar ? 'ON — fala o roteiro' : 'OFF'} · '
+      '$audioPt · $whoPt · ${audience.label}.',
     );
     notes.add(
       motion

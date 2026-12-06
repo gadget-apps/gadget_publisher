@@ -459,10 +459,31 @@ class CreativeBrief {
     );
   }
 
+  /// Texto claro de áudio para UI (avatar ≠ narrador separado).
+  /// Clear audio copy for UI (avatar ≠ separate narrator).
+  String get audioSummaryPt {
+    if (useTalkingAvatar && !useAnjelino && audioPlan.needsNarration) {
+      return 'Fala do avatar (${audioPlan.label})';
+    }
+    return audioPlan.label;
+  }
+
+  /// Texto claro de “quem fala” — evita Avatar ON + “Só narrador”.
+  /// Clear “who speaks” copy — avoids Avatar ON + “narrator only”.
+  String get whoSpeaksSummaryPt {
+    if (useTalkingAvatar && !useAnjelino) {
+      return 'Avatar fala o roteiro (sem narrador separado)';
+    }
+    if (useTalkingAvatar && useAnjelino) {
+      return 'Mascote no visual; fala via TTS (${voiceCast.label})';
+    }
+    return voiceCast.label;
+  }
+
   String get summaryPt =>
       '${pieceKind.label} · ${audience.label} · '
       'Mascote oficial: ${useAnjelino ? 'sim' : 'não'} · '
-      'Avatar falante: ${useTalkingAvatar ? 'sim' : 'não'} · '
-      'Áudio: ${audioPlan.label} · Quem fala: ${voiceCast.label}'
+      'Avatar falante: ${useTalkingAvatar ? 'sim — fala o roteiro' : 'não'} · '
+      'Áudio: $audioSummaryPt · Quem fala: $whoSpeaksSummaryPt'
       '${pieceKind == PieceKind.motionVideo ? ' · ${videoDuration.id} · ${motionStyle.label}' : ''}';
 }

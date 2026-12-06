@@ -61,18 +61,24 @@ class DidacticScriptBuilder {
       buf.writeln('· Mood legado: ${_orDash(b.musicMood)}');
     }
     if (b.audioPlan.needsNarration) {
-      buf.writeln('· Quem fala: ${b.voiceCast.label}');
-      buf.writeln(
-        '· Voz: ${BrandVoiceProfile.castLockLinePt(
-          brand: brand,
-          voiceCast: b.voiceCast,
-          officialMascotOn: b.useAnjelino,
-        )}',
-      );
-      buf.writeln('· Narração: "${b.narrationScript.trim()}"');
+      buf.writeln('· Quem fala: ${b.whoSpeaksSummaryPt}');
+      if (!(b.useTalkingAvatar && !b.useAnjelino)) {
+        buf.writeln(
+          '· Voz: ${BrandVoiceProfile.castLockLinePt(
+            brand: brand,
+            voiceCast: b.voiceCast,
+            officialMascotOn: b.useAnjelino,
+          )}',
+        );
+      }
+      buf.writeln('· Roteiro: "${b.narrationScript.trim()}"');
     }
     if (b.useTalkingAvatar) {
-      buf.writeln('· Avatar falante: sim');
+      buf.writeln(
+        b.useAnjelino
+            ? '· Avatar falante: pedido reinterpretado (mascote oficial manda no visual)'
+            : '· Avatar falante: sim — ele fala o roteiro',
+      );
     }
     buf.writeln('');
 

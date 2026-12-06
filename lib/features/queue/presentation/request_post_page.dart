@@ -777,9 +777,9 @@ class _RequestPostPageState extends State<RequestPostPage> {
                               Text(
                                 'Peça: ${liveBrief?.pieceKind.label ?? proposal.brief.pieceKind.label}\n'
                                 '${CreativeBrief.officialMascotLabelPt(_brand)}: ${(liveBrief?.useAnjelino ?? proposal.brief.useAnjelino) ? 'sim' : 'não'}\n'
-                                'Avatar falante: ${(liveBrief?.useTalkingAvatar ?? false) ? 'sim' : 'não'}\n'
-                                'Áudio: ${liveBrief?.audioPlan.label ?? proposal.brief.audioPlan.label}\n'
-                                'Quem fala: ${liveBrief?.voiceCast.label ?? proposal.brief.voiceCast.label}\n'
+                                'Avatar falante: ${(liveBrief?.useTalkingAvatar ?? false) ? 'sim — ele fala o roteiro' : 'não'}\n'
+                                'Áudio: ${(liveBrief ?? proposal.brief).audioSummaryPt}\n'
+                                'Quem fala: ${(liveBrief ?? proposal.brief).whoSpeaksSummaryPt}\n'
                                 'Público: ${liveBrief?.audience.label ?? proposal.brief.audience.label}',
                                 style: const TextStyle(height: 1.4),
                               ),
@@ -1009,31 +1009,46 @@ class _RequestPostPageState extends State<RequestPostPage> {
                           if ((liveBrief?.audioPlan.needsNarration) ??
                               false) ...[
                             const SizedBox(height: 8),
-                            DropdownButtonFormField<VoiceCast>(
-                              // ignore: deprecated_member_use
-                              value: liveBrief?.voiceCast,
-                              decoration: const InputDecoration(
-                                labelText: 'Quem fala',
-                                helperText:
-                                    'Auto por padrão; narrador sempre masculino',
+                            // Avatar ON: cast “narrador” é só estilo de voz — não listar como falante separado.
+                            // Avatar ON: “narrator” cast is voice style only — do not list as a separate speaker.
+                            if ((liveBrief?.useTalkingAvatar ?? false) &&
+                                !(liveBrief?.useAnjelino ?? false))
+                              const InputDecorator(
+                                decoration: InputDecoration(
+                                  labelText: 'Quem fala',
+                                  border: OutlineInputBorder(),
+                                ),
+                                child: Text(
+                                  'Avatar fala o roteiro (sem narrador separado)',
+                                  style: TextStyle(height: 1.35),
+                                ),
+                              )
+                            else
+                              DropdownButtonFormField<VoiceCast>(
+                                // ignore: deprecated_member_use
+                                value: liveBrief?.voiceCast,
+                                decoration: const InputDecoration(
+                                  labelText: 'Quem fala',
+                                  helperText:
+                                      'Auto por padrão; narrador sempre masculino',
+                                ),
+                                items: [
+                                  for (final v in VoiceCast.values)
+                                    if (!v.usesMascotVoice ||
+                                        ((liveBrief?.useAnjelino ?? false) &&
+                                            CreativeBrief.officialMascotAllowed(
+                                              _brand,
+                                            )))
+                                      DropdownMenuItem(
+                                        value: v,
+                                        child: Text(v.label),
+                                      ),
+                                ],
+                                onChanged: (v) {
+                                  if (v == null) return;
+                                  setState(() => _overrideVoiceCast = v);
+                                },
                               ),
-                              items: [
-                                for (final v in VoiceCast.values)
-                                  if (!v.usesMascotVoice ||
-                                      ((liveBrief?.useAnjelino ?? false) &&
-                                          CreativeBrief.officialMascotAllowed(
-                                            _brand,
-                                          )))
-                                    DropdownMenuItem(
-                                      value: v,
-                                      child: Text(v.label),
-                                    ),
-                              ],
-                              onChanged: (v) {
-                                if (v == null) return;
-                                setState(() => _overrideVoiceCast = v);
-                              },
-                            ),
                           ],
                           const SizedBox(height: 8),
                           TextField(

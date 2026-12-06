@@ -646,14 +646,16 @@ class SocialPost {
       }
     }
     if (creativeBrief.audioPlan.needsNarration) {
-      buf.writeln('- QUEM FALA: ${creativeBrief.voiceCast.label}');
-      buf.writeln(
-        '- ${BrandVoiceProfile.castLockLinePt(
-          brand: brand,
-          voiceCast: creativeBrief.voiceCast,
-          officialMascotOn: creativeBrief.useAnjelino,
-        )}',
-      );
+      buf.writeln('- QUEM FALA: ${creativeBrief.whoSpeaksSummaryPt}');
+      if (!(creativeBrief.useTalkingAvatar && !creativeBrief.useAnjelino)) {
+        buf.writeln(
+          '- ${BrandVoiceProfile.castLockLinePt(
+            brand: brand,
+            voiceCast: creativeBrief.voiceCast,
+            officialMascotOn: creativeBrief.useAnjelino,
+          )}',
+        );
+      }
     }
     return buf.toString().trimRight();
   }
