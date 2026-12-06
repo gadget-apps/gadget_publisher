@@ -153,8 +153,8 @@ class CreativeDirector {
     final audiences = PieceAudience.forBrand(brand);
     final audience = audiences[roll.nextInt(audiences.length)];
 
-    // Mascote AC/GAT: ~50% ON; DS nunca.
-    // AC/GAT mascot: ~50% ON; DS never.
+    // Mascote ~50% ON em marca ativa (AC/GAT/DS); marca pausada nem chega aqui.
+    // Mascot ~50% ON for active brands (AC/GAT/DS); paused brands never reach here.
     final useOfficialMascot = CreativeBrief.officialMascotAllowed(brand) &&
         roll.nextBool();
 
@@ -190,6 +190,7 @@ class CreativeDirector {
 
     final anjelino = brand == PostBrand.angelsCare && useOfficialMascot;
     final gatMascot = brand == PostBrand.gadgetApps && useOfficialMascot;
+    final dsMascot = brand == PostBrand.diariaSegura && useOfficialMascot;
 
     notes.add('Formato ${format.label} decidido para ${brand.label}.');
     notes.add(
@@ -309,13 +310,22 @@ class CreativeDirector {
               ? 'Compartilhar uma curiosidade útil sobre limpeza doméstica (hábitos, materiais, organização da casa), '
                   'em tom prático e azul DiáriaSegura — sem drama.'
               : userNote.trim(),
-          scene:
-              'AMBIENTE FIXO: casa/bairro BR ilustrado azul–cinza (#1B6CA8 / #EEF2F6 / #1A334C). '
-              'PAPÉIS: diarista/casa. DIARISTA: avental ou top sólido prático + calça de trabalho '
-              '(mesmo guarda-roupa familiar em todos os posts DS). '
-              'Logo DiáriaSegura transparente (casa/escudo + check; Diária navy / Segura sky); '
-              'curiosidade de limpeza; série visual consistente; '
-              'sem Lino, sem creme AC, sem foguete GAT.',
+          scene: dsMascot
+              ? 'ESTILO: mascote oficial DiáriaSegura (OPCIONAL nesta peça) na cena com a diarista — '
+                  'usar Style Reference do kit quando existir em Marcas\\diaria_segura. '
+                  'AMBIENTE FIXO: casa/bairro BR ilustrado azul–cinza (#1B6CA8 / #EEF2F6 / #1A334C). '
+                  'PAPÉIS: diarista/casa + mascote DS. DIARISTA: avental ou top sólido prático + calça de trabalho '
+                  '(mesmo guarda-roupa familiar em todos os posts DS). '
+                  'Logo DiáriaSegura transparente (casa/escudo + check; Diária navy / Segura sky); '
+                  'curiosidade de limpeza; série visual consistente; '
+                  'sem Lino/AC, sem foguete GAT.'
+              : 'AMBIENTE FIXO: casa/bairro BR ilustrado azul–cinza (#1B6CA8 / #EEF2F6 / #1A334C). '
+                  'PAPÉIS: diarista/casa. DIARISTA: avental ou top sólido prático + calça de trabalho '
+                  '(mesmo guarda-roupa familiar em todos os posts DS). '
+                  'Sem mascote DS nesta peça (opcional OFF). '
+                  'Logo DiáriaSegura transparente (casa/escudo + check; Diária navy / Segura sky); '
+                  'curiosidade de limpeza; série visual consistente; '
+                  'sem Lino, sem creme AC, sem foguete GAT.',
           hook: 'Curiosidade de limpeza.',
           support: 'Um detalhe prático que muda a rotina da casa — e da diarista.',
           music: 'instrumento leve, sem letra, energia prática',

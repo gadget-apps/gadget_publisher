@@ -106,7 +106,7 @@ enum VoiceCast {
   /// Sugestão automática (todas as marcas): narrador = voz masculina.
   /// Automatic suggestion (all brands): narrator = male voice.
   ///
-  /// Sem mascote / DS → só narrador.
+  /// Sem mascote → só narrador.
   /// Mascote ON + 15s → narrador + falas pontuais do mascote.
   /// Mascote ON + 5/8s → só mascote.
   static VoiceCast suggest({
@@ -215,10 +215,16 @@ class CreativeBrief {
   /// Full motion vs simple animation from the still.
   final MotionStyle motionStyle;
 
-  /// Mascote oficial da marca (Anjelino na AC; mascote GAT na Gadget Apps).
-  /// Brand official mascot (Anjelino on AC; GAT mascot on Gadget Apps).
-  static bool officialMascotAllowed(PostBrand brand) =>
-      brand == PostBrand.angelsCare || brand == PostBrand.gadgetApps;
+  /// Mascote oficial da marca (AC/GAT/DS) — só entra em proposta de marca ativa.
+  /// Brand official mascot (AC/GAT/DS) — only in proposals for an active brand.
+  static bool officialMascotAllowed(PostBrand brand) {
+    switch (brand) {
+      case PostBrand.angelsCare:
+      case PostBrand.gadgetApps:
+      case PostBrand.diariaSegura:
+        return true;
+    }
+  }
 
   /// Compat: mesmo que [officialMascotAllowed] (flag Firestore continua `useAnjelino`).
   /// Compat: same as [officialMascotAllowed] (Firestore flag remains `useAnjelino`).
@@ -233,7 +239,7 @@ class CreativeBrief {
       case PostBrand.gadgetApps:
         return 'Mascote GAT';
       case PostBrand.diariaSegura:
-        return 'Mascote';
+        return 'Mascote DS';
     }
   }
 

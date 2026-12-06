@@ -37,15 +37,19 @@ void main() {
       expect(same, isFalse);
     });
 
-    test('DS nunca liga mascote oficial', () {
-      for (var i = 0; i < 20; i++) {
+    test('DS ativo pode ligar mascote (~50%), como AC/GAT', () {
+      var onCount = 0;
+      for (var i = 0; i < 40; i++) {
         final p = const CreativeDirector().propose(
           brand: PostBrand.diariaSegura,
           format: PostFormat.feed,
           random: Random(i),
         );
-        expect(p.brief.useAnjelino, isFalse);
+        if (p.brief.useAnjelino) onCount++;
       }
+      expect(onCount, greaterThan(0));
+      expect(onCount, lessThan(40));
+      expect(CreativeBrief.officialMascotAllowed(PostBrand.diariaSegura), isTrue);
     });
   });
 }
