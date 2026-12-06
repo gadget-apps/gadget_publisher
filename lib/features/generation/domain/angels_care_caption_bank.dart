@@ -1,132 +1,284 @@
-/// Banco oficial de legendas Angel's Care (AC-01…AC-08) — completas, com dica concreta.
-/// Official Angel's Care caption bank (AC-01…AC-08) — full copy, concrete tip.
+import '../../queue/domain/angels_care_tip_strategy.dart';
+import '../../queue/domain/creative_brief.dart';
+
+/// Entrada do banco AC com lente editorial (família / profissional / ponte).
+/// AC bank entry with editorial lens (family / professional / bridge).
+class AngelsCareCaptionEntry {
+  const AngelsCareCaptionEntry({
+    required this.id,
+    required this.lens,
+    required this.text,
+  });
+
+  final String id;
+  final AngelsCareTipLens lens;
+  final String text;
+}
+
+/// Banco oficial de legendas Angel's Care — completas, com dica concreta.
+/// Official Angel's Care caption bank — full copy, concrete tip.
 ///
 /// Tom: acolhedor e prático — dica (o quê + como) → contexto → benefício → marca.
 /// Tone: warm and practical — tip (what + how) → context → benefit → brand.
 abstract final class AngelsCareCaptionBank {
-  static const captions = <String>[
-    // AC-01 — comunicação antes do cuidado
-    'Antes de ajudar no banho, na troca ou na alimentação, diga em voz calma '
-        'o que vai fazer — uma frase por vez.\n\n'
-        'Para muita gente 80+, o susto não vem do cuidado em si: vem da mão que '
-        'chega sem aviso. Nomear o próximo passo (“agora vou molhar o cabelo”, '
-        '“agora vou trocar a fralda”) devolve previsibilidade e dignidade.\n\n'
-        'Fale baixo, espere um segundo, e só então aja. Essa pausa reduz resistência, '
-        'aumenta cooperação e deixa o cuidado mais seguro para os dois lados.\n\n'
-        'Na Angel\'s Care, organizamos o encontro entre família e cuidador profissional '
-        'para o dia a dia ter método, afeto e clareza — não improviso.\n\n'
-        'Angel\'s Care — cuidado com presença.\n\n'
-        '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #FamiliaECuidador',
+  static const entries = <AngelsCareCaptionEntry>[
+    // —— Família ——
+    AngelsCareCaptionEntry(
+      id: 'AC-F01',
+      lens: AngelsCareTipLens.family,
+      text: 'Família: antes de ajudar no banho, na troca ou na alimentação, diga em voz calma '
+          'o que vai fazer — uma frase por vez.\n\n'
+          'Para muita gente 80+, o susto não vem do cuidado em si: vem da mão que '
+          'chega sem aviso. Nomear o próximo passo (“agora vou molhar o cabelo”, '
+          '“agora vou trocar a fralda”) devolve previsibilidade e dignidade.\n\n'
+          'Fale baixo, espere um segundo, e só então aja. Essa pausa reduz resistência, '
+          'aumenta cooperação e deixa o cuidado mais seguro para quem você ama.\n\n'
+          'Na Angel\'s Care, organizamos o encontro entre família e cuidador profissional '
+          'para o dia a dia ter método, afeto e clareza — não improviso.\n\n'
+          'Angel\'s Care — cuidado com presença.\n\n'
+          '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #FamiliaECuidador',
+    ),
+    AngelsCareCaptionEntry(
+      id: 'AC-F02',
+      lens: AngelsCareTipLens.family,
+      text: 'Família: horário fixo para remédio, refeição e descanso não é rigidez — é '
+          'segurança emocional em casa.\n\n'
+          'Quando o dia tem âncoras claras, a pessoa cuidada se orienta melhor no tempo. '
+          'Quem divide o cuidado erra menos, esquece menos e discute menos “já tomou?” '
+          'no meio da pressa.\n\n'
+          'Escreva a rotina em um lugar visível (quadro simples na cozinha ou no quarto): '
+          'horário, o que fazer, e quem é responsável. Atualize junto com quem ajuda — '
+          'o combinado precisa ser o mesmo para todo mundo.\n\n'
+          'Organização não tira carinho: ela protege o carinho de virar caos.\n\n'
+          'Na Angel\'s Care, família e cuidador alinham a rotina com clareza, para o cuidado '
+          'ser contínuo, previsível e humano.\n\n'
+          'Angel\'s Care — cuidado com presença e organização.\n\n'
+          '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #RotinaDeCuidado',
+    ),
+    AngelsCareCaptionEntry(
+      id: 'AC-F03',
+      lens: AngelsCareTipLens.family,
+      text: 'Família: caminho livre até o banheiro à noite — luz suave, chinelo antiderrapante '
+          'e nenhum tapete solto no trajeto.\n\n'
+          'A maioria das quedas em casa começa num obstáculo “inofensivo” que ninguém '
+          'tirou do caminho — fio, banquinho, tapete, escuridão. Uma volta de 2 minutos '
+          'no quarto e no corredor, no fim do dia, evita susto na madrugada.\n\n'
+          'Deixe o interruptor fácil de achar, o telefone perto e o caminho óbvio. '
+          'Se usar andador ou bengala, o percurso precisa caber o equipamento sem desvio.\n\n'
+          'Segurança em casa não é paranoia: é respeito pelo corpo que já não equilibra '
+          'como antes — e pelo sono de quem cuida.\n\n'
+          'Na Angel\'s Care, família e cuidador profissional cuidam juntos do ambiente '
+          'e da rotina, com método e carinho.\n\n'
+          'Angel\'s Care — segurança com carinho.\n\n'
+          '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #PrevencaoDeQuedas',
+    ),
+    AngelsCareCaptionEntry(
+      id: 'AC-F04',
+      lens: AngelsCareTipLens.family,
+      text: 'Família: quando a pessoa repetir a mesma história, escute de novo — sem corrigir '
+          'o tempo todo.\n\n'
+          'Corrigir cada detalhe vira briga. Escutar, mesmo que seja a terceira vez, '
+          'acostuma o sistema nervoso a calma. A presença paciente acalma mais do que '
+          'a explicação “certa”.\n\n'
+          'Valide o sentimento (“isso deve ter sido importante para você”) e, se precisar '
+          'redirecionar, faça com suavidade depois — nunca no meio da frase com irritação.\n\n'
+          'Cuidar da memória também é cuidar do vínculo. Pressa destrói o que o remédio '
+          'não reconstrói.\n\n'
+          'Na Angel\'s Care, o cuidado organizado deixa espaço para o afeto real: '
+          'família e cuidador no mesmo ritmo de respeito.\n\n'
+          'Angel\'s Care — cuidado com presença.\n\n'
+          '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #EscutaAtiva',
+    ),
+    AngelsCareCaptionEntry(
+      id: 'AC-F05',
+      lens: AngelsCareTipLens.family,
+      text: 'Família: quem cuida também precisa de pausa real — mesmo que sejam 20 minutos '
+          'com alguém de confiança no lugar.\n\n'
+          'Cuidado contínuo sem alívio vira sobrecarga: irritação, erro de medicação, '
+          'culpa e isolamento. Organizar o revezamento não é luxo — é parte do cuidado.\n\n'
+          'Combine com parentes, vizinho de confiança ou cuidador profissional um '
+          'intervalo fixo na semana. Escreva o que precisa ser feito nesse período. '
+          'Pause de verdade: saia do cômodo, beba água, respire.\n\n'
+          'Cuidar de quem cuida sustenta o vínculo. Casa sem pausa vira emergência '
+          'anunciada.\n\n'
+          'A Angel\'s Care ajuda a estruturar o cuidado com presença humana e '
+          'organização — para ninguém carregar tudo sozinho.\n\n'
+          'Angel\'s Care — cuidar de quem cuida.\n\n'
+          '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #QuemCuidaTambemPrecisa',
+    ),
 
-    // AC-02 — rotina previsível
-    'Horário fixo para remédio, refeição e descanso não é rigidez — é '
-        'segurança emocional.\n\n'
-        'Quando o dia tem âncoras claras, a pessoa cuidada se orienta melhor no tempo. '
-        'Quem cuida erra menos, esquece menos e discute menos “já tomou?” no meio da pressa.\n\n'
-        'Escreva a rotina em um lugar visível (quadro simples na cozinha ou no quarto): '
-        'horário, o que fazer, e quem é responsável. Atualize junto com a família e o '
-        'cuidador profissional — o combinado precisa ser o mesmo para todo mundo.\n\n'
-        'Organização não tira carinho: ela protege o carinho de virar caos.\n\n'
-        'Na Angel\'s Care, família e cuidador alinham a rotina com clareza, para o cuidado '
-        'ser contínuo, previsível e humano.\n\n'
-        'Angel\'s Care — cuidado com presença e organização.\n\n'
-        '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #RotinaDeCuidado',
+    // —— Profissional ——
+    AngelsCareCaptionEntry(
+      id: 'AC-P01',
+      lens: AngelsCareTipLens.caregiver,
+      text: 'Cuidador profissional: antes de molhar o cabelo, transferir ou trocar, '
+          'nomeie o próximo passo em voz baixa — uma frase por vez.\n\n'
+          'Técnica sem aviso vira susto. Dizer “agora vou apoiar suas costas” ou '
+          '“agora vou molhar o cabelo” reduz resistência e protege a dignidade '
+          'de quem tem 80+.\n\n'
+          'Espere um segundo depois da frase. Só então execute a manobra. '
+          'Essa pausa é protocolo de respeito — não demora a mais.\n\n'
+          'Na Angel\'s Care, o profissional chega com método; a família chega com história. '
+          'Comunicação clara no plantão une os dois.\n\n'
+          'Angel\'s Care — técnica com respeito.\n\n'
+          '#AngelsCare #CuidadorProfissional #CuidadoIdoso #PlantaoComMetodo',
+    ),
+    AngelsCareCaptionEntry(
+      id: 'AC-P02',
+      lens: AngelsCareTipLens.caregiver,
+      text: 'Cuidador profissional: o que funcionou no turno, anote e passe — hidratação, '
+          'humor, recusa, o que acalmou.\n\n'
+          'Plantão sem registro vira achismo no próximo. Informação clara é continuidade '
+          'do cuidado, não burocracia vazia.\n\n'
+          'Use um bloco simples: horário, o que observou, o que fez, o que a família '
+          'precisa saber. Entregue no fim do turno — oral e escrito.\n\n'
+          'Família confiante começa com profissional que comunica.\n\n'
+          'Na Angel\'s Care, alinhamos família e cuidador para o cuidado ser contínuo '
+          'e humano — turno após turno.\n\n'
+          'Angel\'s Care — continuidade com clareza.\n\n'
+          '#AngelsCare #CuidadorProfissional #CuidadoIdoso #PassagemDePlantao',
+    ),
+    AngelsCareCaptionEntry(
+      id: 'AC-P03',
+      lens: AngelsCareTipLens.caregiver,
+      text: 'Cuidador profissional: ofereça água em goles pequenos ao longo do plantão — '
+          'não espere a pessoa pedir.\n\n'
+          'Muita gente 80+ sente menos sede. Protocolo gentil: ao acordar, após remédio, '
+          'no meio da tarde. Copo à vista, postura sentada, tronco ereto.\n\n'
+          'Se engolir for difícil, ajuste o ritmo. Anote o que funcionou e compartilhe '
+          'com a família e o próximo profissional.\n\n'
+          'Pequeno gesto técnico, grande diferença no conforto do dia.\n\n'
+          'Na Angel\'s Care, o cuidado bem combinado vira presença prática — não só intenção.\n\n'
+          'Angel\'s Care — pequenos gestos, grande diferença.\n\n'
+          '#AngelsCare #CuidadorProfissional #CuidadoIdoso #Hidratacao',
+    ),
+    AngelsCareCaptionEntry(
+      id: 'AC-P04',
+      lens: AngelsCareTipLens.caregiver,
+      text: 'Cuidador profissional: ao ajudar a levantar, peça para empurrar o apoio com '
+          'os pés e conte junto — “um, dois, três”.\n\n'
+          'Puxar pelos braços assusta e machuca. Movimento combinado — mesma contagem, '
+          'mesmo ritmo — evita puxão, dor no ombro e medo de cair de novo.\n\n'
+          'Explique antes (“vamos subir juntos”), posicione o apoio, e só então inicie. '
+          'Se doer, pare. Dor é informação, não frescura.\n\n'
+          'Técnica com afeto protege quem é cuidado e quem trabalha no plantão.\n\n'
+          'Na Angel\'s Care, o cuidado profissional encontra o carinho da família '
+          'com método — para o corpo ser tratado com respeito.\n\n'
+          'Angel\'s Care — técnica com afeto.\n\n'
+          '#AngelsCare #CuidadorProfissional #CuidadoIdoso #Mobilidade',
+    ),
+    AngelsCareCaptionEntry(
+      id: 'AC-P05',
+      lens: AngelsCareTipLens.caregiver,
+      text: 'Cuidador profissional: uniforme estável (scrub ou polo claro) em todo plantão '
+          'sinaliza método e segurança.\n\n'
+          'Quem tem 80+ reconhece melhor quem cuida quando a presença visual é a mesma. '
+          'A família também confia mais em quem chega com postura profissional clara.\n\n'
+          'Evite jeans ou roupa de casa no turno. O uniforme não é formalidade vazia — '
+          'é parte do protocolo de cuidado.\n\n'
+          'Presença profissional abre espaço para o afeto fazer sentido.\n\n'
+          'Na Angel\'s Care, família e cuidador trabalham no mesmo time, com clareza '
+          'e respeito mútuo.\n\n'
+          'Angel\'s Care — presença que transmite confiança.\n\n'
+          '#AngelsCare #CuidadorProfissional #CuidadoIdoso #PresencaProfissional',
+    ),
 
-    // AC-03 — hidratação
-    'Ofereça água em pequenos goles ao longo do dia — não só “quando pedir”.\n\n'
-        'Muita gente 80+ sente menos sede. Esperar a sede aparecer é esperar tarde. '
-        'Deixe um copo à vista, no alcance da mão, e lembre com gentileza em intervalos '
-        'curtos: ao acordar, depois do remédio, no meio da tarde.\n\n'
-        'Se engolir for difícil, ajuste o ritmo (goles menores) e a postura (sentada, '
-        'tronco ereto). Anote o que funcionou e compartilhe com a família e o profissional '
-        'que divide o cuidado — hidratação também é informação de equipe.\n\n'
-        'Pequeno gesto, grande diferença: menos mal-estar evitável, mais conforto no dia.\n\n'
-        'Na Angel\'s Care, o cuidado bem combinado vira presença prática — não só intenção.\n\n'
-        'Angel\'s Care — pequenos gestos, grande diferença.\n\n'
-        '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #Hidratacao',
-
-    // AC-04 — queda / ambiente
-    'Caminho livre até o banheiro à noite: luz suave, chinelo antiderrapante '
-        'e nenhum tapete solto no trajeto.\n\n'
-        'A maioria das quedas em casa começa num obstáculo “inofensivo” que ninguém '
-        'tirou do caminho — fio, banquinho, tapete, escuridão. Uma volta de 2 minutos '
-        'no quarto e no corredor, no fim do dia, evita susto na madrugada.\n\n'
-        'Deixe o interruptor fácil de achar, o telefone perto e o caminho óbvio. '
-        'Se usar andador ou bengala, o percurso precisa caber o equipamento sem desvio.\n\n'
-        'Segurança em casa não é paranoia: é respeito pelo corpo que já não equilibra '
-        'como antes — e pelo sono de quem cuida.\n\n'
-        'Na Angel\'s Care, família e cuidador profissional cuidam juntos do ambiente '
-        'e da rotina, com método e carinho.\n\n'
-        'Angel\'s Care — segurança com carinho.\n\n'
-        '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #PrevencaoDeQuedas',
-
-    // AC-05 — escuta
-    'Quando a pessoa repetir a mesma história, escute de novo — sem corrigir '
-        'o tempo todo.\n\n'
-        'Corrigir cada detalhe vira briga. Escutar, mesmo que seja a terceira vez, '
-        'acostuma o sistema nervoso a calma. A presença paciente acalma mais do que '
-        'a explicação “certa”.\n\n'
-        'Valide o sentimento (“isso deve ter sido importante para você”) e, se precisar '
-        'redirecionar, faça com suavidade depois — nunca no meio da frase com irritação.\n\n'
-        'Cuidar da memória também é cuidar do vínculo. Pressa destrói o que o remédio '
-        'não reconstrói.\n\n'
-        'Na Angel\'s Care, o cuidado organizado deixa espaço para o afeto real: '
-        'família e cuidador no mesmo ritmo de respeito.\n\n'
-        'Angel\'s Care — cuidado com presença.\n\n'
-        '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #EscutaAtiva',
-
-    // AC-06 — família + profissional
-    'Alinhe com o cuidador profissional o que já funciona em casa: horários, '
-        'preferências, medos e o que evita irritação.\n\n'
-        'O profissional chega com técnica. A família chega com história. Sem ponte '
-        'entre os dois, o cuidado vira atrito — e quem sofre no meio é a pessoa cuidada.\n\n'
-        'Faça um combinado simples no primeiro dia (e atualize): rotina, o que não '
-        'negociar, contatos de emergência, e como avisar mudança. Escreva. Não confie '
-        'só na memória cansada.\n\n'
-        'Time alinhado reduz retrabalho, reduz culpa e aumenta confiança. Cuidado sério '
-        'é cuidado combinado.\n\n'
-        'A Angel\'s Care existe para organizar esse encontro: família e cuidador '
-        'profissional no mesmo time, com clareza e afeto.\n\n'
-        'Angel\'s Care — família e cuidador no mesmo time.\n\n'
-        '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #CuidadorProfissional',
-
-    // AC-07 — mobilidade
-    'Ao ajudar a levantar, peça para empurrar o apoio com os pés e conte '
-        'junto: “um, dois, três”.\n\n'
-        'Puxar pelos braços assusta e machuca. Movimento combinado — mesma contagem, '
-        'mesmo ritmo — evita puxão, dor no ombro e medo de cair de novo.\n\n'
-        'Explique antes (“vamos subir juntos”), posicione o apoio, e só então inicie. '
-        'Se doer, pare. Dor é informação, não frescura.\n\n'
-        'Técnica com afeto protege quem é cuidado e quem cuida. Cuidar também é '
-        'ritmo compartilhado.\n\n'
-        'Na Angel\'s Care, o cuidado profissional encontra o carinho da família '
-        'com método — para o corpo ser tratado com respeito.\n\n'
-        'Angel\'s Care — técnica com afeto.\n\n'
-        '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #Mobilidade',
-
-    // AC-08 — descanso de quem cuida
-    'Quem cuida também precisa de pausa real — mesmo que sejam 20 minutos '
-        'com alguém de confiança no lugar.\n\n'
-        'Cuidado contínuo sem alívio vira sobrecarga: irritação, erro de medicação, '
-        'culpa e isolamento. Organizar o revezamento não é luxo — é parte do cuidado.\n\n'
-        'Combine com a família, vizinho de confiança ou cuidador profissional um '
-        'intervalo fixo na semana. Escreva o que precisa ser feito nesse período. '
-        'Pause de verdade: saia do cômodo, beba água, respire.\n\n'
-        'Cuidar de quem cuida sustenta o vínculo. Casa sem pausa vira emergência '
-        'anunciada.\n\n'
-        'A Angel\'s Care ajuda a estruturar o cuidado com presença humana e '
-        'organização — para ninguém carregar tudo sozinho.\n\n'
-        'Angel\'s Care — cuidar de quem cuida.\n\n'
-        '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #QuemCuidaTambemPrecisa',
+    // —— Ponte família + profissional ——
+    AngelsCareCaptionEntry(
+      id: 'AC-B01',
+      lens: AngelsCareTipLens.both,
+      text: 'Família e cuidador: alinhem o que já funciona em casa — horários, preferências, '
+          'medos e o que evita irritação.\n\n'
+          'O profissional chega com técnica. A família chega com história. Sem ponte '
+          'entre os dois, o cuidado vira atrito — e quem sofre no meio é a pessoa cuidada.\n\n'
+          'Faça um combinado simples no primeiro dia (e atualize): rotina, o que não '
+          'negociar, contatos de emergência, e como avisar mudança. Escreva. Não confie '
+          'só na memória cansada.\n\n'
+          'Time alinhado reduz retrabalho, reduz culpa e aumenta confiança. Cuidado sério '
+          'é cuidado combinado.\n\n'
+          'A Angel\'s Care existe para organizar esse encontro: família e cuidador '
+          'profissional no mesmo time, com clareza e afeto.\n\n'
+          'Angel\'s Care — família e cuidador no mesmo time.\n\n'
+          '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #CuidadorProfissional',
+    ),
+    AngelsCareCaptionEntry(
+      id: 'AC-B02',
+      lens: AngelsCareTipLens.both,
+      text: 'Família e profissional: um quadro. Duas assinaturas. Rotina compartilhada.\n\n'
+          'Escrevam juntos horário, o quê e quem é responsável. Atualizem no mesmo lugar '
+          'visível — cozinha ou quarto. O combinado precisa ser único.\n\n'
+          'Quando só a família sabe ou só o profissional improvisa, o assistido 80+ '
+          'paga a conta da bagunça. Organização protege o carinho.\n\n'
+          'Revisem o quadro na troca de plantão ou no fim de semana. Poucas linhas, '
+          'muito alinhamento.\n\n'
+          'Na Angel\'s Care, família e cuidador alinham a rotina para o cuidado ser '
+          'contínuo, previsível e humano.\n\n'
+          'Angel\'s Care — rotina compartilhada.\n\n'
+          '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #RotinaDeCuidado',
+    ),
+    AngelsCareCaptionEntry(
+      id: 'AC-B03',
+      lens: AngelsCareTipLens.both,
+      text: 'Família e cuidador: o afeto é com quem tem 80+. Entre vocês dois, deixem espaço.\n\n'
+          'Toque e carinho com o assistido — sim. Mão nas costas, abraço ou carícia '
+          'entre familiar e profissional — não. Espaço visível entre os dois corpos '
+          'é respeito, não frieza.\n\n'
+          'Mãos do cuidador: no assistido ou no objeto. Mãos da família: no assistido. '
+          'Assim o cuidado fica claro e seguro para todo mundo.\n\n'
+          'Limite combinado reduz constrangimento e protege o vínculo de trabalho.\n\n'
+          'Na Angel\'s Care, organizamos o encontro com método, afeto e limites claros.\n\n'
+          'Angel\'s Care — respeito no mesmo time.\n\n'
+          '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #FamiliaECuidador',
+    ),
   ];
 
-  /// Escolhe legenda do banco (rotação estável por semente).
-  /// Picks a bank caption (stable rotation by seed).
-  static String pick({DateTime? now, int? seed}) {
+  /// Compat: lista plana de textos (testes / callers legados).
+  /// Compat: flat text list (tests / legacy callers).
+  static List<String> get captions =>
+      entries.map((e) => e.text).toList(growable: false);
+
+  /// Lente a partir do público da peça.
+  /// Lens from piece audience.
+  static AngelsCareTipLens lensFromAudience(PieceAudience audience) {
+    switch (audience) {
+      case PieceAudience.family:
+        return AngelsCareTipLens.family;
+      case PieceAudience.caregiver:
+        return AngelsCareTipLens.caregiver;
+      case PieceAudience.mixedCare:
+        return AngelsCareTipLens.both;
+      default:
+        return AngelsCareTipLens.both;
+    }
+  }
+
+  /// Escolhe legenda do banco pela lente (rotação estável por semente).
+  /// Picks a bank caption by lens (stable rotation by seed).
+  ///
+  /// [excludeText]: na regeneração, evita devolver a mesma legenda.
+  /// [excludeText]: on regenerate, avoids returning the same caption.
+  static String pick({
+    DateTime? now,
+    int? seed,
+    AngelsCareTipLens? lens,
+    PieceAudience? audience,
+    String? excludeText,
+  }) {
+    final resolved = lens ??
+        (audience != null ? lensFromAudience(audience) : null);
+    var pool = resolved == null
+        ? List<AngelsCareCaptionEntry>.from(entries)
+        : entries.where((e) => e.lens == resolved).toList();
+    final exclude = (excludeText ?? '').trim();
+    if (exclude.isNotEmpty && pool.length > 1) {
+      final filtered = pool.where((e) => e.text.trim() != exclude).toList();
+      if (filtered.isNotEmpty) pool = filtered;
+    }
+    final use = pool.isEmpty ? entries : pool;
     final s = seed ??
         (now ?? DateTime.now()).millisecondsSinceEpoch ~/
             Duration.millisecondsPerHour;
-    return captions[s.abs() % captions.length];
+    return use[s.abs() % use.length].text;
   }
 
   /// Detecta o filler meta que NÃO é dica (só anuncia que “existe uma dica”).
@@ -158,16 +310,19 @@ abstract final class AngelsCareCaptionBank {
     required String candidate,
     DateTime? now,
     int? seed,
+    AngelsCareTipLens? lens,
+    PieceAudience? audience,
   }) {
     final c = candidate.trim();
     if (c.length >= 280 && !isMetaFiller(c)) return c;
-    return pick(now: now, seed: seed);
+    return pick(now: now, seed: seed, lens: lens, audience: audience);
   }
 
   static const styleGuidePt =
-      'Legendas AC oficiais (completas): 1) dica CONCRETA na abertura (o quê + como); '
+      'Legendas AC oficiais (completas): 1) dica CONCRETA na abertura (o quê + como) '
+      'falando DIRETO ao público da peça (família OU cuidador profissional OU os dois); '
       '2) 2–3 parágrafos de contexto, como fazer e benefício; '
-      '3) ponte com Angel\'s Care (família + cuidador, organização); '
+      '3) ponte com Angel\'s Care; '
       '4) fecho + hashtags. '
       'PROIBIDO meta “uma dica simples pode…” e legendas curtas de 2 linhas.';
 }

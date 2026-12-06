@@ -740,6 +740,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
   }
 
   Future<void> _doReject(SocialPost post) async {
+    if (!post.canRejectAndRemount) return;
     final cat = _rejectCategory;
     if (cat == null) {
       setState(() => _error = 'Escolha o tipo de problema na reprovação.');
@@ -757,6 +758,26 @@ class _PostDetailPageState extends State<PostDetailPage> {
       _reject.clear();
       _rejectCategory = null;
       _boundEditorsKey = null;
+    } catch (e) {
+      setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Só a legenda — still permanece; operador também pode editar à mão.
+  /// Caption only — still stays; operator may also edit by hand.
+  Future<void> _regenerateCaption(SocialPost post) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final cap = await context
+          .read<GenerationService>()
+          .regenerateCaptionFromStill(post: post);
+      _boundEditorsKey = null;
+      setState(() => _caption.text = cap);
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {
@@ -1296,8 +1317,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                         '4) Ou volte a ajustar a proposta se quiser.'
                                     : '• Legenda = o texto que acompanha a arte nas redes.\n'
                                         '• “Restaurar sugestão IA” volta o texto que a IA propôs.\n'
-                                        '• Melhoria = novo prompt + legenda (você confirma de novo antes da arte).\n'
-                                    '• Reprovar = devolver para rascunho com um motivo (obrigatório).\n\n'
+                                        '• Legenda: edite à mão, “Gerar outra legenda” (still fica) '
+                                    'ou reprove/melhoria para nova proposta.\n'
+                                    '• Melhoria = nova proposta (descarta still/arte).\n'
+                                    '• Reprovar = nova proposta com motivo (obrigatório).\n\n'
                                     'Lembrete: aprovar não é o mesmo que “já postei no Instagram à mão”. '
                                     'É liberar este sistema a enviar (agora ou no horário agendado).',
                     action: post.canReplaceAttachedStill
@@ -1570,7 +1593,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                   ],
                   TextField(
                     controller: _caption,
-                    maxLines: 6,
+                    maxLines: 8,
                     decoration: InputDecoration(
                       labelText: 'Legenda',
                       helperText: post.status == PostStatus.revisaoStill ||
@@ -1578,28 +1601,41 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               post.status == PostStatus.revisaoPrompt
                           ? (post.status == PostStatus.revisaoStill &&
                                   post.captionSuggested.trim().isNotEmpty
-                              ? 'Legenda gerada do still — revise e aprove antes de publicar.'
+                              ? 'Edite à mão, gere outra legenda, ou reprove para nova proposta.'
                               : 'Legenda final é gerada ao anexar o still (pela imagem).')
                           : (post.captionSuggested.isEmpty
                               ? null
-                              : 'Sugestão IA — edite ou mantenha.'),
+                              : 'Sugestão IA — edite à mão, gere outra ou reprove.'),
                     ),
                     enabled: captionEditable,
                   ),
-                  if (post.captionSuggested.isNotEmpty && captionEditable) ...[
+                  if (captionEditable) ...[
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
+                      runSpacing: 8,
                       children: [
-                        OutlinedButton(
-                          onPressed: () => setState(
-                            () => _caption.text = post.captionSuggested,
+                        if ((post.stillUrl ?? '').trim().isNotEmpty &&
+                            (post.status == PostStatus.revisaoStill ||
+                                post.status == PostStatus.pendente ||
+                                post.status == PostStatus.erroGeracao))
+                          FilledButton.tonalIcon(
+                            onPressed: _busy
+                                ? null
+                                : () => _regenerateCaption(post),
+                            icon: const Icon(Icons.autorenew, size: 18),
+                            label: const Text('Gerar outra legenda'),
                           ),
-                          child: const Text('Restaurar sugestão IA'),
-                        ),
+                        if (post.captionSuggested.isNotEmpty)
+                          OutlinedButton(
+                            onPressed: () => setState(
+                              () => _caption.text = post.captionSuggested,
+                            ),
+                            child: const Text('Restaurar sugestão IA'),
+                          ),
                         OutlinedButton(
                           onPressed: () => setState(() => _caption.clear()),
-                          child: const Text('Não utilizar sugestão'),
+                          child: const Text('Limpar e escrever à mão'),
                         ),
                       ],
                     ),
@@ -2268,10 +2304,17 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                     const SizedBox(height: 8),
                   ],
-                  if (post.status == PostStatus.pendente) ...[
+                  if (post.canRejectAndRemount) ...[
                     Text(
-                      'Tipo do problema (obrigatório)',
+                      'Reprovar → nova proposta',
                       style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Descarta still/arte e remonta a proposta. '
+                      'Se só a legenda estiver ruim, prefira editar ou '
+                      '“Gerar outra legenda”.',
+                      style: TextStyle(fontSize: 12, height: 1.35),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -2302,7 +2345,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     const SizedBox(height: 8),
                     OutlinedButton(
                       onPressed: _busy ? null : () => _doReject(post),
-                      child: const Text('Reprovar'),
+                      child: const Text('Reprovar e nova proposta'),
                     ),
                     const SizedBox(height: 16),
                   ],
@@ -2314,18 +2357,20 @@ class _PostDetailPageState extends State<PostDetailPage> {
                         labelText: 'Pedido de melhoria à IA',
                         alignLabelWithHint: true,
                         helperText:
-                            'Gera novo prompt/legenda para você revisar antes da arte.',
+                            'Remonta proposta (novo prompt + ângulo). '
+                            'Still/arte atuais são descartados.',
                       ),
                     ),
                     const SizedBox(height: 8),
                     OutlinedButton.icon(
                       onPressed: _busy ? null : () => _doImprove(post),
                       icon: const Icon(Icons.tune),
-                      label: const Text('Solicitar melhoria'),
+                      label: const Text('Solicitar melhoria (nova proposta)'),
                     ),
                   ] else if (post.improvementCount >= SocialPost.maxImprovements)
                     Text(
-                      'Teto de ${SocialPost.maxImprovements} melhorias atingido. Edite a legenda, faça novo upload ou nova solicitação.',
+                      'Teto de ${SocialPost.maxImprovements} melhorias atingido. '
+                      'Edite a legenda à mão, gere outra, ou faça nova solicitação.',
                     ),
                   if (post.status == PostStatus.erroGeracao) ...[
                     const SizedBox(height: 12),

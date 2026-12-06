@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gadget_publisher/features/queue/domain/angels_care_tip_strategy.dart';
 import 'package:gadget_publisher/features/queue/domain/creative_brief.dart';
 import 'package:gadget_publisher/features/queue/domain/social_post.dart';
 import 'package:gadget_publisher/features/queue/domain/weekly_creative_mix.dart';
@@ -58,6 +59,30 @@ void main() {
       );
       expect(p, isNotNull);
       expect(p!.slotCount, 3);
+    });
+
+    test('AC semana: 1 família + 1 profissional + 1 ponte', () {
+      final lenses = <AngelsCareTipLens>{};
+      for (var i = 0; i < 3; i++) {
+        final p = WeeklyCreativeMix.planAt(
+          brand: PostBrand.angelsCare,
+          format: PostFormat.feed,
+          slotIndex: i,
+          slotCount: 3,
+          weekSalt: 0,
+        );
+        expect(p.acTip, isNotNull);
+        lenses.add(p.acTip!.lens);
+        expect(p.audience, p.acTip!.audience);
+      }
+      expect(
+        lenses,
+        containsAll([
+          AngelsCareTipLens.family,
+          AngelsCareTipLens.caregiver,
+          AngelsCareTipLens.both,
+        ]),
+      );
     });
   });
 }

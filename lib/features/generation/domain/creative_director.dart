@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../queue/domain/angels_care_tip_strategy.dart';
 import '../../queue/domain/creative_brief.dart';
 import '../../queue/domain/scene_direction.dart';
 import '../../queue/domain/social_post.dart';
@@ -225,7 +226,43 @@ class CreativeDirector {
     final gatMascot = brand == PostBrand.gadgetApps && useOfficialMascot;
     final dsMascot = brand == PostBrand.diariaSegura && useOfficialMascot;
 
+    // AC: dica família / profissional / ponte — lente da grade; tema varia a cada proposta.
+    // AC: family / professional / bridge tip — grid lens; theme varies each proposal.
+    final AngelsCareTipTheme? acTip;
+    if (brand == PostBrand.angelsCare) {
+      final varySeed = Object.hash(
+        userNote,
+        DateTime.now().microsecondsSinceEpoch,
+      );
+      if (weekly?.acTip != null) {
+        // Mantém a lente da semana; o tema da dica gira a cada proposta.
+        // Keeps the week lens; tip theme rotates on each proposal.
+        acTip = AngelsCareTipStrategy.pick(
+          slotIndex: weekly!.slotIndex,
+          forceLens: weekly.acTip!.lens,
+          seed: varySeed,
+        );
+      } else {
+        acTip = AngelsCareTipStrategy.pick(
+          slotIndex: math.Random(
+            Object.hash(userNote, DateTime.now().day),
+          ).nextInt(3),
+          weekSalt: DateTime.now().weekday,
+          seed: varySeed,
+        );
+      }
+    } else {
+      acTip = null;
+    }
+    final resolvedAudience = acTip?.audience ?? audience;
+
     notes.add('Formato ${format.label} decidido para ${brand.label}.');
+    if (acTip != null) {
+      notes.add(
+        'Estratégia de dica AC: ${AngelsCareTipStrategy.lensLabelPt(acTip.lens)} '
+        '(${acTip.id}).',
+      );
+    }
     final whoPt = useTalkingAvatar && !useOfficialMascot
         ? 'Avatar fala o roteiro'
         : voiceCast.label;
@@ -237,7 +274,7 @@ class CreativeDirector {
       '${motion ? 'motion' : 'estático'} · '
       'mascote ${useOfficialMascot ? 'ON' : 'OFF'} · '
       'avatar ${useTalkingAvatar ? 'ON — fala o roteiro' : 'OFF'} · '
-      '$audioPt · $whoPt · ${audience.label}.',
+      '$audioPt · $whoPt · ${resolvedAudience.label}.',
     );
     notes.add(
       motion
@@ -254,19 +291,26 @@ class CreativeDirector {
       );
     }
 
+    final includeFamily = resolvedAudience == PieceAudience.family ||
+        resolvedAudience == PieceAudience.mixedCare;
+    final familyCastLine = includeFamily
+        ? 'CAST: cuidador + assistido 80+ + familiar (público pede família). '
+        : 'CAST: cuidador + assistido 80+ (familiar NÃO nesta peça — foco ${resolvedAudience.label}). ';
+
     final seed = switch (brand) {
       PostBrand.angelsCare => (
-          // Linha editorial AC: dicas práticas (cast essencial = cuidador + assistido).
-          // AC editorial line: practical tips (essential cast = caregiver + elderly).
+          // Linha editorial AC: dica pela estratégia (família / profissional / ponte).
+          // AC editorial line: tip from strategy (family / professional / bridge).
           objective: userNote.trim().isEmpty
-              ? 'Publicar uma dica útil e acolhedora de como cuidar melhor (idoso, rotina, segurança ou afeto), '
-                  'sempre na identidade Angel\'s Care — sem tom de medo.'
+              ? (acTip?.objective ??
+                  'Publicar uma dica útil e acolhedora de como cuidar melhor, '
+                      'sempre na identidade Angel\'s Care — sem tom de medo.')
               : userNote.trim(),
           scene: anjelino
               ? 'ESTILO: Lino (mascote 3D oficial, OPCIONAL nesta peça) interagindo com pessoas '
                   'FOTOREALISTAS brasileiras — NÃO desenhar humanos estilo cartoon/CGI 3D estilizado. '
-                  'CAST ESSENCIAL: cuidador + assistido 80+. Familiar é OPCIONAL '
-                  '(só se o público/brief pedir). Teto: no máximo 3 personas + LINO. '
+                  '$familyCastLine'
+                  'Teto: no máximo 3 personas + LINO. '
                   'SÉRIE VISUAL: mesmo look dos posts anteriores AC (roupa, escala, logo). '
                   'CUIDADOR: SEMPRE o mesmo uniforme (scrub/polo claro + calça de trabalho; '
                   'nunca jeans/roupa de casa; nunca trocar o uniforme de post para post). '
@@ -291,22 +335,21 @@ class CreativeDirector {
                   '(NÃO fotoreal; humanos + ambiente no mesmo render CGI). '
                   'Sem Lino — mascote opcional, OFF nesta peça. '
                   'AMBIENTE: sala BR creme #FFF8F5 / #FFEEE0. '
-                  'CAST ESSENCIAL: cuidador + assistido 80+ (familiar opcional). '
+                  '$familyCastLine'
                   'CUIDADOR: SEMPRE o mesmo uniforme profissional (scrub/polo claro). '
                   'ASSISTIDO: aparência 80+. Série visual consistente com posts AC anteriores. '
                   'Logo Angel\'s Care topo; dica tipográfica; #E67E22. Sem papéis fora do cast.',
-          // Gancho curto na arte; legenda completa = AngelsCareCaptionBank.
-          // Short on-art hook; full caption = AngelsCareCaptionBank.
-          hook: 'Antes de ajudar, diga o que vai fazer.',
-          support: 'Uma frase por vez — calma, clareza, respeito.',
+          hook: acTip?.hookOnArt ?? 'Antes de ajudar, diga o que vai fazer.',
+          support: acTip?.supportOnArt ?? 'Uma frase por vez — calma, clareza, respeito.',
           music: 'piano suave acolhedor, sem letra, ritmo calmo de depoimento',
-          narration:
+          narration: acTip?.narration ??
               'Antes de ajudar no banho, na troca ou na alimentação, diga em voz calma '
-              'o que vai fazer — uma frase por vez. Essa pausa reduz susto e aumenta cooperação.',
+                  'o que vai fazer — uma frase por vez. Essa pausa reduz susto e aumenta cooperação.',
           avoid:
               'Sem tom de medo; sem redesenhar Lino/Anjelino; sem misturar identidade GAT/DS; '
               'sem legenda meta “uma dica simples…” sem dizer qual é a dica; '
-              'sem virar só propaganda sem dica útil.',
+              'sem virar só propaganda sem dica útil; '
+              'ângulo da dica: ${acTip?.captionSeedHint ?? 'cuidado acolhedor concreto'}.',
         ),
       PostBrand.gadgetApps => (
           // Linha editorial GAT: afirmação da marca perante o mercado.
@@ -383,7 +426,7 @@ class CreativeDirector {
       useTalkingAvatar: useTalkingAvatar,
       audioPlan: audio,
       voiceCast: voiceCast,
-      audience: audience,
+      audience: resolvedAudience,
       objective: seed.objective,
       scene: seed.scene,
       hookOnArt: seed.hook,

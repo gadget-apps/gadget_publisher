@@ -156,9 +156,10 @@ class SceneDirection {
 
     switch (brand) {
       case PostBrand.angelsCare:
-        // Essenciais: cuidador + assistido. Familiar só com público "Família".
-        // Essential: caregiver + elderly. Family only for "Family" audience.
-        final includeFamily = brief.audience == PieceAudience.family;
+        // Essenciais: cuidador + assistido. Familiar quando público família ou ponte.
+        // Essential: caregiver + elderly. Family when audience is family or bridge.
+        final includeFamily = brief.audience == PieceAudience.family ||
+            brief.audience == PieceAudience.mixedCare;
         return SceneDirection(
           cameraDistance: withLino ? 'medium_wide' : 'medium_shot',
           cameraAngle: 'eye_level',

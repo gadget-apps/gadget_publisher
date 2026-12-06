@@ -7,6 +7,7 @@ import 'package:firebase_ai/firebase_ai.dart';
 import 'package:image/image.dart' as img;
 
 import '../../queue/data/social_posts_repository.dart';
+import '../../queue/domain/angels_care_tip_strategy.dart';
 import '../../queue/domain/art_engine.dart';
 import '../../queue/domain/creative_brief.dart';
 import '../../queue/domain/posting_schedule_policy.dart';
@@ -497,6 +498,8 @@ class GenerationService {
   /// Generates a full caption by reading the approved still + brand brief.
   Future<String> generateCaptionFromApprovedStill({
     required SocialPost post,
+    int? variationSalt,
+    String? previousCaption,
   }) async {
     final stillUrl = (post.stillUrl ?? '').trim();
     if (stillUrl.isEmpty) {
@@ -514,14 +517,21 @@ class GenerationService {
         post: post,
         stillBytes: prepared.bytes,
         stillMime: prepared.contentType,
+        variationSalt: variationSalt,
+        previousCaption: previousCaption,
       );
     } catch (e) {
       // Fallback: banco completo da marca (nunca filler de 2 linhas).
       // Fallback: full brand bank (never 2-line filler).
+      final salt = variationSalt ?? DateTime.now().millisecondsSinceEpoch;
       final fallback = switch (post.brand) {
-        PostBrand.angelsCare => AngelsCareCaptionBank.pick(),
-        PostBrand.gadgetApps => GadgetAppsCaptionBank.pick(),
-        PostBrand.diariaSegura => DiariaSeguraCaptionBank.pick(),
+        PostBrand.angelsCare => AngelsCareCaptionBank.pick(
+            audience: post.creativeBrief.audience,
+            seed: salt,
+            excludeText: previousCaption,
+          ),
+        PostBrand.gadgetApps => GadgetAppsCaptionBank.pick(seed: salt),
+        PostBrand.diariaSegura => DiariaSeguraCaptionBank.pick(seed: salt),
       };
       await _posts.updateFields(post.id, {
         'lastTextNotesPt':
@@ -531,24 +541,68 @@ class GenerationService {
     }
   }
 
+  /// Regenera só a legenda (still permanece) — outra dica/ângulo ou edição manual.
+  /// Regenerates caption only (still stays) — another tip/angle or manual edit.
+  Future<String> regenerateCaptionFromStill({
+    required SocialPost post,
+  }) async {
+    if (post.status != PostStatus.revisaoStill &&
+        post.status != PostStatus.pendente &&
+        post.status != PostStatus.erroGeracao) {
+      throw StateError(
+        'Gere outra legenda só em revisão de still/pendente '
+        '(status: ${post.status.id}).',
+      );
+    }
+    if ((post.stillUrl ?? '').trim().isEmpty) {
+      throw StateError('Still ausente — anexe antes de regenerar a legenda.');
+    }
+    final previous = post.caption.trim();
+    final salt = DateTime.now().millisecondsSinceEpoch;
+    final cap = await generateCaptionFromApprovedStill(
+      post: post,
+      variationSalt: salt,
+      previousCaption: previous,
+    );
+    await _posts.updateFields(post.id, {
+      'caption': cap,
+      'captionSuggested': cap,
+      'captionEdited': false,
+      'lastTextNotesPt':
+          'Nova legenda gerada (still mantido). Edite à mão se quiser, '
+          'ou reprove para remontar a proposta inteira.',
+      'status': PostStatus.revisaoStill.id,
+      'errorMessage': null,
+    });
+    return cap;
+  }
+
   /// Gemini multimodal: still aprovado + brief → legenda PT-BR completa.
   /// Gemini multimodal: approved still + brief → full PT-BR caption.
   Future<String> _captionFromStillViaFirebaseAi({
     required SocialPost post,
     required Uint8List stillBytes,
     required String stillMime,
+    int? variationSalt,
+    String? previousCaption,
   }) async {
     if (stillBytes.isEmpty) {
       throw StateError('Bytes do still vazios.');
     }
     final brief = post.creativeBrief;
+    final acLensLabel = AngelsCareTipStrategy.lensLabelPt(
+      AngelsCareCaptionBank.lensFromAudience(brief.audience),
+    );
     final editorial = switch (post.brand) {
       PostBrand.angelsCare =>
-        'EDITORIAL Angel\'s Care: dica CONCRETA de cuidado (o quê + como) na abertura; '
-            '2–3 parágrafos de contexto/benefício; ponte família+cuidador; '
-            'fecho Angel\'s Care; hashtags #AngelsCare #CuidadoComCarinho #CuidadoIdoso. '
+        'EDITORIAL Angel\'s Care: ${acLensLabel.toUpperCase()}. '
+            'Fale DIRETO a esse público na abertura com dica CONCRETA (o quê + como); '
+            '2–3 parágrafos de contexto/benefício; ponte Angel\'s Care; '
+            'fecho + hashtags #AngelsCare #CuidadoComCarinho #CuidadoIdoso. '
+            'Público da peça: ${brief.audience.label}. '
+            'objective do brief: ${brief.objective}. '
             'PROIBIDO meta “uma dica simples pode…” sem dizer a dica. '
-            'Estilo banco AC-01…08 (legenda LONGA e completa). '
+            'Legenda LONGA e completa. '
             '${AngelsCareCaptionBank.styleGuidePt}',
       PostBrand.gadgetApps =>
         'EDITORIAL Gadget Apps: afirmação B2B completa (padrão GAT-01…08). '
@@ -561,6 +615,16 @@ class GenerationService {
             'Estilo banco DS-01…08 (legenda LONGA e completa). '
             '${DiariaSeguraCaptionBank.styleGuidePt}',
     };
+    final vary = variationSalt != null
+        ? 'VARIATION #$variationSalt: write a DIFFERENT concrete tip/angle '
+            'than any previous caption for this post (same audience lens). '
+            'Do not paraphrase the previous caption.'
+        : '';
+    final prev = (previousCaption ?? '').trim();
+    final avoidPrev = prev.length > 40
+        ? 'AVOID repeating this previous caption (write another angle):\n'
+            '${prev.length > 400 ? prev.substring(0, 400) : prev}'
+        : '';
     final prompt = [
       'You are the Gadget Publisher social copywriter.',
       'TASK: write a COMPLETE ready-to-post PT-BR caption from the APPROVED STILL image.',
@@ -573,6 +637,8 @@ class GenerationService {
       'supportOnArt: ${brief.supportOnArt}',
       'objective: ${brief.objective}',
       editorial,
+      if (vary.isNotEmpty) vary,
+      if (avoidPrev.isNotEmpty) avoidPrev,
       'Return ONLY JSON: {"caption":"...","notesPt":"..."}',
       'Caption must be LONG and complete (several paragraphs), not 2 short lines.',
       'FORBIDDEN: placeholder text; generation instructions; vague filler.',
@@ -609,7 +675,11 @@ class GenerationService {
     }
     if (post.brand == PostBrand.angelsCare &&
         AngelsCareCaptionBank.isMetaFiller(caption)) {
-      caption = AngelsCareCaptionBank.pick();
+      caption = AngelsCareCaptionBank.pick(
+        audience: brief.audience,
+        seed: variationSalt,
+        excludeText: previousCaption,
+      );
     }
     if (post.brand == PostBrand.diariaSegura &&
         DiariaSeguraCaptionBank.isMetaFiller(caption)) {

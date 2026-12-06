@@ -300,7 +300,16 @@ class SocialPost {
       improvementCount < maxImprovements &&
       (status == PostStatus.pendente ||
           status == PostStatus.rascunho ||
-          status == PostStatus.erroGeracao);
+          status == PostStatus.erroGeracao ||
+          status == PostStatus.revisaoStill ||
+          status == PostStatus.revisaoPrompt);
+
+  /// Pode reprovar e remontar a proposta (still/arte descartados).
+  /// May reject and rebuild the proposal (still/art discarded).
+  bool get canRejectAndRemount =>
+      status == PostStatus.pendente ||
+      status == PostStatus.revisaoStill ||
+      status == PostStatus.erroGeracao;
 
   /// Pode aprovar o texto e liberar o still fora do app (Cursor chat).
   /// May approve text and release the still outside the app (Cursor chat).

@@ -1,3 +1,4 @@
+import 'angels_care_tip_strategy.dart';
 import 'creative_brief.dart';
 import 'fixed_weekly_grid.dart';
 import 'social_post.dart';
@@ -16,6 +17,7 @@ class WeeklyCreativePlan {
     required this.duration,
     required this.audience,
     required this.motionStyle,
+    this.acTip,
   });
 
   final PostBrand brand;
@@ -28,6 +30,10 @@ class WeeklyCreativePlan {
   final VideoDurationPreset duration;
   final PieceAudience audience;
   final MotionStyle motionStyle;
+
+  /// Tema de dica AC (família / profissional / ponte) quando a marca for AC.
+  /// AC tip theme (family / professional / bridge) when the brand is AC.
+  final AngelsCareTipTheme? acTip;
 
   VoiceCast get voiceCast => VoiceCast.suggest(
         brand: brand,
@@ -108,12 +114,14 @@ abstract final class WeeklyCreativeMix {
     final slotIndex = rawIndex >= 0 ? rawIndex : 0;
     // Rotação semanal: o padrão cicla; cada semana ainda cobre as combinações.
     // Weekly rotation: pattern cycles; each week still covers the combinations.
-    final i = (slotIndex + weekSalt(day)) % n;
+    final salt = weekSalt(day);
+    final i = (slotIndex + salt) % n;
     return planAt(
       brand: brand,
       format: format,
       slotIndex: i,
       slotCount: n,
+      weekSalt: salt,
     );
   }
 
@@ -124,6 +132,7 @@ abstract final class WeeklyCreativeMix {
     required PostFormat format,
     required int slotIndex,
     required int slotCount,
+    int weekSalt = 0,
   }) {
     final n = slotCount <= 0 ? 1 : slotCount;
     final i = ((slotIndex % n) + n) % n;
@@ -170,8 +179,17 @@ abstract final class WeeklyCreativeMix {
         motion && audioPlan.needsNarration && !useOfficialMascot;
     final useTalkingAvatar = canAvatar && (i % 3 == 1);
 
-    final audiences = PieceAudience.forBrand(brand);
-    final audience = audiences[i % audiences.length];
+    // AC: audiência e dica pela estratégia família/profissional/ponte.
+    // AC: audience and tip from family/professional/bridge strategy.
+    AngelsCareTipTheme? acTip;
+    final PieceAudience audience;
+    if (brand == PostBrand.angelsCare) {
+      acTip = AngelsCareTipStrategy.pick(slotIndex: i, weekSalt: weekSalt);
+      audience = acTip.audience;
+    } else {
+      final audiences = PieceAudience.forBrand(brand);
+      audience = audiences[i % audiences.length];
+    }
 
     final motionStyle = !motion
         ? MotionStyle.fullScene
@@ -188,6 +206,7 @@ abstract final class WeeklyCreativeMix {
       duration: duration,
       audience: audience,
       motionStyle: motionStyle,
+      acTip: acTip,
     );
   }
 }

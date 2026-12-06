@@ -5,6 +5,7 @@ enum RejectReasonCategory {
   cenario('cenario', 'Cenário inventado'),
   personagem('personagem', 'Personagem indevido'),
   texto('texto', 'Texto na arte'),
+  legenda('legenda', 'Legenda / ângulo da dica'),
   marca('marca', 'Marca / cores'),
   outro('outro', 'Outro');
 
