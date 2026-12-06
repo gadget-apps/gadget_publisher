@@ -11,15 +11,28 @@ param(
 $ErrorActionPreference = 'Stop'
 $marcasRoot = 'G:\Meu Drive\GadgetApps\Marketing\Posts Redes Sociais\Marcas'
 $pkgRoot = 'G:\Meu Drive\GadgetApps\Marketing\Posts Redes Sociais\Envio_IA'
+$histRoot = Join-Path $pkgRoot '_historico'
 $pkg = Join-Path $pkgRoot $PostId
 $brandRoot = Join-Path $marcasRoot $Brand
 
-New-Item -ItemType Directory -Force -Path $pkg | Out-Null
+# Pastas de outros posts e _historico nunca são apagadas.
+# Other post folders and _historico are never deleted.
+New-Item -ItemType Directory -Force -Path $pkgRoot | Out-Null
+New-Item -ItemType Directory -Force -Path $histRoot | Out-Null
 
-# Limpa só esta pasta do post (não apaga outros posts em Envio_IA).
-# Clears only this post folder (does not wipe other posts in Envio_IA).
-Get-ChildItem -LiteralPath $pkg -Force -ErrorAction SilentlyContinue |
-  Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+# Se a pasta do post já tem conteúdo, arquiva em _historico (não sobrescreve o passado).
+# If the post folder already has content, archive under _historico (do not erase history).
+if (Test-Path -LiteralPath $pkg) {
+  $hasContent = @(Get-ChildItem -LiteralPath $pkg -Force -ErrorAction SilentlyContinue).Count -gt 0
+  if ($hasContent) {
+    $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
+    $archive = Join-Path $histRoot ("{0}_{1}" -f $PostId, $stamp)
+    Move-Item -LiteralPath $pkg -Destination $archive -Force
+    Write-Output "HISTORICO=$archive"
+  }
+}
+
+New-Item -ItemType Directory -Force -Path $pkg | Out-Null
 
 function Copy-Ref([string]$Src, [string]$DestName) {
   if (-not (Test-Path -LiteralPath $Src)) {

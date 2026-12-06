@@ -167,16 +167,32 @@ class GenerationService {
     return id;
   }
 
-  /// Monta Envio_IA\{id} ao criar o post; falha do agentinho não derruba o fluxo.
-  /// Builds Envio_IA\{id} when creating the post; local-agent failure does not abort.
-  Future<void> _tryPrepareStillKitForPostId(String id) async {
+  /// Monta Envio_IA\{id}; registra sucesso/falha (agentinho local no PC).
+  /// Builds Envio_IA\{id}; records success/failure (local agent on the PC).
+  Future<bool> _tryPrepareStillKitForPostId(String id) async {
     try {
       final post = await _posts.getById(id);
-      if (post == null) return;
-      await still_kit.prepareStillKitFolder(post);
-    } catch (_) {
-      // Pasta local exige agentinho; o post segue e o caminho já está na UI.
-      // Local folder needs the agent; the post continues and the path stays in UI.
+      if (post == null) return false;
+      final folder = await still_kit.prepareStillKitFolder(post);
+      await _posts.updateFields(id, {
+        'packageFolderHint': folder,
+        'lastTextNotesPt':
+            'Pasta do kit pronta em $folder '
+            '(versões anteriores em Envio_IA\\_historico).',
+      });
+      return true;
+    } catch (e) {
+      // Sem agentinho a pasta não nasce no G: — avisa no post (não aborta create).
+      // Without the agent the G: folder is not created — note on the post (create continues).
+      try {
+        await _posts.updateFields(id, {
+          'lastTextNotesPt':
+              'Pasta do kit NÃO foi criada no disco. '
+              'Deixe rodando scripts\\still-kit-local-agent.ps1 e use '
+              '“Preparar pasta do kit”. Detalhe: $e',
+        });
+      } catch (_) {}
+      return false;
     }
   }
 
@@ -259,13 +275,24 @@ class GenerationService {
     });
     // Remonta a pasta com o prompt final no mesmo momento do handoff.
     // Rebuilds the folder with the final prompt at handoff time.
-    await _tryPrepareStillKitForPostId(post.id);
+    final ok = await _tryPrepareStillKitForPostId(post.id);
+    if (!ok) {
+      // Não impede liberar o still — operador usa “Preparar pasta do kit”.
+      // Does not block still release — operator uses “Prepare kit folder”.
+    }
   }
 
   /// Monta Envio_IA\{postId} com logo/refs/pedido e devolve o caminho da pasta.
   /// Builds Envio_IA\{postId} with logo/refs/request and returns the folder path.
-  Future<String> prepareStillKitFolder(SocialPost post) {
-    return still_kit.prepareStillKitFolder(post);
+  Future<String> prepareStillKitFolder(SocialPost post) async {
+    final folder = await still_kit.prepareStillKitFolder(post);
+    await _posts.updateFields(post.id, {
+      'packageFolderHint': folder,
+      'lastTextNotesPt':
+          'Pasta do kit pronta em $folder '
+          '(versões anteriores em Envio_IA\\_historico).',
+    });
+    return folder;
   }
 
   /// Anexa o still gerado fora do app e abre a revisão (ou troca o arquivo).

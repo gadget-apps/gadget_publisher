@@ -612,6 +612,41 @@ class _PostDetailPageState extends State<PostDetailPage> {
     );
   }
 
+  /// Monta/atualiza Envio_IA\{postId} via agentinho local (histórico preservado).
+  /// Builds/updates Envio_IA\{postId} via local agent (history preserved).
+  Future<void> _prepareStillKitFolder(SocialPost post) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final folder =
+          await context.read<GenerationService>().prepareStillKitFolder(post);
+      await Clipboard.setData(ClipboardData(text: folder));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Pasta pronta (caminho copiado):\n$folder\n'
+            'Versões antigas em Envio_IA\\_historico',
+          ),
+          duration: const Duration(seconds: 6),
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error =
+              'Falha ao preparar pasta. Deixe rodando '
+              r'c:\GadgetApps\Publisher_web\scripts\still-kit-local-agent.ps1'
+              ' e tente de novo.\n$e';
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   /// Anexa ou troca o still pela aplicação (file picker → Storage → revisão).
   /// Attaches or replaces the still from the app (file picker → Storage → review).
   Future<void> _attachStillFromApp(SocialPost post) async {
@@ -1687,11 +1722,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             ),
                             const SizedBox(height: 6),
                             const Text(
-                              '1) Copie o caminho da pasta e cole na barra do Explorer.\n'
-                              '2) Copiar pedido do still e colar na IA.\n'
-                              '3) Na IA, anexar TODOS os arquivos da pasta.\n'
-                              '4) Gerar o still e anexar aqui na aplicação.\n'
-                              '5) Sem crédito ImagineArt neste passo.',
+                              '1) Preparar pasta do kit (cria no disco; versões antigas vão para _historico).\n'
+                              '2) Copiar caminho e colar na barra do Explorer.\n'
+                              '3) Copiar pedido do still e colar na IA.\n'
+                              '4) Na IA, anexar TODOS os arquivos da pasta.\n'
+                              '5) Gerar o still e anexar aqui. Sem crédito ImagineArt.',
                               style: TextStyle(fontSize: 13, height: 1.35),
                             ),
                             const SizedBox(height: 10),
@@ -1712,6 +1747,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               ),
                             ),
                             const SizedBox(height: 12),
+                            FilledButton.tonalIcon(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _prepareStillKitFolder(post),
+                              icon: const Icon(Icons.create_new_folder_outlined),
+                              label: const Text('Preparar pasta do kit'),
+                            ),
+                            const SizedBox(height: 8),
                             FilledButton.tonalIcon(
                               onPressed: _busy
                                   ? null
