@@ -334,8 +334,8 @@ class SocialPost {
   /// Piece without motion (Feed/Stories / static brief).
   bool get isStaticPiece => !isMotionPiece;
 
-  /// STILL: aprovar o still já finaliza e libera agenda/publicar.
-  /// STILL: approving the still finalizes and unlocks schedule/publish.
+  /// STILL: aprovar still+legenda → pendente (publicar/agendar é outro passo).
+  /// STILL: approve still+caption → pending (publish/schedule is a later step).
   bool get canApproveStillAsFinal =>
       isStaticPiece &&
       (status == PostStatus.revisaoStill ||

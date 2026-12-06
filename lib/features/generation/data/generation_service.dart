@@ -122,7 +122,7 @@ class GenerationService {
         'captionSuggested': _captionPendingStillPlaceholder(brand),
         'captionEdited': false,
         'lastTextNotesPt':
-            'Revise o prompt do still. A legenda final será gerada ao aprovar o still.',
+            'Revise o prompt do still. A legenda final será gerada ao anexar o still.',
       });
     } catch (e) {
       // Pack local já veio do ImagePromptBuilder (kit + brief) — abre revisão
@@ -143,7 +143,7 @@ class GenerationService {
           'errorMessage': null,
           'lastTextNotesPt':
               'Proposta do kit local (CF remota falhou: $e). '
-              'Revise o prompt; legenda final ao aprovar o still.',
+              'Revise o prompt; legenda final ao anexar o still.',
           'packageFolderHint':
               'G:\\Meu Drive\\GadgetApps\\Marketing\\Posts Redes Sociais\\Envio_IA\\$id',
         });
@@ -255,7 +255,7 @@ class GenerationService {
       'errorMessage': null,
       'lastTextNotesPt':
           'Still liberado a partir do brief/prompt. '
-          'Legenda final será gerada ao aprovar o still.',
+          'Legenda final será gerada ao anexar o still.',
       // Pasta única do post: pegue tudo daqui para a IA gerar o still.
       // Single post folder: take everything from here for the AI to make the still.
       'packageFolderHint': post.stillKitFolderWindows,
@@ -303,9 +303,28 @@ class GenerationService {
       'status': PostStatus.revisaoStill.id,
       'stillUrl': url,
       'stillEngine': 'cursor_chat',
-      'generationProvider': 'still→from_caption',
+      'generationProvider': 'still→attached',
       'errorMessage': null,
     });
+    // Legenda nasce no upload do still — sem publicar; operador aprova depois.
+    // Caption is born on still upload — no publish; operator approves later.
+    final refreshed = await _posts.getById(post.id);
+    if (refreshed == null) return;
+    try {
+      final cap = await generateCaptionFromApprovedStill(post: refreshed);
+      await _posts.updateFields(post.id, {
+        'caption': cap,
+        'captionSuggested': cap,
+        'captionEdited': false,
+        'lastTextNotesPt':
+            'Legenda gerada a partir do still. Revise e aprove antes de publicar.',
+      });
+    } catch (e) {
+      await _posts.updateFields(post.id, {
+        'lastTextNotesPt':
+            'Still anexado; legenda automática falhou — edite manualmente. ($e)',
+      });
+    }
   }
 
   /// Escolhe arquivo na UI → Storage (ou data-URL) → revisão de still.
@@ -427,8 +446,8 @@ class GenerationService {
     );
   }
 
-  /// Estático: still aprovado → gera legenda pela imagem → arte final.
-  /// Static: approved still → generate caption from image → final art.
+  /// Estático: aprova still + legenda → pendente (ainda NÃO publica).
+  /// Static: approve still + caption → pending (does NOT publish yet).
   Future<void> approveStillAsFinalArt({
     required SocialPost post,
     required String caption,
@@ -448,17 +467,28 @@ class GenerationService {
     if (still.isEmpty) {
       throw ArgumentError('Still obrigatório para finalizar a peça estática.');
     }
-    final cap = await generateCaptionFromApprovedStill(post: post);
+    // Prefere a legenda já revisada na tela; regenera só se ainda for placeholder.
+    // Prefer the caption already reviewed on screen; regenerate only if still a placeholder.
+    var cap = caption.trim();
+    final placeholder = _captionPendingStillPlaceholder(post.brand);
+    final needsCaption = cap.length < 80 ||
+        cap == placeholder ||
+        _looksLikeCaptionInstruction(cap);
+    if (needsCaption) {
+      cap = await generateCaptionFromApprovedStill(post: post);
+    }
     await _posts.updateFields(post.id, {
       'status': PostStatus.pendente.id,
       'caption': cap,
-      'captionSuggested': cap,
-      'captionEdited': false,
+      'captionSuggested':
+          post.captionSuggested.trim().isEmpty ? cap : post.captionSuggested,
+      'captionEdited': cap.trim() != post.captionSuggested.trim(),
       'mediaUrl': still,
       'stillUrl': still,
       'artEngine': ArtEngine.cursor.id,
-      'generationProvider': 'still_as_final_static+caption_from_still',
-      'lastTextNotesPt': 'Legenda gerada a partir do still aprovado.',
+      'generationProvider': 'still_as_final_static+caption_approved',
+      'lastTextNotesPt':
+          'Still e legenda aprovados. Ainda não publicado — use Aprovar… para agendar/publicar.',
       'errorMessage': null,
     });
   }

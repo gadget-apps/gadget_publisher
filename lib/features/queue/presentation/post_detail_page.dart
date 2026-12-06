@@ -257,57 +257,27 @@ class _PostDetailPageState extends State<PostDetailPage> {
     try {
       final gen = context.read<GenerationService>();
       final repo = context.read<SocialPostsRepository>();
+      // Salva a legenda revisada e libera pendente — sem abrir publicar agora.
+      // Saves the reviewed caption and unlocks pending — does not open publish now.
+      final edited = _caption.text.trim() != post.captionSuggested.trim();
+      await repo.saveCaption(post.id, _caption.text, edited: edited);
       await gen.approveStillAsFinalArt(
         post: post,
         caption: _caption.text,
       );
       if (!mounted) return;
-      // Recarrega: status pendente + gridScheduleAt para o diálogo de agenda.
-      // Reload: pending status + gridScheduleAt for the schedule dialog.
-      final fresh = await repo.getById(post.id) ?? post;
-      if (!mounted) return;
-      final result = await showApproveConfirmDialog(context, post: fresh);
-      if (result == null || !mounted) {
-        // Still virou arte final; falta só publicar/agendar (status pendente).
-        // Still became final art; only publish/schedule left (pending status).
-        if (!mounted) return;
-        final stayAction = await showFlowOutcomeDialog(
-          context,
-          success: true,
-          title: 'Still aprovado (peça STILL)',
-          body:
-              'Arte final pronta. Em Aprovar… você pode publicar, agendar '
-              'ou só baixar para outros canais.',
-          primaryLabel: 'Continuar neste post',
-        );
-        if (mounted && stayAction != null) {
-          await _applyFlowOutcome(stayAction);
-        }
-        return;
-      }
-      if (result.choice == ApproveChoice.downloadOnly) {
-        // Post já está pendente com mediaUrl = still; baixa sem Meta.
-        // Post is already pending with mediaUrl = still; download without Meta.
-        final fresh = await repo.getById(post.id) ?? post;
-        if (!mounted) return;
-        setState(() => _busy = false);
-        await _exportForOtherChannels(fresh);
-        return;
-      }
-      final edited = _caption.text.trim() != post.captionSuggested.trim();
-      await repo.saveCaption(post.id, _caption.text, edited: edited);
-      if (!mounted) return;
-      if (result.choice == ApproveChoice.now) {
-        await repo.approveNow(post.id);
-      } else {
-        await repo.approveSchedule(post.id, result.scheduleAt!);
-      }
-      if (!mounted) return;
-      await _showApproveSuccess(
-        scheduledAt: result.choice == ApproveChoice.schedule
-            ? result.scheduleAt
-            : null,
+      final stayAction = await showFlowOutcomeDialog(
+        context,
+        success: true,
+        title: 'Still e legenda aprovados',
+        body:
+            'Ainda NÃO foi publicado. Revise se quiser e use '
+            '“Aprovar…” para agendar, publicar ou só baixar.',
+        primaryLabel: 'Continuar neste post',
       );
+      if (mounted && stayAction != null) {
+        await _applyFlowOutcome(stayAction);
+      }
     } catch (e) {
       if (mounted) {
         setState(() => _error = e.toString());
@@ -698,10 +668,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
         success: true,
         title: replacing ? 'Still trocado' : 'Still anexado',
         body: post.isStaticPiece
-            ? 'Ao aprovar o still, a legenda será gerada pela imagem. '
-                'Use “Aprovar still → gera legenda / publica”.'
-            : 'Still anexado. Ao validar, a legenda será gerada pela imagem; '
-                'depois escolha o motor e valide o vídeo.',
+            ? 'Legenda gerada pela imagem. Revise a legenda e use '
+                '“Aprovar still e legenda” — ainda sem publicar.'
+            : 'Still anexado e legenda gerada pela imagem. '
+                'Revise a legenda; depois escolha o motor e valide o vídeo.',
         primaryLabel: 'Continuar neste post',
       );
       if (mounted && action != null) await _applyFlowOutcome(action);
@@ -1017,7 +987,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                         : waitingStill
                             ? 'Still fora do app: gere na IA e anexe o arquivo aqui (Anexar still na aplicação).'
                             : post.canApproveStillAsFinal
-                                ? 'Config STILL: aprovar o still → agenda/publica.'
+                                ? 'Config STILL: anexar still → revisar legenda → Aprovar…'
                                 : reviewingStill ||
                                         (post.status == PostStatus.erroGeracao &&
                                             post.canConfirmArt)
@@ -1302,22 +1272,22 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     body: reviewingPrompt
                         ? '1) Revise o PROMPT do still (cena/arte).\n'
                             '2) Aprovar texto → libera geração do still.\n'
-                            '3) A LEGENDA FINAL só nasce depois de aprovar o still.\n'
+                            '3) A LEGENDA FINAL nasce ao anexar o still.\n'
                             '4) ImagineArt ainda NÃO roda neste passo.'
                         : waitingStill
                             ? '1) Gere o still a partir do prompt/brief.\n'
                                 '2) Anexe o arquivo na aplicação.\n'
                                 '3) Sem crédito ImagineArt neste passo.\n'
-                                '4) Legenda ainda NÃO — só após aprovar o still.'
+                                '4) Ao anexar, a legenda é gerada — ainda sem publicar.'
                             : post.canApproveStillAsFinal
-                                ? '1) Confira o still anexado.\n'
-                                    '2) Se errou, use Trocar still.\n'
-                                    '3) Aprovar still → gera a LEGENDA pela imagem + arte final.\n'
-                                    '4) Em seguida publique agora ou agende.'
+                                ? '1) Confira o still e a legenda gerada.\n'
+                                    '2) Se errou a arte, use Trocar still.\n'
+                                    '3) “Aprovar still e legenda” — ainda SEM publicar.\n'
+                                    '4) Depois use Aprovar… para agendar/publicar.'
                                 : reviewingStill
-                                    ? '1) Confira o still anexado.\n'
+                                    ? '1) Confira o still e a legenda gerada.\n'
                                         '2) Se errou, use Trocar still.\n'
-                                        '3) Ao validar o still, a legenda será gerada pela imagem.\n'
+                                        '3) Revise a legenda antes do motor da motion.\n'
                                         '4) Depois escolha o motor da motion.'
                                 : post.status == PostStatus.aguardandoArteCursor
                                     ? '1) Copiar pedido (texto).\n'
@@ -1606,7 +1576,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       helperText: post.status == PostStatus.revisaoStill ||
                               post.status == PostStatus.aguardandoStillCursor ||
                               post.status == PostStatus.revisaoPrompt
-                          ? 'Legenda final é gerada ao aprovar o still (pela imagem).'
+                          ? (post.status == PostStatus.revisaoStill &&
+                                  post.captionSuggested.trim().isNotEmpty
+                              ? 'Legenda gerada do still — revise e aprove antes de publicar.'
+                              : 'Legenda final é gerada ao anexar o still (pela imagem).')
                           : (post.captionSuggested.isEmpty
                               ? null
                               : 'Sugestão IA — edite ou mantenha.'),
@@ -1826,11 +1799,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             Text(
                               post.fromWeeklyGrid
                                   ? 'Post da grade: peça definida na proposta. '
-                                      'Aprove o still e agenda/publica — '
-                                      'sem converter para motion.'
-                                  : 'Regra: config = STILL → aprovar o still e '
-                                      'agenda/publica. Converter para motion é '
-                                      'opcional (aí o vídeo passa a ser obrigatório).',
+                                      'Revise a legenda, aprove still+legenda '
+                                      '(sem publicar ainda) e depois use Aprovar…'
+                                  : 'Regra: STILL → anexar gera a legenda → você '
+                                      'aprova still+legenda → só depois Aprovar… '
+                                      'para agendar/publicar.',
                               style: const TextStyle(fontSize: 13, height: 1.35),
                             ),
                             const SizedBox(height: 12),
@@ -1840,7 +1813,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                   : () => _approveStillAsFinal(post),
                               icon: const Icon(Icons.check_circle_outline),
                               label: const Text(
-                                'Aprovar still → gera legenda / publica',
+                                'Aprovar still e legenda (sem publicar)',
                               ),
                             ),
                             // Trocar still fica só no Passo 3 (DidacticHelp).
