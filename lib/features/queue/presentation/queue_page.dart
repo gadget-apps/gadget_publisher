@@ -143,15 +143,6 @@ class _QueuePageState extends State<QueuePage> {
           ],
         ],
       ),
-      floatingActionButton: _selectMode
-          ? null
-          : FloatingActionButton.extended(
-              onPressed: () => context.push('/solicitar?mode=avulso'),
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              icon: const Icon(Icons.flash_on),
-              label: const Text('Post avulso'),
-            ),
       body: Column(
         children: [
           const Padding(
