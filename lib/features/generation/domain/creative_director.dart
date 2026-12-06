@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../queue/domain/creative_brief.dart';
 import '../../queue/domain/scene_direction.dart';
 import '../../queue/domain/social_post.dart';
@@ -85,6 +87,7 @@ class CreativeDirector {
       PostChannel.facebookPage,
       PostChannel.instagram,
     ],
+    math.Random? random,
   }) {
     final notes = <String>[];
     final profile = BrandVisualProfile.forBrand(brand);
@@ -94,6 +97,7 @@ class CreativeDirector {
       userNote: userNote,
       profile: profile,
       notes: notes,
+      random: random,
     );
 
     final decision = router.decideAndNormalize(
@@ -126,25 +130,87 @@ class CreativeDirector {
     required String userNote,
     required BrandVisualProfile profile,
     required List<String> notes,
+    math.Random? random,
   }) {
-    final motion = format == PostFormat.reels;
-    final audience = PieceAudience.forBrand(brand).first;
-    // Mascote opcional na proposta: default OFF (operador liga se quiser).
-    // Mascot optional in the proposal: default OFF (operator turns on if wanted).
-    final useOfficialMascot = false;
+    // Semente estável ~30s: mesma proposta se clicar duas vezes seguidas; varia no tempo.
+    // ~30s-stable seed: same proposal on a quick double-click; varies over time.
+    final roll = random ??
+        math.Random(
+          Object.hash(
+            brand.id,
+            format.id,
+            userNote.trim(),
+            DateTime.now().millisecondsSinceEpoch ~/ 30000,
+          ),
+        );
+
+    // Reels = sempre motion; Feed/Stories = sistema escolhe still ou motion.
+    // Reels = always motion; Feed/Stories = system picks still or motion.
+    final motion = format == PostFormat.reels ||
+        (format == PostFormat.feed && roll.nextInt(100) < 45) ||
+        (format == PostFormat.stories && roll.nextInt(100) < 20);
+
+    final audiences = PieceAudience.forBrand(brand);
+    final audience = audiences[roll.nextInt(audiences.length)];
+
+    // Mascote AC/GAT: ~50% ON; DS nunca.
+    // AC/GAT mascot: ~50% ON; DS never.
+    final useOfficialMascot = CreativeBrief.officialMascotAllowed(brand) &&
+        roll.nextBool();
+
+    final duration = motion
+        ? VideoDurationPreset.values[roll.nextInt(VideoDurationPreset.values.length)]
+        : VideoDurationPreset.s5;
+
+    final AudioPlan audio;
+    if (!motion) {
+      audio = AudioPlan.none;
+    } else {
+      const motionAudios = <AudioPlan>[
+        AudioPlan.musicOnly,
+        AudioPlan.narrationOnly,
+        AudioPlan.musicAndNarration,
+      ];
+      audio = motionAudios[roll.nextInt(motionAudios.length)];
+    }
+
+    // Avatar falante: raro, só em motion com narração e sem mascote oficial.
+    // Talking avatar: rare, only on motion with narration and without official mascot.
+    final useTalkingAvatar = motion &&
+        audio.needsNarration &&
+        !useOfficialMascot &&
+        roll.nextInt(100) < 20;
+
+    final voiceCast = VoiceCast.suggest(
+      brand: brand,
+      officialMascotOn: useOfficialMascot,
+      audioPlan: audio,
+      duration: duration,
+    );
+
     final anjelino = brand == PostBrand.angelsCare && useOfficialMascot;
     final gatMascot = brand == PostBrand.gadgetApps && useOfficialMascot;
 
     notes.add('Formato ${format.label} decidido para ${brand.label}.');
     notes.add(
+      'Escolha automática da proposta: '
+      '${motion ? 'motion' : 'estático'} · '
+      'mascote ${useOfficialMascot ? 'ON' : 'OFF'} · '
+      'avatar ${useTalkingAvatar ? 'ON' : 'OFF'} · '
+      '${audio.label} · ${voiceCast.label} · ${audience.label}.',
+    );
+    notes.add(
       motion
-          ? 'Reels → motion + trilha leve (crédito de vídeo só após sua confirmação).'
-          : 'Peça estática priorizada (menor custo ImagineArt).',
+          ? (format == PostFormat.reels
+              ? 'Reels → motion (crédito de vídeo só após sua confirmação).'
+              : 'Motion nesta peça (crédito de vídeo só após sua confirmação).')
+          : 'Peça estática nesta proposta (menor custo ImagineArt).',
     );
     if (CreativeBrief.officialMascotAllowed(brand)) {
       notes.add(
-        '${CreativeBrief.officialMascotLabelPt(brand)}: opcional nesta peça '
-        '(ligar no ajuste se quiser — não é obrigatório em todo post).',
+        '${CreativeBrief.officialMascotLabelPt(brand)}: '
+        '${useOfficialMascot ? 'ligado nesta proposta' : 'desligado nesta proposta'} '
+        '(pode ajustar manualmente).',
       );
     }
 
@@ -261,30 +327,26 @@ class CreativeDirector {
         ),
     };
 
-    final audio = motion ? AudioPlan.musicOnly : AudioPlan.none;
-    final duration = VideoDurationPreset.s5;
     final seeded = CreativeBrief(
       pieceKind: motion ? PieceKind.motionVideo : PieceKind.staticImage,
       useAnjelino: useOfficialMascot,
-      useTalkingAvatar: false,
+      useTalkingAvatar: useTalkingAvatar,
       audioPlan: audio,
-      voiceCast: VoiceCast.suggest(
-        brand: brand,
-        officialMascotOn: useOfficialMascot,
-        audioPlan: audio,
-        duration: duration,
-      ),
+      voiceCast: voiceCast,
       audience: audience,
       objective: seed.objective,
       scene: seed.scene,
       hookOnArt: seed.hook,
       supportOnArt: seed.support,
-      musicMood: motion ? seed.music : '',
+      musicMood: motion && audio.needsMusic ? seed.music : '',
       // Narração também alimenta a legenda local quando a CF não roda.
       // Narration also feeds the local caption when the CF does not run.
       narrationScript: seed.narration,
       avoidNotes: seed.avoid,
       videoDuration: duration,
+      motionStyle: motion && roll.nextBool()
+          ? MotionStyle.simpleFromStill
+          : MotionStyle.fullScene,
     );
     // Diretrizes 1–11 preenchidas com defaults validados por marca.
     // Direction locks 1–11 filled with validated brand defaults.

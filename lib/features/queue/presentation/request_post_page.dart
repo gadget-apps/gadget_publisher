@@ -245,11 +245,12 @@ class _RequestPostPageState extends State<RequestPostPage> {
           audioPlan: resolvedAudio,
           duration: duration,
         );
-    // Grade: Feed/Stories = STILL; Reels (+YT dual) = MOTION. Avulso: livre.
-    // Grid: Feed/Stories = STILL; Reels (+dual YT) = MOTION. One-off: free.
-    final pieceKind = _isAvulso
-        ? (_overridePiece ?? b.pieceKind)
-        : FixedWeeklyGrid.pieceKindForAutomatedFormat(base.format);
+    // Reels da grade = sempre motion; Feed/Stories = proposta do diretor (ou override).
+    // Grid Reels = always motion; Feed/Stories = director proposal (or override).
+    final pieceKind = _overridePiece ??
+        ( (!_isAvulso && base.format == PostFormat.reels)
+            ? PieceKind.motionVideo
+            : b.pieceKind);
     return CreativeBrief(
       pieceKind: pieceKind,
       useAnjelino: mascot,

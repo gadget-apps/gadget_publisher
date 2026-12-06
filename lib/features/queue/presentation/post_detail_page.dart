@@ -1766,7 +1766,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             const SizedBox(height: 6),
                             Text(
                               post.fromWeeklyGrid
-                                  ? 'Post da grade: Feed = STILL. '
+                                  ? 'Post da grade: peça definida na proposta. '
                                       'Aprove o still e agenda/publica — '
                                       'sem converter para motion.'
                                   : 'Regra: config = STILL → aprovar o still e '

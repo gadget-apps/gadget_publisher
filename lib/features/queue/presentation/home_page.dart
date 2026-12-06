@@ -85,7 +85,7 @@ class _HomePageState extends State<HomePage> {
                   leading: Icon(Icons.calendar_month, color: _brandColor(PostBrand.angelsCare)),
                   title: const Text('Processo automatizado'),
                   subtitle: const Text(
-                    'Slot da grade (Feed=STILL · Reels/YouTube=MOTION)',
+                    'Slot da grade (Reels/YouTube=MOTION · Feed=proposta auto)',
                   ),
                   onTap: () => Navigator.pop(ctx, 'auto'),
                 ),
@@ -522,7 +522,7 @@ class _HomePageState extends State<HomePage> {
                 body:
                     'Clique no Feed/Reels do dia = gera aquele slot automatizado.\n'
                     'FAB Novo post = Automatizado (próximo slot da grade) ou Avulso (livre).\n'
-                    'Feed=STILL · Reels/YouTube=MOTION. YouTube espelha o Reels.\n'
+                    'Reels/YouTube=MOTION · Feed=still ou motion (proposta auto). YouTube espelha o Reels.\n'
                     'Post-it sólido = já existe (abre o post).\n'
                     'Cores: laranja AC · azul GAT · verde DS.\n'
                     'Marcas pausadas somem da grade (Configurações).',

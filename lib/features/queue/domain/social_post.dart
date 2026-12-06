@@ -256,8 +256,8 @@ class SocialPost {
   /// Post includes YouTube channel (dual Reels).
   bool get wantsYoutube => channels.contains(PostChannel.youtube);
 
-  /// Só avulso pode converter still→motion. Grade: Feed=STILL, Reels/YT=MOTION.
-  /// Only one-off may convert still→motion. Grid: Feed=STILL, Reels/YT=MOTION.
+  /// Só avulso pode converter still→motion depois; grade já nasce com a peça da proposta.
+  /// Only one-off may convert still→motion later; grid is born with the proposal piece.
   bool get allowsStillToMotionConvert =>
       !fromWeeklyGrid && isStaticPiece;
 
