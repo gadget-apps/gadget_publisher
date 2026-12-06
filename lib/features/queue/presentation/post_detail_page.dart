@@ -626,20 +626,16 @@ class _PostDetailPageState extends State<PostDetailPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Pasta pronta (caminho copiado):\n$folder\n'
-            'Versões antigas em Envio_IA\\_historico',
-          ),
-          duration: const Duration(seconds: 6),
+          content: Text('Pasta pronta — caminho copiado:\n$folder'),
+          duration: const Duration(seconds: 4),
         ),
       );
     } catch (e) {
       if (mounted) {
         setState(() {
           _error =
-              'Falha ao preparar pasta. Deixe rodando '
-              r'c:\GadgetApps\Publisher_web\scripts\still-kit-local-agent.ps1'
-              ' e tente de novo.\n$e';
+              'Não deu para montar a pasta no disco. '
+              'Use Preparar de novo ou avise no chat.\n$e';
         });
       }
     } finally {
@@ -1722,7 +1718,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             ),
                             const SizedBox(height: 6),
                             const Text(
-                              '1) Preparar pasta do kit (cria no disco; versões antigas vão para _historico).\n'
+                              '1) Preparar pasta do kit.\n'
                               '2) Copiar caminho e colar na barra do Explorer.\n'
                               '3) Copiar pedido do still e colar na IA.\n'
                               '4) Na IA, anexar TODOS os arquivos da pasta.\n'

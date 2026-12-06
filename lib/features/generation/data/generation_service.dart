@@ -167,31 +167,18 @@ class GenerationService {
     return id;
   }
 
-  /// Monta Envio_IA\{id}; registra sucesso/falha (agentinho local no PC).
-  /// Builds Envio_IA\{id}; records success/failure (local agent on the PC).
+  /// Monta Envio_IA\{id} no disco local; sem gravar nota técnica no post.
+  /// Builds Envio_IA\{id} on local disk; does not write a technical note on the post.
   Future<bool> _tryPrepareStillKitForPostId(String id) async {
     try {
       final post = await _posts.getById(id);
       if (post == null) return false;
       final folder = await still_kit.prepareStillKitFolder(post);
-      await _posts.updateFields(id, {
-        'packageFolderHint': folder,
-        'lastTextNotesPt':
-            'Pasta do kit pronta em $folder '
-            '(versões anteriores em Envio_IA\\_historico).',
-      });
+      await _posts.updateFields(id, {'packageFolderHint': folder});
       return true;
-    } catch (e) {
-      // Sem agentinho a pasta não nasce no G: — avisa no post (não aborta create).
-      // Without the agent the G: folder is not created — note on the post (create continues).
-      try {
-        await _posts.updateFields(id, {
-          'lastTextNotesPt':
-              'Pasta do kit NÃO foi criada no disco. '
-              'Deixe rodando scripts\\still-kit-local-agent.ps1 e use '
-              '“Preparar pasta do kit”. Detalhe: $e',
-        });
-      } catch (_) {}
+    } catch (_) {
+      // Agentinho ausente: pasta fica para o botão Preparar; create/confirm segue.
+      // Agent offline: folder waits for Prepare button; create/confirm continues.
       return false;
     }
   }
@@ -286,12 +273,7 @@ class GenerationService {
   /// Builds Envio_IA\{postId} with logo/refs/request and returns the folder path.
   Future<String> prepareStillKitFolder(SocialPost post) async {
     final folder = await still_kit.prepareStillKitFolder(post);
-    await _posts.updateFields(post.id, {
-      'packageFolderHint': folder,
-      'lastTextNotesPt':
-          'Pasta do kit pronta em $folder '
-          '(versões anteriores em Envio_IA\\_historico).',
-    });
+    await _posts.updateFields(post.id, {'packageFolderHint': folder});
     return folder;
   }
 
