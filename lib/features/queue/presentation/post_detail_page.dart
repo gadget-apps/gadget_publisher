@@ -960,10 +960,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
               // Single player when VALIDAR MOTION already covers the preview.
               final showValidateMotion =
                   post.canApprove && post.isMotionPiece;
-              final captionText = _caption.text.trim();
+              final captionText = _caption.text.trim().toLowerCase();
+              // Placeholder / passo ainda sem legenda real → não mostra o campo.
+              // Placeholder / step without real caption → do not show the field.
               final captionIsPlaceholder = captionText.isEmpty ||
-                  captionText.startsWith('A legenda final será gerada') ||
-                  captionText.startsWith('Revise o prompt') ||
+                  captionText.contains('legenda final será gerada') ||
+                  captionText.startsWith('revise o prompt') ||
                   reviewingPrompt ||
                   waitingStill;
 
@@ -1271,12 +1273,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       ),
                     ),
                   ],
-                  // Still: revisão estática (sem mediaUrl) ou intermediário (motion, URL ≠ final).
-                  // Still: static review (no mediaUrl) or intermediate (motion, URL ≠ final).
+                  // Still intermediário: some se já há arte final / bloco VALIDAR MOTION.
+                  // Intermediate still: hide if final art / VALIDAR MOTION is already shown.
                   if ((post.stillUrl ?? '').trim().isNotEmpty &&
+                      !showValidateMotion &&
                       ((post.mediaUrl ?? '').trim().isEmpty ||
-                          (post.mediaUrl ?? '').trim() !=
-                              (post.stillUrl ?? '').trim())) ...[
+                          ((post.mediaUrl ?? '').trim() !=
+                                  (post.stillUrl ?? '').trim() &&
+                              !post.isMotionPiece))) ...[
                     const SizedBox(height: 12),
                     _StillPreviewCard(
                       stillUrl: post.stillUrl!,
@@ -2271,6 +2275,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                         : Image.network(
                                             post.mediaUrl!,
                                             fit: BoxFit.contain,
+                                            // HTML img evita tela preta por CORS no Flutter Web.
+                                            // HTML img avoids black screen from CORS on Flutter Web.
+                                            webHtmlElementStrategy:
+                                                WebHtmlElementStrategy.prefer,
                                             errorBuilder: (_, __, ___) =>
                                                 const Center(
                                               child: Padding(
