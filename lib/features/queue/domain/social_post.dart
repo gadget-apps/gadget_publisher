@@ -785,11 +785,21 @@ class SocialPost {
     return mediaIsStillOnly || !looksLikeVideoUrl(media);
   }
 
-  /// Neste ponto o motion deveria existir: há still, mas ainda não há MP4.
-  /// At this point motion should exist: still is present, but no MP4 yet.
+  /// Frame para I2V: still oficial, ou mediaUrl se ainda for imagem.
+  /// I2V keyframe: official still, or mediaUrl when it is still an image.
+  String get motionKeyframeUrl {
+    final still = (stillUrl ?? '').trim();
+    if (still.isNotEmpty) return still;
+    final media = (mediaUrl ?? '').trim();
+    if (media.isNotEmpty && !looksLikeVideoUrl(media)) return media;
+    return '';
+  }
+
+  /// Neste ponto o motion deveria existir: há frame, mas ainda não há MP4.
+  /// At this point motion should exist: keyframe is present, but no MP4 yet.
   bool get needsMotionFromStill {
     if (!isMotionPiece) return false;
-    if ((stillUrl ?? '').trim().isEmpty) return false;
+    if (motionKeyframeUrl.isEmpty) return false;
     final okStatus = status == PostStatus.revisaoStill ||
         status == PostStatus.erroGeracao ||
         status == PostStatus.pendente ||

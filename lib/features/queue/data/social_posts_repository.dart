@@ -82,6 +82,7 @@ class SocialPostsRepository {
     ArtEngine artEngine = ArtEngine.imagineArt,
     TextEngine textEngine = TextEngine.gemini,
     String? mediaUrl,
+    String? stillUrl,
     /// Slot da grade engessada (Feed/Reels já decididos — sem converter still↔motion).
     /// Locked weekly-grid slot (Feed/Reels already decided — no still↔motion convert).
     bool fromWeeklyGrid = false,
@@ -114,6 +115,7 @@ class SocialPostsRepository {
       'artEngine': artEngine.id,
       'textEngine': textEngine.id,
       'mediaUrl': mediaUrl,
+      'stillUrl': stillUrl,
       'fromWeeklyGrid': fromWeeklyGrid,
       if (gridScheduleAt != null)
         'gridScheduleAt': Timestamp.fromDate(gridScheduleAt),

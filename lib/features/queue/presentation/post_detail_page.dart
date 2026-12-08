@@ -84,10 +84,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
     if (!post.needsMotionFromStill) return;
     if (_busy) return;
     if (_autoMotionStartedForPostId == post.id) return;
-    if (_imagePrompt.text.trim().length < 80 &&
-        post.imagePrompt.trim().length < 80) {
-      return;
-    }
     _autoMotionStartedForPostId = post.id;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -226,9 +222,18 @@ class _PostDetailPageState extends State<PostDetailPage> {
       _motionStyle = MotionStyle.simpleFromStill;
     });
     try {
-      final prompt = _imagePrompt.text.trim().length >= 80
-          ? _imagePrompt.text
-          : post.imagePrompt;
+      var prompt = _imagePrompt.text.trim().length >= 80
+          ? _imagePrompt.text.trim()
+          : post.imagePrompt.trim();
+      // Upload Reels às vezes chega com prompt curto — completa para I2V.
+      // Reels upload sometimes arrives with a short prompt — pad it for I2V.
+      if (prompt.length < 80) {
+        prompt =
+            '${prompt.isEmpty ? post.briefing.trim() : prompt} '
+            'Subtle natural motion from the approved still keyframe. '
+            'Keep composition, typography and logo locked. No reframe. '
+            'Brand: ${post.brand.label}. Format: ${post.format.label}.';
+      }
       await context.read<GenerationService>().confirmArtGeneration(
             post: post,
             caption: _caption.text.trim().isNotEmpty
@@ -1245,7 +1250,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     'automaticamente.',
                             style: const TextStyle(fontSize: 13, height: 1.4),
                           ),
-                          if ((post.stillUrl ?? '').trim().isNotEmpty) ...[
+                          if (post.motionKeyframeUrl.isNotEmpty) ...[
                             const SizedBox(height: 12),
                             AspectRatio(
                               aspectRatio: post.format == PostFormat.feed
@@ -1263,7 +1268,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     fit: StackFit.expand,
                                     children: [
                                       Image.network(
-                                        post.stillUrl!,
+                                        post.motionKeyframeUrl,
                                         fit: BoxFit.contain,
                                         webHtmlElementStrategy:
                                             WebHtmlElementStrategy.prefer,
