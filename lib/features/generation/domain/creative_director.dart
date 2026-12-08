@@ -212,10 +212,9 @@ class CreativeDirector {
         ];
         audio = motionAudios[roll.nextInt(motionAudios.length)];
       }
-      useTalkingAvatar = motion &&
-          audio.needsNarration &&
-          !useOfficialMascot &&
-          roll.nextInt(100) < 20;
+      // Sem avatar falante no auto (evita lip-sync); VO/música só.
+      // No talking avatar in auto (avoids lip-sync); VO/music only.
+      useTalkingAvatar = false;
       voiceCast = VoiceCast.suggest(
         brand: brand,
         officialMascotOn: useOfficialMascot,

@@ -224,7 +224,9 @@ class _RequestPostPageState extends State<RequestPostPage> {
   CreativeBrief _briefFromFields(CreativeProposal base) {
     final b = base.brief;
     final audio = _overrideAudio ?? b.audioPlan;
-    final talking = _overrideAvatar ?? b.useTalkingAvatar;
+    // Avatar falante desligado (anti lip-sync); narração fica em off.
+    // Talking avatar off (anti lip-sync); narration stays off-camera.
+    const talking = false;
     final mascot = _overrideAnjelino ?? b.useAnjelino;
     final duration = _overrideDuration ?? b.videoDuration;
     // Narração exigida + campo vazio → usa padrão da marca (some o bloqueio).
@@ -950,31 +952,11 @@ class _RequestPostPageState extends State<RequestPostPage> {
                             contentPadding: EdgeInsets.zero,
                             title: const Text('Avatar falante'),
                             subtitle: const Text(
-                              'Só se quiser voz falada. Reels padrão = só música.',
+                              'Desativado (lip-sync frágil). Use narração em off '
+                              'ou só música.',
                             ),
-                            value: liveBrief?.useTalkingAvatar ?? false,
-                            onChanged: (v) {
-                              setState(() {
-                                _overrideAvatar = v;
-                                if (v) {
-                                  // Liga narração e preenche roteiro se estiver vazio.
-                                  // Turns narration on and fills script if empty.
-                                  _overrideAudio =
-                                      (_overrideAudio ??
-                                              liveBrief?.audioPlan ??
-                                              AudioPlan.musicOnly)
-                                          .needsMusic
-                                      ? AudioPlan.musicAndNarration
-                                      : AudioPlan.narrationOnly;
-                                  if (_narration.text.trim().length < 20) {
-                                    _narration.text =
-                                        ImagineArtRouter.defaultNarrationScript(
-                                      _brand,
-                                    );
-                                  }
-                                }
-                              });
-                            },
+                            value: false,
+                            onChanged: null,
                           ),
                           DropdownButtonFormField<AudioPlan>(
                             // ignore: deprecated_member_use

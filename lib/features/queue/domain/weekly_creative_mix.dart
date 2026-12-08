@@ -173,11 +173,9 @@ abstract final class WeeklyCreativeMix {
     final duration =
         motion ? durations[i % durations.length] : VideoDurationPreset.s5;
 
-    // Avatar: 1 a cada 3 slots aptos (motion + narração + sem mascote).
-    // Avatar: 1 of every 3 eligible slots (motion + narration + no mascot).
-    final canAvatar =
-        motion && audioPlan.needsNarration && !useOfficialMascot;
-    final useTalkingAvatar = canAvatar && (i % 3 == 1);
+    // Avatar falante OFF no auto — lip-sync frágil; narração fica em off.
+    // Talking avatar OFF in auto — fragile lip-sync; narration stays off-camera.
+    const useTalkingAvatar = false;
 
     // AC: audiência e dica pela estratégia família/profissional/ponte.
     // AC: audience and tip from family/professional/bridge strategy.

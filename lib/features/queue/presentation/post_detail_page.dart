@@ -1574,7 +1574,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                     const SizedBox(height: 10),
                   ],
-                  if ((post.mediaUrl ?? '').trim().isNotEmpty) ...[
+                  // Um só player: se já há bloco VALIDAR MOTION abaixo, não duplica.
+                  // Single player: if VALIDAR MOTION block is below, do not duplicate.
+                  final showValidateMotion =
+                      post.canApprove && post.isMotionPiece;
+                  if ((post.mediaUrl ?? '').trim().isNotEmpty &&
+                      !showValidateMotion) ...[
                     const SizedBox(height: 12),
                     _FinalMediaPreviewCard(
                       mediaUrl: post.mediaUrl!,
@@ -1591,54 +1596,63 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                     const SizedBox(height: 12),
                   ],
-                  TextField(
-                    controller: _caption,
-                    maxLines: 8,
-                    decoration: InputDecoration(
-                      labelText: 'Legenda',
-                      helperText: post.status == PostStatus.revisaoStill ||
-                              post.status == PostStatus.aguardandoStillCursor ||
-                              post.status == PostStatus.revisaoPrompt
-                          ? (post.status == PostStatus.revisaoStill &&
-                                  post.captionSuggested.trim().isNotEmpty
-                              ? 'Edite à mão, gere outra legenda, ou reprove para nova proposta.'
-                              : 'Legenda final é gerada ao anexar o still (pela imagem).')
-                          : (post.captionSuggested.isEmpty
-                              ? null
-                              : 'Sugestão IA — edite à mão, gere outra ou reprove.'),
-                    ),
-                    enabled: captionEditable,
-                  ),
-                  if (captionEditable) ...[
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        if ((post.stillUrl ?? '').trim().isNotEmpty &&
-                            (post.status == PostStatus.revisaoStill ||
-                                post.status == PostStatus.pendente ||
-                                post.status == PostStatus.erroGeracao))
-                          FilledButton.tonalIcon(
-                            onPressed: _busy
+                  // Esconde placeholder de legenda — só mostra quando já há texto real.
+                  // Hides caption placeholder — only show when real text exists.
+                  final captionText = _caption.text.trim();
+                  final captionIsPlaceholder = captionText.isEmpty ||
+                      captionText.startsWith(
+                        'A legenda final será gerada',
+                      ) ||
+                      captionText.startsWith('Revise o prompt') ||
+                      reviewingPrompt ||
+                      waitingStill;
+                  if (!captionIsPlaceholder) ...[
+                    TextField(
+                      controller: _caption,
+                      maxLines: 8,
+                      decoration: InputDecoration(
+                        labelText: 'Legenda',
+                        helperText: post.status == PostStatus.revisaoStill
+                            ? (post.captionSuggested.trim().isNotEmpty
+                                ? 'Edite à mão, gere outra legenda, ou reprove para nova proposta.'
+                                : null)
+                            : (post.captionSuggested.isEmpty
                                 ? null
-                                : () => _regenerateCaption(post),
-                            icon: const Icon(Icons.autorenew, size: 18),
-                            label: const Text('Gerar outra legenda'),
-                          ),
-                        if (post.captionSuggested.isNotEmpty)
-                          OutlinedButton(
-                            onPressed: () => setState(
-                              () => _caption.text = post.captionSuggested,
-                            ),
-                            child: const Text('Restaurar sugestão IA'),
-                          ),
-                        OutlinedButton(
-                          onPressed: () => setState(() => _caption.clear()),
-                          child: const Text('Limpar e escrever à mão'),
-                        ),
-                      ],
+                                : 'Sugestão IA — edite à mão, gere outra ou reprove.'),
+                      ),
+                      enabled: captionEditable,
                     ),
+                    if (captionEditable) ...[
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          if ((post.stillUrl ?? '').trim().isNotEmpty &&
+                              (post.status == PostStatus.revisaoStill ||
+                                  post.status == PostStatus.pendente ||
+                                  post.status == PostStatus.erroGeracao))
+                            FilledButton.tonalIcon(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _regenerateCaption(post),
+                              icon: const Icon(Icons.autorenew, size: 18),
+                              label: const Text('Gerar outra legenda'),
+                            ),
+                          if (post.captionSuggested.isNotEmpty)
+                            OutlinedButton(
+                              onPressed: () => setState(
+                                () => _caption.text = post.captionSuggested,
+                              ),
+                              child: const Text('Restaurar sugestão IA'),
+                            ),
+                          OutlinedButton(
+                            onPressed: () => setState(() => _caption.clear()),
+                            child: const Text('Limpar e escrever à mão'),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                   if (reviewingPrompt || post.imagePrompt.isNotEmpty) ...[
                     const SizedBox(height: 16),
@@ -2433,10 +2447,11 @@ bool _looksLikeVideoUrl(String url) {
 /// Motion com arte final distinta do still → tratar como vídeo na validação.
 /// Motion with final art distinct from still → treat as video in validation.
 bool _shouldPreviewAsVideo(SocialPost post) {
+  // Só player de vídeo quando a URL realmente é vídeo (evita tela preta em JPEG).
+  // Video player only when the URL is actually video (avoids black screen on JPEG).
   final media = (post.mediaUrl ?? '').trim();
   if (media.isEmpty) return false;
-  if (_looksLikeVideoUrl(media)) return true;
-  return post.isMotionPiece && !post.mediaIsStillOnly;
+  return _looksLikeVideoUrl(media);
 }
 
 /// Arte final após agendar/aprovar — img HTML (sem “Prévia indisponível” por CORS).

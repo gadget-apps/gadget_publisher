@@ -23,6 +23,7 @@ void main() {
         );
         expect(p.motion, isTrue);
         expect(p.audioPlan, isNot(AudioPlan.none));
+        expect(p.useTalkingAvatar, isFalse);
         seen.add(p.audioPlan);
       }
       expect(
@@ -33,6 +34,18 @@ void main() {
           AudioPlan.musicAndNarration,
         ]),
       );
+    });
+
+    test('avatar falante nunca vem no mix automático (anti lip-sync)', () {
+      for (var i = 0; i < 9; i++) {
+        final p = WeeklyCreativeMix.planAt(
+          brand: PostBrand.angelsCare,
+          format: PostFormat.reels,
+          slotIndex: i,
+          slotCount: 3,
+        );
+        expect(p.useTalkingAvatar, isFalse);
+      }
     });
 
     test('mascote ~50% uniforme (pares ON) na semana', () {

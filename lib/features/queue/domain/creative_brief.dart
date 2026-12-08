@@ -382,6 +382,14 @@ class CreativeBrief {
         'Mascote oficial só é permitido no Angel\'s Care ou Gadget Apps.',
       );
     }
+    if (brief.useTalkingAvatar) {
+      // Evita lip-sync: fala vai para narrador em off, não boca do personagem.
+      // Avoids lip-sync: speech goes to off-camera narrator, not character mouth.
+      errors.add(
+        'Avatar falante (lip-sync) está desativado. '
+        'Use narração em off (Só narrador) ou só música.',
+      );
+    }
     if (brief.useTalkingAvatar && !brief.audioPlan.needsNarration) {
       errors.add(
         'Avatar falante exige plano de áudio com narração '
