@@ -785,6 +785,20 @@ class SocialPost {
     return mediaIsStillOnly || !looksLikeVideoUrl(media);
   }
 
+  /// Neste ponto o motion deveria existir: há still, mas ainda não há MP4.
+  /// At this point motion should exist: still is present, but no MP4 yet.
+  bool get needsMotionFromStill {
+    if (!isMotionPiece) return false;
+    if ((stillUrl ?? '').trim().isEmpty) return false;
+    final okStatus = status == PostStatus.revisaoStill ||
+        status == PostStatus.erroGeracao ||
+        status == PostStatus.pendente ||
+        status == PostStatus.aprovado;
+    if (!okStatus) return false;
+    final media = (mediaUrl ?? '').trim();
+    return media.isEmpty || !looksLikeVideoUrl(media);
+  }
+
   /// Houve gasto real de arte ImagineArt (não conta stub nem caminho Cursor).
   /// Real ImagineArt art spend (stub and Cursor path do not count).
   bool get hasRealImagineArtSpend {

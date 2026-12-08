@@ -783,13 +783,31 @@ class GenerationService {
         'Peça estática: aprove o still como arte final (sem motor ImagineArt).',
       );
     }
+    final repairingBrokenMotion = post.needsMotionFromStill &&
+        (post.status == PostStatus.pendente ||
+            post.status == PostStatus.aprovado);
     if (post.status != PostStatus.revisaoStill &&
         post.status != PostStatus.aguardandoArteCursor &&
-        post.status != PostStatus.erroGeracao) {
+        post.status != PostStatus.erroGeracao &&
+        !repairingBrokenMotion) {
       throw StateError(
         'Escolha a cena final só depois de revisar o still '
         '(status: ${post.status.id}).',
       );
+    }
+    // JPEG no lugar do MP4: limpa agendamento/arte falsa antes do I2V.
+    // JPEG instead of MP4: clear schedule/fake art before I2V.
+    if (repairingBrokenMotion) {
+      await _posts.updateFields(post.id, {
+        'mediaUrl': null,
+        'agendarEm': null,
+        'statusPublishQueued': false,
+        'approvedAt': null,
+        'approvedByUid': null,
+        'publishNote':
+            'Gerando motion a partir do still (arte anterior não era vídeo).',
+        'errorMessage': null,
+      });
     }
     // Still pode ter sido pulado (ex.: cota Gemini imagem) — ImagineArt usa kit refs.
     // Still may have been skipped (e.g. Gemini image quota) — ImagineArt uses kit refs.
