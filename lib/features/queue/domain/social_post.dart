@@ -733,13 +733,37 @@ class SocialPost {
     return still.isNotEmpty && media == still;
   }
 
-  /// STILL: still finalizado basta. MOTION: exige arte ≠ still (vídeo validado).
-  /// STILL: finalized still is enough. MOTION: requires art ≠ still (validated video).
+  /// URL parece vídeo (mp4/webm/mov…), não still JPEG/PNG.
+  /// URL looks like video (mp4/webm/mov…), not a still JPEG/PNG.
+  static bool looksLikeVideoUrl(String url) {
+    final raw = url.toLowerCase();
+    final path = raw.split('?').first;
+    if (path.endsWith('.jpg') ||
+        path.endsWith('.jpeg') ||
+        path.endsWith('.png') ||
+        path.endsWith('.webp') ||
+        path.endsWith('.gif')) {
+      return false;
+    }
+    return path.endsWith('.mp4') ||
+        path.endsWith('.webm') ||
+        path.endsWith('.mov') ||
+        path.endsWith('.m4v') ||
+        raw.contains('.mp4') ||
+        raw.contains('.webm') ||
+        raw.contains('contenttype=video') ||
+        raw.contains('video%2f') ||
+        raw.contains('%2fvideo%2f');
+  }
+
+  /// STILL: still finalizado basta. MOTION: exige vídeo real (não JPEG).
+  /// STILL: finalized still is enough. MOTION: requires real video (not JPEG).
   bool get hasPublishableFinalArt {
     final media = (mediaUrl ?? '').trim();
     if (media.isEmpty) return false;
     if (isStaticPiece) return true;
-    return !mediaIsStillOnly;
+    if (mediaIsStillOnly) return false;
+    return looksLikeVideoUrl(media);
   }
 
   /// Pendente + arte publicada correta (still se STILL; motion se MOTION).
@@ -749,12 +773,17 @@ class SocialPost {
       mediaUrl != null &&
       hasPublishableFinalArt;
 
-  /// MOTION aprovado/pendente com still no lugar do vídeo — reabrir.
-  /// MOTION approved/pending with still instead of video — reopen.
-  bool get canReopenMistakenStillAsMotion =>
-      isMotionPiece &&
-      mediaIsStillOnly &&
-      (status == PostStatus.pendente || status == PostStatus.aprovado);
+  /// MOTION pendente/aprovado sem MP4 (still ou JPEG “final”) — reabrir.
+  /// MOTION pending/approved without MP4 (still or JPEG “final”) — reopen.
+  bool get canReopenMistakenStillAsMotion {
+    if (!isMotionPiece) return false;
+    if (status != PostStatus.pendente && status != PostStatus.aprovado) {
+      return false;
+    }
+    final media = (mediaUrl ?? '').trim();
+    if (media.isEmpty) return false;
+    return mediaIsStillOnly || !looksLikeVideoUrl(media);
+  }
 
   /// Houve gasto real de arte ImagineArt (não conta stub nem caminho Cursor).
   /// Real ImagineArt art spend (stub and Cursor path do not count).

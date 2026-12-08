@@ -339,7 +339,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
     if (url.isEmpty) {
       throw StateError('Sem arte final para baixar.');
     }
-    final isVideo = _looksLikeVideoUrl(url);
+    final isVideo = SocialPost.looksLikeVideoUrl(url);
     final ext = isVideo
         ? (url.contains('.webm') ? 'webm' : 'mp4')
         : (url.contains('.jpg') || url.contains('.jpeg')
@@ -2263,8 +2263,15 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     : 9 / 16,
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
-                                    color: Colors.black,
+                                    color: _shouldPreviewAsVideo(post)
+                                        ? Colors.black
+                                        : const Color(0xFFF5F5F5),
                                     borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: _shouldPreviewAsVideo(post)
+                                          ? const Color(0xFF1565C0)
+                                          : const Color(0xFFF57C00),
+                                    ),
                                   ),
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
@@ -2273,10 +2280,16 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                             url: post.mediaUrl!,
                                           )
                                         : Image.network(
-                                            post.mediaUrl!,
+                                            // Prefere still (já exibido no fluxo) se a
+                                            // “arte final” ainda for imagem.
+                                            // Prefer still (already in flow) if “final”
+                                            // art is still an image.
+                                            ((post.stillUrl ?? '')
+                                                        .trim()
+                                                        .isNotEmpty
+                                                    ? post.stillUrl!
+                                                    : post.mediaUrl!),
                                             fit: BoxFit.contain,
-                                            // HTML img evita tela preta por CORS no Flutter Web.
-                                            // HTML img avoids black screen from CORS on Flutter Web.
                                             webHtmlElementStrategy:
                                                 WebHtmlElementStrategy.prefer,
                                             errorBuilder: (_, __, ___) =>
@@ -2284,13 +2297,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                               child: Padding(
                                                 padding: EdgeInsets.all(12),
                                                 child: Text(
-                                                  'Motion ainda não é vídeo '
-                                                  '(URL de imagem/still). '
-                                                  'Regenere o motion ou anexe MP4.',
+                                                  'Motion ainda não é vídeo. '
+                                                  'Regenere a cena final '
+                                                  '(Image-to-Video) ou anexe MP4.',
                                                   textAlign: TextAlign.center,
                                                   style: TextStyle(
-                                                    color: Colors.white,
+                                                    color: Color(0xFFE65100),
                                                     height: 1.35,
+                                                    fontWeight: FontWeight.w700,
                                                   ),
                                                 ),
                                               ),
@@ -2299,6 +2313,20 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                   ),
                                 ),
                               ),
+                              if (!_shouldPreviewAsVideo(post)) ...[
+                                const SizedBox(height: 8),
+                                const Text(
+                                  'Ainda é imagem/still — o motion (MP4) não '
+                                  'foi gerado. Use “Gerar cena final” de novo '
+                                  'ou anexe um vídeo.',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    height: 1.35,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFFE65100),
+                                  ),
+                                ),
+                              ],
                             ] else
                               const Padding(
                                 padding: EdgeInsets.only(top: 8),
@@ -2436,31 +2464,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
   }
 }
 
-/// Detecta URL de vídeo (motion) vs imagem estática.
-/// Detects video URL (motion) vs static image.
-bool _looksLikeVideoUrl(String url) {
-  final raw = url.toLowerCase();
-  final u = raw.split('?').first;
-  return u.endsWith('.mp4') ||
-      u.endsWith('.webm') ||
-      u.endsWith('.mov') ||
-      u.endsWith('.m4v') ||
-      raw.contains('.mp4') ||
-      raw.contains('.webm') ||
-      raw.contains('%2fvideo') ||
-      raw.contains('/video') ||
-      raw.contains('video%2f') ||
-      raw.contains('contenttype=video');
-}
-
-/// Motion com arte final distinta do still → tratar como vídeo na validação.
-/// Motion with final art distinct from still → treat as video in validation.
+/// Motion: só player de vídeo com URL de vídeo real.
+/// Motion: video player only with a real video URL.
 bool _shouldPreviewAsVideo(SocialPost post) {
-  // Só player de vídeo quando a URL realmente é vídeo (evita tela preta em JPEG).
-  // Video player only when the URL is actually video (avoids black screen on JPEG).
   final media = (post.mediaUrl ?? '').trim();
   if (media.isEmpty) return false;
-  return _looksLikeVideoUrl(media);
+  return SocialPost.looksLikeVideoUrl(media);
 }
 
 /// Arte final após agendar/aprovar — img HTML (sem “Prévia indisponível” por CORS).

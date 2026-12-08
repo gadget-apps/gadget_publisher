@@ -885,7 +885,9 @@ class GenerationService {
       // ImagineArt can also exceed 60s (Style Reference + Upscale).
       final callable = _functions.httpsCallable(
         'generatePublisherImagineArt',
-        options: HttpsCallableOptions(timeout: const Duration(seconds: 300)),
+        // I2V + poll pode passar de 5 min.
+        // I2V + poll can exceed 5 min.
+        options: HttpsCallableOptions(timeout: const Duration(seconds: 540)),
       );
       final res = await callable.call(<String, dynamic>{'postId': post.id});
       final data = res.data;
