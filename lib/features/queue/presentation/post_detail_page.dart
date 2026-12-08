@@ -65,6 +65,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
   /// Bytes do still recém-anexado (preview imediato sem CORS).
   /// Bytes of the just-attached still (instant preview without CORS).
   Uint8List? _localStillBytes;
+  /// Evita disparar I2V automático mais de uma vez por post nesta tela.
+  /// Prevents firing auto I2V more than once per post on this screen.
+  String? _autoMotionStartedForPostId;
 
   @override
   void initState() {
@@ -73,6 +76,23 @@ class _PostDetailPageState extends State<PostDetailPage> {
     _imagePrompt = TextEditingController();
     _improve = TextEditingController();
     _reject = TextEditingController();
+  }
+
+  /// Neste ponto o motion deve nascer do still e preencher a área preta.
+  /// At this point motion must come from the still and fill the black area.
+  void _maybeAutoGenerateMotionFromStill(SocialPost post) {
+    if (!post.needsMotionFromStill) return;
+    if (_busy) return;
+    if (_autoMotionStartedForPostId == post.id) return;
+    if (_imagePrompt.text.trim().length < 80 &&
+        post.imagePrompt.trim().length < 80) {
+      return;
+    }
+    _autoMotionStartedForPostId = post.id;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _generateMotionFromStill(post, silentStart: true);
+    });
   }
 
   @override
@@ -195,7 +215,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
 
   /// Gera o MP4 a partir do still e preenche a área de validação do motion.
   /// Generates the MP4 from the still and fills the motion validation area.
-  Future<void> _generateMotionFromStill(SocialPost post) async {
+  Future<void> _generateMotionFromStill(
+    SocialPost post, {
+    bool silentStart = false,
+  }) async {
     setState(() {
       _busy = true;
       _error = null;
@@ -203,24 +226,31 @@ class _PostDetailPageState extends State<PostDetailPage> {
       _motionStyle = MotionStyle.simpleFromStill;
     });
     try {
+      final prompt = _imagePrompt.text.trim().length >= 80
+          ? _imagePrompt.text
+          : post.imagePrompt;
       await context.read<GenerationService>().confirmArtGeneration(
             post: post,
-            caption: _caption.text,
-            imagePrompt: _imagePrompt.text,
+            caption: _caption.text.trim().isNotEmpty
+                ? _caption.text
+                : post.caption,
+            imagePrompt: prompt,
             artEngine: ArtEngine.imagineArt,
             videoDuration: _videoDuration,
             motionStyle: MotionStyle.simpleFromStill,
           );
       if (!mounted) return;
-      await showFlowOutcomeDialog(
-        context,
-        success: true,
-        title: 'Motion em geração',
-        body:
-            'ImagineArt está animando o still. Em seguida o vídeo aparece '
-            'na área preta para você validar.',
-        primaryLabel: 'Continuar neste post',
-      );
+      if (!silentStart) {
+        await showFlowOutcomeDialog(
+          context,
+          success: true,
+          title: 'Motion em geração',
+          body:
+              'ImagineArt está animando o still. Em seguida o vídeo aparece '
+              'na área preta para você validar.',
+          primaryLabel: 'Continuar neste post',
+        );
+      }
     } on ArtEngineFallbackException catch (e) {
       if (!mounted) return;
       setState(() => _engineOverride = e.toEngine);
@@ -234,6 +264,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
       );
     } catch (e) {
       if (!mounted) return;
+      _autoMotionStartedForPostId = null;
       setState(() => _error = e.toString());
       await showFlowOutcomeDialog(
         context,
@@ -999,6 +1030,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                 return const Center(child: Text('Post não encontrado.'));
               }
               _syncFields(post);
+              _maybeAutoGenerateMotionFromStill(post);
 
               final reviewingPrompt = post.status == PostStatus.revisaoPrompt;
               final reviewingStill = post.status == PostStatus.revisaoStill;
@@ -1204,11 +1236,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          const Text(
-                            'Neste ponto o vídeo deveria ser gerado do still '
-                            'e aparecer na área abaixo. Ainda não há MP4 — '
-                            'gere agora.',
-                            style: TextStyle(fontSize: 13, height: 1.4),
+                          Text(
+                            _busy || post.status == PostStatus.gerando
+                                ? 'Gerando o vídeo a partir do still… '
+                                    'em seguida ele aparece na área preta.'
+                                : 'Neste ponto o vídeo nasce do still e '
+                                    'aparece na área preta. A geração inicia '
+                                    'automaticamente.',
+                            style: const TextStyle(fontSize: 13, height: 1.4),
                           ),
                           if ((post.stillUrl ?? '').trim().isNotEmpty) ...[
                             const SizedBox(height: 12),
@@ -1224,18 +1259,47 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 ),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(8),
-                                  child: Image.network(
-                                    post.stillUrl!,
-                                    fit: BoxFit.contain,
-                                    webHtmlElementStrategy:
-                                        WebHtmlElementStrategy.prefer,
-                                    errorBuilder: (_, __, ___) =>
-                                        const Center(
-                                      child: Text(
-                                        'Still não carregou.',
-                                        style: TextStyle(color: Colors.white),
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      Image.network(
+                                        post.stillUrl!,
+                                        fit: BoxFit.contain,
+                                        webHtmlElementStrategy:
+                                            WebHtmlElementStrategy.prefer,
+                                        errorBuilder: (_, __, ___) =>
+                                            const Center(
+                                          child: Text(
+                                            'Still não carregou.',
+                                            style:
+                                                TextStyle(color: Colors.white),
+                                          ),
+                                        ),
                                       ),
-                                    ),
+                                      if (_busy ||
+                                          post.status == PostStatus.gerando)
+                                        const ColoredBox(
+                                          color: Color(0x99000000),
+                                          child: Center(
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                CircularProgressIndicator(
+                                                  color: Colors.white,
+                                                ),
+                                                SizedBox(height: 12),
+                                                Text(
+                                                  'Gerando motion…',
+                                                  style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 ),
                               ),
@@ -1248,7 +1312,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 : () => _generateMotionFromStill(post),
                             icon: const Icon(Icons.animation),
                             label: Text(
-                              _busy
+                              _busy || post.status == PostStatus.gerando
                                   ? 'Gerando motion…'
                                   : 'Gerar motion a partir do still',
                             ),
