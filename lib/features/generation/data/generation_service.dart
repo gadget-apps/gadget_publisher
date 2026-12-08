@@ -500,8 +500,10 @@ class GenerationService {
     required SocialPost post,
     int? variationSalt,
     String? previousCaption,
+    String? stillUrlOverride,
   }) async {
-    final stillUrl = (post.stillUrl ?? '').trim();
+    final stillUrl =
+        (stillUrlOverride ?? post.stillUrl ?? '').trim();
     if (stillUrl.isEmpty) {
       throw StateError('Still ausente — não dá para gerar a legenda.');
     }
@@ -785,7 +787,9 @@ class GenerationService {
     }
     final repairingBrokenMotion = post.needsMotionFromStill &&
         (post.status == PostStatus.pendente ||
-            post.status == PostStatus.aprovado);
+            post.status == PostStatus.aprovado ||
+            post.status == PostStatus.revisaoStill ||
+            post.status == PostStatus.erroGeracao);
     if (post.status != PostStatus.revisaoStill &&
         post.status != PostStatus.aguardandoArteCursor &&
         post.status != PostStatus.erroGeracao &&
@@ -795,10 +799,23 @@ class GenerationService {
         '(status: ${post.status.id}).',
       );
     }
-    // JPEG no lugar do MP4: limpa agendamento/arte falsa antes do I2V.
-    // JPEG instead of MP4: clear schedule/fake art before I2V.
-    if (repairingBrokenMotion) {
+    // Frame = stillUrl ou JPEG em mediaUrl (upload Reels sem still separado).
+    // Keyframe = stillUrl or JPEG in mediaUrl (Reels upload without separate still).
+    final keyframe = post.motionKeyframeUrl;
+    final stillSkipped = post.stillEngine == 'skipped_quota' ||
+        post.stillEngine == 'skipped_timeout' ||
+        (post.stillEngine ?? '').startsWith('skipped');
+    if (keyframe.isEmpty &&
+        !stillSkipped &&
+        post.status != PostStatus.aguardandoArteCursor) {
+      throw StateError('Still obrigatório antes do motor final.');
+    }
+    // JPEG no lugar do MP4 / stillUrl vazio: promove frame e limpa arte falsa.
+    // JPEG instead of MP4 / empty stillUrl: promote keyframe and clear fake art.
+    if (repairingBrokenMotion ||
+        ((post.stillUrl ?? '').trim().isEmpty && keyframe.isNotEmpty)) {
       await _posts.updateFields(post.id, {
+        'stillUrl': keyframe,
         'mediaUrl': null,
         'agendarEm': null,
         'statusPublishQueued': false,
@@ -809,24 +826,17 @@ class GenerationService {
         'errorMessage': null,
       });
     }
-    // Still pode ter sido pulado (ex.: cota Gemini imagem) — ImagineArt usa kit refs.
-    // Still may have been skipped (e.g. Gemini image quota) — ImagineArt uses kit refs.
-    final stillSkipped = post.stillEngine == 'skipped_quota' ||
-        post.stillEngine == 'skipped_timeout' ||
-        (post.stillEngine ?? '').startsWith('skipped');
-    if ((post.stillUrl ?? '').trim().isEmpty &&
-        !stillSkipped &&
-        post.status != PostStatus.aguardandoArteCursor) {
-      throw StateError('Still obrigatório antes do motor final.');
-    }
     if (!engine.available) {
       throw ArgumentError('${engine.label} ainda não está ligado nesta build.');
     }
 
     // Legenda final a partir do still aprovado (visão); ignora placeholder do Passo 1.
     // Final caption from the approved still (vision); ignore Step 1 placeholder.
-    final cap = (post.stillUrl ?? '').trim().isNotEmpty
-        ? await generateCaptionFromApprovedStill(post: post)
+    final cap = keyframe.isNotEmpty
+        ? await generateCaptionFromApprovedStill(
+            post: post,
+            stillUrlOverride: keyframe,
+          )
         : caption.trim();
     final edited = false;
 
@@ -834,7 +844,12 @@ class GenerationService {
     // Persist duration/style and use the rebuilt plan to validate credit spend.
     final resolvedDuration =
         videoDuration ?? post.creativeBrief.videoDuration;
-    final resolvedStyle = motionStyle ?? post.creativeBrief.motionStyle;
+    // Upload/Reels com JPEG: anima o frame (simples), não recria cena.
+    // Upload/Reels with JPEG: animate the frame (simple), do not rebuild scene.
+    final resolvedStyle = motionStyle ??
+        (repairingBrokenMotion
+            ? MotionStyle.simpleFromStill
+            : post.creativeBrief.motionStyle);
     final brief = await persistMotionOptions(
       post: post,
       videoDuration: resolvedDuration,
@@ -1107,16 +1122,26 @@ class GenerationService {
       creativeBrief: brief,
       allowIncomplete: true,
     );
+    final url = mediaUrl.trim();
+    // Reels/motion com imagem: vira still/keyframe — I2V gera o MP4 depois.
+    // Reels/motion with image: becomes still/keyframe — I2V makes the MP4 later.
+    final motionNeedsI2V = (brief.pieceKind == PieceKind.motionVideo ||
+            format == PostFormat.reels) &&
+        url.isNotEmpty &&
+        !SocialPost.looksLikeVideoUrl(url);
     return _posts.createRequest(
       brand: brand,
       format: format,
       channels: channels,
       briefing: briefing,
-      creativeBrief: brief,
+      creativeBrief: motionNeedsI2V
+          ? brief.copyWith(motionStyle: MotionStyle.simpleFromStill)
+          : brief,
       artEngine: ArtEngine.imagineArt,
       origin: PostOrigin.upload,
       initialStatus: PostStatus.pendente,
-      mediaUrl: mediaUrl,
+      mediaUrl: motionNeedsI2V ? null : url,
+      stillUrl: motionNeedsI2V ? url : null,
       caption: pack.caption,
       captionSuggested: pack.caption,
       imagePrompt: pack.imagePrompt,
