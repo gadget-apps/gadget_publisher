@@ -193,6 +193,62 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
+  /// Gera o MP4 a partir do still e preenche a área de validação do motion.
+  /// Generates the MP4 from the still and fills the motion validation area.
+  Future<void> _generateMotionFromStill(SocialPost post) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+      _engineOverride = ArtEngine.imagineArt;
+      _motionStyle = MotionStyle.simpleFromStill;
+    });
+    try {
+      await context.read<GenerationService>().confirmArtGeneration(
+            post: post,
+            caption: _caption.text,
+            imagePrompt: _imagePrompt.text,
+            artEngine: ArtEngine.imagineArt,
+            videoDuration: _videoDuration,
+            motionStyle: MotionStyle.simpleFromStill,
+          );
+      if (!mounted) return;
+      await showFlowOutcomeDialog(
+        context,
+        success: true,
+        title: 'Motion em geração',
+        body:
+            'ImagineArt está animando o still. Em seguida o vídeo aparece '
+            'na área preta para você validar.',
+        primaryLabel: 'Continuar neste post',
+      );
+    } on ArtEngineFallbackException catch (e) {
+      if (!mounted) return;
+      setState(() => _engineOverride = e.toEngine);
+      await showFlowOutcomeDialog(
+        context,
+        success: true,
+        title: 'ImagineArt sem saldo',
+        body: '${e.messagePt}\n\n'
+            'Use o motor ${e.toEngine.label} para entregar o vídeo.',
+        primaryLabel: 'Continuar neste post',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.toString());
+      await showFlowOutcomeDialog(
+        context,
+        success: false,
+        title: 'Falha ao gerar motion',
+        body: '$e',
+        primaryLabel: 'Fechar',
+        secondaryLabel: 'Ir para a fila',
+        secondaryAction: FlowOutcomeAction.goQueue,
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _confirmStill(SocialPost post) async {
     setState(() {
       _busy = true;
@@ -1122,15 +1178,82 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       ),
                     ),
                   ],
-                  if (post.status == PostStatus.pendente &&
-                      post.canReopenMistakenStillAsMotion) ...[
+                  if (post.needsMotionFromStill &&
+                      !post.canConfirmArt) ...[
                     const SizedBox(height: 12),
-                    FilledButton.tonalIcon(
-                      onPressed:
-                          _busy ? null : () => _reopenMistakenStill(post),
-                      icon: const Icon(Icons.undo),
-                      label: const Text(
-                        'Reabrir — gerar motion (still não é o vídeo)',
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE3F2FD),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: const Color(0xFF1565C0),
+                          width: 2,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Text(
+                            'MOTION A PARTIR DO STILL',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 16,
+                              color: Color(0xFF0D47A1),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Neste ponto o vídeo deveria ser gerado do still '
+                            'e aparecer na área abaixo. Ainda não há MP4 — '
+                            'gere agora.',
+                            style: TextStyle(fontSize: 13, height: 1.4),
+                          ),
+                          if ((post.stillUrl ?? '').trim().isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            AspectRatio(
+                              aspectRatio: post.format == PostFormat.feed
+                                  ? 1.0
+                                  : 9 / 16,
+                              child: DecoratedBox(
+                                decoration: const BoxDecoration(
+                                  color: Colors.black,
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8)),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Image.network(
+                                    post.stillUrl!,
+                                    fit: BoxFit.contain,
+                                    webHtmlElementStrategy:
+                                        WebHtmlElementStrategy.prefer,
+                                    errorBuilder: (_, __, ___) =>
+                                        const Center(
+                                      child: Text(
+                                        'Still não carregou.',
+                                        style: TextStyle(color: Colors.white),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 12),
+                          FilledButton.icon(
+                            onPressed: _busy
+                                ? null
+                                : () => _generateMotionFromStill(post),
+                            icon: const Icon(Icons.animation),
+                            label: Text(
+                              _busy
+                                  ? 'Gerando motion…'
+                                  : 'Gerar motion a partir do still',
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
