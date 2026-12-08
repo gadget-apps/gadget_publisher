@@ -956,6 +956,16 @@ class _PostDetailPageState extends State<PostDetailPage> {
                   waitingCursor ||
                   post.status == PostStatus.pendente ||
                   post.status == PostStatus.rascunho;
+              // Um só player quando VALIDAR MOTION já cobre a prévia.
+              // Single player when VALIDAR MOTION already covers the preview.
+              final showValidateMotion =
+                  post.canApprove && post.isMotionPiece;
+              final captionText = _caption.text.trim();
+              final captionIsPlaceholder = captionText.isEmpty ||
+                  captionText.startsWith('A legenda final será gerada') ||
+                  captionText.startsWith('Revise o prompt') ||
+                  reviewingPrompt ||
+                  waitingStill;
 
               return Center(
                 child: ConstrainedBox(
@@ -1574,10 +1584,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                     const SizedBox(height: 10),
                   ],
-                  // Um só player: se já há bloco VALIDAR MOTION abaixo, não duplica.
-                  // Single player: if VALIDAR MOTION block is below, do not duplicate.
-                  final showValidateMotion =
-                      post.canApprove && post.isMotionPiece;
                   if ((post.mediaUrl ?? '').trim().isNotEmpty &&
                       !showValidateMotion) ...[
                     const SizedBox(height: 12),
@@ -1596,16 +1602,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                     const SizedBox(height: 12),
                   ],
-                  // Esconde placeholder de legenda — só mostra quando já há texto real.
-                  // Hides caption placeholder — only show when real text exists.
-                  final captionText = _caption.text.trim();
-                  final captionIsPlaceholder = captionText.isEmpty ||
-                      captionText.startsWith(
-                        'A legenda final será gerada',
-                      ) ||
-                      captionText.startsWith('Revise o prompt') ||
-                      reviewingPrompt ||
-                      waitingStill;
                   if (!captionIsPlaceholder) ...[
                     TextField(
                       controller: _caption,
@@ -2272,17 +2268,22 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                         ? WebVideoPlayer(
                                             url: post.mediaUrl!,
                                           )
-                                        : Center(
-                                            child: Padding(
-                                              padding: const EdgeInsets.all(12),
-                                              child: Text(
-                                                'Esperado vídeo, mas a arte '
-                                                'ainda parece imagem/still.\n'
-                                                '${post.mediaUrl}',
-                                                textAlign: TextAlign.center,
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  height: 1.35,
+                                        : Image.network(
+                                            post.mediaUrl!,
+                                            fit: BoxFit.contain,
+                                            errorBuilder: (_, __, ___) =>
+                                                const Center(
+                                              child: Padding(
+                                                padding: EdgeInsets.all(12),
+                                                child: Text(
+                                                  'Motion ainda não é vídeo '
+                                                  '(URL de imagem/still). '
+                                                  'Regenere o motion ou anexe MP4.',
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(
+                                                    color: Colors.white,
+                                                    height: 1.35,
+                                                  ),
                                                 ),
                                               ),
                                             ),
