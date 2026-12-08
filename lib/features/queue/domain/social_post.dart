@@ -41,11 +41,12 @@ enum PostFormat {
       );
 }
 
-/// Canais de publicação (Meta + YouTube Shorts no Reels dual).
-/// Publish channels (Meta + YouTube Shorts on dual Reels).
+/// Canais de publicação (Meta + Threads + YouTube Shorts no Reels dual).
+/// Publish channels (Meta + Threads + YouTube Shorts on dual Reels).
 enum PostChannel {
   facebookPage('facebook_page', 'Facebook Página'),
   instagram('instagram', 'Instagram'),
+  threads('threads', 'Threads'),
   youtube('youtube', 'YouTube');
 
   const PostChannel(this.id, this.label);
@@ -56,6 +57,9 @@ enum PostChannel {
     final t = raw.trim().toLowerCase();
     if (t == 'youtube_shorts' || t == 'yt') {
       return PostChannel.youtube;
+    }
+    if (t == 'thread') {
+      return PostChannel.threads;
     }
     for (final c in PostChannel.values) {
       if (c.id == t) return c;

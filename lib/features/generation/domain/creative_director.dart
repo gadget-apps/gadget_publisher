@@ -58,7 +58,11 @@ class CreativeProposal {
       brand: brand,
       format: format,
       channels: channels.isEmpty
-          ? const [PostChannel.facebookPage, PostChannel.instagram]
+          ? const [
+              PostChannel.facebookPage,
+              PostChannel.instagram,
+              PostChannel.threads,
+            ]
           : channels,
       brief: brief,
       plan: plan.steps.isEmpty
@@ -88,6 +92,7 @@ class CreativeDirector {
     List<PostChannel> channels = const [
       PostChannel.facebookPage,
       PostChannel.instagram,
+      PostChannel.threads,
     ],
     /// Dia da grade `yyyy-MM-dd` parseado — ativa mix uniforme da semana.
     /// Parsed grid day — enables uniform weekly mix.

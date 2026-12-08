@@ -1,8 +1,8 @@
 import 'creative_brief.dart';
 import 'social_post.dart';
 
-/// Slot fixo do calendário editorial — Meta (3) + espelho YouTube no Reels dual.
-/// Fixed editorial-calendar slot — Meta (3) + YouTube mirror on dual Reels.
+/// Slot fixo do calendário editorial — Meta + espelhos Threads (Feed) e YT (Reels).
+/// Fixed editorial-calendar slot — Meta + Threads (Feed) and YT (Reels) mirrors.
 class FixedEditorialSlot {
   const FixedEditorialSlot({
     required this.brand,
@@ -11,12 +11,13 @@ class FixedEditorialSlot {
     required this.hour,
     required this.minute,
     this.youtubeMirror = false,
+    this.threadsMirror = false,
   });
 
   final PostBrand brand;
 
-  /// Formato da peça gerada (YouTube espelha sempre um Reels).
-  /// Generated piece format (YouTube always mirrors a Reels).
+  /// Formato da peça gerada (YT espelha Reels; Threads espelha Feed).
+  /// Generated piece format (YT mirrors Reels; Threads mirrors Feed).
   final PostFormat format;
 
   /// 1 = segunda … 7 = domingo (DateTime.weekday).
@@ -29,6 +30,14 @@ class FixedEditorialSlot {
   /// Separate YouTube post-it, same time — reuses the Reels video.
   final bool youtubeMirror;
 
+  /// Post-it Threads separado, mesmo horário — reusa a still do Feed.
+  /// Separate Threads post-it, same time — reuses the Feed still.
+  final bool threadsMirror;
+
+  /// Espelho de canal (não gera peça nova).
+  /// Channel mirror (does not generate a new piece).
+  bool get isChannelMirror => youtubeMirror || threadsMirror;
+
   DateTime atOnWeek(DateTime weekMonday) {
     final start = DateTime(weekMonday.year, weekMonday.month, weekMonday.day);
     final day = start.add(Duration(days: weekday - DateTime.monday));
@@ -40,11 +49,15 @@ class FixedEditorialSlot {
 
   /// Rótulo do post-it na grade.
   /// Grid post-it label.
-  String get gridLabel => youtubeMirror ? 'YouTube' : format.label;
+  String get gridLabel {
+    if (youtubeMirror) return 'YouTube';
+    if (threadsMirror) return 'Threads';
+    return format.label;
+  }
 }
 
-/// Grade engessada: 3 posts Meta/marca + 1 slot YT (espelho do Reels dual).
-/// Locked grid: 3 Meta posts/brand + 1 YT slot (mirror of dual Reels).
+/// Grade engessada: 3 Meta/marca + Threads (Feed) + YT (Reels dual).
+/// Locked grid: 3 Meta/brand + Threads (Feed) + YT (dual Reels).
 abstract final class FixedWeeklyGrid {
   /// Teto de geração: 3 peças novas por marca por semana (YT não gera de novo).
   /// Generation cap: 3 new pieces per brand per week (YT does not regenerate).
@@ -53,13 +66,21 @@ abstract final class FixedWeeklyGrid {
   /// Stories ficam manuais (fase 1) — fora desta grade.
   /// Stories stay manual (phase 1) — outside this grid.
   static const slots = <FixedEditorialSlot>[
-    // —— Angel's Care: 2 Feed + 1 Reels + YT (mesmo Reels) ——
+    // —— Angel's Care: 2 Feed (+Threads) + 1 Reels (+YT) ——
     FixedEditorialSlot(
       brand: PostBrand.angelsCare,
       format: PostFormat.feed,
       weekday: DateTime.tuesday,
       hour: 11,
       minute: 30,
+    ),
+    FixedEditorialSlot(
+      brand: PostBrand.angelsCare,
+      format: PostFormat.feed,
+      weekday: DateTime.tuesday,
+      hour: 11,
+      minute: 30,
+      threadsMirror: true,
     ),
     FixedEditorialSlot(
       brand: PostBrand.angelsCare,
@@ -83,14 +104,30 @@ abstract final class FixedWeeklyGrid {
       hour: 11,
       minute: 30,
     ),
+    FixedEditorialSlot(
+      brand: PostBrand.angelsCare,
+      format: PostFormat.feed,
+      weekday: DateTime.friday,
+      hour: 11,
+      minute: 30,
+      threadsMirror: true,
+    ),
 
-    // —— Gadget Apps: 2 Feed + 1 Reels + YT ——
+    // —— Gadget Apps: 2 Feed (+Threads) + 1 Reels (+YT) ——
     FixedEditorialSlot(
       brand: PostBrand.gadgetApps,
       format: PostFormat.feed,
       weekday: DateTime.wednesday,
       hour: 11,
       minute: 30,
+    ),
+    FixedEditorialSlot(
+      brand: PostBrand.gadgetApps,
+      format: PostFormat.feed,
+      weekday: DateTime.wednesday,
+      hour: 11,
+      minute: 30,
+      threadsMirror: true,
     ),
     FixedEditorialSlot(
       brand: PostBrand.gadgetApps,
@@ -114,8 +151,16 @@ abstract final class FixedWeeklyGrid {
       hour: 11,
       minute: 30,
     ),
+    FixedEditorialSlot(
+      brand: PostBrand.gadgetApps,
+      format: PostFormat.feed,
+      weekday: DateTime.sunday,
+      hour: 11,
+      minute: 30,
+      threadsMirror: true,
+    ),
 
-    // —— DiáriaSegura: 1 Feed + 2 Reels; YT no Reels de sexta ——
+    // —— DiáriaSegura: 1 Feed (+Threads) + 2 Reels; YT no Reels de sexta ——
     FixedEditorialSlot(
       brand: PostBrand.diariaSegura,
       format: PostFormat.reels,
@@ -129,6 +174,14 @@ abstract final class FixedWeeklyGrid {
       weekday: DateTime.thursday,
       hour: 11,
       minute: 30,
+    ),
+    FixedEditorialSlot(
+      brand: PostBrand.diariaSegura,
+      format: PostFormat.feed,
+      weekday: DateTime.thursday,
+      hour: 11,
+      minute: 30,
+      threadsMirror: true,
     ),
     FixedEditorialSlot(
       brand: PostBrand.diariaSegura,
@@ -147,8 +200,8 @@ abstract final class FixedWeeklyGrid {
     ),
   ];
 
-  /// Slots da marca naquele dia civil (Meta e/ou YouTube).
-  /// Brand slots on that calendar day (Meta and/or YouTube).
+  /// Slots da marca naquele dia civil (Meta / Threads / YouTube).
+  /// Brand slots on that calendar day (Meta / Threads / YouTube).
   static List<FixedEditorialSlot> slotsFor({
     required PostBrand brand,
     required DateTime day,
@@ -198,6 +251,7 @@ abstract final class FixedWeeklyGrid {
     final base = <PostChannel>[
       PostChannel.facebookPage,
       PostChannel.instagram,
+      PostChannel.threads,
     ];
     if (format == PostFormat.reels &&
         day != null &&

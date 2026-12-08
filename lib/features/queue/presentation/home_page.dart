@@ -149,7 +149,7 @@ class _HomePageState extends State<HomePage> {
             brand: brand,
             day: dayDate,
           )) {
-            if (slot.youtubeMirror) continue;
+            if (slot.isChannelMirror) continue;
             if (covered.contains(slot.format)) continue;
             final when = DateTime(
               dayDate.year,
@@ -380,7 +380,7 @@ class _HomePageState extends State<HomePage> {
                 text:
                     'Clique no post-it da grade (ex.: Feed 04/12) = gerar aquele slot. '
                     'Ou use Novo post → Automatizado / Avulso. '
-                    'Fila no menu. Publicação real = dryRun até configurar API.',
+                    'Fila no menu. Threads = espelho do Feed; YouTube = espelho do Reels.',
               ),
               const SizedBox(height: 10),
               if (publishFails > 0)
@@ -522,7 +522,7 @@ class _HomePageState extends State<HomePage> {
                 body:
                     'Clique no Feed/Reels do dia = gera aquele slot automatizado.\n'
                     'FAB Novo post = Automatizado (próximo slot da grade) ou Avulso (livre).\n'
-                    'Reels/YouTube=MOTION · Feed=still ou motion (proposta auto). YouTube espelha o Reels.\n'
+                    'Reels/YouTube=MOTION · Feed/Threads=STILL. Threads espelha o Feed; YouTube o Reels.\n'
                     'Post-it sólido = já existe (abre o post).\n'
                     'Cores: laranja AC · azul GAT · verde DS.\n'
                     'Marcas pausadas somem da grade (Configurações).',
@@ -565,6 +565,17 @@ class _HomePageState extends State<HomePage> {
                         content: Text(
                           'YouTube reusa o vídeo do Reels. '
                           'Gere o post-it Reels deste horário primeiro.',
+                        ),
+                      ),
+                    );
+                    return;
+                  }
+                  if (slot.threadsMirror) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Threads reusa a still do Feed. '
+                          'Gere o post-it Feed deste horário primeiro.',
                         ),
                       ),
                     );
@@ -824,6 +835,15 @@ class _DayBrandCell extends StatelessWidget {
     return null;
   }
 
+  /// Threads espelha o Feed do mesmo dia (mesma still).
+  /// Threads mirrors that day's Feed (same still).
+  SocialPost? _feedMirrorPost() {
+    for (final p in dayPosts) {
+      if (p.format == PostFormat.feed) return p;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     if (daySlots.isEmpty && dayPosts.isEmpty) {
@@ -871,6 +891,33 @@ class _DayBrandCell extends StatelessWidget {
             ),
           );
         }
+      } else if (slot.threadsMirror) {
+        final feed = _feedMirrorPost();
+        if (feed != null) {
+          cards.add(
+            _PostItCard(
+              color: color,
+              filled: true,
+              title: 'Threads',
+              subtitle: timeFmt.format(feed.scheduleAt!),
+              footer: feed.status.labelPt,
+              onTap: () => onOpen(feed.id),
+            ),
+          );
+        } else {
+          final past = _slotPast(slot);
+          cards.add(
+            _PostItCard(
+              color: past ? Colors.grey : color,
+              filled: false,
+              title: 'Threads',
+              subtitle: slot.timeLabel,
+              footer: past ? '' : 'Feed 1º',
+              enabled: !past,
+              onTap: past ? null : () => onOpenSlot(slot),
+            ),
+          );
+        }
       } else {
         final post = _metaPostFor(slot);
         if (post != null) {
@@ -904,7 +951,7 @@ class _DayBrandCell extends StatelessWidget {
     // Avulso / fora da grade no mesmo dia.
     // One-off / off-grid posts on the same day.
     final slottedFormats = daySlots
-        .where((s) => !s.youtubeMirror)
+        .where((s) => !s.isChannelMirror)
         .map((s) => s.format)
         .toSet();
     for (final p in dayPosts) {

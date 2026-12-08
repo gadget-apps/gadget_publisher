@@ -50,7 +50,7 @@ abstract final class WeeklyCreativeMix {
   /// Brand Meta slots (no YouTube mirror), week order.
   static List<FixedEditorialSlot> metaSlots(PostBrand brand) {
     final list = FixedWeeklyGrid.slots
-        .where((s) => s.brand == brand && !s.youtubeMirror)
+        .where((s) => s.brand == brand && !s.isChannelMirror)
         .toList();
     list.sort((a, b) {
       final byDay = a.weekday.compareTo(b.weekday);

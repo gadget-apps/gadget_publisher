@@ -79,7 +79,7 @@ void main() {
         day: DateTime(2026, 12, 9),
       );
       expect(slots, hasLength(2));
-      expect(slots.where((s) => !s.youtubeMirror), hasLength(1));
+      expect(slots.where((s) => !s.isChannelMirror), hasLength(1));
       expect(slots.where((s) => s.youtubeMirror), hasLength(1));
       expect(slots[0].timeLabel, slots[1].timeLabel);
     });

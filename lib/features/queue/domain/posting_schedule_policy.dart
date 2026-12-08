@@ -45,10 +45,11 @@ abstract final class PostingSchedulePolicy {
   static const defaultChannels = <PostChannel>[
     PostChannel.facebookPage,
     PostChannel.instagram,
+    PostChannel.threads,
   ];
 
-  /// Normaliza canais: FB+IG quando vazio; preserva YouTube se vier na lista.
-  /// Normalizes channels: FB+IG when empty; keeps YouTube if present.
+  /// Normaliza canais: FB+IG+Threads quando vazio; preserva YouTube se vier.
+  /// Normalizes channels: FB+IG+Threads when empty; keeps YouTube if present.
   static List<PostChannel> normalizeChannels(List<PostChannel> channels) {
     if (channels.isEmpty) return List.of(defaultChannels);
     final out = <PostChannel>[];
@@ -83,7 +84,7 @@ abstract final class PostingSchedulePolicy {
     final gridSlots = FixedWeeklyGrid.slots
         .where(
           (s) =>
-              s.brand == brand && s.format == format && !s.youtubeMirror,
+              s.brand == brand && s.format == format && !s.isChannelMirror,
         )
         .toList();
 
