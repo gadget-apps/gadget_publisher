@@ -111,12 +111,15 @@ class _PostDetailPageState extends State<PostDetailPage> {
     });
   }
 
-  /// Retoma Vertex Veo sozinho (pós-ImagineArt ou post preso em aguardando Cursor).
-  /// Resumes Vertex Veo alone (after ImagineArt or post stuck waiting for Cursor).
+  /// Retoma Veo só se já estava gerando de verdade — nunca em erro (pisca a tela).
+  /// Resumes Veo only if truly generating — never on error (screen blinks).
   void _maybeAutoResumeVeo(SocialPost post) {
     if (_busy) return;
     if (_autoVeoStartedForPostId == post.id) return;
     if (!post.isMotionPiece || post.motionKeyframeUrl.isEmpty) return;
+    // erroGeracao: operador usa o botão — auto aqui = loop de busy/setState.
+    // erroGeracao: operator uses the button — auto here = busy/setState loop.
+    if (post.status == PostStatus.erroGeracao) return;
     final media = (post.mediaUrl ?? '').trim();
     if (media.isNotEmpty && SocialPost.looksLikeVideoUrl(media)) return;
     final provider = (post.generationProvider ?? '').toLowerCase();
@@ -125,9 +128,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
             provider.contains('veo') ||
             provider.contains('motion_auto') ||
             provider.contains('ffmpeg'));
-    final stuckWithoutMp4 = post.status == PostStatus.aguardandoArteCursor ||
-        post.status == PostStatus.erroGeracao;
-    if (!pendingAuto && !stuckWithoutMp4) return;
+    if (!pendingAuto) return;
     _autoVeoStartedForPostId = post.id;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -136,19 +137,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
         _error = null;
       });
       try {
-        final ran = await context
-            .read<GenerationService>()
-            .maybeAutoResumeVeoMotion(post);
-        if (!mounted) return;
-        if (!ran) {
-          _autoVeoStartedForPostId = null;
-        }
+        await context.read<GenerationService>().maybeAutoResumeVeoMotion(post);
       } on ArtEngineFallbackException catch (e) {
         if (!mounted) return;
         setState(() => _engineOverride = e.toEngine);
       } catch (e) {
         if (!mounted) return;
-        _autoVeoStartedForPostId = null;
+        // Mantém o id — 1 tentativa por abertura do post (sem piscar).
+        // Keep the id — 1 attempt per post open (no blink).
         setState(() => _error = e.toString());
       } finally {
         if (mounted) setState(() => _busy = false);
@@ -1038,6 +1034,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
   }
 
   Future<void> _regenerateCaption(SocialPost post) async {
+    // Trava auto-retry neste post (falha não reabre o loop).
+    // Lock auto-retry on this post (failure does not reopen the loop).
+    _autoCaptionTriedForPostId = post.id;
     setState(() {
       _captionBusy = true;
       _error = null;
@@ -1053,9 +1052,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
       if (!mounted) return;
       setState(() => _caption.text = cap);
     } catch (e) {
-      // Permite tentar de novo no mesmo post.
-      // Allow retry on the same post.
-      _autoCaptionTriedForPostId = null;
       if (mounted) setState(() => _error = e.toString());
     } finally {
       if (mounted) setState(() => _captionBusy = false);
