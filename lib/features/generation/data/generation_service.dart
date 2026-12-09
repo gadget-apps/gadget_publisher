@@ -25,7 +25,6 @@ import '../domain/imagineart_credit.dart';
 import '../domain/imagineart_router.dart';
 import '../domain/media_upload_rules.dart';
 import 'media_upload_service.dart';
-import 'still_kit_prepare.dart' as still_kit;
 
 /// ImagineArt sem saldo → UI mostra aviso e o fluxo já está no Cursor.
 /// ImagineArt no credit → UI shows notice and flow is already on Cursor.
@@ -172,18 +171,17 @@ class GenerationService {
     return id;
   }
 
-  /// Monta Envio_IA\{id} no disco local; sem gravar nota técnica no post.
-  /// Builds Envio_IA\{id} on local disk; does not write a technical note on the post.
+  /// Grava só o caminho esperado Envio_IA\{id} (Web não monta pasta no disco).
+  /// Only saves the expected Envio_IA\{id} path (Web does not build a disk folder).
   Future<bool> _tryPrepareStillKitForPostId(String id) async {
     try {
       final post = await _posts.getById(id);
       if (post == null) return false;
-      final folder = await still_kit.prepareStillKitFolder(post);
-      await _posts.updateFields(id, {'packageFolderHint': folder});
+      await _posts.updateFields(id, {
+        'packageFolderHint': post.stillKitFolderWindows,
+      });
       return true;
     } catch (_) {
-      // Agentinho ausente: pasta fica para o botão Preparar; create/confirm segue.
-      // Agent offline: folder waits for Prepare button; create/confirm continues.
       return false;
     }
   }
@@ -258,19 +256,13 @@ class GenerationService {
       // Single post folder: take everything from here for the AI to make the still.
       'packageFolderHint': post.stillKitFolderWindows,
     });
-    // Remonta a pasta com o prompt final no mesmo momento do handoff.
-    // Rebuilds the folder with the final prompt at handoff time.
-    final ok = await _tryPrepareStillKitForPostId(post.id);
-    if (!ok) {
-      // Não impede liberar o still — operador usa “Preparar pasta do kit”.
-      // Does not block still release — operator uses “Prepare kit folder”.
-    }
+    await _tryPrepareStillKitForPostId(post.id);
   }
 
-  /// Monta Envio_IA\{postId} com logo/refs/pedido e devolve o caminho da pasta.
-  /// Builds Envio_IA\{postId} with logo/refs/request and returns the folder path.
+  /// Caminho Envio_IA\{postId} (hint) — sem agentinho / sem montar pasta no Web.
+  /// Envio_IA\{postId} path (hint) — no local agent / no folder build on Web.
   Future<String> prepareStillKitFolder(SocialPost post) async {
-    final folder = await still_kit.prepareStillKitFolder(post);
+    final folder = post.stillKitFolderWindows;
     await _posts.updateFields(post.id, {'packageFolderHint': folder});
     return folder;
   }

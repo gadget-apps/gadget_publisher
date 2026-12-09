@@ -16,7 +16,6 @@ import '../../generation/data/media_upload_service.dart';
 import '../../generation/domain/caption_quality.dart';
 import '../../generation/domain/imagineart_credit.dart';
 import '../../generation/domain/reject_reason_category.dart';
-import '../../generation/domain/still_kit_agent_rules.dart';
 import '../data/social_posts_repository.dart';
 import '../domain/art_engine.dart';
 import '../domain/creative_brief.dart';
@@ -752,9 +751,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
     );
   }
 
-  /// Monta/atualiza Envio_IA\{postId} via agentinho local e copia o caminho.
-  /// Builds/updates Envio_IA\{postId} via local agent and copies the path.
-  Future<void> _prepareStillKitFolder(SocialPost post) async {
+  /// Sem agentinho: copia Envio_IA\{postId} e baixa pedido_still.txt no browser.
+  /// No local agent: copies Envio_IA\{postId} and downloads pedido_still.txt.
+  Future<void> _copyStillKitPathAndDownloadPedido(SocialPost post) async {
     setState(() {
       _busy = true;
       _error = null;
@@ -763,25 +762,27 @@ class _PostDetailPageState extends State<PostDetailPage> {
       final folder =
           await context.read<GenerationService>().prepareStillKitFolder(post);
       await Clipboard.setData(ClipboardData(text: folder));
+      downloadBytesInBrowser(
+        bytes: Uint8List.fromList(
+          utf8.encode(post.cursorStillHandoffPt),
+        ),
+        fileName: 'pedido_still_${post.id}.txt',
+        mimeType: 'text/plain;charset=utf-8',
+      );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Pasta pronta — caminho copiado:\n$folder'),
-          duration: const Duration(seconds: 4),
+          content: Text(
+            'Caminho copiado + pedido baixado.\n'
+            '$folder\n'
+            'Refs/logo: ${post.postsBrandFolderWindows}',
+          ),
+          duration: const Duration(seconds: 6),
         ),
       );
     } catch (e) {
       if (mounted) {
-        final blob = e.toString();
-        final agentDown = blob.contains('Failed to fetch') ||
-            blob.contains('ClientException') ||
-            blob.contains('SocketException') ||
-            blob.contains('Connection refused');
-        setState(() {
-          _error = agentDown
-              ? stillKitAgentStoppedUiMessage()
-              : 'Não deu para montar a pasta no disco.\n$blob';
-        });
+        setState(() => _error = 'Não deu para copiar/baixar o kit.\n$e');
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -2150,10 +2151,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             OutlinedButton.icon(
                               onPressed: _busy
                                   ? null
-                                  : () => _prepareStillKitFolder(post),
-                              icon: const Icon(Icons.create_new_folder_outlined),
+                                  : () =>
+                                      _copyStillKitPathAndDownloadPedido(post),
+                              icon: const Icon(Icons.folder_copy_outlined),
                               label: const Text(
-                                'Preparar pasta e copiar caminho',
+                                'Copiar caminho + baixar pedido.txt',
                               ),
                             ),
                             const SizedBox(height: 12),
