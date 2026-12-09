@@ -379,17 +379,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
             caption: _caption.text,
             imagePrompt: _imagePrompt.text,
           );
-      if (!mounted) return;
-      final action = await showFlowOutcomeDialog(
-        context,
-        success: true,
-        title: 'Texto aprovado',
-        body:
-            'Próximo passo: gere o still fora do app e use '
-            '“Anexar still na aplicação”. ImagineArt ainda NÃO roda agora.',
-        primaryLabel: 'Continuar neste post',
-      );
-      if (mounted && action != null) await _applyFlowOutcome(action);
+      // Já estamos no post — a UI sobe sozinha para Arte (sem modal “Continuar”).
+      // Already on this post — UI advances to Art by itself (no “Continue” modal).
     } catch (e) {
       if (mounted) {
         setState(() => _error = e.toString());
