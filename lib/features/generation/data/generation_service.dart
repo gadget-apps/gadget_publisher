@@ -171,8 +171,8 @@ class GenerationService {
     return id;
   }
 
-  /// Grava só o caminho esperado Envio_IA\{id} (Web não monta pasta no disco).
-  /// Only saves the expected Envio_IA\{id} path (Web does not build a disk folder).
+  /// Grava só o hint Envio_IA\{id} (kit do still baixa em Downloads).
+  /// Only saves Envio_IA\{id} hint (still kit downloads to Downloads).
   Future<bool> _tryPrepareStillKitForPostId(String id) async {
     try {
       final post = await _posts.getById(id);
@@ -259,8 +259,8 @@ class GenerationService {
     await _tryPrepareStillKitForPostId(post.id);
   }
 
-  /// Caminho Envio_IA\{postId} (hint) — sem agentinho / sem montar pasta no Web.
-  /// Envio_IA\{postId} path (hint) — no local agent / no folder build on Web.
+  /// Hint Envio_IA\{postId} — o kit em si baixa em Downloads (ZIP).
+  /// Envio_IA\{postId} hint — the kit itself downloads to Downloads (ZIP).
   Future<String> prepareStillKitFolder(SocialPost post) async {
     final folder = post.stillKitFolderWindows;
     await _posts.updateFields(post.id, {'packageFolderHint': folder});

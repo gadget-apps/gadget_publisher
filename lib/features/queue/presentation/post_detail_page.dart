@@ -752,15 +752,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
     );
   }
 
-  /// Um clique: copia Envio_IA (existe) + ZIP com pasta {postId} dentro.
-  /// One click: copies Envio_IA (exists) + ZIP with {postId} folder inside.
-  Future<void> _downloadStillKitZip(SocialPost post) async {
-    // Browser não cria pasta no G: — copia Envio_IA (já existe) e o ZIP
-    // traz {postId}/; extrair ali cria a pasta do post.
-    // Browser cannot mkdir on G: — copy Envio_IA (already there); ZIP carries
-    // {postId}/; extracting there creates the post folder.
-    final envioIa = post.postsPackageFolderWindows;
-    await copyTextToClipboard(envioIa);
+  /// Baixa o kit ZIP em Downloads; você move a pasta {postId} depois.
+  /// Downloads the kit ZIP to Downloads; you move the {postId} folder later.
+  Future<void> _downloadStillKitToDownloads(SocialPost post) async {
+    await copyTextToClipboard(stillKitDownloadsFolderWindows);
     if (!mounted) return;
     setState(() {
       _busy = true;
@@ -773,21 +768,21 @@ class _PostDetailPageState extends State<PostDetailPage> {
         fileName: stillKitZipFileName(post),
         mimeType: 'application/zip',
       );
-      await copyTextToClipboard(envioIa);
+      await copyTextToClipboard(stillKitDownloadsFolderWindows);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Caminho Envio_IA copiado — Ctrl+V no Explorer.\n'
-            '$envioIa\n'
-            'Extraia o ZIP ali → cria a pasta ${post.id}.',
+            'Kit baixado em Downloads — caminho copiado (Ctrl+V no Explorer).\n'
+            '$stillKitDownloadsFolderWindows\n'
+            'Extraia e depois mova a pasta ${post.id} para Envio_IA.',
           ),
           duration: const Duration(seconds: 10),
         ),
       );
     } catch (e) {
       if (mounted) {
-        setState(() => _error = 'Não deu para montar/baixar o kit ZIP.\n$e');
+        setState(() => _error = 'Não deu para baixar o kit em Downloads.\n$e');
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -2156,10 +2151,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             OutlinedButton.icon(
                               onPressed: _busy
                                   ? null
-                                  : () => _downloadStillKitZip(post),
-                              icon: const Icon(Icons.folder_zip_outlined),
+                                  : () => _downloadStillKitToDownloads(post),
+                              icon: const Icon(Icons.download_outlined),
                               label: const Text(
-                                'Baixar kit do still (.zip)',
+                                'Baixar kit (Downloads)',
                               ),
                             ),
                             const SizedBox(height: 12),

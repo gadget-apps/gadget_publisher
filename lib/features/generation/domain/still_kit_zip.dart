@@ -84,16 +84,20 @@ List<StillKitZipEntry> stillKitAssetEntries({
   }
 }
 
-/// Monta ZIP com pasta {postId}/ dentro (extrair em Envio_IA cria a pasta).
-/// Builds ZIP with {postId}/ folder inside (extract in Envio_IA creates it).
+/// Pasta Downloads deste PC (destino do ZIP do kit).
+/// This PC's Downloads folder (still-kit ZIP destination).
+const stillKitDownloadsFolderWindows = r'C:\Users\Dell\Downloads';
+
+/// Monta ZIP com pasta {postId}/ (baixa em Downloads; depois você move).
+/// Builds ZIP with {postId}/ folder (downloads to Downloads; you move later).
 Future<Uint8List> buildStillKitZipBytes({
   required SocialPost post,
   Future<ByteData> Function(String assetPath)? loadAsset,
 }) async {
   final load = loadAsset ?? rootBundle.load;
   final archive = Archive();
-  // Raiz do ZIP = postId → Extract em Envio_IA cria Envio_IA\{postId}.
-  // ZIP root = postId → extract into Envio_IA creates Envio_IA\{postId}.
+  // Raiz do ZIP = postId → extrair em Downloads cria pasta pronta pra mover.
+  // ZIP root = postId → extract in Downloads creates a folder ready to move.
   final root = post.id;
   String inKit(String name) => '$root/$name';
 
@@ -103,9 +107,10 @@ Future<Uint8List> buildStillKitZipBytes({
   );
   final readme = utf8.encode(
     'Kit do still — post ${post.id}\n'
-    '1) No Explorer, abra:\n'
+    '1) Extraia este ZIP em Downloads:\n'
+    '   $stillKitDownloadsFolderWindows\n'
+    '2) Depois mova a pasta ${post.id} para:\n'
     '   ${post.postsPackageFolderWindows}\n'
-    '2) Extraia ESTE ZIP ali (cria a pasta ${post.id}).\n'
     '3) Use pedido_still.txt + refs no Cursor/IA.\n'
     '4) Gere o still e anexe no Publisher.\n',
   );

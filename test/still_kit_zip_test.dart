@@ -122,8 +122,9 @@ void main() {
 
       final readme = archive.findFile('kitZip1/LEIA-ME.txt')!;
       final readmeText = utf8.decode(readme.content as List<int>);
+      expect(readmeText, contains(stillKitDownloadsFolderWindows));
       expect(readmeText, contains(post.postsPackageFolderWindows));
-      expect(readmeText, contains('cria a pasta kitZip1'));
+      expect(readmeText, contains('mova a pasta kitZip1'));
     });
 
     test('asset ausente não quebra o ZIP', () async {
