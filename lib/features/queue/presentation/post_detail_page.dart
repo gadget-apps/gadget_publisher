@@ -864,26 +864,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
           await context.read<SocialPostsRepository>().getById(post.id);
       if (!mounted) return;
       final current = fresh ?? post;
-      // Próximo passo é neste post — sem atalho para a fila.
-      // Next step is on this post — no queue shortcut.
-      final replacing = post.canReplaceAttachedStill;
+      // Sem modal de “Still anexado” — fica no post e segue o fluxo.
+      // No “Still attached” modal — stay on the post and continue the flow.
       if (current.isMotionPiece) {
         // Motion: passa o bastão sozinho (ImagineArt→Veo) — sem modal.
         // Motion: pass the baton alone (ImagineArt→Veo) — no modal.
         _autoMotionStartedForPostId = current.id;
         await _generateMotionFromStill(current, silentStart: true);
-        return;
       }
-      final action = await showFlowOutcomeDialog(
-        context,
-        success: true,
-        title: replacing ? 'Still trocado' : 'Still anexado',
-        body:
-            'Legenda gerada pela imagem. Revise a legenda e use '
-            '“Aprovar still e legenda” — ainda sem publicar.',
-        primaryLabel: 'Continuar neste post',
-      );
-      if (mounted && action != null) await _applyFlowOutcome(action);
     } catch (e) {
       if (mounted) {
         setState(() => _error = 'Falha ao anexar still: $e');
