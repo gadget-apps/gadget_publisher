@@ -759,22 +759,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
     );
   }
 
-  /// Copia o caminho da pasta do kit para colar no Explorer.
-  /// Copies the kit folder path to paste into Explorer.
-  Future<void> _copyStillKitFolderPath(SocialPost post) async {
-    final folder = post.stillKitFolderWindows;
-    await Clipboard.setData(ClipboardData(text: folder));
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Caminho copiado — cole no Explorer (Ctrl+V):\n$folder'),
-        duration: const Duration(seconds: 4),
-      ),
-    );
-  }
-
-  /// Monta/atualiza Envio_IA\{postId} via agentinho local (histórico preservado).
-  /// Builds/updates Envio_IA\{postId} via local agent (history preserved).
+  /// Monta/atualiza Envio_IA\{postId} via agentinho local e copia o caminho.
+  /// Builds/updates Envio_IA\{postId} via local agent and copies the path.
   Future<void> _prepareStillKitFolder(SocialPost post) async {
     setState(() {
       _busy = true;
@@ -1966,17 +1952,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             OutlinedButton.icon(
                               onPressed: _busy
                                   ? null
-                                  : () => _copyStillKitFolderPath(post),
-                              icon: const Icon(Icons.folder_open),
-                              label: const Text('Copiar caminho da pasta'),
-                            ),
-                            const SizedBox(height: 8),
-                            OutlinedButton.icon(
-                              onPressed: _busy
-                                  ? null
                                   : () => _prepareStillKitFolder(post),
                               icon: const Icon(Icons.create_new_folder_outlined),
-                              label: const Text('Preparar pasta do kit'),
+                              label: const Text(
+                                'Preparar pasta e copiar caminho',
+                              ),
                             ),
                             const SizedBox(height: 12),
                             FilledButton.icon(
