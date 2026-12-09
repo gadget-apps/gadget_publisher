@@ -79,33 +79,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
     _reject = TextEditingController();
   }
 
-  /// Neste ponto o motion deve nascer do still e preencher a área preta.
-  /// At this point motion must come from the still and fill the black area.
-  void _maybeAutoGenerateMotionFromStill(SocialPost post) {
-    if (!post.needsMotionFromStill) return;
-    if (_busy) return;
-    if (_autoMotionStartedForPostId == post.id) return;
-    _autoMotionStartedForPostId = post.id;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _generateMotionFromStill(post, silentStart: true);
-    });
-  }
-
-  /// Após still em peça MOTION: gera o MP4 sozinho (sem escolher motor).
-  /// After still on a MOTION piece: generates the MP4 alone (no engine picker).
-  void _maybeAutoStartMotionAfterStillReview(SocialPost post) {
-    if (!post.isMotionPiece) return;
-    if (post.status != PostStatus.revisaoStill) return;
-    if (post.motionKeyframeUrl.isEmpty) return;
-    if (_busy) return;
-    if (_autoMotionStartedForPostId == post.id) return;
-    _autoMotionStartedForPostId = post.id;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _generateMotionFromStill(post, silentStart: true);
-    });
-  }
+  /// Fluxo: still → legenda → APROVAR legenda → motion. Sem auto-disparo.
+  /// Flow: still → caption → APPROVE caption → motion. No auto-fire.
 
   /// Retoma Vertex Veo sozinho (pós-ImagineArt ou post preso em aguardando Cursor).
   /// Resumes Vertex Veo alone (after ImagineArt or post stuck waiting for Cursor).
@@ -835,14 +810,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
       final fresh =
           await context.read<SocialPostsRepository>().getById(post.id);
       if (!mounted) return;
+      // Still anexado + legenda gerada no service — operador valida a legenda.
+      // Still attached + caption generated in service — operator validates caption.
       final current = fresh ?? post;
-      // Sem modal de “Still anexado” — fica no post e segue o fluxo.
-      // No “Still attached” modal — stay on the post and continue the flow.
-      if (current.isMotionPiece) {
-        // Motion: passa o bastão sozinho (ImagineArt→Veo) — sem modal.
-        // Motion: pass the baton alone (ImagineArt→Veo) — no modal.
-        _autoMotionStartedForPostId = current.id;
-        await _generateMotionFromStill(current, silentStart: true);
+      if (mounted && current.caption.trim().isNotEmpty) {
+        setState(() => _caption.text = current.caption);
       }
     } catch (e) {
       if (mounted) {
@@ -1007,6 +979,35 @@ class _PostDetailPageState extends State<PostDetailPage> {
 
   /// Só a legenda — still permanece; operador também pode editar à mão.
   /// Caption only — still stays; operator may also edit by hand.
+  /// Salva a legenda e dispara o motion (passo 3 do fluxo).
+  /// Saves the caption and starts motion (flow step 3).
+  Future<void> _approveCaptionAndGenerateMotion(SocialPost post) async {
+    final cap = _caption.text.trim();
+    if (cap.length < 40 ||
+        cap.toLowerCase().contains('legenda final será gerada') ||
+        cap.toLowerCase().startsWith('revise o prompt')) {
+      setState(() {
+        _error =
+            'Ajuste ou gere a legenda antes de aprovar e gerar o vídeo.';
+      });
+      return;
+    }
+    setState(() => _error = null);
+    try {
+      final edited = cap != post.captionSuggested.trim();
+      await context.read<SocialPostsRepository>().saveCaption(
+            post.id,
+            cap,
+            edited: edited,
+          );
+      if (!mounted) return;
+      _autoMotionStartedForPostId = null;
+      await _generateMotionFromStill(post, silentStart: true);
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    }
+  }
+
   Future<void> _regenerateCaption(SocialPost post) async {
     setState(() {
       _busy = true;
@@ -1183,9 +1184,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
                 return const Center(child: Text('Post não encontrado.'));
               }
               _syncFields(post);
+              // Só retoma Veo se o motion já foi pedido (gerando / preso).
+              // Only resume Veo if motion was already requested (generating / stuck).
               _maybeAutoResumeVeo(post);
-              _maybeAutoGenerateMotionFromStill(post);
-              _maybeAutoStartMotionAfterStillReview(post);
 
               final flowStep = PostFlowStep.fromPost(post);
               final reviewingPrompt = post.status == PostStatus.revisaoPrompt;
@@ -1616,16 +1617,16 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       ),
                     ),
                   ],
-                  // Motion: never show intermediate still here (keyframe/video already cover it).
-                  // Motion: nunca exibe still intermediário aqui (keyframe/vídeo já cobrem).
-                  // Estático: still só se ainda não há arte final / VALIDAR.
-                  // Static: still only if final art / VALIDATE is not already shown.
-                  if (!post.isMotionPiece &&
-                      (post.stillUrl ?? '').trim().isNotEmpty &&
+                  // Still na revisão de legenda (estático ou motion ainda sem MP4).
+                  // Still during caption review (static or motion still without MP4).
+                  if ((post.stillUrl ?? '').trim().isNotEmpty &&
                       !showValidateMotion &&
-                      ((post.mediaUrl ?? '').trim().isEmpty ||
-                          (post.mediaUrl ?? '').trim() !=
-                              (post.stillUrl ?? '').trim())) ...[
+                      (post.status == PostStatus.revisaoStill ||
+                          post.status == PostStatus.erroGeracao ||
+                          (!post.isMotionPiece &&
+                              ((post.mediaUrl ?? '').trim().isEmpty ||
+                                  (post.mediaUrl ?? '').trim() !=
+                                      (post.stillUrl ?? '').trim())))) ...[
                     const SizedBox(height: 12),
                     _StillPreviewCard(
                       stillUrl: post.stillUrl!,
@@ -1944,13 +1945,26 @@ class _PostDetailPageState extends State<PostDetailPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const Text(
-                              'LEGENDA (aprovar / editar)',
-                              style: TextStyle(
+                            Text(
+                              reviewingStill ||
+                                      post.status == PostStatus.erroGeracao
+                                  ? '2) LEGENDA — revise e aprove'
+                                  : 'LEGENDA',
+                              style: const TextStyle(
                                 fontWeight: FontWeight.w900,
                                 fontSize: 16,
                                 color: Color(0xFFF57F17),
                               ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              reviewingStill ||
+                                      (post.canConfirmArt &&
+                                          post.isMotionPiece)
+                                  ? 'Gerada do still + prompt da arte. '
+                                      'Aprove aqui; o vídeo só começa depois.'
+                                  : 'Edite se precisar antes de publicar.',
+                              style: const TextStyle(fontSize: 13, height: 1.35),
                             ),
                             const SizedBox(height: 8),
                             TextField(
@@ -1961,8 +1975,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 filled: true,
                                 fillColor: Colors.white,
                                 helperText: isPlaceholderText
-                                    ? 'Ainda sem legenda final — gere outra ou escreva à mão.'
-                                    : 'Edite, gere outra, depois aprove o post.',
+                                    ? 'Ainda sem legenda — toque em Gerar legenda.'
+                                    : null,
                               ),
                               enabled: captionEditable ||
                                   post.canApprove ||
@@ -1987,8 +2001,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                         Icons.autorenew,
                                         size: 18,
                                       ),
-                                      label: const Text(
-                                        'Gerar outra legenda',
+                                      label: Text(
+                                        isPlaceholderText
+                                            ? 'Gerar legenda'
+                                            : 'Gerar outra legenda',
                                       ),
                                     ),
                                   if (post.captionSuggested.isNotEmpty)
@@ -2010,6 +2026,25 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     ),
                                   ),
                                 ],
+                              ),
+                            ],
+                            // Motion: só gera vídeo depois de aprovar a legenda.
+                            // Motion: video only after caption is approved.
+                            if (post.isMotionPiece &&
+                                post.canConfirmArt &&
+                                !isPlaceholderText) ...[
+                              const SizedBox(height: 12),
+                              FilledButton.icon(
+                                onPressed: _busy
+                                    ? null
+                                    : () =>
+                                        _approveCaptionAndGenerateMotion(post),
+                                icon: const Icon(Icons.check_circle_outline),
+                                label: Text(
+                                  post.status == PostStatus.erroGeracao
+                                      ? '3) Aprovar legenda e gerar vídeo de novo'
+                                      : '3) Aprovar legenda e gerar vídeo',
+                                ),
                               ),
                             ],
                           ],
@@ -2052,8 +2087,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             ),
                             const SizedBox(height: 6),
                             const Text(
-                              'Copie o pedido, gere o still fora do app e anexe o arquivo. '
-                              'Se for motion, o vídeo gera sozinho depois.',
+                              '1) Copie o pedido, gere o still fora e anexe. '
+                              'Depois: 2) legenda → 3) aprovar legenda e vídeo → 4) publicar.',
                               style: TextStyle(fontSize: 13, height: 1.35),
                             ),
                             const SizedBox(height: 12),
@@ -2147,7 +2182,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                   : () => _approveStillAsFinal(post),
                               icon: const Icon(Icons.check_circle_outline),
                               label: const Text(
-                                'Aprovar still e legenda (sem publicar)',
+                                '3) Aprovar still e legenda (sem publicar)',
                               ),
                             ),
                             // Trocar still fica só no Passo 3 (DidacticHelp).
@@ -2195,13 +2230,18 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  if (post.canConfirmArt && post.isMotionPiece) ...[
+                  // Card azul só enquanto gera ou falhou — o start é na legenda.
+                  // Blue card only while generating or failed — start is on caption.
+                  if (post.canConfirmArt &&
+                      post.isMotionPiece &&
+                      (post.status == PostStatus.erroGeracao ||
+                          post.status == PostStatus.gerando ||
+                          post.status == PostStatus.aguardandoArteCursor ||
+                          _busy)) ...[
                     Builder(
                       builder: (context) {
                         final failed =
-                            post.status == PostStatus.erroGeracao;
-                        // Spinner só enquanto a geração realmente roda.
-                        // Spinner only while generation is actually running.
+                            post.status == PostStatus.erroGeracao && !_busy;
                         final running = _busy ||
                             post.status == PostStatus.gerando ||
                             post.status == PostStatus.aguardandoArteCursor;
@@ -2215,9 +2255,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 Text(
                                   failed
                                       ? 'Falha ao gerar o vídeo'
-                                      : running
-                                          ? 'Gerando vídeo…'
-                                          : 'Motion a partir do still',
+                                      : '3) Gerando vídeo…',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w800,
                                     fontSize: 16,
@@ -2226,10 +2264,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 const SizedBox(height: 6),
                                 Text(
                                   failed
-                                      ? 'Tente gerar de novo. Anexar vídeo é opcional.'
-                                      : running
-                                          ? 'Gerando automaticamente a partir do still…'
-                                          : 'A geração automática inicia sozinha a partir do still.',
+                                      ? 'Ajuste a legenda acima e aprove de novo. Anexar vídeo é opcional.'
+                                      : 'Legenda já aprovada — gerando motion a partir do still.',
                                   style: const TextStyle(
                                     fontSize: 13,
                                     height: 1.35,
@@ -2247,28 +2283,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     ),
                                   ),
                                 ],
-                                if (!running) ...[
-                                  const SizedBox(height: 12),
-                                  FilledButton.icon(
-                                    onPressed: _busy
-                                        ? null
-                                        : () =>
-                                            _generateMotionFromStill(post),
-                                    icon: const Icon(
-                                      Icons.movie_creation_outlined,
-                                    ),
-                                    label: Text(
-                                      failed
-                                          ? 'Gerar vídeo de novo'
-                                          : 'Gerar vídeo automaticamente',
-                                    ),
-                                  ),
-                                ],
                                 if (post.canAttachMotion) ...[
                                   const SizedBox(height: 8),
                                   OutlinedButton.icon(
-                                    // Extra opcional — não bloqueia no _busy do auto.
-                                    // Optional extra — not blocked by auto _busy.
                                     onPressed: () =>
                                         _attachMotionFromApp(post),
                                     icon: const Icon(Icons.upload_file),

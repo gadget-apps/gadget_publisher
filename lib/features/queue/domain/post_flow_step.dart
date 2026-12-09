@@ -45,9 +45,9 @@ enum PostFlowStep {
       case PostFlowStep.texto:
         return 'Revise o texto e aprove para liberar a arte.';
       case PostFlowStep.arte:
-        return 'Copie o pedido, gere o still fora e anexe. Motion gera sozinho.';
+        return 'Still → legenda → aprovar legenda e vídeo.';
       case PostFlowStep.publicar:
-        return 'Valide a prévia e publique, agende ou baixe.';
+        return '4) Publique, agende ou baixe.';
     }
   }
 }

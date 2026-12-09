@@ -300,32 +300,43 @@ class GenerationService {
     if (previous.isNotEmpty && previous != url) {
       await _media.deleteOwnedUrl(previous);
     }
+    // 1) Grava o still sem abrir revisaoStill — evita disparar motion cedo.
+    // 1) Save still without opening revisaoStill — avoids early motion.
     await _posts.updateFields(post.id, {
-      'status': PostStatus.revisaoStill.id,
       'stillUrl': url,
       'stillEngine': 'cursor_chat',
       'generationProvider': 'still→attached',
       'errorMessage': null,
     });
-    // Legenda nasce no upload do still — sem publicar; operador aprova depois.
-    // Caption is born on still upload — no publish; operator approves later.
+    // 2) Legenda = still + prompt da solicitação; só depois abre a revisão.
+    // 2) Caption = still + request prompt; only then open review.
     final refreshed = await _posts.getById(post.id);
     if (refreshed == null) return;
+    String? cap;
+    String? captionFail;
     try {
-      final cap = await generateCaptionFromApprovedStill(post: refreshed);
-      await _posts.updateFields(post.id, {
+      cap = await generateCaptionFromApprovedStill(
+        post: refreshed,
+        stillUrlOverride: url,
+      );
+    } catch (e) {
+      captionFail = '$e';
+    }
+    await _posts.updateFields(post.id, {
+      'status': PostStatus.revisaoStill.id,
+      if (cap != null) ...{
         'caption': cap,
         'captionSuggested': cap,
         'captionEdited': false,
         'lastTextNotesPt':
-            'Legenda gerada a partir do still. Revise e aprove antes de publicar.',
-      });
-    } catch (e) {
-      await _posts.updateFields(post.id, {
+            'Still ok. Legenda gerada do prompt da arte — aprove a legenda '
+            'antes de gerar o vídeo / publicar.',
+      } else ...{
         'lastTextNotesPt':
-            'Legenda automática falhou — edite manualmente. ($e)',
-      });
-    }
+            'Still ok. Legenda automática falhou — gere ou edite à mão '
+            'antes do vídeo. ($captionFail)',
+      },
+    });
   }
 
   /// Escolhe arquivo na UI → Storage (ou data-URL) → revisão de still.
