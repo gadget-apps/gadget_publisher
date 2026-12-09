@@ -98,7 +98,7 @@ void main() {
   });
 
   group('buildStillKitZipBytes', () {
-    test('ZIP traz LEIA-ME, pedido e assets carregados', () async {
+    test('ZIP traz pasta {postId}/ com LEIA-ME, pedido e assets', () async {
       final post = _post();
       final bytes = await buildStillKitZipBytes(
         post: post,
@@ -110,19 +110,20 @@ void main() {
       final archive = ZipDecoder().decodeBytes(bytes);
       final names = archive.map((f) => f.name).toSet();
       expect(names, containsAll([
-        'pedido_still.txt',
-        'LEIA-ME.txt',
-        'logo.png',
-        'lino_mascote.png',
+        'kitZip1/pedido_still.txt',
+        'kitZip1/LEIA-ME.txt',
+        'kitZip1/logo.png',
+        'kitZip1/lino_mascote.png',
       ]));
 
-      final pedido = archive.findFile('pedido_still.txt')!;
+      final pedido = archive.findFile('kitZip1/pedido_still.txt')!;
       final pedidoText = utf8.decode(pedido.content as List<int>);
       expect(pedidoText, contains(post.id));
 
-      final readme = archive.findFile('LEIA-ME.txt')!;
+      final readme = archive.findFile('kitZip1/LEIA-ME.txt')!;
       final readmeText = utf8.decode(readme.content as List<int>);
-      expect(readmeText, contains(post.stillKitFolderWindows));
+      expect(readmeText, contains(post.postsPackageFolderWindows));
+      expect(readmeText, contains('cria a pasta kitZip1'));
     });
 
     test('asset ausente não quebra o ZIP', () async {
@@ -138,9 +139,9 @@ void main() {
       );
       final archive = ZipDecoder().decodeBytes(bytes);
       final names = archive.map((f) => f.name).toSet();
-      expect(names, contains('pedido_still.txt'));
-      expect(names, contains('logo.png'));
-      expect(names, isNot(contains('icone.png')));
+      expect(names, contains('kitZip1/pedido_still.txt'));
+      expect(names, contains('kitZip1/logo.png'));
+      expect(names, isNot(contains('kitZip1/icone.png')));
     });
   });
 }
