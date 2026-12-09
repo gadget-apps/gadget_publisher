@@ -111,26 +111,37 @@ void main() {
       expect(block, isNot(contains('70+')));
     });
 
-    test('cast padrão AC = cuidador + assistido; familiar só com público Família', () {
+    test('cast AC por audiência: cuidador|família|ponte (sem misturar à toa)', () {
       final base = CreativeBrief.defaultsFor(
         brand: PostBrand.angelsCare,
         format: PostFormat.feed,
       );
-      final withoutFamily = SceneDirection.defaultsFor(
+      final caregiver = SceneDirection.defaultsFor(
         brand: PostBrand.angelsCare,
         brief: base.copyWith(audience: PieceAudience.caregiver),
       );
       expect(
-        withoutFamily.personas.map((p) => p.roleId),
+        caregiver.personas.map((p) => p.roleId),
         ['caregiver', 'elderly'],
       );
 
-      final withFamily = SceneDirection.defaultsFor(
+      final family = SceneDirection.defaultsFor(
         brand: PostBrand.angelsCare,
         brief: base.copyWith(audience: PieceAudience.family),
       );
+      // Família só: assistido + familiar (sem cuidador profissional).
+      // Family-only: recipient + family (no professional caregiver).
       expect(
-        withFamily.personas.map((p) => p.roleId),
+        family.personas.map((p) => p.roleId),
+        ['elderly', 'family'],
+      );
+
+      final bridge = SceneDirection.defaultsFor(
+        brand: PostBrand.angelsCare,
+        brief: base.copyWith(audience: PieceAudience.mixedCare),
+      );
+      expect(
+        bridge.personas.map((p) => p.roleId),
         ['caregiver', 'elderly', 'family'],
       );
     });
