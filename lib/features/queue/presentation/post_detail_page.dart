@@ -270,11 +270,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
-  /// Gera o MP4 a partir do still e preenche a área de validação do motion.
-  /// Generates the MP4 from the still and fills the motion validation area.
+  /// Gera o MP4 a partir do still — cadeia ImagineArt→Veo sem modal de falha.
+  /// Generates MP4 from the still — ImagineArt→Veo chain without failure modal.
   Future<void> _generateMotionFromStill(
     SocialPost post, {
-    bool silentStart = false,
+    bool silentStart = true,
+    bool statusRetried = false,
   }) async {
     setState(() {
       _busy = true;
@@ -305,46 +306,39 @@ class _PostDetailPageState extends State<PostDetailPage> {
             videoDuration: _videoDuration,
             motionStyle: MotionStyle.simpleFromStill,
           );
-      if (!mounted) return;
-      if (!silentStart) {
-        await showFlowOutcomeDialog(
-          context,
-          success: true,
-          title: 'Motion em geração',
-          body:
-              'ImagineArt está animando o still. Em seguida o vídeo aparece '
-              'na área preta para você validar.',
-          primaryLabel: 'Continuar neste post',
-        );
-      }
+      // Sem modal: o vídeo aparece na área quando a cadeia terminar.
+      // No modal: video appears in the area when the chain finishes.
     } on ArtEngineFallbackException catch (e) {
-      // Só chega aqui se Veo também falhou (último motor = Cursor).
-      // Only reaches here if Veo also failed (last engine = Cursor).
+      // Cadeia esgotada → Cursor; sem popup — operador anexa se precisar.
+      // Chain exhausted → Cursor; no popup — operator attaches if needed.
       if (!mounted) return;
       setState(() => _engineOverride = e.toEngine);
-      if (!silentStart) {
-        await showFlowOutcomeDialog(
-          context,
-          success: true,
-          title: 'Cadeia automática esgotada',
-          body: '${e.messagePt}\n\n'
-              'Use o motor ${e.toEngine.label} para anexar o MP4.',
-          primaryLabel: 'Continuar neste post',
-        );
-      }
     } catch (e) {
       if (!mounted) return;
+      final blob = '$e';
+      // Status antigo: relê e passa o bastão de novo (1×).
+      // Stale status: re-read and pass the baton again (once).
+      final staleStatus = !statusRetried &&
+          (blob.contains('aguardando_still') ||
+              blob.contains('revisar o still'));
+      if (staleStatus) {
+        final fresh =
+            await context.read<SocialPostsRepository>().getById(post.id);
+        if (!mounted) return;
+        if (fresh != null &&
+            (fresh.status == PostStatus.revisaoStill ||
+                fresh.needsMotionFromStill)) {
+          await _generateMotionFromStill(
+            fresh,
+            silentStart: true,
+            statusRetried: true,
+          );
+          return;
+        }
+      }
       _autoMotionStartedForPostId = null;
-      setState(() => _error = e.toString());
-      await showFlowOutcomeDialog(
-        context,
-        success: false,
-        title: 'Falha ao gerar motion',
-        body: '$e',
-        primaryLabel: 'Fechar',
-        secondaryLabel: 'Ir para a fila',
-        secondaryAction: FlowOutcomeAction.goQueue,
-      );
+      // Sem diálogo de falha — próxima tentativa via stream/Retomar.
+      // No failure dialog — next attempt via stream/Retry.
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -874,16 +868,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
       // Next step is on this post — no queue shortcut.
       final replacing = post.canReplaceAttachedStill;
       if (current.isMotionPiece) {
-        // Motion: gera o MP4 sozinho — sem pedir motor ao operador.
-        // Motion: generate the MP4 alone — do not ask the operator for an engine.
+        // Motion: passa o bastão sozinho (ImagineArt→Veo) — sem modal.
+        // Motion: pass the baton alone (ImagineArt→Veo) — no modal.
         _autoMotionStartedForPostId = current.id;
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Still ok. Gerando vídeo automaticamente…'),
-            ),
-          );
-        }
         await _generateMotionFromStill(current, silentStart: true);
         return;
       }
