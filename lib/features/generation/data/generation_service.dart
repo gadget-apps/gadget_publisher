@@ -1036,14 +1036,20 @@ class GenerationService {
       throw ArgumentError('${engine.label} ainda não está ligado nesta build.');
     }
 
-    // Legenda final a partir do still aprovado (visão); ignora placeholder do Passo 1.
-    // Final caption from the approved still (vision); ignore Step 1 placeholder.
-    final cap = keyframe.isNotEmpty
-        ? await generateCaptionFromApprovedStill(
-            post: post,
-            stillUrlOverride: keyframe,
-          )
-        : caption.trim();
+    // Reusa legenda já gerada no still; só regenera se ainda for placeholder.
+    // Reuse caption already generated on the still; regenerate only if still a placeholder.
+    var cap = caption.trim();
+    final placeholder = _captionPendingStillPlaceholder(post.brand);
+    final needsCaption = keyframe.isNotEmpty &&
+        (cap.length < 80 ||
+            cap == placeholder ||
+            _looksLikeCaptionInstruction(cap));
+    if (needsCaption) {
+      cap = await generateCaptionFromApprovedStill(
+        post: post,
+        stillUrlOverride: keyframe,
+      );
+    }
     final edited = false;
 
     // Persiste duração/estilo e usa o plano reconstruído para validar crédito.
