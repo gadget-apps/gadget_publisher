@@ -10,6 +10,7 @@ import '../../queue/data/social_posts_repository.dart';
 import '../../queue/domain/angels_care_tip_strategy.dart';
 import '../../queue/domain/art_engine.dart';
 import '../../queue/domain/creative_brief.dart';
+import '../../queue/domain/post_flow_step.dart';
 import '../../queue/domain/posting_schedule_policy.dart';
 import '../../queue/domain/social_post.dart';
 import '../../queue/domain/text_engine.dart';
@@ -1100,15 +1101,64 @@ class GenerationService {
   /// Returns a Cursor item (still or art) to proposal review.
   Future<void> reopenPromptReview(SocialPost post) async {
     if (post.status != PostStatus.aguardandoArteCursor &&
-        post.status != PostStatus.aguardandoStillCursor) {
+        post.status != PostStatus.aguardandoStillCursor &&
+        post.status != PostStatus.revisaoStill &&
+        post.status != PostStatus.pendente &&
+        post.status != PostStatus.erroGeracao &&
+        post.status != PostStatus.gerando) {
       throw StateError(
-        'Só itens aguardando still/arte Cursor voltam à revisão.',
+        'Não dá para voltar ao texto neste status (${post.status.labelPt}).',
       );
     }
     await _posts.updateFields(post.id, {
       'status': PostStatus.revisaoPrompt.id,
       'errorMessage': null,
+      'agendarEm': null,
+      'statusPublishQueued': false,
+      'approvedAt': null,
+      'approvedByUid': null,
     });
+  }
+
+  /// Navega para uma etapa já liberada (bullets do wizard).
+  /// Navigates to an already unlocked stage (wizard bullets).
+  Future<void> goToWizardStep({
+    required SocialPost post,
+    required PostFlowStep target,
+  }) async {
+    final reached = PostFlowStep.fromPost(post);
+    if (target.number > reached.number) {
+      throw StateError('Conclua a etapa atual antes de avançar.');
+    }
+    if (target == reached) return;
+
+    switch (target) {
+      case PostFlowStep.pedido:
+        // Pedido é a tela /solicitar — o UI faz o push.
+        // Request is the /solicitar screen — UI performs the push.
+        return;
+      case PostFlowStep.texto:
+        await reopenPromptReview(post);
+        return;
+      case PostFlowStep.arte:
+        final hasStill = post.motionKeyframeUrl.isNotEmpty;
+        await _posts.updateFields(post.id, {
+          'status': hasStill
+              ? PostStatus.revisaoStill.id
+              : PostStatus.aguardandoStillCursor.id,
+          'errorMessage': null,
+          'agendarEm': null,
+          'statusPublishQueued': false,
+          'approvedAt': null,
+          'approvedByUid': null,
+          // Motion: limpa media falsa para revalidar/gerar vídeo.
+          // Motion: clear fake media to revalidate/generate video.
+          if (post.isMotionPiece && hasStill) 'mediaUrl': null,
+        });
+        return;
+      case PostFlowStep.publicar:
+        return;
+    }
   }
 
   /// Still foi aprovado/agendado no lugar do vídeo — volta para gerar motion.
