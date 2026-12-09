@@ -1161,10 +1161,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
               // Single player when VALIDAR MOTION already covers the preview.
               final showValidateMotion =
                   post.canApprove && post.isMotionPiece;
-              // Bloco azul “Gerando motion” já exibe o still — não repetir abaixo.
-              // Blue “Generating motion” block already shows the still — don’t repeat below.
-              final showMotionFromStillBlock =
-                  post.needsMotionFromStill && !post.canConfirmArt;
               final captionText = _caption.text.trim().toLowerCase();
               // Placeholder / passo ainda sem legenda real → não mostra o campo.
               // Placeholder / step without real caption → do not show the field.
@@ -1561,15 +1557,16 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       ),
                     ),
                   ],
-                  // Still intermediário: some se já há arte final / bloco motion / VALIDAR.
-                  // Intermediate still: hide if final art / motion block / VALIDATE is shown.
-                  if ((post.stillUrl ?? '').trim().isNotEmpty &&
+                  // Motion: never show intermediate still here (keyframe/video already cover it).
+                  // Motion: nunca exibe still intermediário aqui (keyframe/vídeo já cobrem).
+                  // Estático: still só se ainda não há arte final / VALIDAR.
+                  // Static: still only if final art / VALIDATE is not already shown.
+                  if (!post.isMotionPiece &&
+                      (post.stillUrl ?? '').trim().isNotEmpty &&
                       !showValidateMotion &&
-                      !showMotionFromStillBlock &&
                       ((post.mediaUrl ?? '').trim().isEmpty ||
-                          ((post.mediaUrl ?? '').trim() !=
-                                  (post.stillUrl ?? '').trim() &&
-                              !post.isMotionPiece))) ...[
+                          (post.mediaUrl ?? '').trim() !=
+                              (post.stillUrl ?? '').trim())) ...[
                     const SizedBox(height: 12),
                     _StillPreviewCard(
                       stillUrl: post.stillUrl!,
