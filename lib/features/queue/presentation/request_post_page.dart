@@ -562,32 +562,23 @@ class _RequestPostPageState extends State<RequestPostPage> {
             children: [
               _brandHeader(_brand),
               const SizedBox(height: 12),
-              TipBanner(
-                text: _isPastGridSlot
-                    ? 'Horário passado: geração bloqueada neste slot. '
-                        'Volte à agenda e use um horário ainda futuro.'
-                    : _isAvulso
-                        ? 'Post avulso: fora da grade semanal. Marca e formato livres; '
-                            'agendamento você define na aprovação. '
-                            'Regra de ouro: não misturar identidade AC/GAT/DS.'
-                        : 'Slot da grade: marca/formato/horário travados. '
-                            'Regra de ouro: identidade da marca em toda geração.',
-              ),
-              const SizedBox(height: 10),
-              DidacticHelp(
-                initiallyExpanded: true,
-                title: _isAvulso ? 'Post avulso — seu papel' : 'Seu papel nesta tela',
-                body: _isAvulso
-                    ? '1) Escolha marca e formato (Feed / Reels / Stories).\n'
-                        '2) Opcional: recado do que comunicar.\n'
-                        '3) Valide a proposta (mascote, áudio, pipeline).\n'
-                        '4) “Montar legenda e prompt” — sem gastar crédito de arte ainda.\n'
-                        '5) No detalhe: still → arte final → aprovar/agendar quando quiser.'
-                    : '1) Marca/formato já vêm do slot da grade.\n'
-                        '2) Opcional: um recado curto do que quer comunicar.\n'
-                        '3) Leia a proposta e ajuste se precisar.\n'
-                        '4) “Montar legenda e prompt” — ainda sem gastar crédito de arte.',
-              ),
+              if (_isPastGridSlot)
+                TipBanner(
+                  text:
+                      'Horário passado: volte à agenda e use um horário futuro.',
+                )
+              else
+                Text(
+                  _isAvulso
+                      ? 'Marca + formato + recado. Depois: texto → still → publicar.'
+                      : 'Slot da grade. Só complete o recado e gere a proposta.',
+                  style: TextStyle(
+                    fontSize: 14,
+                    height: 1.35,
+                    color: AppColors.text.withValues(alpha: 0.8),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               const SizedBox(height: 12),
               Card(
                 child: Padding(
@@ -596,7 +587,7 @@ class _RequestPostPageState extends State<RequestPostPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        _isAvulso ? '1) Marca e formato' : '1) Marca',
+                        _isAvulso ? 'Marca e formato' : 'Marca',
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
@@ -713,9 +704,7 @@ class _RequestPostPageState extends State<RequestPostPage> {
                       ],
                       const SizedBox(height: 16),
                       Text(
-                        _isAvulso
-                            ? '2) Recado opcional'
-                            : '2) Recado opcional (o sistema completa o resto)',
+                        'Recado (opcional)',
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
@@ -746,12 +735,12 @@ class _RequestPostPageState extends State<RequestPostPage> {
                                     CircularProgressIndicator(strokeWidth: 2),
                               )
                             : const Icon(Icons.refresh),
-                        label: const Text('Gerar / atualizar proposta'),
+                        label: const Text('Gerar proposta'),
                       ),
                       if (proposal != null) ...[
                         const SizedBox(height: 20),
                         const Text(
-                          '3) Proposta do sistema (valide)',
+                          'Proposta',
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 15,
@@ -821,9 +810,9 @@ class _RequestPostPageState extends State<RequestPostPage> {
                         const SizedBox(height: 8),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: const Text('Ajustar / vetar detalhes'),
+                          title: const Text('Avançado — ajustar proposta'),
                           subtitle: const Text(
-                            'Abra só se quiser mudar a proposta. Senão, valide e siga.',
+                            'Só se precisar mudar mascote, áudio ou estilo.',
                           ),
                           value: _showAdjust,
                           onChanged: (v) => setState(() => _showAdjust = v),
@@ -1099,7 +1088,7 @@ class _RequestPostPageState extends State<RequestPostPage> {
                       ],
                       const SizedBox(height: 20),
                       const Text(
-                        '4) Como obter a arte?',
+                        'Como começar?',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
@@ -1110,12 +1099,12 @@ class _RequestPostPageState extends State<RequestPostPage> {
                         segments: const [
                           ButtonSegment(
                             value: true,
-                            label: Text('Proposta + motor'),
+                            label: Text('Gerar proposta'),
                             icon: Icon(Icons.auto_awesome),
                           ),
                           ButtonSegment(
                             value: false,
-                            label: Text('Upload pronto'),
+                            label: Text('Já tenho a arte'),
                             icon: Icon(Icons.upload_file),
                           ),
                         ],
@@ -1126,8 +1115,8 @@ class _RequestPostPageState extends State<RequestPostPage> {
                       if (_aiMode) ...[
                         const SizedBox(height: 8),
                         const Text(
-                          'Fluxo: revisar texto → gerar still (Cursor, sem crédito ImagineArt) → '
-                          'revisar still → aí você escolhe o motor final: ImagineArt ou Cursor.',
+                          'Depois: aprovar texto → anexar still → publicar. '
+                          'O vídeo (se for motion) gera sozinho.',
                           style: TextStyle(fontSize: 12, height: 1.4),
                         ),
                       ],
@@ -1335,16 +1324,15 @@ class _RequestPostPageState extends State<RequestPostPage> {
                                 )
                               : Text(
                                   _aiMode
-                                      ? 'Validar e montar prompt'
+                                      ? 'Continuar'
                                       : 'Enviar upload',
                                 ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           _aiMode
-                              ? 'No detalhe: valide o prompt, escolha ImagineArt ou Cursor e gere a arte final.'
-                              : '1) Escolher arquivo → 2) Enviar upload → '
-                                  '3) Painel “Upload concluído com sucesso”.',
+                              ? 'Abre o post na etapa Texto.'
+                              : 'Escolha o arquivo e envie. Depois abra o post.',
                           style: const TextStyle(fontSize: 12, height: 1.4),
                         ),
                       ],
