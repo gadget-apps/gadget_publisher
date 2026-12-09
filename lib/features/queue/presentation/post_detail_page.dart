@@ -1904,29 +1904,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           post.status == PostStatus.erroGeracao),
                       enableInteractiveSelection: true,
                     ),
-                    if (reviewingPrompt ||
-                        waitingCursor ||
-                        post.status == PostStatus.erroGeracao ||
-                        waitingStill) ...[
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        onPressed: _busy
-                            ? null
-                            : () async {
-                                await Clipboard.setData(
-                                  ClipboardData(text: _imagePrompt.text),
-                                );
-                                if (!mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Prompt técnico copiado.'),
-                                  ),
-                                );
-                              },
-                        icon: const Icon(Icons.copy),
-                        label: const Text('Copiar prompt técnico'),
-                      ),
-                    ],
+                    // Cópia do pedido fica na etapa Arte (pedido completo).
+                    // Full request copy lives on the Art stage.
                   ],
                   if (_error != null) ...[
                     const SizedBox(height: 12),
