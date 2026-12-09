@@ -709,9 +709,9 @@ class GenerationService {
       'Return ONLY JSON: {"onImageTextPt":"","caption":"...","notesPt":"..."}',
     ].join('\n');
 
-    // Vertex no Firebase AI — googleAI() no Web costuma dar Permission denied.
-    // Vertex via Firebase AI — googleAI() on Web often returns Permission denied.
-    final model = FirebaseAI.vertexAI().generativeModel(
+    // Agent Platform (Vertex) — googleAI() no Web costuma dar Permission denied.
+    // Agent Platform (Vertex) — googleAI() on Web often returns Permission denied.
+    final model = FirebaseAI.agentPlatform().generativeModel(
       model: 'gemini-2.0-flash',
       generationConfig: GenerationConfig(
         temperature: 0.25,
@@ -816,7 +816,9 @@ class GenerationService {
       'Caption = several paragraphs, ready to post.',
     ].join('\n');
 
-    final model = FirebaseAI.vertexAI().generativeModel(
+    // Agent Platform (Vertex) — googleAI() no Web costuma dar Permission denied.
+    // Agent Platform (Vertex) — googleAI() on Web often returns Permission denied.
+    final model = FirebaseAI.agentPlatform().generativeModel(
       model: 'gemini-2.0-flash',
       generationConfig: GenerationConfig(
         temperature: strictRetry ? 0.1 : 0.25,
