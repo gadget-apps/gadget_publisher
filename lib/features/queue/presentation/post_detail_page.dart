@@ -2042,8 +2042,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       builder: (context) {
                         final failed =
                             post.status == PostStatus.erroGeracao;
-                        final running = _busy ||
-                            _autoMotionStartedForPostId == post.id;
                         return Card(
                           color: const Color(0xFFE3F2FD),
                           child: Padding(
