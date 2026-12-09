@@ -109,63 +109,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
     });
   }
 
-  /// CTA primário sticky da etapa atual (oculto se o card da etapa já tem o mesmo botão).
-  /// Sticky primary CTA for the current step (hidden if the step card already has it).
-  ({String label, VoidCallback? onPressed, bool show}) _primaryCta(
-    SocialPost post,
-  ) {
-    if (_busy ||
-        post.status == PostStatus.gerando ||
-        post.status == PostStatus.gerandoStill) {
-      return (label: 'Aguarde…', onPressed: null, show: true);
-    }
-    if (post.status == PostStatus.revisaoPrompt) {
-      return (
-        label: 'Aprovar texto',
-        onPressed: () => _confirmStill(post),
-        show: true,
-      );
-    }
-    // Card “Still” já tem Anexar — não duplica no rodapé.
-    // “Still” card already has Attach — do not duplicate in the footer.
-    if (post.canAttachCursorStill) {
-      return (label: '', onPressed: null, show: false);
-    }
-    if (post.canApproveStillAsFinal) {
-      return (
-        label: 'Aprovar still e legenda',
-        onPressed: () => _approveStillAsFinal(post),
-        show: true,
-      );
-    }
-    if (post.canConfirmArt && post.isMotionPiece) {
-      return (
-        label: 'Gerar vídeo',
-        onPressed: () => _generateMotionFromStill(post),
-        show: true,
-      );
-    }
-    if (post.canApprove) {
-      return (label: 'Aprovar…', onPressed: () => _approve(post), show: true);
-    }
-    if (post.status == PostStatus.aprovado) {
-      return (
-        label: 'Rodar publicação agora',
-        onPressed: () => _runPublishTick(),
-        show: true,
-      );
-    }
-    if (post.status == PostStatus.aguardandoArteCursor ||
-        post.status == PostStatus.erroGeracao) {
-      return (
-        label: 'Gerar vídeo',
-        onPressed: () => _generateMotionFromStill(post),
-        show: true,
-      );
-    }
-    return (label: 'Continuar', onPressed: null, show: false);
-  }
-
   /// Retoma Vertex Veo sozinho (pós-ImagineArt ou post preso em aguardando Cursor).
   /// Resumes Vertex Veo alone (after ImagineArt or post stuck waiting for Cursor).
   void _maybeAutoResumeVeo(SocialPost post) {
@@ -1183,7 +1126,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
               _maybeAutoStartMotionAfterStillReview(post);
 
               final flowStep = PostFlowStep.fromPost(post);
-              final primaryCta = _primaryCta(post);
               final reviewingPrompt = post.status == PostStatus.revisaoPrompt;
               final reviewingStill = post.status == PostStatus.revisaoStill;
               final waitingStill =
@@ -1209,15 +1151,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
                   reviewingPrompt ||
                   waitingStill;
 
-              return Column(
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 720),
-                        child: ListView(
-                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-                          children: [
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: ListView(
+                    padding: const EdgeInsets.all(20),
+                    children: [
                       PostStepBar(current: flowStep),
                       const SizedBox(height: 12),
                       Text(
@@ -2553,36 +2492,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
                         ),
                       ],
                     ),
-                          ],
-                        ),
-                      ),
-                    ),
+                    ],
                   ),
-                  if (primaryCta.show)
-                    Material(
-                      elevation: 8,
-                      color: AppColors.surface,
-                      child: SafeArea(
-                        top: false,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 720),
-                            child: FilledButton(
-                              onPressed: primaryCta.onPressed,
-                              child: Text(
-                                primaryCta.label,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+                ),
               );
             },
           ),
