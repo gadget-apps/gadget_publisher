@@ -864,13 +864,19 @@ class _PostDetailPageState extends State<PostDetailPage> {
             fileName: file.name,
           );
       if (!mounted) return;
+      // Relê o post: attach já mudou status para revisaoStill (+ stillUrl).
+      // Re-read post: attach already moved status to revisaoStill (+ stillUrl).
+      final fresh =
+          await context.read<SocialPostsRepository>().getById(post.id);
+      if (!mounted) return;
+      final current = fresh ?? post;
       // Próximo passo é neste post — sem atalho para a fila.
       // Next step is on this post — no queue shortcut.
       final replacing = post.canReplaceAttachedStill;
-      if (post.isMotionPiece) {
+      if (current.isMotionPiece) {
         // Motion: gera o MP4 sozinho — sem pedir motor ao operador.
         // Motion: generate the MP4 alone — do not ask the operator for an engine.
-        _autoMotionStartedForPostId = post.id;
+        _autoMotionStartedForPostId = current.id;
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -878,7 +884,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
             ),
           );
         }
-        await _generateMotionFromStill(post, silentStart: true);
+        await _generateMotionFromStill(current, silentStart: true);
         return;
       }
       final action = await showFlowOutcomeDialog(
