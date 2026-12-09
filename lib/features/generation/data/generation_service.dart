@@ -1285,9 +1285,9 @@ class GenerationService {
             provider.contains('ffmpeg'));
     // Posts antigos “aguardando Cursor” / erro sem MP4 → gera MP4 no servidor.
     // Old “waiting Cursor” / error posts without MP4 → generate MP4 on the server.
-    final stuckWithoutMp4 = post.status == PostStatus.aguardandoArteCursor ||
-        post.status == PostStatus.erroGeracao;
-    if (!pendingAuto && !stuckWithoutMp4) return false;
+    // Sem auto em erro/aguardando — evita loop na UI do detalhe.
+    // No auto on error/waiting — avoids the detail UI loop.
+    if (!pendingAuto) return false;
     await generateVeoMotion(postId: post.id);
     return true;
   }
