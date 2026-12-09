@@ -29,7 +29,7 @@ Map<String, dynamic> stillKitPrepareRequestBody({
 /// Mensagem quando o agentinho não responde (offline / porta fechada).
 /// Message when the local agent does not respond (offline / closed port).
 String stillKitAgentOfflineMessage(Object detail) {
-  return 'Agentinho local offline (127.0.0.1:$stillKitAgentDefaultPort). '
+  return 'Serviço local do kit offline (127.0.0.1:$stillKitAgentDefaultPort). '
       'Rode Publisher_web\\scripts\\still-kit-local-agent.ps1 e tente de novo. '
       'Detalhe: $detail';
 }
@@ -37,18 +37,18 @@ String stillKitAgentOfflineMessage(Object detail) {
 /// Mensagem de UI no detalhe do post (porta parada).
 /// UI message on post detail (stopped port).
 String stillKitAgentStoppedUiMessage({int port = stillKitAgentDefaultPort}) {
-  return 'Agentinho local parado (porta $port). '
+  return 'Serviço local do kit parado (porta $port). '
       'No PC, rode: Publisher_web\\scripts\\still-kit-local-agent.ps1 '
-      'e clique de novo em Preparar pasta.';
+      'e clique de novo em Gerar pasta do kit.';
 }
 
-/// Mensagem quando HTTP do agentinho não é 2xx.
-/// Message when local agent HTTP is not 2xx.
+/// Mensagem quando HTTP do serviço local não é 2xx.
+/// Message when local service HTTP is not 2xx.
 String stillKitAgentHttpFailMessage({
   required int statusCode,
   required String body,
 }) {
-  return 'Agentinho local falhou ($statusCode). '
+  return 'Serviço local do kit falhou ($statusCode). '
       'Inicie: scripts\\still-kit-local-agent.ps1 — corpo: $body';
 }
 

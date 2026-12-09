@@ -130,6 +130,10 @@ void main() {
         contains('still-kit-local-agent.ps1'),
       );
       expect(
+        stillKitAgentOfflineMessage('x'),
+        contains('Serviço local do kit'),
+      );
+      expect(
         stillKitAgentStoppedUiMessage(),
         contains('porta 7921'),
       );

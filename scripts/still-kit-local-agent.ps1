@@ -84,6 +84,7 @@ function Write-HttpJson($stream, [int]$code, $obj) {
     "Access-Control-Allow-Origin: *`r`n" +
     "Access-Control-Allow-Methods: POST, OPTIONS`r`n" +
     "Access-Control-Allow-Headers: Content-Type`r`n" +
+    "Access-Control-Allow-Private-Network: true`r`n" +
     "Content-Length: $($bytes.Length)`r`n" +
     "Connection: close`r`n`r`n"
   $headerBytes = [System.Text.Encoding]::ASCII.GetBytes($header)
