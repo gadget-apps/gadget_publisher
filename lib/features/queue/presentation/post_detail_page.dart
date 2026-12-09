@@ -2339,25 +2339,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                   .trim(),
                               style: const TextStyle(fontSize: 13, height: 1.35),
                             ),
-                            // Spinner: Veo/ImagineArt podem levar minutos sem mudar o texto.
-                            // Spinner: Veo/ImagineArt can take minutes without changing the text.
-                            const SizedBox(height: 14),
-                            const Center(
-                              child: SizedBox(
-                                width: 28,
-                                height: 28,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 3,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            const Text(
-                              'Ainda processando — pode levar alguns minutos. '
-                              'A tela atualiza sozinha quando o vídeo ficar pronto.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 12, height: 1.35),
-                            ),
                             if (post.status ==
                                 PostStatus.aguardandoArteCursor) ...[
                               const SizedBox(height: 12),
