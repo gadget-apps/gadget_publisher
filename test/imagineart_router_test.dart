@@ -201,10 +201,21 @@ void main() {
       ),
       VoiceCast.narratorWithMascotBeats,
     );
+    // DS também permite mascote oficial → 15s + narração = narrador + beats.
+    // DS also allows official mascot → 15s + narration = narrator + beats.
     expect(
       VoiceCast.suggest(
         brand: PostBrand.diariaSegura,
         officialMascotOn: true,
+        audioPlan: AudioPlan.narrationOnly,
+        duration: VideoDurationPreset.s15,
+      ),
+      VoiceCast.narratorWithMascotBeats,
+    );
+    expect(
+      VoiceCast.suggest(
+        brand: PostBrand.diariaSegura,
+        officialMascotOn: false,
         audioPlan: AudioPlan.narrationOnly,
         duration: VideoDurationPreset.s15,
       ),
