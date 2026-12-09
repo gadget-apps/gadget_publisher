@@ -1010,8 +1010,8 @@ class GenerationService {
     });
   }
 
-  /// Gera motion via Vertex Veo (ADC). Se falhar, cai no Cursor (último motor).
-  /// Generates motion via Vertex Veo (ADC). On failure, falls to Cursor (last engine).
+  /// Gera motion automático (Veo → ffmpeg). Sempre deve devolver MP4.
+  /// Generates automatic motion (Veo → ffmpeg). Must always return an MP4.
   Future<void> generateVeoMotion({required String postId}) async {
     final callable = _functions.httpsCallable(
       'generatePublisherVeoMotion',
@@ -1022,16 +1022,13 @@ class GenerationService {
     if (data is Map && data['ok'] == true) {
       return;
     }
-    if (data is Map && data['fallbackTo'] == 'cursor') {
-      throw ArtEngineFallbackException(
-        '${data['reasonPt'] ?? veoFailedCursorFallbackPt}',
-        toEngine: ArtEngine.cursor,
-      );
-    }
+    throw StateError(
+      'Motion automático não entregou MP4: ${data is Map ? data['error'] ?? data : data}',
+    );
   }
 
-  /// Retoma Veo quando o post ficou em gerando/aguardando após falha ImagineArt.
-  /// Resumes Veo when the post stayed generating/waiting after ImagineArt failure.
+  /// Retoma motion automático quando ImagineArt falhou / post preso sem MP4.
+  /// Resumes automatic motion when ImagineArt failed / post stuck without MP4.
   Future<bool> maybeAutoResumeVeoMotion(SocialPost post) async {
     if (!post.isMotionPiece) return false;
     if (post.motionKeyframeUrl.isEmpty) return false;
@@ -1039,19 +1036,16 @@ class GenerationService {
     if (media.isNotEmpty && SocialPost.looksLikeVideoUrl(media)) return false;
 
     final provider = (post.generationProvider ?? '').toLowerCase();
-    // Não re-tenta em loop se o Veo já falhou neste post (último motor = Cursor).
-    // Do not retry in a loop if Veo already failed on this post (last engine = Cursor).
-    if (provider.contains('veo_failed') ||
-        provider.contains('fallback_veo_failed')) {
-      return false;
-    }
-
-    final pendingVeo = post.status == PostStatus.gerando &&
-        (provider.contains('vertex_veo') || provider.contains('veo'));
-    // Posts presos em “aguardando Cursor” com still e sem MP4 → tenta Veo.
-    // Posts stuck on “waiting Cursor” with still and no MP4 → try Veo.
-    final stuckCursorWait = post.status == PostStatus.aguardandoArteCursor;
-    if (!pendingVeo && !stuckCursorWait) return false;
+    final pendingAuto = post.status == PostStatus.gerando &&
+        (provider.contains('vertex_veo') ||
+            provider.contains('veo') ||
+            provider.contains('motion_auto') ||
+            provider.contains('ffmpeg'));
+    // Posts antigos “aguardando Cursor” / erro sem MP4 → gera MP4 no servidor.
+    // Old “waiting Cursor” / error posts without MP4 → generate MP4 on the server.
+    final stuckWithoutMp4 = post.status == PostStatus.aguardandoArteCursor ||
+        post.status == PostStatus.erroGeracao;
+    if (!pendingAuto && !stuckWithoutMp4) return false;
     await generateVeoMotion(postId: post.id);
     return true;
   }
