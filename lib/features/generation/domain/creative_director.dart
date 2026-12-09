@@ -295,11 +295,39 @@ class CreativeDirector {
       );
     }
 
-    final includeFamily = resolvedAudience == PieceAudience.family ||
-        resolvedAudience == PieceAudience.mixedCare;
-    final familyCastLine = includeFamily
-        ? 'CAST: cuidador + assistido 80+ + familiar (público pede família). '
-        : 'CAST: cuidador + assistido 80+ (familiar NÃO nesta peça — foco ${resolvedAudience.label}). ';
+    // Cast AC pela audiência: família | cuidador | ponte.
+    // AC cast by audience: family | caregiver | bridge.
+    final acFamilyOnly = resolvedAudience == PieceAudience.family;
+    final acBridge = resolvedAudience == PieceAudience.mixedCare;
+    final acCaregiverInCast = !acFamilyOnly;
+    final String acCastLine;
+    if (acFamilyOnly) {
+      acCastLine =
+          'CAST (dica FAMÍLIA): familiar + assistido 80+ como heróis. '
+          'SEM cuidador profissional nesta peça (sem scrub/uniforme de plantão). ';
+    } else if (acBridge) {
+      acCastLine =
+          'CAST (dica PONTE): cuidador + assistido 80+ + familiar. '
+          'Familiar e profissional NÃO se tocam — espaço visível entre eles. ';
+    } else {
+      acCastLine =
+          'CAST (dica CUIDADOR): cuidador + assistido 80+. '
+          'Familiar NÃO nesta peça. ';
+    }
+    final acCaregiverUniformLine = acCaregiverInCast
+        ? 'CUIDADOR: SEMPRE o mesmo uniforme (scrub/polo claro + calça de trabalho; '
+            'nunca jeans/roupa de casa; nunca trocar o uniforme de post para post). '
+        : '';
+    final acTouchLine = acBridge
+        ? 'TOQUE (CRÍTICO): familiar e profissional NUNCA se tocam '
+            '(proibido mão nas costas/ombro/cintura, abraço, carícia). '
+            'Espaço visível entre os dois corpos. '
+            'Toque/carinho SÓ com o assistido 80+. '
+            'Mãos do cuidador: assistido ou objeto, nunca o familiar. '
+        : (acFamilyOnly
+            ? 'TOQUE: familiar pode apoiar/acariciar o assistido 80+ com naturalidade. '
+                'Sem profissional na cena. '
+            : 'TOQUE: cuidador apoia o assistido 80+ (ou objeto). Sem familiar na cena. ');
 
     final seed = switch (brand) {
       PostBrand.angelsCare => (
@@ -315,22 +343,17 @@ class CreativeDirector {
                   'FOTOREALISTAS brasileiras de casting comercial pele clara/média '
                   '(sem etnia minoritária/Afro default) — '
                   'NÃO desenhar humanos estilo cartoon/CGI 3D estilizado. '
-                  '$familyCastLine'
+                  '$acCastLine'
                   'Teto: no máximo 3 personas + LINO. '
                   'SÉRIE VISUAL: mesmo look dos posts anteriores AC (roupa, escala, logo). '
-                  'CUIDADOR: SEMPRE o mesmo uniforme (scrub/polo claro + calça de trabalho; '
-                  'nunca jeans/roupa de casa; nunca trocar o uniforme de post para post). '
+                  '$acCaregiverUniformLine'
                   'LINO ROUPA: sempre moletom laranja com logo AC, jeans claro, tênis branco, '
                   'asas douradas, olhos âmbar, cabelo castanho ondulado (Style Reference). '
                   'LINO PRESENÇA: ancorado no ambiente (chão/móvel — em pé, sentado ou apoiado); '
                   'gesto/postura de ação no contexto da dica; NUNCA voando, colado como sticker '
                   'nem em pose aleatória sem ação. '
                   'ASSISTIDO: aparência 80+ anos (cabelo grisalho/branco; nunca 50–75). '
-                  'TOQUE (CRÍTICO): se houver familiar, familiar e profissional NUNCA se tocam '
-                  '(proibido mão nas costas/ombro/cintura, abraço, carícia). '
-                  'Espaço visível entre os dois corpos. '
-                  'Toque/carinho SÓ com o assistido 80+ (familiar↔assistido e '
-                  'cuidador↔assistido ok). Mãos do cuidador: assistido ou objeto, nunca o familiar. '
+                  '$acTouchLine'
                   'AMBIENTE: sala residencial BR creme/laranja, luz de janela. '
                   'PREMISSA: Lino NO MÁXIMO 1,50 m (cabeça na altura do peito do adulto, '
                   'mesmo plano; proibido gigante/primeiro plano exagerado); '
@@ -341,20 +364,31 @@ class CreativeDirector {
                   '(NÃO fotoreal; humanos + ambiente no mesmo render CGI). '
                   'Sem Lino — mascote opcional, OFF nesta peça. '
                   'AMBIENTE: sala BR creme #FFF8F5 / #FFEEE0. '
-                  '$familyCastLine'
-                  'CUIDADOR: SEMPRE o mesmo uniforme profissional (scrub/polo claro). '
+                  '$acCastLine'
+                  '$acCaregiverUniformLine'
                   'ASSISTIDO: aparência 80+. Série visual consistente com posts AC anteriores. '
+                  '$acTouchLine'
                   'Logo Angel\'s Care topo; dica tipográfica; #E67E22. Sem papéis fora do cast.',
-          hook: acTip?.hookOnArt ?? 'Antes de ajudar, diga o que vai fazer.',
-          support: acTip?.supportOnArt ?? 'Uma frase por vez — calma, clareza, respeito.',
+          hook: acTip?.hookOnArt ??
+              (acFamilyOnly
+                  ? 'Rotina visível acalma a casa.'
+                  : 'Nomeie o próximo passo no plantão.'),
+          support: acTip?.supportOnArt ??
+              (acFamilyOnly
+                  ? 'Horário + responsável — escrito e combinado.'
+                  : 'Técnica + voz calma = menos resistência.'),
           music: 'piano suave acolhedor, sem letra, ritmo calmo de depoimento',
           narration: acTip?.narration ??
-              'Antes de ajudar no banho, na troca ou na alimentação, diga em voz calma '
-                  'o que vai fazer — uma frase por vez. Essa pausa reduz susto e aumenta cooperação.',
+              (acFamilyOnly
+                  ? 'Família: horário fixo para remédio, refeição e descanso '
+                      'não é rigidez — é segurança emocional. Escreva no quadro quem faz o quê.'
+                  : 'Cuidador profissional: antes de molhar o cabelo ou transferir, '
+                      'diga o que vem. Técnica e respeito andam juntos no plantão.'),
           avoid:
               'Sem tom de medo; sem redesenhar Lino/Anjelino; sem misturar identidade GAT/DS; '
               'sem legenda meta “uma dica simples…” sem dizer qual é a dica; '
               'sem virar só propaganda sem dica útil; '
+              '${acFamilyOnly ? 'sem inventar cuidador de uniforme nesta peça de família; ' : ''}'
               'ângulo da dica: ${acTip?.captionSeedHint ?? 'cuidado acolhedor concreto'}.',
         ),
       PostBrand.gadgetApps => (

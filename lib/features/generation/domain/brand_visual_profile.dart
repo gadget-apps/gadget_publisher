@@ -59,7 +59,7 @@ class BrandVisualProfile {
           'STYLE LOCK (Lino ON — NON-NEGOTIABLE): hybrid scene. '
           'Lino remains the official stylized 3D mascot (Style Reference only). '
           'ALL human characters MUST be photorealistic / live-action Brazilian people '
-          '(essential humans: caregiver + elderly 80+; family OPTIONAL; '
+          '(cast by audience: family+elderly OR caregiver+elderly OR bridge trio; '
           'at most 3 personas + LINO) — NOT cartoon, NOT stylized-3D cartoon humans, NOT illustrated people. '
           'Lino interacts with real people in a real Brazilian home. '
           'FORBIDDEN: turning humans into drawings to “match” Lino. '
@@ -115,12 +115,18 @@ class BrandVisualProfile {
       styleLock = toneLine;
       anjelino = anjelinoRule;
     }
+    // AC: cast segue a audiência da peça (família / cuidador / ponte).
+    // AC: cast follows the piece audience (family / caregiver / bridge).
+    final castLock = brand == PostBrand.angelsCare
+        ? _acCastLockForAudience(brief.audience)
+        : castLockEn;
+
     return '''
 BRAND IDENTITY (${brand.label}) — MANDATORY (golden rule):
 Palette: $paletteLine
 Visual tone / style: $styleLock
 Ambient LOCK: $ambientLockEn
-Cast LOCK: $castLockEn
+Cast LOCK: $castLock
 Typical subjects / scene: $subjectsLine
 Do: $doLine
 Don't: $dontLine
@@ -131,6 +137,42 @@ Never mix Angel's Care, Gadget Apps, and DiáriaSegura identities, palettes, log
 Reject any off-brand color, stock, or tone that breaks ${brand.label}.
 Prior ${brand.label} posts define the series look — match wardrobe, scale, logo, and casting ages.
 '''.trim();
+  }
+
+  /// Cast AC conforme público da dica (família ≠ plantão).
+  /// AC cast by tip audience (family ≠ on-duty plantão).
+  static String _acCastLockForAudience(PieceAudience audience) {
+    final shared =
+        'Lino/Anjelino ONLY when the brief turns mascot ON (not mandatory every post). '
+        'CAST COUNT LOCK (NON-NEGOTIABLE): entire scene = at most 3 personas + LINO. '
+        'Never a 4th human. Never invent extra people. '
+        '${BrandGoldenRule.assistidoAgeLockEn} '
+        'When Lino is ON, humans must look real/photoreal (not drawings). '
+        'FORBIDDEN: football players, celebrities, hospital/clinic doctor as hero, '
+        'models, influencers, children as main subject unless the brief explicitly asks, military, police.';
+    switch (audience) {
+      case PieceAudience.family:
+        return 'AUDIENCE = FAMILY tip: ESSENTIAL humans = Brazilian family member + elderly (80+). '
+            'FORBIDDEN in this piece: professional caregiver in scrub/polo / on-duty uniform — '
+            'do NOT invent a plantão hero. Family is the human hero with the care recipient. '
+            'Affectionate touch family↔recipient is allowed. '
+            '$shared';
+      case PieceAudience.mixedCare:
+        return 'AUDIENCE = BRIDGE tip: ESSENTIAL humans = professional caregiver + elderly (80+) + family. '
+            'TOUCH LOCK (CRITICAL): ZERO physical contact between family and professional. '
+            'Affection only involving the care recipient. Keep a clear gap family↔professional. '
+            '${BrandGoldenRule.caregiverUniformLockEn} '
+            '$shared';
+      case PieceAudience.caregiver:
+      case PieceAudience.general:
+        return 'AUDIENCE = CAREGIVER tip: ESSENTIAL humans = professional caregiver + elderly (80+). '
+            'FORBIDDEN: inventing a family member in this piece. '
+            '${BrandGoldenRule.caregiverUniformLockEn} '
+            '$shared';
+      case PieceAudience.b2b:
+      case PieceAudience.diarista:
+        return _ac.castLockEn;
+    }
   }
 
   // Fonte: brand_kits/angels_care/identidade.json + logos/Lino/tom_posts.
@@ -149,38 +191,26 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'window daylight, cozy furniture. FORBIDDEN: stadium, hospital corridor, office tower, '
         'Korean/Asian cityscape, nightclub, unrelated public places.',
     castLockEn:
-        'ESSENTIAL humans (every care scene): professional caregiver + elderly care recipient (80+). '
-        'OPTIONAL human: Brazilian family member — only when the brief/audience asks; never invent family. '
-        'Lino/Anjelino ONLY when the brief turns mascot ON (not mandatory every post). '
-        'CAST COUNT LOCK (NON-NEGOTIABLE): entire scene = at most 3 personas + LINO. '
-        'Never a 4th human. Never invent extra people. '
-        '${BrandGoldenRule.assistidoAgeLockEn} '
-        'TOUCH LOCK (CRITICAL — NEVER VIOLATE): when family IS present, ZERO physical contact between '
-        'family member and professional caregiver. Forbidden between those two roles: hand on '
-        'back/shoulder/arm/waist, hug, caress, hold hands, lean-on, cheek kiss, or any body contact. '
-        'Keep a clear visible gap of empty space between family and professional at all times. '
-        'Affectionate touch is allowed ONLY involving the care recipient '
-        '(family↔recipient OK; caregiver↔recipient OK). '
-        'If the composition would place family next to the professional, move them apart — '
-        'never solve proximity with a touch. '
-        'When Lino is ON, humans must look real/photoreal (not drawings). '
-        '${BrandGoldenRule.caregiverUniformLockEn} '
-        'FORBIDDEN: football players, celebrities, hospital/clinic doctor as hero, '
-        'models, influencers, children as main subject unless the brief explicitly asks, military, police.',
+        'Cast FOLLOWS the piece audience: FAMILY tip = family + elderly 80+ (NO professional scrub); '
+        'CAREGIVER tip = professional caregiver + elderly 80+ (NO family); '
+        'BRIDGE tip = caregiver + elderly + family with ZERO family↔professional touch. '
+        'See audience-specific Cast LOCK injected per brief. '
+        '${BrandGoldenRule.assistidoAgeLockEn}',
     subjectsLine:
-        'essential: caregiver in fixed uniform + elderly 80+; family optional; Lino optional; '
+        'by audience: family+elderly OR caregiver+elderly OR bridge trio; Lino optional; '
         'soft domestic interiors; Angel\'s Care wing+heart logo with safe margin',
     doLine:
         'official colors; rounded friendly sans; Lino via Style Reference ONLY when opted in; '
         'with Lino: photoreal cast; without Lino: stylized 3D CGI world mandatory (series default); '
-        'caregiver always in the SAME scrub/polo uniform; care recipient looks 80+; '
-        'family only when requested; touch/affection only with the care recipient '
-        '(never family↔professional when family is present); '
+        'when caregiver is in cast: SAME scrub/polo every post; care recipient looks 80+; '
+        'match audience cast (never force plantão hero on a family tip); '
+        'bridge: never family↔professional touch; '
         'when Lino ON: MAX 1.50 m + SAME wardrobe every post; grounded contextual gesture; '
         'max 3 personas + LINO; match prior AC posts (series consistency); '
         'clean hierarchy; avoid heavy white cards',
     dontLine:
-        'force Lino into every post; force family into every post; '
+        'force Lino into every post; force caregiver scrub into family-tip pieces; '
+        'force family into caregiver-tip pieces; '
         'redraw Lino/Anjelino; cartoon/stylized-3D cartoon humans when Lino is in the frame; '
         'photoreal/live-action when Lino is OFF (CGI series default); '
         'third-party studio/film brand names or watermarks on badges/clothes/props; '
@@ -188,7 +218,7 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'giant Lino / adult-sized Lino / forced-perspective scale inflate; '
         'changing Lino outfit or scale between posts; '
         '4+ human personas; '
-        'care recipient under 80 appearance; ANY contact family↔professional '
+        'care recipient under 80 appearance; ANY contact family↔professional on bridge pieces '
         '(hand on back/shoulder, hug, caress — instant reject); '
         'fear/alarm tone; mix GAT rocket or DiáriaSegura blue; '
         'distort logo / logo on plate; purple/neon generic AI look; '
