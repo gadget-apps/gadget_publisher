@@ -40,7 +40,7 @@
   <!-- Kill old SW/cache and reload once if a SW was still registered. -->
   <script>
     (function () {
-      var bustKey = 'gp_cache_bust_v20261209c';
+      var bustKey = 'gp_cache_bust_v20261209e';
       var reloadKey = bustKey + '_reloaded';
       function clearAll() {
         var tasks = [];
@@ -64,12 +64,12 @@
         if (!sessionStorage.getItem(reloadKey)) {
           sessionStorage.setItem(reloadKey, '1');
           var url = new URL(window.location.href);
-          url.searchParams.set('_', '20261209c');
+          url.searchParams.set('_', '20261209e');
           window.location.replace(url.toString());
         }
       });
     })();
   </script>
-  <script src="flutter_bootstrap.js?v=20261209c" async></script>
+  <script src="flutter_bootstrap.js?v=20261209e" async></script>
 </body>
 </html>
