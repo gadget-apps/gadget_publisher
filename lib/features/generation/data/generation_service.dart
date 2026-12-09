@@ -918,14 +918,23 @@ class GenerationService {
       // ImagineArt can also exceed 60s (Style Reference + Upscale).
       final callable = _functions.httpsCallable(
         'generatePublisherImagineArt',
-        // I2V + poll pode passar de 5 min.
-        // I2V + poll can exceed 5 min.
+        // I2V + poll + possível Veo inline pode passar de 5 min.
+        // I2V + poll + possible inline Veo can exceed 5 min.
         options: HttpsCallableOptions(timeout: const Duration(seconds: 540)),
       );
       final res = await callable.call(<String, dynamic>{'postId': post.id});
       final data = res.data;
+      if (data is Map && data['ok'] == true) {
+        return;
+      }
+      // ImagineArt falhou → CF já tentou Veo ou pediu retry Veo no client.
+      // ImagineArt failed → CF already tried Veo or asked the client to retry Veo.
+      if (data is Map && data['fallbackTo'] == 'vertex_veo') {
+        await generateVeoMotion(postId: post.id);
+        return;
+      }
       if (data is Map && data['fallbackTo'] == 'cursor') {
-        final reason = '${data['reasonPt'] ?? imagineArtNoCreditFallbackPt}';
+        final reason = '${data['reasonPt'] ?? veoFailedCursorFallbackPt}';
         throw ArtEngineFallbackException(
           reason,
           toEngine: ArtEngine.cursor,
@@ -936,17 +945,18 @@ class GenerationService {
     } on FirebaseFunctionsException catch (e) {
       if (isImagineArtNoCreditError(e) ||
           isImagineArtNoCreditError(e.message ?? e.code)) {
-        await _fallbackImagineArtNoCreditToCursor(
+        // Sem saldo na CF → tenta Vertex Veo automaticamente.
+        // No credit from CF → try Vertex Veo automatically.
+        await _markVeoAutoPending(
           postId: post.id,
           caption: cap,
           captionEdited: edited,
           imagePrompt: prompt,
           brief: brief,
+          notePt: imagineArtNoCreditFallbackPt,
         );
-        throw ArtEngineFallbackException(
-          imagineArtNoCreditFallbackPt,
-          toEngine: ArtEngine.cursor,
-        );
+        await generateVeoMotion(postId: post.id);
+        return;
       }
       await _posts.updateFields(post.id, {
         'status': PostStatus.erroGeracao.id,
@@ -956,17 +966,16 @@ class GenerationService {
     } catch (e) {
       if (e is ArtEngineFallbackException) rethrow;
       if (isImagineArtNoCreditError(e)) {
-        await _fallbackImagineArtNoCreditToCursor(
+        await _markVeoAutoPending(
           postId: post.id,
           caption: cap,
           captionEdited: edited,
           imagePrompt: prompt,
           brief: brief,
+          notePt: imagineArtNoCreditFallbackPt,
         );
-        throw ArtEngineFallbackException(
-          imagineArtNoCreditFallbackPt,
-          toEngine: ArtEngine.cursor,
-        );
+        await generateVeoMotion(postId: post.id);
+        return;
       }
       await _posts.updateFields(post.id, {
         'status': PostStatus.erroGeracao.id,
@@ -976,28 +985,75 @@ class GenerationService {
     }
   }
 
-  /// ImagineArt sem saldo → Cursor (próximo motor disponível).
-  /// ImagineArt no credit → Cursor (next available engine).
-  Future<void> _fallbackImagineArtNoCreditToCursor({
+  /// Marca o post para a cadeia automática Vertex Veo.
+  /// Marks the post for the automatic Vertex Veo chain.
+  Future<void> _markVeoAutoPending({
     required String postId,
     required String caption,
     required bool captionEdited,
     required String imagePrompt,
     required CreativeBrief brief,
+    required String notePt,
   }) async {
     await _posts.updateFields(postId, {
-      'status': PostStatus.aguardandoArteCursor.id,
+      'status': PostStatus.gerando.id,
       'caption': caption,
       'captionEdited': captionEdited,
       'imagePrompt': imagePrompt,
-      'artEngine': ArtEngine.cursor.id,
-      'generationProvider': 'cursor_chat_fallback_no_credits',
+      'artEngine': 'vertex_veo',
+      'generationProvider': 'vertex_veo_pending_client',
       'mediaUrl': null,
       'errorMessage': null,
-      'engineFallbackNotePt': imagineArtNoCreditFallbackPt,
+      'engineFallbackNotePt': notePt,
       'videoDurationSeconds': brief.videoDuration.seconds,
       'motionStyle': brief.motionStyle.id,
     });
+  }
+
+  /// Gera motion via Vertex Veo (ADC). Se falhar, cai no Cursor (último motor).
+  /// Generates motion via Vertex Veo (ADC). On failure, falls to Cursor (last engine).
+  Future<void> generateVeoMotion({required String postId}) async {
+    final callable = _functions.httpsCallable(
+      'generatePublisherVeoMotion',
+      options: HttpsCallableOptions(timeout: const Duration(seconds: 540)),
+    );
+    final res = await callable.call(<String, dynamic>{'postId': postId});
+    final data = res.data;
+    if (data is Map && data['ok'] == true) {
+      return;
+    }
+    if (data is Map && data['fallbackTo'] == 'cursor') {
+      throw ArtEngineFallbackException(
+        '${data['reasonPt'] ?? veoFailedCursorFallbackPt}',
+        toEngine: ArtEngine.cursor,
+      );
+    }
+  }
+
+  /// Retoma Veo quando o post ficou em gerando/aguardando após falha ImagineArt.
+  /// Resumes Veo when the post stayed generating/waiting after ImagineArt failure.
+  Future<bool> maybeAutoResumeVeoMotion(SocialPost post) async {
+    if (!post.isMotionPiece) return false;
+    if (post.motionKeyframeUrl.isEmpty) return false;
+    final media = (post.mediaUrl ?? '').trim();
+    if (media.isNotEmpty && SocialPost.looksLikeVideoUrl(media)) return false;
+
+    final provider = (post.generationProvider ?? '').toLowerCase();
+    // Não re-tenta em loop se o Veo já falhou neste post (último motor = Cursor).
+    // Do not retry in a loop if Veo already failed on this post (last engine = Cursor).
+    if (provider.contains('veo_failed') ||
+        provider.contains('fallback_veo_failed')) {
+      return false;
+    }
+
+    final pendingVeo = post.status == PostStatus.gerando &&
+        (provider.contains('vertex_veo') || provider.contains('veo'));
+    // Posts presos em “aguardando Cursor” com still e sem MP4 → tenta Veo.
+    // Posts stuck on “waiting Cursor” with still and no MP4 → try Veo.
+    final stuckCursorWait = post.status == PostStatus.aguardandoArteCursor;
+    if (!pendingVeo && !stuckCursorWait) return false;
+    await generateVeoMotion(postId: post.id);
+    return true;
   }
 
   /// Entrega a arte gerada no Cursor e manda o post para aprovação.
