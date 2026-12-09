@@ -1,45 +1,56 @@
 import 'social_post.dart';
 
-/// Etapa simples do operador no detalhe do post (3 passos).
-/// Simple operator step on the post detail (3 steps).
+/// 4 etapas do operador (evolução do detalhe atual — mesmas premissas).
+/// 4 operator stages (evolution of current detail — same premises).
 enum PostFlowStep {
-  text(1, 'Texto'),
-  still(2, 'Still'),
-  review(3, 'Publicar');
+  pedido(1, 'Pedido'),
+  texto(2, 'Texto'),
+  arte(3, 'Arte'),
+  publicar(4, 'Publicar');
 
   const PostFlowStep(this.number, this.labelPt);
   final int number;
   final String labelPt;
 
-  /// Mapeia status do post para a etapa visível.
-  /// Maps post status to the visible step.
+  /// Mapeia status Firestore → etapa visível.
+  /// Maps Firestore status → visible stage.
   static PostFlowStep fromPost(SocialPost post) {
     switch (post.status) {
-      case PostStatus.revisaoPrompt:
       case PostStatus.rascunho:
-        return PostFlowStep.text;
+        return PostFlowStep.pedido;
+      case PostStatus.revisaoPrompt:
+        return PostFlowStep.texto;
       case PostStatus.gerandoStill:
       case PostStatus.aguardandoStillCursor:
-        return PostFlowStep.still;
       case PostStatus.revisaoStill:
-        // Still anexado: MOTION ainda gera vídeo nesta etapa visual “Still”
-        // até haver MP4; STILL já vai para revisar/publicar.
-        // Still attached: MOTION still generates video in this visual “Still”
-        // step until MP4 exists; STILL already goes to review/publish.
-        if (post.isStaticPiece && post.canApproveStillAsFinal) {
-          return PostFlowStep.review;
-        }
-        return PostFlowStep.still;
       case PostStatus.gerando:
       case PostStatus.aguardandoArteCursor:
       case PostStatus.erroGeracao:
-        return PostFlowStep.still;
+        // STILL estático já aprovável como final → Publicar.
+        // Static STILL already approvable as final → Publish.
+        if (post.isStaticPiece && post.canApproveStillAsFinal) {
+          return PostFlowStep.publicar;
+        }
+        return PostFlowStep.arte;
       case PostStatus.pendente:
       case PostStatus.aprovado:
       case PostStatus.publicado:
       case PostStatus.usoExterno:
       case PostStatus.erro:
-        return PostFlowStep.review;
+        return PostFlowStep.publicar;
+    }
+  }
+
+  String get hintPt {
+    switch (this) {
+      case PostFlowStep.pedido:
+        return 'Defina marca, formato e recado.';
+      case PostFlowStep.texto:
+        return 'Revise o texto e aprove para liberar a arte.';
+      case PostFlowStep.arte:
+        return 'Copie o pedido, gere o still fora e anexe. Motion gera sozinho.';
+      case PostFlowStep.publicar:
+        return 'Valide a prévia e publique, agende ou baixe.';
     }
   }
 }

@@ -1158,23 +1158,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     padding: const EdgeInsets.all(20),
                     children: [
                       PostStepBar(current: flowStep),
-                      const SizedBox(height: 12),
-                      Text(
-                        flowStep == PostFlowStep.text
-                            ? 'Revise o texto e aprove para liberar o still.'
-                            : flowStep == PostFlowStep.still
-                                ? (post.isMotionPiece
-                                    ? 'Anexe o still. O vídeo gera sozinho em seguida.'
-                                    : 'Anexe o still e revise a legenda.')
-                                : 'Valide a arte e publique ou agende.',
-                        style: TextStyle(
-                          fontSize: 14,
-                          height: 1.35,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.text.withValues(alpha: 0.8),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 16),
                       if (widget.uploadJustSucceeded) ...[
                         Container(
                           width: double.infinity,
@@ -1924,17 +1908,41 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       controller: _imagePrompt,
                       maxLines: 8,
                       decoration: const InputDecoration(
-                        labelText: 'Prompt técnico (todos os motores · EN)',
+                        labelText: 'Prompt técnico (EN)',
                         alignLabelWithHint: true,
                         helperText:
-                            'Contrato único EN para ImagineArt, Cursor e outros motores. '
-                                'Citações na arte/narração ficam em PT-BR. '
-                                'Edite só se souber o que está mudando.',
+                            'Na etapa Arte o pedido completo fica acima, pronto para copiar.',
                       ),
-                      enabled: reviewingPrompt ||
+                      // Etapa Texto edita; nas outras permite selecionar/copiar.
+                      // Text step edits; other steps allow select/copy.
+                      readOnly: !(reviewingPrompt ||
                           waitingCursor ||
-                          post.status == PostStatus.erroGeracao,
+                          post.status == PostStatus.erroGeracao),
+                      enableInteractiveSelection: true,
                     ),
+                    if (reviewingPrompt ||
+                        waitingCursor ||
+                        post.status == PostStatus.erroGeracao ||
+                        waitingStill) ...[
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: _busy
+                            ? null
+                            : () async {
+                                await Clipboard.setData(
+                                  ClipboardData(text: _imagePrompt.text),
+                                );
+                                if (!mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Prompt técnico copiado.'),
+                                  ),
+                                );
+                              },
+                        icon: const Icon(Icons.copy),
+                        label: const Text('Copiar prompt técnico'),
+                      ),
+                    ],
                   ],
                   if (_error != null) ...[
                     const SizedBox(height: 12),
@@ -1949,23 +1957,28 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       onPressed: _busy || _imagePrompt.text.trim().length < 80
                           ? null
                           : () => _confirmStill(post),
-                      icon: const Icon(Icons.image_outlined),
-                      label: const Text(
-                        'Aprovar texto → liberar still (fora do app)',
-                      ),
+                      icon: const Icon(Icons.check),
+                      label: const Text('Aprovar texto'),
                     ),
                     const SizedBox(height: 16),
                   ],
                   if (post.canAttachCursorStill) ...[
                     Card(
-                      color: const Color(0xFFE8F5E9),
+                      color: AppColors.surface,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        side: const BorderSide(
+                          color: AppColors.primary,
+                          width: 2,
+                        ),
+                      ),
                       child: Padding(
                         padding: const EdgeInsets.all(14),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             const Text(
-                              'Anexar still',
+                              'Etapa Arte — pedido do still',
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16,
@@ -1973,9 +1986,53 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             ),
                             const SizedBox(height: 6),
                             const Text(
-                              'Gere o still fora do app e anexe o arquivo aqui. '
-                              'Kit/caminhos ficam em Avançado.',
+                              'Copie o pedido, gere o still fora do app e anexe o arquivo. '
+                              'Se for motion, o vídeo gera sozinho depois.',
                               style: TextStyle(fontSize: 13, height: 1.35),
+                            ),
+                            const SizedBox(height: 12),
+                            Container(
+                              constraints: const BoxConstraints(maxHeight: 220),
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: AppColors.pageBg,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: AppColors.border),
+                              ),
+                              child: SingleChildScrollView(
+                                child: SelectableText(
+                                  post.cursorStillHandoffPt,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    height: 1.4,
+                                    fontFamily: 'Consolas',
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            FilledButton.icon(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _copyCursorStillHandoff(post),
+                              icon: const Icon(Icons.copy_all),
+                              label: const Text('Copiar pedido completo'),
+                            ),
+                            const SizedBox(height: 8),
+                            OutlinedButton.icon(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _copyStillKitFolderPath(post),
+                              icon: const Icon(Icons.folder_open),
+                              label: const Text('Copiar caminho da pasta'),
+                            ),
+                            const SizedBox(height: 8),
+                            OutlinedButton.icon(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _prepareStillKitFolder(post),
+                              icon: const Icon(Icons.create_new_folder_outlined),
+                              label: const Text('Preparar pasta do kit'),
                             ),
                             const SizedBox(height: 12),
                             FilledButton.icon(
@@ -1984,12 +2041,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                   : () => _attachStillFromApp(post),
                               icon: const Icon(Icons.upload_file),
                               style: FilledButton.styleFrom(
-                                backgroundColor: const Color(0xFF2E7D32),
+                                backgroundColor: AppColors.success,
                               ),
                               label: const Text('Anexar still'),
                             ),
                             const SizedBox(height: 8),
-                            OutlinedButton(
+                            TextButton(
                               onPressed: _busy
                                   ? null
                                   : () async {
