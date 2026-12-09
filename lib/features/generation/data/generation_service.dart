@@ -323,7 +323,7 @@ class GenerationService {
     } catch (e) {
       await _posts.updateFields(post.id, {
         'lastTextNotesPt':
-            'Still anexado; legenda automática falhou — edite manualmente. ($e)',
+            'Legenda automática falhou — edite manualmente. ($e)',
       });
     }
   }
