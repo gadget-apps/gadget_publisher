@@ -727,34 +727,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
-  Future<void> _copyCursorHandoff(SocialPost post) async {
-    await Clipboard.setData(ClipboardData(text: post.cursorHandoffPt));
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Pedido copiado — cole neste chat do Cursor.'),
-      ),
-    );
-  }
-
   Future<void> _copyCursorStillHandoff(SocialPost post) async {
     await Clipboard.setData(ClipboardData(text: post.cursorStillHandoffPt));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Pedido do still copiado — cole neste chat do Cursor.'),
-      ),
-    );
-  }
-
-  Future<void> _copyHandoffObjects(SocialPost post) async {
-    await Clipboard.setData(ClipboardData(text: post.handoffObjectsBlockPt));
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Caminhos de Posts Redes Sociais copiados — anexe no Gemini/outra IA.',
-        ),
       ),
     );
   }
@@ -2366,51 +2344,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       child: const Text('Remontar prompt / legenda'),
                     ),
                   ],
-                  // Texto: sem Avançado (kit/cópia ficam na etapa Arte).
-                  // Text: no Advanced (kit/copy live on the Art stage).
-                  if (!reviewingPrompt &&
-                      (waitingCursor ||
-                          post.canConfirmArt ||
-                          post.status == PostStatus.erroGeracao))
-                    ExpansionTile(
-                      initiallyExpanded: false,
-                      title: const Text(
-                        'Avançado',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: const Text(
-                        'Motores manuais / fallback Cursor',
-                      ),
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed:
-                              _busy ? null : () => _copyCursorHandoff(post),
-                          icon: const Icon(Icons.copy),
-                          label: const Text('Copiar pedido Cursor'),
-                        ),
-                        const SizedBox(height: 8),
-                        OutlinedButton.icon(
-                          onPressed:
-                              _busy ? null : () => _copyHandoffObjects(post),
-                          icon: const Icon(Icons.folder_open),
-                          label: const Text('Copiar caminhos do kit'),
-                        ),
-                        const SizedBox(height: 8),
-                        OutlinedButton.icon(
-                          onPressed: _busy || !post.canConfirmArt
-                              ? null
-                              : () {
-                                  setState(
-                                    () =>
-                                        _engineOverride = ArtEngine.imagineArt,
-                                  );
-                                  _confirmArt(post);
-                                },
-                          icon: const Icon(Icons.brush_outlined),
-                          label: const Text('Gerar com ImagineArt (manual)'),
-                        ),
-                      ],
-                    ),
                     ],
                   ),
                 ),
