@@ -15,11 +15,14 @@ class AngelsCareCaptionEntry {
   final String text;
 }
 
-/// Banco oficial de legendas Angel's Care — completas, com dica concreta.
-/// Official Angel's Care caption bank — full copy, concrete tip.
+/// Referência histórica AC (NÃO usar para gerar legenda de post).
+/// Historical AC reference (do NOT use to generate post captions).
 ///
-/// Tom: acolhedor e prático — dica (o quê + como) → contexto → benefício → marca.
-/// Tone: warm and practical — tip (what + how) → context → benefit → brand.
+/// Legenda de post = IA multimodal no still + prompt da solicitação.
+/// Post caption = multimodal AI on still + request prompt.
+///
+/// Este arquivo só serve para: detectar filler meta e rejeitar cópia literal do banco.
+/// This file only: detect meta filler and reject verbatim bank copies.
 abstract final class AngelsCareCaptionBank {
   static const entries = <AngelsCareCaptionEntry>[
     // —— Família ——
@@ -466,8 +469,31 @@ abstract final class AngelsCareCaptionBank {
     return false;
   }
 
-  /// Se o texto for filler/curto, devolve banco; senão mantém.
-  /// If text is filler/short, return bank; otherwise keep.
+  /// True se a legenda copia abertura/corpo de uma entrada do banco (proibido).
+  /// True if caption copies a bank entry opening/body (forbidden).
+  static bool looksLikeBankCaption(String raw) {
+    final t = raw.trim();
+    if (t.length < 40) return false;
+    final low = t.toLowerCase();
+    for (final e in entries) {
+      final parts = e.text.split('\n\n');
+      final open = parts.first.trim();
+      if (open.length >= 40 && t.contains(open)) return true;
+      // Trecho marcante do 2º parágrafo (ex.: “Plantão sem registro…”).
+      // Distinctive 2nd-paragraph chunk (e.g. “Plantão sem registro…”).
+      if (parts.length > 1) {
+        final second = parts[1].trim();
+        final chunk = second.length > 48 ? second.substring(0, 48) : second;
+        if (chunk.length >= 24 && low.contains(chunk.toLowerCase())) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /// Não substitui por banco — geração de legenda é só still+prompt.
+  /// Does not swap in bank text — caption generation is still+prompt only.
   static String ensureConcrete({
     required String candidate,
     DateTime? now,
@@ -476,8 +502,12 @@ abstract final class AngelsCareCaptionBank {
     PieceAudience? audience,
   }) {
     final c = candidate.trim();
-    if (c.length >= 280 && !isMetaFiller(c)) return c;
-    return pick(now: now, seed: seed, lens: lens, audience: audience);
+    if (c.length >= 280 && !isMetaFiller(c) && !looksLikeBankCaption(c)) {
+      return c;
+    }
+    throw StateError(
+      'Legenda inválida/banco — gere de novo pelo still + prompt (sem banco).',
+    );
   }
 
   static const styleGuidePt =
