@@ -752,31 +752,37 @@ class _PostDetailPageState extends State<PostDetailPage> {
     );
   }
 
-  /// Um clique: ZIP com pedido + logo/refs (assets do site), sem agentinho.
-  /// One click: ZIP with prompt + logo/refs (site assets), no local agent.
+  /// Um clique: copia caminho Envio_IA + ZIP (pedido + logo/refs), sem agentinho.
+  /// One click: copies Envio_IA path + ZIP (prompt + logo/refs), no local agent.
   Future<void> _downloadStillKitZip(SocialPost post) async {
+    // Copia no gesto do clique (antes do ZIP) — cola na barra do Explorer.
+    // Copy on click gesture (before ZIP) — paste into Explorer address bar.
+    final folder = post.stillKitFolderWindows;
+    await copyTextToClipboard(folder);
+    if (!mounted) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final folder =
-          await context.read<GenerationService>().prepareStillKitFolder(post);
-      await Clipboard.setData(ClipboardData(text: folder));
       final zipBytes = await buildStillKitZipBytes(post: post);
       downloadBytesInBrowser(
         bytes: zipBytes,
         fileName: stillKitZipFileName(post),
         mimeType: 'application/zip',
       );
+      // Reforça o caminho (caso o download mexa no clipboard).
+      // Re-copy path (in case the download touches the clipboard).
+      await copyTextToClipboard(folder);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Kit ZIP baixado (pedido + logo/refs).\n'
-            'Extraia em: $folder',
+            'Caminho copiado — Ctrl+V na barra do Explorer.\n'
+            '$folder\n'
+            'Kit ZIP baixado: extraia nessa pasta.',
           ),
-          duration: const Duration(seconds: 6),
+          duration: const Duration(seconds: 8),
         ),
       );
     } catch (e) {
