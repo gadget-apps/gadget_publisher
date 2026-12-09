@@ -236,10 +236,12 @@ Obey BRAND IDENTITY + SCENE DIRECTION below (stated once) — do not reinvent id
     switch (brand) {
       case PostBrand.angelsCare:
         common.addAll([
-          'Caregiver: fixed scrub/polo uniform every post.',
+          'Cast by audience: family tip = family+elderly (no scrub); '
+              'caregiver tip = pro+elderly (no family); bridge = trio with no family↔pro touch.',
+          'When caregiver is in cast: fixed scrub/polo uniform every post.',
           'Care recipient: clearly 80+ every post.',
-          'Cast ceiling: at most 3 humans + Lino; family only if brief asks; never invent extras.',
-          'TOUCH: ZERO contact family↔professional; affection only with the 80+ recipient.',
+          'Cast ceiling: at most 3 humans + Lino; never invent extras outside the audience cast.',
+          'Bridge TOUCH: ZERO contact family↔professional; affection only with the 80+ recipient.',
           if (mascotOn)
             'Lino ON: max 1.50 m (head at adult chest), fixed orange-hoodie wardrobe, '
                 'grounded gesture — never flying or giant.',

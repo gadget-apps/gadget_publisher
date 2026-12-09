@@ -55,17 +55,15 @@ abstract final class AngelsCareTipStrategy {
       id: 'ac_fam_comunicar',
       lens: AngelsCareTipLens.family,
       audience: PieceAudience.family,
-      hookOnArt: 'Antes de ajudar, diga o que vai fazer.',
-      supportOnArt: 'Uma frase por vez — calma para quem você ama.',
+      hookOnArt: 'Avise com carinho o que vem a seguir.',
+      supportOnArt: 'Em casa, uma frase calma muda o dia.',
       objective:
-          'Orientar a FAMÍLIA a comunicar cada passo do cuidado em casa '
-          '(banho, troca, alimentação), reduzindo susto e resistência — '
-          'tom Angel\'s Care, sem medo.',
+          'Orientar a FAMÍLIA (filho, neto, contratante) a avisar com calma '
+          'cada gesto de cuidado em casa — sem tom de plantão profissional.',
       narration:
-          'Família: antes de ajudar no banho ou na troca, diga em voz calma '
-          'o que vai fazer — uma frase por vez. Essa pausa devolve dignidade '
-          'e cooperação a quem você ama.',
-      captionSeedHint: 'dica para a família comunicar o próximo passo do cuidado',
+          'Família: em casa, antes do banho ou da troca, diga com carinho '
+          'o que vem a seguir. Essa frase simples devolve segurança a quem você ama.',
+      captionSeedHint: 'dica para a família avisar com carinho o próximo gesto em casa',
     ),
     AngelsCareTipTheme(
       id: 'ac_fam_rotina',

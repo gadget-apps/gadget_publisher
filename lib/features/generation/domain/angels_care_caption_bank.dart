@@ -26,17 +26,17 @@ abstract final class AngelsCareCaptionBank {
     AngelsCareCaptionEntry(
       id: 'AC-F01',
       lens: AngelsCareTipLens.family,
-      text: 'Família: antes de ajudar no banho, na troca ou na alimentação, diga em voz calma '
-          'o que vai fazer — uma frase por vez.\n\n'
+      text: 'Família: em casa, antes do banho ou da troca, avise com carinho '
+          'o que vem a seguir — uma frase calma por vez.\n\n'
           'Para muita gente 80+, o susto não vem do cuidado em si: vem da mão que '
-          'chega sem aviso. Nomear o próximo passo (“agora vou molhar o cabelo”, '
-          '“agora vou trocar a fralda”) devolve previsibilidade e dignidade.\n\n'
-          'Fale baixo, espere um segundo, e só então aja. Essa pausa reduz resistência, '
-          'aumenta cooperação e deixa o cuidado mais seguro para quem você ama.\n\n'
-          'Na Angel\'s Care, organizamos o encontro entre família e cuidador profissional '
-          'para o dia a dia ter método, afeto e clareza — não improviso.\n\n'
+          'chega sem aviso. Dizer “agora vou molhar o cabelo” ou '
+          '“agora vamos trocar” devolve previsibilidade e dignidade a quem você ama.\n\n'
+          'Fale baixo, espere um segundo, e só então ajude. Essa pausa reduz resistência '
+          'e deixa o cuidado em casa mais seguro e humano.\n\n'
+          'Na Angel\'s Care, apoiamos a família a cuidar com método e afeto — '
+          'clareza no dia a dia, sem improviso.\n\n'
           'Angel\'s Care — cuidado com presença.\n\n'
-          '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #FamiliaECuidador',
+          '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #FamiliaQueCuida',
     ),
     AngelsCareCaptionEntry(
       id: 'AC-F02',

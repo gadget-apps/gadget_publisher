@@ -95,9 +95,16 @@ class DidacticScriptBuilder {
   List<String> _castLines(PostBrand brand, CreativeBrief b) {
     switch (brand) {
       case PostBrand.angelsCare:
+        final familyOnly = b.audience == PieceAudience.family;
+        final bridge = b.audience == PieceAudience.mixedCare;
         return [
           'Série visual: mesma roupa/escala/logo/idades em todos os posts AC',
-          'Cast essencial: cuidador + assistido 80+ (familiar OPCIONAL; mascote OPCIONAL)',
+          if (familyOnly)
+            'Cast FAMÍLIA: familiar + assistido 80+ (SEM cuidador de uniforme)',
+          if (bridge)
+            'Cast PONTE: cuidador + assistido 80+ + familiar',
+          if (!familyOnly && !bridge)
+            'Cast CUIDADOR: cuidador + assistido 80+ (SEM familiar)',
           if (b.useAnjelino)
             'Lino (Anjelino): mascote oficial 3D LIGADO nesta peça; Style Reference; não redesenhar',
           if (b.useAnjelino)
@@ -111,20 +118,21 @@ class DidacticScriptBuilder {
                 'proibido gigante / monstro / escala de primeiro plano',
           if (!b.useAnjelino)
             'Lino: OFF nesta peça (opcional — ligar só se quiser)',
-          'Cuidador profissional: ESSENCIAL — SEMPRE o mesmo uniforme '
-              '(scrub/polo claro + calça de trabalho; nunca jeans/roupa de casa)',
-          'Familiar / contratante: OPCIONAL (não inventar se o brief não pedir)',
+          if (!familyOnly)
+            'Cuidador profissional: SEMPRE o mesmo uniforme '
+                '(scrub/polo claro + calça de trabalho; nunca jeans/roupa de casa)',
           'Assistido (idoso): ESSENCIAL — aparência 80+',
           if (b.useAnjelino)
             'Regra visual: Lino estilizado + humanos fotorealistas (não cartoon/CGI 3D nos humanos)',
           if (!b.useAnjelino)
             'Regra visual: sem Lino; mundo 3D CGI estilizado obrigatório (padrão da série — não fotoreal)',
-          'Regra cast: personagem cuidador → uniforme fixo obrigatório',
           'Regra cast: toda a cena → no máximo 3 personas + LINO',
           'Regra idade: assistido com aparência 80+',
-          'Regra toque (falha grave se violar): se houver familiar, familiar↔profissional ZERO contato '
-              '(sem mão nas costas/ombro; espaço entre corpos); '
-              'carinho/toque só com o assistido 80+',
+          if (bridge)
+            'Regra toque (ponte): familiar↔profissional ZERO contato; '
+                'carinho/toque só com o assistido 80+',
+          if (familyOnly)
+            'Regra toque (família): familiar pode apoiar o assistido 80+',
         ];
       case PostBrand.gadgetApps:
         return [

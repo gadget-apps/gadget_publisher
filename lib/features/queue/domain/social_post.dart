@@ -598,22 +598,38 @@ class SocialPost {
     );
     buf.writeln('- ${BrandGoldenRule.plainLanguageStillLockPt}');
     if (brand == PostBrand.angelsCare) {
-      buf.writeln(
-        '- Cast essencial: cuidador + assistido 80+. Familiar OPCIONAL. '
-        'Mascote OPCIONAL (só se o brief ligar). Teto: 3 personas + LINO',
-      );
-      buf.writeln(
-        '- Cuidador: SEMPRE o mesmo uniforme (scrub/polo claro + calça de trabalho; '
-        'nunca jeans/roupa de casa)',
-      );
+      final aud = creativeBrief.audience;
+      if (aud == PieceAudience.family) {
+        buf.writeln(
+          '- Cast FAMÍLIA: familiar + assistido 80+ (SEM cuidador de uniforme nesta peça). '
+          'Mascote OPCIONAL. Teto: 3 personas + LINO',
+        );
+        buf.writeln(
+          '- TOQUE: familiar pode apoiar o assistido 80+. Sem profissional na cena.',
+        );
+      } else if (aud == PieceAudience.mixedCare) {
+        buf.writeln(
+          '- Cast PONTE: cuidador + assistido 80+ + familiar. '
+          'Mascote OPCIONAL. Teto: 3 personas + LINO',
+        );
+        buf.writeln(
+          '- Cuidador: SEMPRE o mesmo uniforme (scrub/polo claro + calça de trabalho)',
+        );
+        buf.writeln(
+          '- TOQUE (falha grave): familiar↔profissional ZERO contato; '
+          'toque só com o assistido 80+.',
+        );
+      } else {
+        buf.writeln(
+          '- Cast CUIDADOR: cuidador + assistido 80+ (SEM familiar nesta peça). '
+          'Mascote OPCIONAL. Teto: 3 personas + LINO',
+        );
+        buf.writeln(
+          '- Cuidador: SEMPRE o mesmo uniforme (scrub/polo claro + calça de trabalho; '
+          'nunca jeans/roupa de casa)',
+        );
+      }
       buf.writeln('- Assistido com aparência 80+ (nunca 50–75)');
-      buf.writeln(
-        '- TOQUE (falha grave): se houver familiar, familiar↔profissional ZERO contato '
-        '(proibido mão nas costas/ombro/cintura, abraço, carícia; '
-        'deixar espaço visível entre os dois). '
-        'Toque/carinho SÓ com o assistido 80+. '
-        'Mãos do cuidador: só assistido ou objeto — nunca o familiar.',
-      );
       if (creativeBrief.useAnjelino) {
         buf.writeln(
           '- PREMISSA LINO (FALHA GRAVE): NO MÁXIMO 1,50 m vs adulto '

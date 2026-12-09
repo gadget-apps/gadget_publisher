@@ -156,10 +156,48 @@ class SceneDirection {
 
     switch (brand) {
       case PostBrand.angelsCare:
-        // Essenciais: cuidador + assistido. Familiar quando público família ou ponte.
-        // Essential: caregiver + elderly. Family when audience is family or bridge.
-        final includeFamily = brief.audience == PieceAudience.family ||
-            brief.audience == PieceAudience.mixedCare;
+        // Cast pela audiência: família | cuidador | ponte (mixed).
+        // Cast by audience: family | caregiver | bridge (mixed).
+        final familyOnly = brief.audience == PieceAudience.family;
+        final caregiverOnly = brief.audience == PieceAudience.caregiver ||
+            brief.audience == PieceAudience.general;
+        final bridge = brief.audience == PieceAudience.mixedCare;
+        final includeFamily = familyOnly || bridge;
+        final includeCaregiver = caregiverOnly || bridge;
+        final String framing;
+        if (withLino) {
+          framing = 'hero_plus_support';
+        } else if (bridge) {
+          framing = 'three_person_home_group';
+        } else if (familyOnly) {
+          framing = 'family_elderly_pair';
+        } else {
+          framing = 'caregiver_elderly_pair';
+        }
+        final String primary;
+        if (withLino) {
+          primary = bridge
+              ? 'lino_guides_group'
+              : (familyOnly
+                  ? 'lino_guides_family_elderly'
+                  : 'lino_guides_caregiver_elderly');
+        } else if (familyOnly) {
+          primary = 'family_supports_elderly';
+        } else if (bridge) {
+          primary = 'family_and_caregiver_near_elderly';
+        } else {
+          primary = 'caregiver_supports_elderly';
+        }
+        final String secondary;
+        if (bridge) {
+          secondary = withLino
+              ? 'caregiver_supports_elderly_no_family_pro_touch'
+              : 'family_and_caregiver_near_but_no_mutual_touch';
+        } else if (familyOnly) {
+          secondary = 'family_elderly_affection_ok';
+        } else {
+          secondary = 'caregiver_elderly_focus_only';
+        }
         return SceneDirection(
           cameraDistance: withLino ? 'medium_wide' : 'medium_shot',
           cameraAngle: 'eye_level',
@@ -169,12 +207,10 @@ class SceneDirection {
           cameraOrbit: motion
               ? (withLino ? 'interaction_orbit' : 'gentle_orbit_right')
               : 'no_orbit',
-          framingType: withLino
-              ? 'hero_plus_support'
-              : (includeFamily ? 'two_person_dialogue' : 'caregiver_elderly_pair'),
+          framingType: framing,
           environmentEmotion: 'warm_safe',
-          // Teto: no máximo 3 personas + LINO. Essenciais = cuidador + assistido.
-          // Ceiling: at most 3 personas + LINO. Essential = caregiver + elderly.
+          // Teto: no máximo 3 personas + LINO. Herói humano = pela audiência.
+          // Ceiling: at most 3 personas + LINO. Human hero = by audience.
           personas: [
             if (withLino)
               const PersonaDirection(
@@ -187,17 +223,18 @@ class SceneDirection {
                 gesture: 'grounded_guiding_gesture',
                 microAction: 'points_to_tip_while_standing_or_leaning_in_scene',
               ),
-            const PersonaDirection(
-              roleId: 'caregiver',
-              roleLabelPt: 'Cuidador',
-              emotion: 'reassuring',
-              gaze: 'look_at_elderly_only',
-              // Uniforme; mãos só no assistido ou no objeto — NUNCA no familiar (se houver).
-              // Uniform; hands only on recipient or prop — NEVER on the family member (if any).
-              gesture: 'reassuring_hand_toward_elderly_only',
-              microAction:
-                  'supports_elderly_or_prop_zero_contact_with_family',
-            ),
+            if (includeCaregiver)
+              const PersonaDirection(
+                roleId: 'caregiver',
+                roleLabelPt: 'Cuidador',
+                emotion: 'reassuring',
+                gaze: 'look_at_elderly_only',
+                // Uniforme; mãos só no assistido ou no objeto — NUNCA no familiar (se houver).
+                // Uniform; hands only on recipient or prop — NEVER on the family member (if any).
+                gesture: 'reassuring_hand_toward_elderly_only',
+                microAction:
+                    'supports_elderly_or_prop_zero_contact_with_family',
+              ),
             const PersonaDirection(
               roleId: 'elderly',
               roleLabelPt: 'Assistido',
@@ -209,29 +246,23 @@ class SceneDirection {
               microAction: 'soft_smile_onset',
             ),
             if (includeFamily)
-              const PersonaDirection(
+              PersonaDirection(
                 roleId: 'family',
                 roleLabelPt: 'Familiar',
                 emotion: 'hopeful',
-                gaze: 'shared_focus',
-                // Opcional; sem toque no profissional — espaço visível entre os dois.
-                // Optional; no touch with professional — visible gap between them.
-                gesture: 'listening_still_hands_to_self_or_elderly_only',
-                microAction: 'stands_apart_from_professional_no_contact',
+                gaze: 'look_at_elderly_only',
+                // Família: afeto com o assistido; se houver profissional, sem toque nele.
+                // Family: affection with recipient; if professional present, no touch with them.
+                gesture: 'caring_hand_toward_elderly_only',
+                microAction: bridge
+                    ? 'stands_apart_from_professional_no_contact'
+                    : 'family_supports_or_listens_to_elderly',
               ),
           ],
-          primaryInteraction: withLino
-              ? (includeFamily
-                  ? 'lino_guides_group'
-                  : 'lino_guides_caregiver_elderly')
-              : 'caregiver_supports_elderly',
-          // Familiar (se houver)↔profissional: sem toque. Toque/carinho só com o assistido.
-          // Family (if present)↔professional: no touch. Touch/affection only with the care recipient.
-          secondaryInteraction: includeFamily
-              ? (withLino
-                  ? 'caregiver_supports_elderly_no_family_pro_touch'
-                  : 'family_and_caregiver_near_but_no_mutual_touch')
-              : 'caregiver_elderly_focus_only',
+          primaryInteraction: primary,
+          // Ponte: familiar↔profissional sem toque. Família só: afeto com assistido ok.
+          // Bridge: family↔professional no touch. Family-only: affection with recipient OK.
+          secondaryInteraction: secondary,
           lighting: 'soft_window_daylight',
           backgroundType: 'brazilian_living_room',
           requiredProps: const [
