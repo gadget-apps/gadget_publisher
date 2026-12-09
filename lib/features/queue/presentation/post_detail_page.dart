@@ -105,9 +105,27 @@ class _PostDetailPageState extends State<PostDetailPage> {
         c.startsWith('revise o prompt');
     if (!needs) return;
     _autoCaptionTriedForPostId = post.id;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      _regenerateCaption(post);
+      // Auto silencioso — não joga erro na tela (evita piscar).
+      // Silent auto — do not throw error on screen (avoids blink).
+      setState(() => _captionBusy = true);
+      try {
+        final cap = await context
+            .read<GenerationService>()
+            .regenerateCaptionFromStill(
+              post: post,
+              stillBytesHint: _localStillBytes,
+            );
+        if (!mounted) return;
+        _boundEditorsKey = null;
+        setState(() => _caption.text = cap);
+      } catch (_) {
+        // Manual “Gerar legenda” ainda funciona; auto não fica em loop.
+        // Manual “Gerar legenda” still works; auto does not loop.
+      } finally {
+        if (mounted) setState(() => _captionBusy = false);
+      }
     });
   }
 
@@ -1007,24 +1025,36 @@ class _PostDetailPageState extends State<PostDetailPage> {
   /// Salva a legenda e dispara o motion (passo 3 do fluxo).
   /// Saves the caption and starts motion (flow step 3).
   Future<void> _approveCaptionAndGenerateMotion(SocialPost post) async {
-    final cap = _caption.text.trim();
-    if (cap.length < 40 ||
+    var cap = _caption.text.trim();
+    final placeholder = cap.isEmpty ||
         cap.toLowerCase().contains('legenda final será gerada') ||
-        cap.toLowerCase().startsWith('revise o prompt')) {
-      setState(() {
-        _error =
-            'Ajuste ou gere a legenda antes de aprovar e gerar o vídeo.';
-      });
-      return;
-    }
+        cap.toLowerCase().startsWith('revise o prompt');
     setState(() => _error = null);
     try {
-      final edited = cap != post.captionSuggested.trim();
-      await context.read<SocialPostsRepository>().saveCaption(
-            post.id,
-            cap,
-            edited: edited,
-          );
+      if (placeholder) {
+        // Tenta legenda rápido; se falhar, segue o motion mesmo assim.
+        // Try a quick caption; if it fails, continue motion anyway.
+        try {
+          cap = await context
+              .read<GenerationService>()
+              .regenerateCaptionFromStill(
+                post: post,
+                stillBytesHint: _localStillBytes,
+              );
+          if (mounted) setState(() => _caption.text = cap);
+        } catch (_) {
+          cap = _caption.text.trim();
+        }
+      }
+      if (cap.isNotEmpty &&
+          !cap.toLowerCase().contains('legenda final será gerada')) {
+        final edited = cap != post.captionSuggested.trim();
+        await context.read<SocialPostsRepository>().saveCaption(
+              post.id,
+              cap,
+              edited: edited,
+            );
+      }
       if (!mounted) return;
       _autoMotionStartedForPostId = null;
       await _generateMotionFromStill(post, silentStart: true);
@@ -2025,7 +2055,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             ],
                             if (post.isMotionPiece &&
                                 post.canConfirmArt &&
-                                !isPlaceholderText &&
                                 !_captionBusy) ...[
                               const SizedBox(height: 12),
                               FilledButton.icon(
@@ -2036,8 +2065,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 icon: const Icon(Icons.check_circle_outline),
                                 label: Text(
                                   post.status == PostStatus.erroGeracao
-                                      ? '3) Aprovar legenda e gerar vídeo de novo'
-                                      : '3) Aprovar legenda e gerar vídeo',
+                                      ? '3) Aprovar e gerar vídeo de novo'
+                                      : isPlaceholderText
+                                          ? '3) Gerar vídeo (legenda ainda rascunho)'
+                                          : '3) Aprovar legenda e gerar vídeo',
                                 ),
                               ),
                             ],

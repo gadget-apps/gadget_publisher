@@ -550,14 +550,24 @@ class GenerationService {
       rawBytes = await _media.downloadBytes(stillUrl);
     }
     if (rawBytes == null || rawBytes.isEmpty) {
-      await _posts.updateFields(post.id, {
-        'lastTextNotesPt':
-            'Falha ao gerar legenda pelo still (CF). No browser não baixamos '
-            'Storage — tente de novo. ($cfError)',
-      });
-      throw StateError(
-        'Não gerou a legenda pelo still. Detalhe: $cfError',
-      );
+      // Web / sem bytes: legenda pelo prompt do still (mesmo contexto da arte).
+      // Web / no bytes: caption from still prompt (same art context).
+      try {
+        final cap = await _captionFromPromptContextViaFirebaseAi(
+          post: post,
+          variationSalt: variationSalt,
+          previousCaption: previousCaption,
+        );
+        await _posts.updateFields(post.id, {
+          'lastTextNotesPt':
+              'Legenda pelo prompt do still (CF indisponível: $cfError).',
+        });
+        return cap;
+      } catch (e2) {
+        throw StateError(
+          'Não gerou a legenda pelo still. CF: $cfError · local: $e2',
+        );
+      }
     }
 
     final prepared = _prepareStillForUpload(
@@ -678,6 +688,98 @@ class GenerationService {
           'Legenda gerada do still + prompt da arte. Revise e aprove.',
     });
     return cap;
+  }
+
+  /// Sem imagem no browser: legenda só com prompt/brief do still.
+  /// Without image in the browser: caption from still prompt/brief only.
+  Future<String> _captionFromPromptContextViaFirebaseAi({
+    required SocialPost post,
+    int? variationSalt,
+    String? previousCaption,
+  }) async {
+    final brief = post.creativeBrief;
+    final stillRequest = post.imagePrompt.trim();
+    if (stillRequest.length < 40 &&
+        brief.hookOnArt.trim().isEmpty &&
+        post.briefing.trim().isEmpty) {
+      throw StateError('Sem prompt/brief do still para montar a legenda.');
+    }
+    final acLensLabel = AngelsCareTipStrategy.lensLabelPt(
+      AngelsCareCaptionBank.lensFromAudience(brief.audience),
+    );
+    final tone = switch (post.brand) {
+      PostBrand.angelsCare =>
+        'Tom Angel\'s Care (${acLensLabel}; público ${brief.audience.label}): '
+            'dica concreta; 2–3 parágrafos; hashtags #AngelsCare '
+            '#CuidadoComCarinho #CuidadoIdoso. Legenda LONGA.',
+      PostBrand.gadgetApps =>
+        'Tom Gadget Apps B2B sóbrio; legenda LONGA; hashtags da marca.',
+      PostBrand.diariaSegura =>
+        'Tom DiáriaSegura prático; legenda LONGA; '
+            '#DiariaSegura #Diarista #LimpezaDomestica.',
+    };
+    final clipped = stillRequest.length > 5000
+        ? stillRequest.substring(0, 5000)
+        : stillRequest;
+    final prompt = [
+      'You are the Gadget Publisher social copywriter.',
+      'TASK: write a COMPLETE ready-to-post PT-BR caption.',
+      'No image attached — SOURCE OF TRUTH is the STILL REQUEST PROMPT '
+          'and brief that produced the approved still.',
+      'Caption MUST match that tip/subject. No caption bank. No other topic.',
+      'Brand: ${post.brand.id} (${post.brand.label})',
+      'Format: ${post.format.id}',
+      'Operator briefing: ${post.briefing}',
+      'hookOnArt: ${brief.hookOnArt}',
+      'supportOnArt: ${brief.supportOnArt}',
+      'objective: ${brief.objective}',
+      'STILL REQUEST PROMPT:\n${clipped.isEmpty ? '(empty)' : clipped}',
+      tone,
+      if (variationSalt != null) 'VARIATION #$variationSalt: same subject, new wording.',
+      if ((previousCaption ?? '').trim().length > 40)
+        'Avoid copying verbatim:\n${previousCaption!.trim().substring(0, previousCaption.trim().length > 400 ? 400 : previousCaption.trim().length)}',
+      'Return ONLY JSON: {"onImageTextPt":"","caption":"...","notesPt":"..."}',
+    ].join('\n');
+
+    final model = FirebaseAI.googleAI().generativeModel(
+      model: 'gemini-2.0-flash',
+      generationConfig: GenerationConfig(
+        temperature: 0.25,
+        maxOutputTokens: 4096,
+        responseMimeType: 'application/json',
+      ),
+    );
+    final response = await model.generateContent([Content.text(prompt)]);
+    final raw = (response.text ?? '').trim();
+    if (raw.isEmpty) {
+      throw StateError('Firebase AI (prompt) devolveu vazio.');
+    }
+    Map<String, dynamic> parsed;
+    try {
+      parsed = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+    } catch (_) {
+      final start = raw.indexOf('{');
+      final end = raw.lastIndexOf('}');
+      if (start < 0 || end <= start) {
+        throw StateError('Firebase AI (prompt) não devolveu JSON.');
+      }
+      parsed = Map<String, dynamic>.from(
+        jsonDecode(raw.substring(start, end + 1)) as Map,
+      );
+    }
+    final caption = '${parsed['caption'] ?? ''}'.trim();
+    if (caption.length < 80 || _looksLikeCaptionInstruction(caption)) {
+      throw StateError('Firebase AI (prompt) devolveu legenda inválida.');
+    }
+    if (!_captionAgreesWithStillRequest(
+      caption: caption,
+      onImageText: '',
+      brief: brief,
+      stillRequestPrompt: stillRequest,
+    )) {
+      throw StateError('Legenda (prompt) fora do contexto do still.');
+    }
+    return caption;
   }
 
   /// Gemini: still + prompt da solicitação → legenda (sem banco).
