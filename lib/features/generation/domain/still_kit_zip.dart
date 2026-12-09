@@ -84,38 +84,17 @@ List<StillKitZipEntry> stillKitAssetEntries({
   }
 }
 
-/// Pasta Downloads deste PC (destino do ZIP do kit).
-/// This PC's Downloads folder (still-kit ZIP destination).
-const stillKitDownloadsFolderWindows = r'C:\Users\Dell\Downloads';
-
-/// Monta ZIP com pasta {postId}/ (baixa em Downloads; depois você move).
-/// Builds ZIP with {postId}/ folder (downloads to Downloads; you move later).
+/// Monta ZIP do kit (pedido + refs) pra baixar em Downloads.
+/// Builds kit ZIP (prompt + refs) for download to Downloads.
 Future<Uint8List> buildStillKitZipBytes({
   required SocialPost post,
   Future<ByteData> Function(String assetPath)? loadAsset,
 }) async {
   final load = loadAsset ?? rootBundle.load;
   final archive = Archive();
-  // Raiz do ZIP = postId → extrair em Downloads cria pasta pronta pra mover.
-  // ZIP root = postId → extract in Downloads creates a folder ready to move.
-  final root = post.id;
-  String inKit(String name) => '$root/$name';
-
   final pedido = utf8.encode(post.cursorStillHandoffPt);
   archive.addFile(
-    ArchiveFile(inKit('pedido_still.txt'), pedido.length, pedido),
-  );
-  final readme = utf8.encode(
-    'Kit do still — post ${post.id}\n'
-    '1) Extraia este ZIP em Downloads:\n'
-    '   $stillKitDownloadsFolderWindows\n'
-    '2) Depois mova a pasta ${post.id} para:\n'
-    '   ${post.postsPackageFolderWindows}\n'
-    '3) Use pedido_still.txt + refs no Cursor/IA.\n'
-    '4) Gere o still e anexe no Publisher.\n',
-  );
-  archive.addFile(
-    ArchiveFile(inKit('LEIA-ME.txt'), readme.length, readme),
+    ArchiveFile('pedido_still.txt', pedido.length, pedido),
   );
 
   final entries = stillKitAssetEntries(
@@ -126,9 +105,7 @@ Future<Uint8List> buildStillKitZipBytes({
     try {
       final data = await load(e.assetPath);
       final bytes = data.buffer.asUint8List();
-      archive.addFile(
-        ArchiveFile(inKit(e.zipName), bytes.length, bytes),
-      );
+      archive.addFile(ArchiveFile(e.zipName, bytes.length, bytes));
     } catch (_) {
       // Asset ausente no bundle — kit segue com o que existir.
       // Missing asset in bundle — kit continues with what exists.

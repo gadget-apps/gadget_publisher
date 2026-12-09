@@ -752,11 +752,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
     );
   }
 
-  /// Baixa o kit ZIP em Downloads; você move a pasta {postId} depois.
-  /// Downloads the kit ZIP to Downloads; you move the {postId} folder later.
+  /// Só baixa o ZIP do kit (vai pra Downloads do browser).
+  /// Only downloads the kit ZIP (goes to the browser Downloads folder).
   Future<void> _downloadStillKitToDownloads(SocialPost post) async {
-    await copyTextToClipboard(stillKitDownloadsFolderWindows);
-    if (!mounted) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -768,21 +766,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
         fileName: stillKitZipFileName(post),
         mimeType: 'application/zip',
       );
-      await copyTextToClipboard(stillKitDownloadsFolderWindows);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Kit baixado em Downloads — caminho copiado (Ctrl+V no Explorer).\n'
-            '$stillKitDownloadsFolderWindows\n'
-            'Extraia e depois mova a pasta ${post.id} para Envio_IA.',
-          ),
-          duration: const Duration(seconds: 10),
-        ),
-      );
     } catch (e) {
       if (mounted) {
-        setState(() => _error = 'Não deu para baixar o kit em Downloads.\n$e');
+        setState(() => _error = 'Não deu para baixar o kit.\n$e');
       }
     } finally {
       if (mounted) setState(() => _busy = false);
