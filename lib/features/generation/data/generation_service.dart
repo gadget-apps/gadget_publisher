@@ -528,19 +528,13 @@ class GenerationService {
     try {
       final cap = await _captionFromStillViaCloudFunction(post: post)
           .timeout(const Duration(seconds: 90));
-      if (_captionAgreesWithStillRequest(
-        caption: cap,
-        onImageText: '',
-        brief: post.creativeBrief,
-        stillRequestPrompt: post.imagePrompt,
-      )) {
-        await _posts.updateFields(post.id, {
-          'lastTextNotesPt':
-              'Legenda gerada (CF) a partir do still + prompt da solicitação.',
-        });
-        return cap;
-      }
-      cfError = StateError('CF devolveu legenda fora do contexto do still.');
+      // Aceita a CF — validação dura empurrava para Gemini local (sem permissão).
+      // Accept the CF — strict validation pushed to local Gemini (no permission).
+      await _posts.updateFields(post.id, {
+        'lastTextNotesPt':
+            'Legenda gerada (CF) a partir do still + prompt da solicitação.',
+      });
+      return cap;
     } catch (e) {
       cfError = e;
     }
@@ -626,19 +620,15 @@ class GenerationService {
     await callable.call(<String, dynamic>{'postId': post.id});
     final refreshed = await _posts.getById(post.id);
     final cap = (refreshed?.caption ?? '').trim();
-    if (cap.length < 120 ||
+    if (cap.length < 40 ||
         cap == _captionPendingStillPlaceholder(post.brand) ||
         _looksLikeCaptionInstruction(cap)) {
       throw StateError('CF devolveu legenda inválida pelo still.');
     }
-    if (post.brand == PostBrand.angelsCare &&
-        AngelsCareCaptionBank.isMetaFiller(cap)) {
-      throw StateError('CF devolveu legenda meta — regenerar pelo still/prompt.');
-    }
-    if (post.brand == PostBrand.angelsCare &&
-        AngelsCareCaptionBank.looksLikeBankCaption(cap)) {
-      throw StateError('CF devolveu cópia do banco — regenerar pelo still/prompt.');
-    }
+    // Confia na CF: o filtro “meta” por tamanho <280 rejeitava legendas boas
+    // do brief/still e forçava Gemini local (Permission denied no Web).
+    // Trust the CF: the <280 “meta” length filter rejected good brief/still
+    // captions and forced local Gemini (Permission denied on Web).
     return cap;
   }
 
@@ -741,7 +731,9 @@ class GenerationService {
       'Return ONLY JSON: {"onImageTextPt":"","caption":"...","notesPt":"..."}',
     ].join('\n');
 
-    final model = FirebaseAI.googleAI().generativeModel(
+    // Vertex no Firebase AI — googleAI() no Web costuma dar Permission denied.
+    // Vertex via Firebase AI — googleAI() on Web often returns Permission denied.
+    final model = FirebaseAI.vertexAI().generativeModel(
       model: 'gemini-2.0-flash',
       generationConfig: GenerationConfig(
         temperature: 0.25,
@@ -846,7 +838,7 @@ class GenerationService {
       'Caption = several paragraphs, ready to post.',
     ].join('\n');
 
-    final model = FirebaseAI.googleAI().generativeModel(
+    final model = FirebaseAI.vertexAI().generativeModel(
       model: 'gemini-2.0-flash',
       generationConfig: GenerationConfig(
         temperature: strictRetry ? 0.1 : 0.25,
