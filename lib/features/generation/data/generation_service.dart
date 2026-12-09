@@ -508,6 +508,30 @@ class GenerationService {
       throw StateError('Still/vídeo ausente — não dá para gerar a legenda.');
     }
 
+    // Preferência: CF Vertex (still + imagePrompt). Sem banco em nenhum caminho.
+    // Prefer: Vertex CF (still + imagePrompt). No bank on any path.
+    if (stillUrlOverride == null ||
+        stillUrlOverride.trim() == (post.stillUrl ?? '').trim()) {
+      try {
+        final cap = await _captionFromStillViaCloudFunction(post: post);
+        if (_captionAgreesWithStillRequest(
+          caption: cap,
+          onImageText: '',
+          brief: post.creativeBrief,
+          stillRequestPrompt: post.imagePrompt,
+        )) {
+          await _posts.updateFields(post.id, {
+            'lastTextNotesPt':
+                'Legenda gerada (CF) a partir do still + prompt da solicitação.',
+          });
+          return cap;
+        }
+      } catch (_) {
+        // Cai no Gemini do cliente — ainda sem banco.
+        // Falls back to client Gemini — still no bank.
+      }
+    }
+
     final bytes = await _media.downloadBytes(stillUrl);
     final prepared = _prepareStillForUpload(
       bytes,
@@ -553,6 +577,34 @@ class GenerationService {
         rethrow;
       }
     }
+  }
+
+  /// CF Vertex: lê still + imagePrompt e grava legenda (sem banco).
+  /// Vertex CF: reads still + imagePrompt and saves caption (no bank).
+  Future<String> _captionFromStillViaCloudFunction({
+    required SocialPost post,
+  }) async {
+    final callable = _functions.httpsCallable(
+      'generatePublisherCaptionFromStill',
+      options: HttpsCallableOptions(timeout: const Duration(seconds: 120)),
+    );
+    await callable.call(<String, dynamic>{'postId': post.id});
+    final refreshed = await _posts.getById(post.id);
+    final cap = (refreshed?.caption ?? '').trim();
+    if (cap.length < 120 ||
+        cap == _captionPendingStillPlaceholder(post.brand) ||
+        _looksLikeCaptionInstruction(cap)) {
+      throw StateError('CF devolveu legenda inválida pelo still.');
+    }
+    if (post.brand == PostBrand.angelsCare &&
+        AngelsCareCaptionBank.isMetaFiller(cap)) {
+      throw StateError('CF devolveu legenda meta — regenerar pelo still/prompt.');
+    }
+    if (post.brand == PostBrand.angelsCare &&
+        AngelsCareCaptionBank.looksLikeBankCaption(cap)) {
+      throw StateError('CF devolveu cópia do banco — regenerar pelo still/prompt.');
+    }
+    return cap;
   }
 
   /// Regenera só a legenda (still permanece) — outra dica/ângulo ou edição manual.
@@ -688,6 +740,12 @@ class GenerationService {
         AngelsCareCaptionBank.isMetaFiller(caption)) {
       throw StateError('Legenda meta/curta demais — regenerar pelo still/prompt.');
     }
+    if (post.brand == PostBrand.angelsCare &&
+        AngelsCareCaptionBank.looksLikeBankCaption(caption)) {
+      throw StateError(
+        'Legenda copiou banco fixo — regenerar pelo still + prompt.',
+      );
+    }
     if (post.brand == PostBrand.diariaSegura &&
         DiariaSeguraCaptionBank.isMetaFiller(caption)) {
       throw StateError('Legenda meta/curta demais — regenerar pelo still/prompt.');
@@ -722,6 +780,11 @@ class GenerationService {
       brief.supportOnArt,
       stillRequestPrompt,
     ].join(' ').toLowerCase();
+
+    // Conflito de tema: still pede tip A e legenda fala tip B (ex.: uniforme vs plantão).
+    // Topic conflict: still asks tip A and caption talks tip B (e.g. uniform vs shift).
+    if (_tipTopicsConflict(source: source, caption: hay)) return false;
+
     final tokens = source
         .split(RegExp(r'[^a-zà-ü0-9]+'))
         .where((t) => t.length >= 5)
@@ -754,6 +817,14 @@ class GenerationService {
       'this',
       'have',
       'should',
+      'golden',
+      'follow',
+      'never',
+      'mix',
+      'angels',
+      'gadget',
+      'diaria',
+      'segura',
     };
     final meaningful = tokens.where((t) => !noise.contains(t)).take(24).toList();
     if (meaningful.isEmpty) return true;
@@ -763,6 +834,59 @@ class GenerationService {
     }
     final need = meaningful.length >= 8 ? 3 : (meaningful.length >= 4 ? 2 : 1);
     return hits >= need;
+  }
+
+  /// Temas exclusivos: se a fonte puxa um e a legenda outro, rejeita.
+  /// Exclusive topics: if source pulls one and caption another, reject.
+  bool _tipTopicsConflict({
+    required String source,
+    required String caption,
+  }) {
+    const clusters = <List<String>>[
+      ['uniforme', 'scrub', 'jaleco', 'vestimenta', 'identifica'],
+      [
+        'plantão',
+        'passagem',
+        'registro',
+        'achismo',
+        'anote e passe',
+        'bloco simples',
+        'fim do turno',
+      ],
+      ['hidrata', 'água', 'goles', 'copo'],
+      ['queda', 'chão molhado', 'tapete', 'corrimão'],
+      ['banho', 'molhar o cabelo', 'troca', 'avise com carinho'],
+      ['remédio', 'horário fixo', 'âncora', 'rotina visível'],
+    ];
+    int bestIdx(String text) {
+      var bi = -1;
+      var bs = 0;
+      for (var i = 0; i < clusters.length; i++) {
+        var s = 0;
+        for (final k in clusters[i]) {
+          if (text.contains(k)) s++;
+        }
+        if (s > bs) {
+          bs = s;
+          bi = i;
+        }
+      }
+      return bs >= 1 ? bi : -1;
+    }
+
+    final src = bestIdx(source);
+    final cap = bestIdx(caption);
+    if (src < 0 || cap < 0) return false;
+    if (src == cap) return false;
+    // Fonte com sinal do tip A e legenda só no tip B → conflito.
+    // Source signals tip A and caption only tip B → conflict.
+    var srcHits = 0;
+    var capHitsSrc = 0;
+    for (final k in clusters[src]) {
+      if (source.contains(k)) srcHits++;
+      if (caption.contains(k)) capHitsSrc++;
+    }
+    return srcHits >= 1 && capHitsSrc == 0;
   }
 
   /// Estático → motion simples: flip brief + plano I2V/SFX (still permanece).
