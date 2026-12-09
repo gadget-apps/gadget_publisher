@@ -2018,32 +2018,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     const SizedBox(height: 16),
                   ],
                   if (post.canApproveStillAsFinal) ...[
-                    Card(
-                      color: const Color(0xFFE8F5E9),
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const Text(
-                              'Peça STILL — still pronto',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 16,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              post.fromWeeklyGrid
-                                  ? 'Post da grade: peça definida na proposta. '
-                                      'Revise a legenda, aprove still+legenda '
-                                      '(sem publicar ainda) e depois use Aprovar…'
-                                  : 'Regra: STILL → anexar gera a legenda → você '
-                                      'aprova still+legenda → só depois Aprovar… '
-                                      'para agendar/publicar.',
-                              style: const TextStyle(fontSize: 13, height: 1.35),
-                            ),
-                            const SizedBox(height: 12),
+                    // Sem card verde de instrução — só ações.
+                    // No green instruction card — actions only.
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                             FilledButton.icon(
                               onPressed: _busy
                                   ? null
@@ -2094,9 +2073,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 ),
                               ),
                             ],
-                          ],
-                        ),
-                      ),
+                      ],
                     ),
                     const SizedBox(height: 16),
                   ],
@@ -2496,100 +2473,54 @@ class _FinalMediaPreviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ratio = format == PostFormat.feed ? 1.0 : 9 / 16;
-    final title = sameAsStill
-        ? 'Arte final (estático — still aprovado)'
-        : isVideo
-            ? 'Motion gerado — assista para validar'
-            : isMotionPiece
-                ? 'Arte final (esperado vídeo)'
-                : 'Arte final';
-    final subtitle = sameAsStill
-        ? 'Esta é a peça que será publicada/agendada (mesmo arquivo do still).'
-        : isVideo
-            ? 'Player abaixo = retorno da API. Valide antes de publicar, '
-                'agendar ou baixar.'
-            : 'Peça final distinta do still intermediário.';
-
+    // Só mídia — sem card verde / textos “confira / still anexado / arte final”.
+    // Media only — no green card / “check / still attached / final art” copy.
     final Widget body = _buildFinalBody();
 
-    return Card(
-      color: isVideo ? const Color(0xFFE3F2FD) : const Color(0xFFE8F5E9),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              title,
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 16,
-                color: isVideo ? const Color(0xFF0D47A1) : null,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              subtitle,
-              style: const TextStyle(fontSize: 13, height: 1.35),
-            ),
-            const SizedBox(height: 12),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: isVideo ? Colors.black : Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: isVideo
-                      ? const Color(0xFF1565C0)
-                      : const Color(0xFFA5D6A7),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: AspectRatio(
+            aspectRatio: ratio,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ColoredBox(
+                  color: isVideo ? Colors.black : const Color(0xFFF5F5F5),
+                  child: body,
                 ),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: AspectRatio(
-                  aspectRatio: ratio,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ColoredBox(
-                        color: isVideo
-                            ? Colors.black
-                            : const Color(0xFFF5F5F5),
-                        child: body,
-                      ),
-                      if (isStub)
-                        Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Container(
-                            width: double.infinity,
-                            color: Colors.black54,
-                            padding: const EdgeInsets.all(10),
-                            child: const Text(
-                              'PLACEHOLDER DE TESTE — não publicar como arte final',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
+                if (isStub)
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Container(
+                      width: double.infinity,
+                      color: Colors.black54,
+                      padding: const EdgeInsets.all(10),
+                      child: const Text(
+                        'PLACEHOLDER DE TESTE — não publicar como arte final',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
                         ),
-                    ],
+                      ),
+                    ),
                   ),
-                ),
-              ),
+              ],
             ),
-            if (isVideo) ...[
-              const SizedBox(height: 8),
-              SelectableText(
-                mediaUrl,
-                style: const TextStyle(fontSize: 10, height: 1.3),
-              ),
-            ],
-          ],
+          ),
         ),
-      ),
+        if (isVideo) ...[
+          const SizedBox(height: 8),
+          SelectableText(
+            mediaUrl,
+            style: const TextStyle(fontSize: 10, height: 1.3),
+          ),
+        ],
+      ],
     );
   }
 
