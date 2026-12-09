@@ -1747,32 +1747,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       ),
                     ],
                   ],
-                  if (reviewingPrompt) ...[
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFF3E0),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFFF9800)),
-                      ),
-                      child: Text(
-                        waitingStill
-                            ? 'Still ainda não anexado.\n\n'
-                                'Use “Anexar still na aplicação” e escolha o arquivo gerado.'
-                            : 'Nenhum still ainda.\n\n'
-                                'Revise o prompt. Aprovar texto libera o still '
-                                'fora do app (Cursor) — sem crédito ImagineArt.',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          height: 1.4,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFFE65100),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
                   if (post.status == PostStatus.gerandoStill) ...[
                     const LinearProgressIndicator(),
                     const SizedBox(height: 8),
