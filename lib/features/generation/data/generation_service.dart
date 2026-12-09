@@ -528,8 +528,8 @@ class GenerationService {
       // Fallback: full brand bank (never 2-line filler).
       final salt = variationSalt ?? DateTime.now().millisecondsSinceEpoch;
       final fallback = switch (post.brand) {
-        PostBrand.angelsCare => AngelsCareCaptionBank.pick(
-            audience: post.creativeBrief.audience,
+        PostBrand.angelsCare => AngelsCareCaptionBank.pickAligned(
+            brief: post.creativeBrief,
             seed: salt,
             excludeText: previousCaption,
           ),
@@ -599,11 +599,16 @@ class GenerationService {
     final editorial = switch (post.brand) {
       PostBrand.angelsCare =>
         'EDITORIAL Angel\'s Care: ${acLensLabel.toUpperCase()}. '
-            'Fale DIRETO a esse público na abertura com dica CONCRETA (o quê + como); '
+            'TIP LOCK (NON-NEGOTIABLE): the caption MUST be about the SAME tip '
+            'already on the still / brief — hook="${brief.hookOnArt.trim()}" / '
+            'support="${brief.supportOnArt.trim()}" / objective="${brief.objective.trim()}". '
+            'FORBIDDEN: inventing another tip (e.g. plantão handoff when the still '
+            'is about uniform, or hydration when the still is about listening). '
+            'Fale DIRETO a esse público na abertura com dica CONCRETA (o quê + como) '
+            'SOBRE ESSE assunto; '
             '2–3 parágrafos de contexto/benefício; ponte Angel\'s Care; '
             'fecho + hashtags #AngelsCare #CuidadoComCarinho #CuidadoIdoso. '
             'Público da peça: ${brief.audience.label}. '
-            'objective do brief: ${brief.objective}. '
             'PROIBIDO meta “uma dica simples pode…” sem dizer a dica. '
             'Legenda LONGA e completa. '
             '${AngelsCareCaptionBank.styleGuidePt}',
@@ -631,7 +636,8 @@ class GenerationService {
     final prompt = [
       'You are the Gadget Publisher social copywriter.',
       'TASK: write a COMPLETE ready-to-post PT-BR caption from the APPROVED STILL image.',
-      'Look at the image carefully — the tip/angle must match what is VISIBLE.',
+      'Look at the image carefully — the tip/angle must match what is VISIBLE '
+          'AND the brief tip lock (same subject as on-image text).',
       'GOLDEN RULE: never mix Angel\'s Care, Gadget Apps, DiáriaSegura.',
       'Brand: ${post.brand.id} (${post.brand.label})',
       'Format: ${post.format.id}',
@@ -639,6 +645,7 @@ class GenerationService {
       'hookOnArt: ${brief.hookOnArt}',
       'supportOnArt: ${brief.supportOnArt}',
       'objective: ${brief.objective}',
+      'HARD FAIL if caption topic differs from hookOnArt / on-image tip.',
       editorial,
       if (vary.isNotEmpty) vary,
       if (avoidPrev.isNotEmpty) avoidPrev,
@@ -676,19 +683,63 @@ class GenerationService {
     if (caption.length < 120 || _looksLikeCaptionInstruction(caption)) {
       throw StateError('Firebase AI devolveu legenda incompleta/inválida.');
     }
-    if (post.brand == PostBrand.angelsCare &&
-        AngelsCareCaptionBank.isMetaFiller(caption)) {
-      caption = AngelsCareCaptionBank.pick(
-        audience: brief.audience,
-        seed: variationSalt,
-        excludeText: previousCaption,
-      );
+    if (post.brand == PostBrand.angelsCare) {
+      if (AngelsCareCaptionBank.isMetaFiller(caption) ||
+          !_acCaptionMatchesTip(caption, brief)) {
+        caption = AngelsCareCaptionBank.pickAligned(
+          brief: brief,
+          seed: variationSalt,
+          excludeText: previousCaption,
+        );
+      }
     }
     if (post.brand == PostBrand.diariaSegura &&
         DiariaSeguraCaptionBank.isMetaFiller(caption)) {
       caption = DiariaSeguraCaptionBank.pick();
     }
     return caption;
+  }
+
+  /// Legenda AC deve falar do mesmo assunto do hook/texto na arte.
+  /// AC caption must talk about the same tip as the hook/on-art text.
+  bool _acCaptionMatchesTip(String caption, CreativeBrief brief) {
+    final hook = brief.hookOnArt.trim().toLowerCase();
+    if (hook.length < 8) return true;
+    final hay = caption.toLowerCase();
+    final tokens = <String>{
+      ...hook.split(RegExp(r'[^a-zà-ü0-9]+')).where((t) => t.length >= 5),
+      ...brief.supportOnArt
+          .toLowerCase()
+          .split(RegExp(r'[^a-zà-ü0-9]+'))
+          .where((t) => t.length >= 5),
+    };
+    // Stopwords curtas de baixo sinal.
+    // Low-signal short stopwords.
+    const noise = {
+      'mesmo',
+      'sempre',
+      'nessa',
+      'neste',
+      'ainda',
+      'sobre',
+      'entre',
+      'para',
+      'como',
+      'quando',
+      'quem',
+      'casa',
+      'cuidado',
+      'pessoa',
+    };
+    final meaningful = tokens.where((t) => !noise.contains(t)).toList();
+    if (meaningful.isEmpty) return true;
+    var hits = 0;
+    for (final t in meaningful) {
+      if (hay.contains(t)) hits++;
+    }
+    // Ex.: "scrub/polo" + "presença" + "profissional" → precisa overlap.
+    // E.g. "scrub/polo" + "presence" + "professional" → needs overlap.
+    return hits >= (meaningful.length >= 4 ? 2 : 1);
   }
 
   /// Estático → motion simples: flip brief + plano I2V/SFX (still permanece).

@@ -252,6 +252,111 @@ abstract final class AngelsCareCaptionBank {
     }
   }
 
+  /// Mapa tema de dica → id da legenda oficial (mesmo assunto).
+  /// Tip theme → official caption id (same subject).
+  static const tipIdToCaptionId = <String, String>{
+    'ac_fam_comunicar': 'AC-F01',
+    'ac_fam_rotina': 'AC-F02',
+    'ac_fam_queda': 'AC-F03',
+    'ac_fam_escuta': 'AC-F04',
+    'ac_pro_comunicar': 'AC-P01',
+    'ac_pro_registro': 'AC-P02',
+    'ac_pro_hidratacao': 'AC-P03',
+    'ac_pro_uniforme': 'AC-P05',
+    'ac_both_alinhar': 'AC-B01',
+    'ac_both_quadro': 'AC-B02',
+    'ac_both_respeito': 'AC-B03',
+  };
+
+  /// Legenda alinhada ao brief (hook/objetivo) — não sorteia outro assunto.
+  /// Caption aligned to the brief (hook/objective) — does not roll another topic.
+  static String pickAligned({
+    required CreativeBrief brief,
+    DateTime? now,
+    int? seed,
+    String? excludeText,
+  }) {
+    final byHook = _entryForHook(brief.hookOnArt);
+    if (byHook != null && byHook.text.trim() != (excludeText ?? '').trim()) {
+      return byHook.text;
+    }
+    final byScore = _bestScoredEntry(
+      lens: lensFromAudience(brief.audience),
+      hook: brief.hookOnArt,
+      support: brief.supportOnArt,
+      objective: brief.objective,
+      excludeText: excludeText,
+    );
+    if (byScore != null) return byScore.text;
+    return pick(
+      now: now,
+      seed: seed,
+      audience: brief.audience,
+      excludeText: excludeText,
+    );
+  }
+
+  static AngelsCareCaptionEntry? _entryForHook(String hookRaw) {
+    final hook = hookRaw.trim().toLowerCase();
+    if (hook.isEmpty) return null;
+    for (final theme in AngelsCareTipStrategy.themes) {
+      if (theme.hookOnArt.trim().toLowerCase() != hook) continue;
+      final capId = tipIdToCaptionId[theme.id];
+      if (capId == null) continue;
+      for (final e in entries) {
+        if (e.id == capId) return e;
+      }
+    }
+    // Hook parcial / texto na arte.
+    // Partial hook / on-art text.
+    for (final theme in AngelsCareTipStrategy.themes) {
+      final th = theme.hookOnArt.trim().toLowerCase();
+      if (th.length < 12) continue;
+      if (hook.contains(th) || th.contains(hook)) {
+        final capId = tipIdToCaptionId[theme.id];
+        if (capId == null) continue;
+        for (final e in entries) {
+          if (e.id == capId) return e;
+        }
+      }
+    }
+    return null;
+  }
+
+  static AngelsCareCaptionEntry? _bestScoredEntry({
+    required AngelsCareTipLens lens,
+    required String hook,
+    required String support,
+    required String objective,
+    String? excludeText,
+  }) {
+    final query = '$hook $support $objective'.toLowerCase();
+    final tokens = query
+        .split(RegExp(r'[^a-zà-ü0-9]+'))
+        .where((t) => t.length >= 4)
+        .toSet();
+    if (tokens.isEmpty) return null;
+    final exclude = (excludeText ?? '').trim();
+    AngelsCareCaptionEntry? best;
+    var bestScore = 0;
+    for (final e in entries.where((e) => e.lens == lens)) {
+      if (exclude.isNotEmpty && e.text.trim() == exclude) continue;
+      final hay = e.text.toLowerCase();
+      var score = 0;
+      for (final t in tokens) {
+        if (hay.contains(t)) score++;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        best = e;
+      }
+    }
+    // Exige overlap mínimo para não “ganhar” por acaso.
+    // Requires minimum overlap so it does not “win” by chance.
+    if (bestScore < 3) return null;
+    return best;
+  }
+
   /// Escolhe legenda do banco pela lente (rotação estável por semente).
   /// Picks a bank caption by lens (stable rotation by seed).
   ///
