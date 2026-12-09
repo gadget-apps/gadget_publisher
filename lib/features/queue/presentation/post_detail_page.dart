@@ -13,7 +13,6 @@ import '../../../core/app_colors.dart';
 import '../../../core/web_download.dart';
 import '../../generation/data/generation_service.dart';
 import '../../generation/data/media_upload_service.dart';
-import '../../generation/domain/brand_golden_rule.dart';
 import '../../generation/domain/imagineart_credit.dart';
 import '../../generation/domain/reject_reason_category.dart';
 import '../data/social_posts_repository.dart';
@@ -2428,6 +2427,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       child: const Text('Remontar prompt / legenda'),
                     ),
                   ],
+                  // Texto: sem Avançado (kit/cópia ficam na etapa Arte).
+                  // Text: no Advanced (kit/copy live on the Art stage).
+                  if (!reviewingPrompt &&
+                      (waitingCursor ||
+                          post.canConfirmArt ||
+                          post.status == PostStatus.erroGeracao))
                     ExpansionTile(
                       initiallyExpanded: false,
                       title: const Text(
@@ -2435,55 +2440,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                       subtitle: const Text(
-                        'Kit Cursor, motores manuais, guia',
+                        'Motores manuais / fallback Cursor',
                       ),
                       children: [
-                        const TipBanner(text: BrandGoldenRule.uiBannerPt),
-                        const SizedBox(height: 8),
-                        DidacticHelp(
-                          initiallyExpanded: false,
-                          title: 'Guia detalhado',
-                          body:
-                              '• Texto → Still → Publicar.\n'
-                              '• Motion: o vídeo gera sozinho após o still.\n'
-                              '• Melhoria/reprovar remontam a proposta.',
-                        ),
-                        const SizedBox(height: 8),
-                        if (post.canAttachCursorStill) ...[
-                          SelectableText(
-                            post.stillKitFolderWindows,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              height: 1.45,
-                              fontFamily: 'Consolas',
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          OutlinedButton.icon(
-                            onPressed: _busy
-                                ? null
-                                : () => _prepareStillKitFolder(post),
-                            icon: const Icon(Icons.create_new_folder_outlined),
-                            label: const Text('Preparar pasta do kit'),
-                          ),
-                          const SizedBox(height: 8),
-                          OutlinedButton.icon(
-                            onPressed: _busy
-                                ? null
-                                : () => _copyStillKitFolderPath(post),
-                            icon: const Icon(Icons.folder_open),
-                            label: const Text('Copiar caminho da pasta'),
-                          ),
-                          const SizedBox(height: 8),
-                          OutlinedButton.icon(
-                            onPressed: _busy
-                                ? null
-                                : () => _copyCursorStillHandoff(post),
-                            icon: const Icon(Icons.copy),
-                            label: const Text('Copiar pedido do still'),
-                          ),
-                          const SizedBox(height: 8),
-                        ],
                         OutlinedButton.icon(
                           onPressed:
                               _busy ? null : () => _copyCursorHandoff(post),
@@ -2503,7 +2462,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               ? null
                               : () {
                                   setState(
-                                    () => _engineOverride = ArtEngine.imagineArt,
+                                    () =>
+                                        _engineOverride = ArtEngine.imagineArt,
                                   );
                                   _confirmArt(post);
                                 },
