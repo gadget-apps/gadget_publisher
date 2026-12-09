@@ -221,7 +221,8 @@ class ImagineArtRouter {
           capability: ImagineArtCapability.imageToVideo,
           reasonPt:
               'Animar o still aprovado por ${durationSec}s: só movimentos básicos '
-              'nos objetos (float/shimmer/pulse); tipografia e logo travados; sem reframe.',
+              'nos objetos (float/shimmer/pulse); tipografia e logo idênticos até o '
+              'último frame; sem fade/reescrita de texto; sem reframe.',
         ),
       );
       steps.add(
