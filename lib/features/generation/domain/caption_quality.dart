@@ -1,5 +1,12 @@
-/// Regras puras de legenda (sem Firebase) — usadas na UI e nos testes.
-/// Pure caption rules (no Firebase) — used by UI and tests.
+/// Regras puras de legenda (sem Firebase) — usadas na UI, serviço e testes.
+/// Pure caption rules (no Firebase) — used by UI, service and tests.
+
+/// Placeholder oficial até o still gerar a legenda final.
+/// Official placeholder until the still produces the final caption.
+String captionPendingStillPlaceholder(String brandLabel) {
+  return 'A legenda final será gerada automaticamente '
+      'depois que o still for aprovado ($brandLabel).';
+}
 
 /// Placeholder / instrução — ainda não é legenda publicável.
 /// Placeholder / instruction — not a publishable caption yet.
@@ -8,6 +15,34 @@ bool isCaptionPlaceholder(String raw) {
   if (c.isEmpty) return true;
   if (c.contains('legenda final será gerada')) return true;
   if (c.startsWith('revise o prompt')) return true;
+  if (c.startsWith('revise o texto')) return true;
+  return false;
+}
+
+/// Texto que é instrução de geração, não legenda publicável.
+/// Text that is a generation instruction, not a publishable caption.
+bool looksLikeCaptionInstruction(String raw) {
+  final t = raw.toLowerCase();
+  const markers = <String>[
+    'escreva a legenda',
+    'gere a legenda',
+    'gerar legenda',
+    'montar legenda',
+    'caption:',
+    'return only json',
+    'imageprompt',
+    'publicar uma dica',
+    'afirmar a gadget',
+    'objetivo:',
+    'briefing:',
+    'creative brief',
+    'execução',
+    'non-negotiable',
+    'golden rule',
+  ];
+  for (final m in markers) {
+    if (t.contains(m)) return true;
+  }
   return false;
 }
 
@@ -17,16 +52,112 @@ bool isCaptionTooThin(String raw, {int minChars = 40}) {
   return raw.trim().length < minChars;
 }
 
-/// Pode liberar “aprovar legenda e gerar vídeo” mesmo com rascunho fino.
-/// May unlock “approve caption and generate video” even with a thin draft.
-bool canStartMotionWithCaption(String raw) {
-  // Motion não fica bloqueado por placeholder eterno — gera/usa o que houver.
-  // Motion is not blocked by eternal placeholder — generate/use what exists.
+/// Contrato do cliente Dart ao aceitar retorno da CF caption-from-still.
+/// Dart client contract when accepting CF caption-from-still response.
+///
+/// Espelha `_captionFromStillViaCloudFunction` em generation_service.
+/// Mirrors `_captionFromStillViaCloudFunction` in generation_service.
+bool isAcceptableCloudFunctionCaption(
+  String raw, {
+  required String brandLabel,
+  int minChars = 40,
+}) {
+  final cap = raw.trim();
+  if (cap.length < minChars) return false;
+  if (cap == captionPendingStillPlaceholder(brandLabel)) return false;
+  if (isCaptionPlaceholder(cap)) return false;
+  if (looksLikeCaptionInstruction(cap)) return false;
   return true;
 }
+
+/// Pode liberar “aprovar legenda e gerar vídeo” mesmo com rascunho fino.
+/// May unlock “approve caption and generate video” even with a thin draft.
+///
+/// Regra de produto: o motion NÃO espera a CF da legenda para sempre.
+/// Product rule: motion does NOT wait forever on the caption CF.
+bool canStartMotionWithCaption(String raw) => true;
 
 /// Preferência: legenda pronta (não placeholder e com corpo mínimo).
 /// Preference: ready caption (not placeholder and with minimum body).
 bool isCaptionReadyForApprove(String raw) {
   return !isCaptionPlaceholder(raw) && !isCaptionTooThin(raw);
+}
+
+/// Rótulo do CTA de motion conforme estado da legenda.
+/// Motion CTA label according to caption state.
+String motionCaptionCtaLabelPt({
+  required bool captionPlaceholder,
+  required bool isRetry,
+}) {
+  if (isRetry) return '3) Aprovar e gerar vídeo de novo';
+  if (captionPlaceholder) return '3) Gerar vídeo (legenda ainda rascunho)';
+  return '3) Aprovar legenda e gerar vídeo';
+}
+
+/// CTA derivado direto da legenda + status (amarrado à UI).
+/// CTA derived straight from caption + status (wired to UI).
+String motionCaptionCtaFromCaption({
+  required String caption,
+  required bool isRetry,
+}) {
+  return motionCaptionCtaLabelPt(
+    captionPlaceholder: isCaptionPlaceholder(caption),
+    isRetry: isRetry,
+  );
+}
+
+/// Confere se a legenda cita o gancho/assunto do still (heurística leve).
+/// Checks whether the caption cites the still hook/subject (light heuristic).
+bool captionAlignsWithStillHook({
+  required String caption,
+  required String hookOnArt,
+  String supportOnArt = '',
+}) {
+  final cap = caption.trim().toLowerCase();
+  if (cap.isEmpty || isCaptionPlaceholder(cap)) return false;
+  final tokens = <String>{
+    ..._significantTokens(hookOnArt),
+    ..._significantTokens(supportOnArt),
+  };
+  if (tokens.isEmpty) return true;
+  var hits = 0;
+  for (final t in tokens) {
+    if (cap.contains(t)) hits++;
+  }
+  // Pelo menos 1 token forte do hook/support.
+  // At least 1 strong token from hook/support.
+  return hits >= 1;
+}
+
+Set<String> _significantTokens(String raw) {
+  final out = <String>{};
+  for (final part in raw.toLowerCase().split(RegExp(r'[^a-zà-ú0-9]+'))) {
+    final t = part.trim();
+    if (t.length < 4) continue;
+    const stop = {
+      'para',
+      'com',
+      'como',
+      'isso',
+      'esta',
+      'este',
+      'essa',
+      'esse',
+      'mais',
+      'muito',
+      'sobre',
+      'quando',
+      'ainda',
+      'pode',
+      'pelo',
+      'pela',
+      'dos',
+      'das',
+      'uma',
+      'uns',
+    };
+    if (stop.contains(t)) continue;
+    out.add(t);
+  }
+  return out;
 }

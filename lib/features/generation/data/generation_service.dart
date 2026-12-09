@@ -16,6 +16,7 @@ import '../../queue/domain/posting_schedule_policy.dart';
 import '../../queue/domain/social_post.dart';
 import '../../queue/domain/text_engine.dart';
 import '../domain/angels_care_caption_bank.dart';
+import '../domain/caption_quality.dart';
 import '../domain/diaria_segura_caption_bank.dart';
 import '../domain/image_prompt_builder.dart';
 import '../domain/imagineart_catalog.dart';
@@ -120,8 +121,8 @@ class GenerationService {
       // Legenda final só após still aprovado — placeholder no Passo 1.
       // Final caption only after approved still — placeholder in Step 1.
       await _posts.updateFields(id, {
-        'caption': _captionPendingStillPlaceholder(brand),
-        'captionSuggested': _captionPendingStillPlaceholder(brand),
+        'caption': captionPendingStillPlaceholder(brand.label),
+        'captionSuggested': captionPendingStillPlaceholder(brand.label),
         'captionEdited': false,
         'lastTextNotesPt':
             'Revise o prompt do still. A legenda final será gerada ao anexar o still.',
@@ -136,8 +137,8 @@ class GenerationService {
         // Local kit is a valid review path — no red failure banner.
         await _posts.updateFields(id, {
           'status': PostStatus.revisaoPrompt.id,
-          'caption': _captionPendingStillPlaceholder(brand),
-          'captionSuggested': _captionPendingStillPlaceholder(brand),
+          'caption': captionPendingStillPlaceholder(brand.label),
+          'captionSuggested': captionPendingStillPlaceholder(brand.label),
           'imagePrompt': pack.imagePrompt,
           'imagineArtPlan': pack.imagineArtPlan.toMap(),
           'generationProvider': 'text_local_kit',
@@ -204,13 +205,6 @@ class GenerationService {
     });
   }
 
-  /// Placeholder até o still ser aprovado (legenda final = visão do still).
-  /// Placeholder until the still is approved (final caption = still vision).
-  String _captionPendingStillPlaceholder(PostBrand brand) {
-    return 'A legenda final será gerada automaticamente '
-        'depois que o still for aprovado (${brand.label}).';
-  }
-
   /// Aprova o prompt e libera still fora do app (legenda final só depois).
   /// Approves the prompt and releases still outside the app (final caption later).
   Future<void> confirmStillGeneration({
@@ -246,8 +240,8 @@ class GenerationService {
     await _media.deleteOwnedUrl(post.stillUrl);
     await _posts.updateFields(post.id, {
       'status': PostStatus.aguardandoStillCursor.id,
-      'caption': _captionPendingStillPlaceholder(post.brand),
-      'captionSuggested': _captionPendingStillPlaceholder(post.brand),
+      'caption': captionPendingStillPlaceholder(post.brand.label),
+      'captionSuggested': captionPendingStillPlaceholder(post.brand.label),
       'captionEdited': false,
       'imagePrompt': prompt,
       'imagineArtPlan': rebuilt.plan.toMap(),
@@ -483,10 +477,10 @@ class GenerationService {
     // Prefere a legenda já revisada na tela; regenera só se ainda for placeholder.
     // Prefer the caption already reviewed on screen; regenerate only if still a placeholder.
     var cap = caption.trim();
-    final placeholder = _captionPendingStillPlaceholder(post.brand);
+    final placeholder = captionPendingStillPlaceholder(post.brand.label);
     final needsCaption = cap.length < 80 ||
         cap == placeholder ||
-        _looksLikeCaptionInstruction(cap);
+        looksLikeCaptionInstruction(cap);
     if (needsCaption) {
       cap = await generateCaptionFromApprovedStill(post: post);
     }
@@ -620,9 +614,12 @@ class GenerationService {
     await callable.call(<String, dynamic>{'postId': post.id});
     final refreshed = await _posts.getById(post.id);
     final cap = (refreshed?.caption ?? '').trim();
-    if (cap.length < 40 ||
-        cap == _captionPendingStillPlaceholder(post.brand) ||
-        _looksLikeCaptionInstruction(cap)) {
+    // Contrato puro em caption_quality — mesma regra dos testes.
+    // Pure contract in caption_quality — same rule as tests.
+    if (!isAcceptableCloudFunctionCaption(
+      cap,
+      brandLabel: post.brand.label,
+    )) {
       throw StateError('CF devolveu legenda inválida pelo still.');
     }
     // Confia na CF: o filtro “meta” por tamanho <280 rejeitava legendas boas
@@ -760,7 +757,7 @@ class GenerationService {
       );
     }
     final caption = '${parsed['caption'] ?? ''}'.trim();
-    if (caption.length < 80 || _looksLikeCaptionInstruction(caption)) {
+    if (caption.length < 80 || looksLikeCaptionInstruction(caption)) {
       throw StateError('Firebase AI (prompt) devolveu legenda inválida.');
     }
     if (!_captionAgreesWithStillRequest(
@@ -864,7 +861,7 @@ class GenerationService {
     final parsed =
         jsonDecode(raw.substring(start, end + 1)) as Map<String, dynamic>;
     final caption = '${parsed['caption'] ?? ''}'.trim();
-    if (caption.length < 120 || _looksLikeCaptionInstruction(caption)) {
+    if (caption.length < 120 || looksLikeCaptionInstruction(caption)) {
       throw StateError('Firebase AI devolveu legenda incompleta/inválida.');
     }
     if (post.brand == PostBrand.angelsCare &&
@@ -1163,11 +1160,11 @@ class GenerationService {
     // Reusa legenda já gerada no still; só regenera se ainda for placeholder.
     // Reuse caption already generated on the still; regenerate only if still a placeholder.
     var cap = caption.trim();
-    final placeholder = _captionPendingStillPlaceholder(post.brand);
+    final placeholder = captionPendingStillPlaceholder(post.brand.label);
     final needsCaption = keyframe.isNotEmpty &&
         (cap.length < 80 ||
             cap == placeholder ||
-            _looksLikeCaptionInstruction(cap));
+            looksLikeCaptionInstruction(cap));
     if (needsCaption) {
       cap = await generateCaptionFromApprovedStill(
         post: post,
@@ -1806,34 +1803,7 @@ class GenerationService {
     String briefing,
     CreativeBrief creativeBrief,
   ) {
-    return _captionPendingStillPlaceholder(brand);
-  }
-
-  /// Detecta texto que é instrução de geração, não legenda publicável.
-  /// Detects text that is a generation instruction, not a publishable caption.
-  bool _looksLikeCaptionInstruction(String raw) {
-    final t = raw.toLowerCase();
-    const markers = <String>[
-      'escreva a legenda',
-      'gere a legenda',
-      'gerar legenda',
-      'montar legenda',
-      'caption:',
-      'return only json',
-      'imageprompt',
-      'publicar uma dica',
-      'afirmar a gadget',
-      'objetivo:',
-      'briefing:',
-      'creative brief',
-      'execução',
-      'non-negotiable',
-      'golden rule',
-    ];
-    for (final m in markers) {
-      if (t.contains(m)) return true;
-    }
-    return false;
+    return captionPendingStillPlaceholder(brand.label);
   }
 
   /// Dispara o tick do worker de publicação (dryRun ou Graph).

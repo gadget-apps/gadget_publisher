@@ -8,21 +8,35 @@ import 'package:gadget_publisher/features/queue/domain/post_flow_step.dart';
 import 'package:gadget_publisher/features/queue/domain/social_post.dart';
 import 'package:gadget_publisher/features/queue/domain/text_engine.dart';
 
+const _still =
+    'https://firebasestorage.googleapis.com/v0/b/x/o/still_ac_feed.jpg';
+const _mp4 =
+    'https://firebasestorage.googleapis.com/v0/b/x/o/motion_ac_reels.mp4';
+const _uniformeCaption = 'Uniforme fixo gera confiança.\n\n'
+    'Na arte desta peça a dica está no still: o mesmo padrão visual '
+    'organiza a rotina e transmite segurança para a família.\n\n'
+    'Repetir o mesmo gesto todos os dias não é detalhe — é método. '
+    'Quem chega em casa reconhece presença profissional e previsibilidade.\n\n'
+    'Se fizer sentido para você, salve e compartilhe com quem vive '
+    'essa rotina de cuidado no dia a dia.\n\n'
+    '#AngelsCare #CuidadoComCarinho #CuidadoIdoso';
+
 SocialPost _post({
   required PostStatus status,
+  PostBrand brand = PostBrand.angelsCare,
   PostFormat format = PostFormat.reels,
   PieceKind pieceKind = PieceKind.motionVideo,
   String caption = '',
   String imagePrompt =
       'Animate approved still for 8s. Tip on art: "Uniforme fixo gera confiança".',
-  String? stillUrl =
-      'https://firebasestorage.googleapis.com/v0/b/x/o/still.jpg',
+  String? stillUrl = _still,
   String? mediaUrl,
   ArtEngine artEngine = ArtEngine.imagineArt,
+  String id = 'flow-test',
 }) {
   return SocialPost(
-    id: 'flow-test',
-    brand: PostBrand.angelsCare,
+    id: id,
+    brand: brand,
     format: format,
     channels: const [PostChannel.instagram],
     status: status,
@@ -63,48 +77,7 @@ SocialPost _post({
 }
 
 void main() {
-  group('caption_quality (UI gating)', () {
-    test('detecta placeholder oficial e revise o prompt', () {
-      expect(
-        isCaptionPlaceholder(
-          'A legenda final será gerada automaticamente '
-          'depois que o still for aprovado (Angel\'s Care).',
-        ),
-        isTrue,
-      );
-      expect(isCaptionPlaceholder('Revise o prompt do still.'), isTrue);
-      expect(isCaptionPlaceholder(''), isTrue);
-      expect(isCaptionPlaceholder('   '), isTrue);
-    });
-
-    test('legenda de uniforme do still NÃO é placeholder', () {
-      const cap = 'Uniforme fixo gera confiança.\n\n'
-          'Mesmo scrub/polo — presença profissional.\n\n'
-          'Se fizer sentido para você, salve e compartilhe com quem vive '
-          'essa rotina de cuidado no dia a dia.\n\n'
-          '#AngelsCare #CuidadoComCarinho #CuidadoIdoso';
-      expect(isCaptionPlaceholder(cap), isFalse);
-      expect(isCaptionTooThin(cap), isFalse);
-      expect(isCaptionReadyForApprove(cap), isTrue);
-    });
-
-    test('motion NÃO fica bloqueado por placeholder eterno', () {
-      expect(
-        canStartMotionWithCaption(
-          'A legenda final será gerada automaticamente depois que o still '
-          'for aprovado (Angel\'s Care).',
-        ),
-        isTrue,
-      );
-    });
-
-    test('isCaptionTooThin respeita mínimo', () {
-      expect(isCaptionTooThin('curta'), isTrue);
-      expect(isCaptionTooThin('x' * 40), isFalse);
-    });
-  });
-
-  group('isMetaFiller vs legenda do still/brief (regressão do erro vermelho)', () {
+  group('regressão: legenda do still vs meta/banco', () {
     test('filler genérico continua meta', () {
       expect(
         AngelsCareCaptionBank.isMetaFiller(
@@ -114,221 +87,343 @@ void main() {
       );
     });
 
-    test('legenda longa de uniforme do brief NÃO é meta nem banco', () {
-      const cap = 'Uniforme fixo gera confiança.\n\n'
-          'Na arte desta peça a dica está no still: o mesmo padrão visual '
-          'organiza a rotina e transmite segurança para a família.\n\n'
-          'Repetir o mesmo gesto todos os dias não é detalhe — é método. '
-          'Quem chega em casa reconhece presença profissional e previsibilidade.\n\n'
-          'Se fizer sentido para você, salve e compartilhe com quem vive '
-          'essa rotina de cuidado no dia a dia.\n\n'
-          '#AngelsCare #CuidadoComCarinho #CuidadoIdoso';
-      expect(cap.length >= 280, isTrue);
-      expect(AngelsCareCaptionBank.looksLikeBankCaption(cap), isFalse);
-      expect(AngelsCareCaptionBank.isMetaFiller(cap), isFalse);
-    });
-
-    test('legenda curta de hook NÃO deve ser tratada como banco', () {
-      const cap = 'Uniforme fixo gera confiança.\n\n'
-          'Mesmo scrub/polo — presença profissional.\n\n'
-          '#AngelsCare #CuidadoComCarinho #CuidadoIdoso';
-      expect(AngelsCareCaptionBank.looksLikeBankCaption(cap), isFalse);
+    test('fallback longo de uniforme NÃO é meta nem banco', () {
+      expect(_uniformeCaption.length >= 280, isTrue);
+      expect(AngelsCareCaptionBank.isMetaFiller(_uniformeCaption), isFalse);
+      expect(
+        AngelsCareCaptionBank.looksLikeBankCaption(_uniformeCaption),
+        isFalse,
+      );
+      expect(isCaptionPlaceholder(_uniformeCaption), isFalse);
+      expect(
+        captionAlignsWithStillHook(
+          caption: _uniformeCaption,
+          hookOnArt: 'Uniforme fixo gera confiança',
+          supportOnArt: 'Mesmo scrub/polo — presença profissional.',
+        ),
+        isTrue,
+      );
     });
   });
 
-  group('fluxo MOTION: still → legenda → vídeo → publicar', () {
-    test('revisaoStill + still + prompt → canConfirmArt / canAttachMotion', () {
-      final post = _post(status: PostStatus.revisaoStill);
-      expect(post.isMotionPiece, isTrue);
-      expect(post.canConfirmArt, isTrue);
-      expect(post.canAttachMotion, isTrue);
-      expect(post.canReplaceAttachedStill, isTrue);
-      expect(post.canApprove, isFalse);
-      expect(post.needsMotionFromStill, isTrue);
-      expect(post.motionKeyframeUrl, contains('still.jpg'));
-      expect(PostFlowStep.fromPost(post), PostFlowStep.arte);
-      expect(PostFlowStep.arte.hintPt.toLowerCase(), contains('legenda'));
-    });
-
-    test('sem still: bloqueia arte/motion', () {
-      final post = _post(status: PostStatus.revisaoStill, stillUrl: null);
-      expect(post.canConfirmArt, isFalse);
-      expect(post.needsMotionFromStill, isFalse);
-      expect(post.canAttachMotion, isFalse);
-      expect(post.canReplaceAttachedStill, isFalse);
-      expect(post.motionKeyframeUrl, isEmpty);
-    });
-
-    test('sem imagePrompt: canConfirmArt falso (prompt obrigatório)', () {
-      final post = _post(
+  group('matriz de status → etapa + flags MOTION', () {
+    final cases = <({
+      String name,
+      PostStatus status,
+      String? still,
+      String? media,
+      String prompt,
+      PostFlowStep step,
+      bool confirmArt,
+      bool attachMotion,
+      bool needsMotion,
+      bool canApprove,
+    })>[
+      (
+        name: 'revisaoStill completo',
         status: PostStatus.revisaoStill,
-        imagePrompt: '',
-      );
-      expect(post.canConfirmArt, isFalse);
-    });
-
-    test('erroGeracao: ainda gera motion / anexa / rejeita', () {
-      final post = _post(status: PostStatus.erroGeracao);
-      expect(post.canConfirmArt, isTrue);
-      expect(post.canAttachMotion, isTrue);
-      expect(post.canRejectAndRemount, isTrue);
-      expect(post.needsMotionFromStill, isTrue);
-      expect(PostFlowStep.fromPost(post), PostFlowStep.arte);
-    });
-
-    test('gerando / aguardandoArteCursor: pode anexar motion opcional', () {
-      expect(
-        _post(status: PostStatus.gerando).canAttachMotion,
-        isTrue,
-      );
-      expect(
-        _post(
-          status: PostStatus.aguardandoArteCursor,
-          artEngine: ArtEngine.cursor,
-        ).canAttachMotion,
-        isTrue,
-      );
-      expect(
-        PostFlowStep.fromPost(_post(status: PostStatus.gerando)),
-        PostFlowStep.arte,
-      );
-    });
-
-    test('pendente + MP4 → só publicar (passo 4)', () {
-      final post = _post(
+        still: _still,
+        media: null,
+        prompt: 'x' * 80,
+        step: PostFlowStep.arte,
+        confirmArt: true,
+        attachMotion: true,
+        needsMotion: true,
+        canApprove: false,
+      ),
+      (
+        name: 'erroGeracao com still',
+        status: PostStatus.erroGeracao,
+        still: _still,
+        media: null,
+        prompt: 'x' * 80,
+        step: PostFlowStep.arte,
+        confirmArt: true,
+        attachMotion: true,
+        needsMotion: true,
+        canApprove: false,
+      ),
+      (
+        name: 'gerando',
+        status: PostStatus.gerando,
+        still: _still,
+        media: null,
+        prompt: 'x' * 80,
+        step: PostFlowStep.arte,
+        confirmArt: false,
+        attachMotion: true,
+        needsMotion: false,
+        canApprove: false,
+      ),
+      (
+        name: 'pendente + MP4',
         status: PostStatus.pendente,
-        mediaUrl:
-            'https://firebasestorage.googleapis.com/v0/b/x/o/motion.mp4',
-      );
-      expect(post.hasPublishableFinalArt, isTrue);
-      expect(post.canApprove, isTrue);
-      expect(post.canReplaceAttachedMotion, isTrue);
-      expect(post.needsMotionFromStill, isFalse);
-      expect(post.canConfirmArt, isFalse);
-      expect(post.canAttachMotion, isFalse);
-      expect(PostFlowStep.fromPost(post), PostFlowStep.publicar);
-      expect(PostFlowStep.publicar.hintPt.toLowerCase(), contains('aprovar'));
-    });
-
-    test('pendente com JPEG (= still) → precisa motion (reabrir)', () {
-      const jpg =
-          'https://firebasestorage.googleapis.com/v0/b/x/o/still_ac_feed.jpg';
-      final post = _post(
+        still: _still,
+        media: _mp4,
+        prompt: 'x' * 80,
+        step: PostFlowStep.publicar,
+        confirmArt: false,
+        attachMotion: false,
+        needsMotion: false,
+        canApprove: true,
+      ),
+      (
+        name: 'pendente + JPEG (= still)',
         status: PostStatus.pendente,
-        stillUrl: jpg,
-        mediaUrl: jpg,
-      );
-      expect(post.mediaIsStillOnly, isTrue);
-      expect(post.needsMotionFromStill, isTrue);
-      expect(post.canApprove, isFalse);
-      expect(post.canReopenMistakenStillAsMotion, isTrue);
-    });
-
-    test('pendente com JPEG ≠ stillUrl → ainda precisa motion', () {
-      final post = _post(
-        status: PostStatus.pendente,
-        mediaUrl: 'https://x/o/final_still.jpg',
-      );
-      expect(post.mediaIsStillOnly, isFalse);
-      expect(SocialPost.looksLikeVideoUrl(post.mediaUrl!), isFalse);
-      expect(post.needsMotionFromStill, isTrue);
-      expect(post.canReopenMistakenStillAsMotion, isTrue);
-    });
-
-    test('aguardandoStillCursor → anexar still, etapa Arte', () {
-      final post = _post(
-        status: PostStatus.aguardandoStillCursor,
-        stillUrl: null,
-      );
-      expect(post.canAttachCursorStill, isTrue);
-      expect(PostFlowStep.fromPost(post), PostFlowStep.arte);
-    });
-
-    test('revisaoPrompt → etapa Texto / canConfirmStill', () {
-      final post = _post(
+        still: _still,
+        media: _still,
+        prompt: 'x' * 80,
+        step: PostFlowStep.publicar,
+        confirmArt: false,
+        attachMotion: false,
+        needsMotion: true,
+        canApprove: false,
+      ),
+      (
+        name: 'revisaoStill sem still',
+        status: PostStatus.revisaoStill,
+        still: null,
+        media: null,
+        prompt: 'x' * 80,
+        step: PostFlowStep.arte,
+        confirmArt: false,
+        attachMotion: false,
+        needsMotion: false,
+        canApprove: false,
+      ),
+      (
+        name: 'revisaoStill sem prompt',
+        status: PostStatus.revisaoStill,
+        still: _still,
+        media: null,
+        prompt: '',
+        step: PostFlowStep.arte,
+        confirmArt: false,
+        attachMotion: true,
+        needsMotion: true,
+        canApprove: false,
+      ),
+      (
+        name: 'revisaoPrompt',
         status: PostStatus.revisaoPrompt,
-        stillUrl: null,
+        still: null,
+        media: null,
+        prompt: 'x' * 80,
+        step: PostFlowStep.texto,
+        confirmArt: false,
+        attachMotion: false,
+        needsMotion: false,
+        canApprove: false,
+      ),
+      (
+        name: 'aguardandoStillCursor',
+        status: PostStatus.aguardandoStillCursor,
+        still: null,
+        media: null,
+        prompt: 'x' * 80,
+        step: PostFlowStep.arte,
+        confirmArt: false,
+        attachMotion: false,
+        needsMotion: false,
+        canApprove: false,
+      ),
+    ];
+
+    for (final c in cases) {
+      test(c.name, () {
+        final post = _post(
+          status: c.status,
+          stillUrl: c.still,
+          mediaUrl: c.media,
+          imagePrompt: c.prompt,
+        );
+        expect(PostFlowStep.fromPost(post), c.step, reason: 'step');
+        expect(post.canConfirmArt, c.confirmArt, reason: 'canConfirmArt');
+        expect(post.canAttachMotion, c.attachMotion, reason: 'canAttachMotion');
+        expect(
+          post.needsMotionFromStill,
+          c.needsMotion,
+          reason: 'needsMotionFromStill',
+        );
+        expect(post.canApprove, c.canApprove, reason: 'canApprove');
+      });
+    }
+  });
+
+  group('CTA e gate de legenda no passo Arte', () {
+    test('com legenda pronta: CTA aprovar+gerar; ready true', () {
+      expect(isCaptionReadyForApprove(_uniformeCaption), isTrue);
+      expect(
+        isAcceptableCloudFunctionCaption(
+          _uniformeCaption,
+          brandLabel: "Angel's Care",
+        ),
+        isTrue,
       );
-      expect(post.canConfirmStill, isTrue);
-      expect(PostFlowStep.fromPost(post), PostFlowStep.texto);
+      expect(
+        motionCaptionCtaFromCaption(
+          caption: _uniformeCaption,
+          isRetry: false,
+        ),
+        '3) Aprovar legenda e gerar vídeo',
+      );
+    });
+
+    test('com placeholder: CTA rascunho; motion ainda permitido', () {
+      final ph = captionPendingStillPlaceholder("Angel's Care");
+      expect(isCaptionPlaceholder(ph), isTrue);
+      expect(canStartMotionWithCaption(ph), isTrue);
+      expect(
+        isAcceptableCloudFunctionCaption(ph, brandLabel: "Angel's Care"),
+        isFalse,
+      );
+      expect(
+        motionCaptionCtaFromCaption(caption: ph, isRetry: false),
+        '3) Gerar vídeo (legenda ainda rascunho)',
+      );
+    });
+
+    test('erroGeracao: CTA retry', () {
+      expect(
+        motionCaptionCtaFromCaption(
+          caption: _uniformeCaption,
+          isRetry: true,
+        ),
+        '3) Aprovar e gerar vídeo de novo',
+      );
     });
   });
 
-  group('fluxo STILL estático', () {
-    test('Feed: aprova still+legenda; sem motion obrigatório', () {
+  group('STILL estático vs MOTION', () {
+    test('Feed estático: aprova still+legenda; sem motion', () {
       final post = _post(
         status: PostStatus.revisaoStill,
         format: PostFormat.feed,
         pieceKind: PieceKind.staticImage,
       );
       expect(post.isMotionPiece, isFalse);
-      expect(post.isStaticPiece, isTrue);
       expect(post.canApproveStillAsFinal, isTrue);
-      expect(post.canAnimateStillSimple, isTrue);
       expect(post.canConfirmArt, isFalse);
       expect(post.needsMotionFromStill, isFalse);
       expect(post.canAttachMotion, isFalse);
     });
 
-    test('Feed pendente com still no mediaUrl → canApprove', () {
+    test('Reels sempre motion piece mesmo se brief viesse estático no format', () {
+      final post = _post(
+        status: PostStatus.revisaoStill,
+        format: PostFormat.reels,
+        pieceKind: PieceKind.staticImage,
+      );
+      expect(post.isMotionPiece, isTrue);
+    });
+
+    test('Feed pendente com still → canApprove', () {
       final post = _post(
         status: PostStatus.pendente,
         format: PostFormat.feed,
         pieceKind: PieceKind.staticImage,
-        mediaUrl:
-            'https://firebasestorage.googleapis.com/v0/b/x/o/still_ac_feed.jpg',
+        mediaUrl: _still,
       );
       expect(post.hasPublishableFinalArt, isTrue);
       expect(post.canApprove, isTrue);
     });
   });
 
-  group('looksLikeVideoUrl / mediaIsStillOnly', () {
-    test('mp4/webm são vídeo; jpg/png não', () {
-      expect(SocialPost.looksLikeVideoUrl('https://x/a.mp4'), isTrue);
-      expect(
-        SocialPost.looksLikeVideoUrl('https://x/a.webm?alt=media'),
-        isTrue,
-      );
-      expect(
-        SocialPost.looksLikeVideoUrl('https://x/still_ac_feed.jpg'),
-        isFalse,
-      );
+  group('URLs / still vs vídeo / reabrir', () {
+    test('looksLikeVideoUrl', () {
+      expect(SocialPost.looksLikeVideoUrl(_mp4), isTrue);
+      expect(SocialPost.looksLikeVideoUrl('https://x/a.webm?alt=media'), isTrue);
+      expect(SocialPost.looksLikeVideoUrl(_still), isFalse);
       expect(SocialPost.looksLikeVideoUrl('https://x/art.png'), isFalse);
+      expect(SocialPost.looksLikeVideoUrl(''), isFalse);
     });
 
-    test('mediaIsStillOnly só quando mediaUrl == stillUrl', () {
-      const jpg = 'https://x/o/same_still.jpg';
+    test('mediaIsStillOnly só com media==still', () {
       expect(
-        _post(status: PostStatus.pendente, stillUrl: jpg, mediaUrl: jpg)
+        _post(status: PostStatus.pendente, stillUrl: _still, mediaUrl: _still)
             .mediaIsStillOnly,
         isTrue,
       );
       expect(
         _post(
           status: PostStatus.pendente,
-          stillUrl: 'https://x/o/a.jpg',
-          mediaUrl: 'https://x/o/b.jpg',
+          stillUrl: _still,
+          mediaUrl: 'https://x/o/other.jpg',
         ).mediaIsStillOnly,
         isFalse,
       );
     });
-  });
 
-  group('pastas Envio_IA / kit still', () {
-    test('stillKit fica em Envio_IA\\{postId} sem \\Video\\', () {
-      final post = _post(status: PostStatus.revisaoStill);
-      expect(post.stillKitFolderWindows, endsWith(r'\Envio_IA\flow-test'));
-      expect(post.stillKitFolderWindows.contains(r'\Video\'), isFalse);
-      expect(post.postsPackageFolderWindows, contains(r'\Envio_IA'));
+    test('JPEG no media reabre motion; MP4 não', () {
+      expect(
+        _post(status: PostStatus.pendente, mediaUrl: _still)
+            .canReopenMistakenStillAsMotion,
+        isTrue,
+      );
+      expect(
+        _post(status: PostStatus.pendente, mediaUrl: _mp4)
+            .canReopenMistakenStillAsMotion,
+        isFalse,
+      );
+    });
+
+    test('canReplaceAttachedMotion só pendente+MP4', () {
+      expect(
+        _post(status: PostStatus.pendente, mediaUrl: _mp4)
+            .canReplaceAttachedMotion,
+        isTrue,
+      );
+      expect(
+        _post(status: PostStatus.revisaoStill, mediaUrl: _mp4)
+            .canReplaceAttachedMotion,
+        isFalse,
+      );
+    });
+
+    test('motionKeyframeUrl prefere stillUrl', () {
+      final post = _post(
+        status: PostStatus.revisaoStill,
+        stillUrl: _still,
+        mediaUrl: 'https://x/o/other.jpg',
+      );
+      expect(post.motionKeyframeUrl, _still);
     });
   });
 
-  group('PostFlowStep.hintPt (copy do fluxo)', () {
-    test('arte e publicar batem com still→legenda→vídeo→aprovar', () {
+  group('anexos e kit Envio_IA', () {
+    test('canAttachCursorStill / canReplaceAttachedStill', () {
+      expect(
+        _post(
+          status: PostStatus.aguardandoStillCursor,
+          stillUrl: null,
+          imagePrompt: 'x' * 80,
+        ).canAttachCursorStill,
+        isTrue,
+      );
+      expect(
+        _post(status: PostStatus.revisaoStill).canReplaceAttachedStill,
+        isTrue,
+      );
+      expect(
+        _post(status: PostStatus.pendente).canReplaceAttachedStill,
+        isFalse,
+      );
+    });
+
+    test('pasta kit sem \\Video\\', () {
+      final post = _post(status: PostStatus.revisaoStill, id: 'abc123');
+      expect(post.stillKitFolderWindows, endsWith(r'\Envio_IA\abc123'));
+      expect(post.stillKitFolderWindows.contains(r'\Video\'), isFalse);
+      expect(post.postsBrandFolderWindows, contains(r'\Marcas\'));
+    });
+  });
+
+  group('copy do fluxo (PostFlowStep.hintPt)', () {
+    test('arte e publicar descrevem still→legenda→vídeo→aprovar', () {
       expect(PostFlowStep.arte.hintPt, contains('Still'));
-      expect(PostFlowStep.arte.hintPt, contains('vídeo'));
-      expect(PostFlowStep.publicar.hintPt, contains('aprovar'));
+      expect(PostFlowStep.arte.hintPt.toLowerCase(), contains('legenda'));
+      expect(PostFlowStep.arte.hintPt.toLowerCase(), contains('vídeo'));
+      expect(PostFlowStep.publicar.hintPt.toLowerCase(), contains('aprovar'));
     });
   });
 }

@@ -2055,11 +2055,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                         _approveCaptionAndGenerateMotion(post),
                                 icon: const Icon(Icons.check_circle_outline),
                                 label: Text(
-                                  post.status == PostStatus.erroGeracao
-                                      ? '3) Aprovar e gerar vídeo de novo'
-                                      : isPlaceholderText
-                                          ? '3) Gerar vídeo (legenda ainda rascunho)'
-                                          : '3) Aprovar legenda e gerar vídeo',
+                                  motionCaptionCtaLabelPt(
+                                    captionPlaceholder: isPlaceholderText,
+                                    isRetry:
+                                        post.status == PostStatus.erroGeracao,
+                                  ),
                                 ),
                               ),
                             ],
