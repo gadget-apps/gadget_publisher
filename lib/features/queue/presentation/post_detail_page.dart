@@ -309,7 +309,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
         prompt =
             '${prompt.isEmpty ? post.briefing.trim() : prompt} '
             'Subtle natural motion from the approved still keyframe. '
-            'Keep composition, typography and logo locked. No reframe. '
+            'Keep composition, typography and logo locked identical through the LAST frame. '
+            'Never fade, rewrite, morph or erase on-image text. No reframe. '
             'Brand: ${post.brand.label}. Format: ${post.format.label}.';
       }
       await context.read<GenerationService>().confirmArtGeneration(

@@ -113,5 +113,33 @@ void main() {
     expect(prompt, contains('short SFX only'));
     expect(prompt, contains('Image to Video'));
     expect(prompt, contains('Sound Effects'));
+    expect(prompt, contains('LAST frame'));
+    expect(prompt.toLowerCase(), isNot(contains('text fade')));
+  });
+
+  test('motion não-simples: sem text fade; tipografia até o último frame', () {
+    final prompt = builder.build(
+      brand: PostBrand.angelsCare,
+      format: PostFormat.reels,
+      briefing: '',
+      creativeBrief: const CreativeBrief(
+        pieceKind: PieceKind.motionVideo,
+        useAnjelino: false,
+        audioPlan: AudioPlan.narrationOnly,
+        audience: PieceAudience.caregiver,
+        objective:
+            'Mostrar confiança do uniforme profissional no cuidado domiciliar',
+        scene:
+            'Cuidadora de scrub azul com idosa no sofá; tipografia PT-BR no topo',
+        hookOnArt: 'Uniforme fixo gera confiança',
+        narrationScript:
+            'O uniforme profissional transmite segurança para a família.',
+        videoDuration: VideoDurationPreset.s8,
+        motionStyle: MotionStyle.fullScene,
+      ),
+    );
+    expect(prompt, contains('SHORT MOTION/VIDEO'));
+    expect(prompt, contains('LAST frame'));
+    expect(prompt.toLowerCase(), isNot(contains('text fade')));
   });
 }

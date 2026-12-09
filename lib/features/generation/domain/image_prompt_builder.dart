@@ -71,10 +71,14 @@ class ImagePromptBuilder {
         : simple
             ? 'SIMPLE STILL ANIMATION (${durationSec}s): animate the APPROVED still only. '
                 'Subtle object motion (float, shimmer, pulse, light travel). '
-                'FORBIDDEN: reframe, redesign, rewrite typography, move logo/text, change layout. '
+                'FORBIDDEN: reframe, redesign, rewrite typography, move/fade/erase logo/text, '
+                'change layout. On-image PT-BR text and logo must stay identical, sharp and '
+                'readable in EVERY frame including the LAST frame. '
                 'Keep composition pixel-locked except basic object motion.'
-            : 'SHORT MOTION/VIDEO piece (${durationSec}s): compose for light movement '
-                '(text fade, minimal sway). Still describe the key visual frame.';
+            : 'SHORT MOTION/VIDEO piece (${durationSec}s): light object/camera motion only '
+                '(minimal sway). On-image PT-BR text and logo stay identical, sharp and '
+                'readable through the LAST frame — never fade, rewrite, morph or erase text. '
+                'Still describe the key visual frame.';
 
     final audioLines = <String>[];
     if (simple) {

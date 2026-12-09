@@ -1035,15 +1035,24 @@ class GenerationService {
     required VideoDurationPreset videoDuration,
     required MotionStyle motionStyle,
   }) async {
+    // Animação simples NÃO apaga narração/música do brief — só completa SFX se
+    // o áudio estava "nenhum".
+    // Simple animation does NOT wipe brief narration/music — only fills SFX when
+    // audio was "none".
+    final keepAudio = post.creativeBrief.audioPlan;
+    final simpleAudio = keepAudio == AudioPlan.none
+        ? AudioPlan.musicOnly
+        : keepAudio;
     var brief = post.creativeBrief.copyWith(
       pieceKind: PieceKind.motionVideo,
       videoDuration: videoDuration,
       motionStyle: motionStyle,
       audioPlan: motionStyle == MotionStyle.simpleFromStill
-          ? AudioPlan.musicOnly
-          : post.creativeBrief.audioPlan,
+          ? simpleAudio
+          : keepAudio,
       musicMood: motionStyle == MotionStyle.simpleFromStill &&
-              post.creativeBrief.musicMood.trim().isEmpty
+              post.creativeBrief.musicMood.trim().isEmpty &&
+              simpleAudio.needsMusic
           ? 'SFX curto, digital, sem letra, fade rápido'
           : post.creativeBrief.musicMood,
       useTalkingAvatar: motionStyle == MotionStyle.simpleFromStill

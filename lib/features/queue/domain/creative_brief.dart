@@ -275,17 +275,19 @@ class CreativeBrief {
     );
   }
 
-  /// Brief para animar um still estático (I2V leve + SFX curto).
-  /// Brief to animate a static still (light I2V + short SFX).
+  /// Brief para animar um still estático (I2V leve; mantém áudio do brief).
+  /// Brief to animate a static still (light I2V; keeps brief audio).
   CreativeBrief asSimpleStillAnimation({
     VideoDurationPreset duration = VideoDurationPreset.s5,
   }) {
+    final keepAudio =
+        audioPlan == AudioPlan.none ? AudioPlan.musicOnly : audioPlan;
     return copyWith(
       pieceKind: PieceKind.motionVideo,
       motionStyle: MotionStyle.simpleFromStill,
       videoDuration: duration,
-      audioPlan: AudioPlan.musicOnly,
-      musicMood: musicMood.trim().isEmpty
+      audioPlan: keepAudio,
+      musicMood: musicMood.trim().isEmpty && keepAudio.needsMusic
           ? 'SFX curto, digital, sem letra, fade rápido'
           : musicMood,
       useTalkingAvatar: false,
