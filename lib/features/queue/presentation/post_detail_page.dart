@@ -16,6 +16,7 @@ import '../../generation/data/media_upload_service.dart';
 import '../../generation/domain/caption_quality.dart';
 import '../../generation/domain/imagineart_credit.dart';
 import '../../generation/domain/reject_reason_category.dart';
+import '../../generation/domain/still_kit_zip.dart';
 import '../data/social_posts_repository.dart';
 import '../domain/art_engine.dart';
 import '../domain/creative_brief.dart';
@@ -751,9 +752,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
     );
   }
 
-  /// Sem agentinho: copia Envio_IA\{postId} e baixa pedido_still.txt no browser.
-  /// No local agent: copies Envio_IA\{postId} and downloads pedido_still.txt.
-  Future<void> _copyStillKitPathAndDownloadPedido(SocialPost post) async {
+  /// Um clique: ZIP com pedido + logo/refs (assets do site), sem agentinho.
+  /// One click: ZIP with prompt + logo/refs (site assets), no local agent.
+  Future<void> _downloadStillKitZip(SocialPost post) async {
     setState(() {
       _busy = true;
       _error = null;
@@ -762,27 +763,25 @@ class _PostDetailPageState extends State<PostDetailPage> {
       final folder =
           await context.read<GenerationService>().prepareStillKitFolder(post);
       await Clipboard.setData(ClipboardData(text: folder));
+      final zipBytes = await buildStillKitZipBytes(post: post);
       downloadBytesInBrowser(
-        bytes: Uint8List.fromList(
-          utf8.encode(post.cursorStillHandoffPt),
-        ),
-        fileName: 'pedido_still_${post.id}.txt',
-        mimeType: 'text/plain;charset=utf-8',
+        bytes: zipBytes,
+        fileName: stillKitZipFileName(post),
+        mimeType: 'application/zip',
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Caminho copiado + pedido baixado.\n'
-            '$folder\n'
-            'Refs/logo: ${post.postsBrandFolderWindows}',
+            'Kit ZIP baixado (pedido + logo/refs).\n'
+            'Extraia em: $folder',
           ),
           duration: const Duration(seconds: 6),
         ),
       );
     } catch (e) {
       if (mounted) {
-        setState(() => _error = 'Não deu para copiar/baixar o kit.\n$e');
+        setState(() => _error = 'Não deu para montar/baixar o kit ZIP.\n$e');
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -2151,11 +2150,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             OutlinedButton.icon(
                               onPressed: _busy
                                   ? null
-                                  : () =>
-                                      _copyStillKitPathAndDownloadPedido(post),
-                              icon: const Icon(Icons.folder_copy_outlined),
+                                  : () => _downloadStillKitZip(post),
+                              icon: const Icon(Icons.folder_zip_outlined),
                               label: const Text(
-                                'Copiar caminho + baixar pedido.txt',
+                                'Baixar kit do still (.zip)',
                               ),
                             ),
                             const SizedBox(height: 12),
