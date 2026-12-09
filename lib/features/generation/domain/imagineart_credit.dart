@@ -28,7 +28,12 @@ bool isImagineArtNoCreditError(Object error) {
   return needles.any(blob.contains);
 }
 
-/// Mensagem padrão ao cair no próximo motor.
-/// Default message when falling back to the next engine.
+/// Mensagem padrão ao cair no próximo motor automático (Vertex Veo).
+/// Default message when falling back to the next automatic engine (Vertex Veo).
 const imagineArtNoCreditFallbackPt =
-    'ImagineArt sem saldo/crédito. Seguindo com o próximo motor disponível: Cursor.';
+    'ImagineArt sem saldo/crédito. Gerando motion automaticamente com Vertex Veo.';
+
+/// ImagineArt/Veo esgotados → último motor (Cursor no chat).
+/// ImagineArt/Veo exhausted → last engine (Cursor in chat).
+const veoFailedCursorFallbackPt =
+    'Vertex Veo falhou. Último motor: anexe o MP4 via Cursor neste chat.';

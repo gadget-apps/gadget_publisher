@@ -68,6 +68,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
   /// Evita disparar I2V automático mais de uma vez por post nesta tela.
   /// Prevents firing auto I2V more than once per post on this screen.
   String? _autoMotionStartedForPostId;
+  String? _autoVeoStartedForPostId;
 
   @override
   void initState() {
@@ -88,6 +89,51 @@ class _PostDetailPageState extends State<PostDetailPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _generateMotionFromStill(post, silentStart: true);
+    });
+  }
+
+  /// Retoma Vertex Veo sozinho (pós-ImagineArt ou post preso em aguardando Cursor).
+  /// Resumes Vertex Veo alone (after ImagineArt or post stuck waiting for Cursor).
+  void _maybeAutoResumeVeo(SocialPost post) {
+    if (_busy) return;
+    if (_autoVeoStartedForPostId == post.id) return;
+    if (!post.isMotionPiece || post.motionKeyframeUrl.isEmpty) return;
+    final media = (post.mediaUrl ?? '').trim();
+    if (media.isNotEmpty && SocialPost.looksLikeVideoUrl(media)) return;
+    final provider = (post.generationProvider ?? '').toLowerCase();
+    if (provider.contains('veo_failed') ||
+        provider.contains('fallback_veo_failed')) {
+      return;
+    }
+    final pendingVeo = post.status == PostStatus.gerando &&
+        (provider.contains('vertex_veo') || provider.contains('veo'));
+    final stuckCursorWait = post.status == PostStatus.aguardandoArteCursor;
+    if (!pendingVeo && !stuckCursorWait) return;
+    _autoVeoStartedForPostId = post.id;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      setState(() {
+        _busy = true;
+        _error = null;
+      });
+      try {
+        final ran = await context
+            .read<GenerationService>()
+            .maybeAutoResumeVeoMotion(post);
+        if (!mounted) return;
+        if (!ran) {
+          _autoVeoStartedForPostId = null;
+        }
+      } on ArtEngineFallbackException catch (e) {
+        if (!mounted) return;
+        setState(() => _engineOverride = e.toEngine);
+      } catch (e) {
+        if (!mounted) return;
+        _autoVeoStartedForPostId = null;
+        setState(() => _error = e.toString());
+      } finally {
+        if (mounted) setState(() => _busy = false);
+      }
     });
   }
 
@@ -257,16 +303,20 @@ class _PostDetailPageState extends State<PostDetailPage> {
         );
       }
     } on ArtEngineFallbackException catch (e) {
+      // Só chega aqui se Veo também falhou (último motor = Cursor).
+      // Only reaches here if Veo also failed (last engine = Cursor).
       if (!mounted) return;
       setState(() => _engineOverride = e.toEngine);
-      await showFlowOutcomeDialog(
-        context,
-        success: true,
-        title: 'ImagineArt sem saldo',
-        body: '${e.messagePt}\n\n'
-            'Use o motor ${e.toEngine.label} para entregar o vídeo.',
-        primaryLabel: 'Continuar neste post',
-      );
+      if (!silentStart) {
+        await showFlowOutcomeDialog(
+          context,
+          success: true,
+          title: 'Cadeia automática esgotada',
+          body: '${e.messagePt}\n\n'
+              'Use o motor ${e.toEngine.label} para anexar o MP4.',
+          primaryLabel: 'Continuar neste post',
+        );
+      }
     } catch (e) {
       if (!mounted) return;
       _autoMotionStartedForPostId = null;
@@ -1035,6 +1085,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                 return const Center(child: Text('Post não encontrado.'));
               }
               _syncFields(post);
+              _maybeAutoResumeVeo(post);
               _maybeAutoGenerateMotionFromStill(post);
 
               final reviewingPrompt = post.status == PostStatus.revisaoPrompt;
