@@ -101,14 +101,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
     final media = (post.mediaUrl ?? '').trim();
     if (media.isNotEmpty && SocialPost.looksLikeVideoUrl(media)) return;
     final provider = (post.generationProvider ?? '').toLowerCase();
-    if (provider.contains('veo_failed') ||
-        provider.contains('fallback_veo_failed')) {
-      return;
-    }
-    final pendingVeo = post.status == PostStatus.gerando &&
-        (provider.contains('vertex_veo') || provider.contains('veo'));
-    final stuckCursorWait = post.status == PostStatus.aguardandoArteCursor;
-    if (!pendingVeo && !stuckCursorWait) return;
+    final pendingAuto = post.status == PostStatus.gerando &&
+        (provider.contains('vertex_veo') ||
+            provider.contains('veo') ||
+            provider.contains('motion_auto') ||
+            provider.contains('ffmpeg'));
+    final stuckWithoutMp4 = post.status == PostStatus.aguardandoArteCursor ||
+        post.status == PostStatus.erroGeracao;
+    if (!pendingAuto && !stuckWithoutMp4) return;
     _autoVeoStartedForPostId = post.id;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
