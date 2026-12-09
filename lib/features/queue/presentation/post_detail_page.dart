@@ -69,6 +69,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
   /// Prevents firing auto I2V more than once per post on this screen.
   String? _autoMotionStartedForPostId;
   String? _autoVeoStartedForPostId;
+  String? _autoCaptionTriedForPostId;
+  bool _captionBusy = false;
 
   @override
   void initState() {
@@ -81,6 +83,33 @@ class _PostDetailPageState extends State<PostDetailPage> {
 
   /// Fluxo: still → legenda → APROVAR legenda → motion. Sem auto-disparo.
   /// Flow: still → caption → APPROVE caption → motion. No auto-fire.
+
+  /// Se há still e a legenda ainda é placeholder, gera agora (still + prompt).
+  /// If still exists and caption is still placeholder, generate now (still + prompt).
+  void _maybeGenerateCaptionFromStill(SocialPost post) {
+    // Não espera o motion — legenda usa o still já anexado.
+    // Do not wait for motion — caption uses the already-attached still.
+    if (_captionBusy) return;
+    if (_autoCaptionTriedForPostId == post.id) return;
+    final still = (post.stillUrl ?? post.motionKeyframeUrl).trim();
+    if (still.isEmpty) return;
+    final may = post.status == PostStatus.revisaoStill ||
+        post.status == PostStatus.erroGeracao ||
+        post.status == PostStatus.gerando ||
+        post.status == PostStatus.aguardandoArteCursor ||
+        post.status == PostStatus.pendente;
+    if (!may) return;
+    final c = post.caption.trim().toLowerCase();
+    final needs = c.isEmpty ||
+        c.contains('legenda final será gerada') ||
+        c.startsWith('revise o prompt');
+    if (!needs) return;
+    _autoCaptionTriedForPostId = post.id;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _regenerateCaption(post);
+    });
+  }
 
   /// Retoma Vertex Veo sozinho (pós-ImagineArt ou post preso em aguardando Cursor).
   /// Resumes Vertex Veo alone (after ImagineArt or post stuck waiting for Cursor).
@@ -1010,19 +1039,26 @@ class _PostDetailPageState extends State<PostDetailPage> {
 
   Future<void> _regenerateCaption(SocialPost post) async {
     setState(() {
-      _busy = true;
+      _captionBusy = true;
       _error = null;
     });
     try {
       final cap = await context
           .read<GenerationService>()
-          .regenerateCaptionFromStill(post: post);
+          .regenerateCaptionFromStill(
+            post: post,
+            stillBytesHint: _localStillBytes,
+          );
       _boundEditorsKey = null;
+      if (!mounted) return;
       setState(() => _caption.text = cap);
     } catch (e) {
-      setState(() => _error = e.toString());
+      // Permite tentar de novo no mesmo post.
+      // Allow retry on the same post.
+      _autoCaptionTriedForPostId = null;
+      if (mounted) setState(() => _error = e.toString());
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _captionBusy = false);
     }
   }
 
@@ -1184,6 +1220,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                 return const Center(child: Text('Post não encontrado.'));
               }
               _syncFields(post);
+              _maybeGenerateCaptionFromStill(post);
               // Só retoma Veo se o motion já foi pedido (gerando / preso).
               // Only resume Veo if motion was already requested (generating / stuck).
               _maybeAutoResumeVeo(post);
@@ -1810,56 +1847,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                   ],
                   const SizedBox(height: 12),
-                  if (post.status == PostStatus.gerando) ...[
-                    Card(
-                      child: ListTile(
-                        leading: const CircularProgressIndicator(),
-                        title: Text(
-                          post.imagePrompt.trim().isEmpty
-                              ? 'IA montando legenda e prompt…'
-                              : '${post.artEngine.label} gerando a arte final…',
-                        ),
-                      ),
-                    ),
-                    if (post.imagePrompt.trim().isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      const TipBanner(
-                        text:
-                            'Aguarde a arte. Nesta build ainda é placeholder local — '
-                            'quando ImagineArt estiver ligado, este passo consome crédito.',
-                      ),
-                    ],
-                  ],
                   if (post.status == PostStatus.gerandoStill) ...[
                     const LinearProgressIndicator(),
                     const SizedBox(height: 8),
                     const Text('Gerando still…'),
                     const SizedBox(height: 16),
-                  ],
-                  if (post.isStubMedia) ...[
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFF3E0),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFFF9800)),
-                      ),
-                      child: const Text(
-                        'Isto NÃO é a arte final de marketing.\n\n'
-                        'É só um retângulo temporário de teste (placeholder), '
-                        'para validar a fila gerar → revisar → aprovar.\n\n'
-                        'A geração real com ImagineArt (imagem de verdade) '
-                        'ainda não está ligada nesta build.',
-                        style: TextStyle(
-                          fontSize: 14,
-                          height: 1.4,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFFE65100),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
                   ],
                   if ((post.mediaUrl ?? '').trim().isNotEmpty &&
                       !showValidateMotion) ...[
@@ -1927,9 +1919,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       style: const TextStyle(color: AppColors.exception),
                     ),
                   ],
-                  // Legenda colada nas ações (aprovar / falha / motion).
-                  // Caption glued to actions (approve / failure / motion).
-                  if (showCaptionField) ...[
+                  // Arte: legenda em destaque. Publicar: só aprovar postagem.
+                  // Art: caption front-and-center. Publish: only approve the post.
+                  if (showCaptionField && !post.canApprove) ...[
                     const SizedBox(height: 16),
                     Card(
                       color: const Color(0xFFFFF8E1),
@@ -1945,12 +1937,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
-                              reviewingStill ||
-                                      post.status == PostStatus.erroGeracao
-                                  ? '2) LEGENDA — revise e aprove'
-                                  : 'LEGENDA',
-                              style: const TextStyle(
+                            const Text(
+                              '2) LEGENDA (contexto do still)',
+                              style: TextStyle(
                                 fontWeight: FontWeight.w900,
                                 fontSize: 16,
                                 color: Color(0xFFF57F17),
@@ -1958,14 +1947,24 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              reviewingStill ||
-                                      (post.canConfirmArt &&
-                                          post.isMotionPiece)
-                                  ? 'Gerada do still + prompt da arte. '
-                                      'Aprove aqui; o vídeo só começa depois.'
-                                  : 'Edite se precisar antes de publicar.',
+                              _captionBusy
+                                  ? 'Gerando legenda a partir do still + prompt…'
+                                  : 'Still + prompt da arte. Nesta tela você '
+                                      'fecha a legenda; depois só aprova a postagem.',
                               style: const TextStyle(fontSize: 13, height: 1.35),
                             ),
+                            if (_captionBusy) ...[
+                              const SizedBox(height: 12),
+                              const Center(
+                                child: SizedBox(
+                                  width: 28,
+                                  height: 28,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 3,
+                                  ),
+                                ),
+                              ),
+                            ],
                             const SizedBox(height: 8),
                             TextField(
                               controller: _caption,
@@ -1974,36 +1973,36 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 labelText: 'Legenda do post',
                                 filled: true,
                                 fillColor: Colors.white,
-                                helperText: isPlaceholderText
-                                    ? 'Ainda sem legenda — toque em Gerar legenda.'
+                                helperText: isPlaceholderText && !_captionBusy
+                                    ? 'Ainda sem legenda — Gerar legenda usa o still.'
                                     : null,
                               ),
-                              enabled: captionEditable ||
-                                  post.canApprove ||
-                                  post.canApproveStillAsFinal,
+                              enabled: !_captionBusy &&
+                                  (captionEditable ||
+                                      post.canApproveStillAsFinal),
                             ),
-                            if (captionEditable ||
-                                post.canApprove ||
-                                post.canApproveStillAsFinal) ...[
+                            if (!_captionBusy &&
+                                (captionEditable ||
+                                    post.canApproveStillAsFinal)) ...[
                               const SizedBox(height: 8),
                               Wrap(
                                 spacing: 8,
                                 runSpacing: 8,
                                 children: [
                                   if ((post.stillUrl ?? '')
-                                      .trim()
-                                      .isNotEmpty)
+                                          .trim()
+                                          .isNotEmpty ||
+                                      post.motionKeyframeUrl.isNotEmpty)
                                     FilledButton.tonalIcon(
-                                      onPressed: _busy
-                                          ? null
-                                          : () => _regenerateCaption(post),
+                                      onPressed: () =>
+                                          _regenerateCaption(post),
                                       icon: const Icon(
                                         Icons.autorenew,
                                         size: 18,
                                       ),
                                       label: Text(
                                         isPlaceholderText
-                                            ? 'Gerar legenda'
+                                            ? 'Gerar legenda do still'
                                             : 'Gerar outra legenda',
                                       ),
                                     ),
@@ -2028,11 +2027,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 ],
                               ),
                             ],
-                            // Motion: só gera vídeo depois de aprovar a legenda.
-                            // Motion: video only after caption is approved.
                             if (post.isMotionPiece &&
                                 post.canConfirmArt &&
-                                !isPlaceholderText) ...[
+                                !isPlaceholderText &&
+                                !_captionBusy) ...[
                               const SizedBox(height: 12),
                               FilledButton.icon(
                                 onPressed: _busy
@@ -2052,6 +2050,27 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       ),
                     ),
                     const SizedBox(height: 16),
+                  ],
+                  if (post.canApprove) ...[
+                    const SizedBox(height: 8),
+                    ExpansionTile(
+                      initiallyExpanded: false,
+                      tilePadding: EdgeInsets.zero,
+                      title: const Text(
+                        'Legenda (já definida na arte)',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      children: [
+                        TextField(
+                          controller: _caption,
+                          maxLines: 6,
+                          decoration: const InputDecoration(
+                            labelText: 'Legenda',
+                            helperText: 'Opcional ajustar antes de aprovar.',
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                   if (post.canConfirmStill) ...[
                     FilledButton.icon(
@@ -2497,10 +2516,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     FilledButton.icon(
                       onPressed: _busy ? null : () => _approve(post),
                       icon: const Icon(Icons.check_circle_outline),
-                      label: Text(
-                        post.isMotionPiece
-                            ? 'Motion ok → publicar / agendar / baixar'
-                            : 'Aprovar…',
+                      label: const Text(
+                        '4) Aprovar postagem (publicar / agendar / baixar)',
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -2573,23 +2590,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       'Teto de ${SocialPost.maxImprovements} melhorias atingido. '
                       'Edite a legenda à mão, gere outra, ou faça nova solicitação.',
                     ),
-                  if (post.status == PostStatus.erroGeracao) ...[
+                  if (post.status == PostStatus.erroGeracao &&
+                      !post.canConfirmArt &&
+                      !post.canApproveStillAsFinal) ...[
                     const SizedBox(height: 12),
-                    if (post.canApproveStillAsFinal)
-                      const TipBanner(
-                        text:
-                            'Erro anterior: peça estática — aprove o still '
-                            'como arte final (botão verde acima).',
-                      )
-                    else if (post.canConfirmArt || post.isMotionPiece)
-                      const TipBanner(
-                        text:
-                            'Erro ao gerar vídeo — use Gerar vídeo abaixo '
-                            '(automático, sem escolher motor).',
-                      )
-                    else
-                      const SizedBox(height: 4),
-                    const SizedBox(height: 8),
                     OutlinedButton(
                       onPressed: _busy
                           ? null

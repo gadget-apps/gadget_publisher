@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_ai/firebase_ai.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:image/image.dart' as img;
 
 import '../../queue/data/social_posts_repository.dart';
@@ -512,41 +513,55 @@ class GenerationService {
     int? variationSalt,
     String? previousCaption,
     String? stillUrlOverride,
+    Uint8List? stillBytesHint,
   }) async {
     final stillUrl =
         (stillUrlOverride ?? post.stillUrl ?? post.motionKeyframeUrl).trim();
-    if (stillUrl.isEmpty) {
+    if (stillUrl.isEmpty &&
+        (stillBytesHint == null || stillBytesHint.isEmpty)) {
       throw StateError('Still/vídeo ausente — não dá para gerar a legenda.');
     }
 
-    // CF opcional e curta — se travar/deploy, cai no Gemini local (sem banco).
-    // Optional short CF — if hung/deploying, fall back to local Gemini (no bank).
-    if (stillUrlOverride == null ||
-        stillUrlOverride.trim() == (post.stillUrl ?? '').trim()) {
-      try {
-        final cap = await _captionFromStillViaCloudFunction(post: post)
-            .timeout(const Duration(seconds: 25));
-        if (_captionAgreesWithStillRequest(
-          caption: cap,
-          onImageText: '',
-          brief: post.creativeBrief,
-          stillRequestPrompt: post.imagePrompt,
-        )) {
-          await _posts.updateFields(post.id, {
-            'lastTextNotesPt':
-                'Legenda gerada (CF) a partir do still + prompt da solicitação.',
-          });
-          return cap;
-        }
-      } catch (_) {
-        // Cai no Gemini do cliente — ainda sem banco.
-        // Falls back to client Gemini — still no bank.
+    Object? cfError;
+    // Web: só CF (Admin baixa o still). downloadBytes no Chrome = Failed to fetch.
+    // Web: CF only (Admin downloads still). downloadBytes in Chrome = Failed to fetch.
+    try {
+      final cap = await _captionFromStillViaCloudFunction(post: post)
+          .timeout(const Duration(seconds: 90));
+      if (_captionAgreesWithStillRequest(
+        caption: cap,
+        onImageText: '',
+        brief: post.creativeBrief,
+        stillRequestPrompt: post.imagePrompt,
+      )) {
+        await _posts.updateFields(post.id, {
+          'lastTextNotesPt':
+              'Legenda gerada (CF) a partir do still + prompt da solicitação.',
+        });
+        return cap;
       }
+      cfError = StateError('CF devolveu legenda fora do contexto do still.');
+    } catch (e) {
+      cfError = e;
     }
 
-    final bytes = await _media.downloadBytes(stillUrl);
+    Uint8List? rawBytes = stillBytesHint;
+    if ((rawBytes == null || rawBytes.isEmpty) && !kIsWeb && stillUrl.isNotEmpty) {
+      rawBytes = await _media.downloadBytes(stillUrl);
+    }
+    if (rawBytes == null || rawBytes.isEmpty) {
+      await _posts.updateFields(post.id, {
+        'lastTextNotesPt':
+            'Falha ao gerar legenda pelo still (CF). No browser não baixamos '
+            'Storage — tente de novo. ($cfError)',
+      });
+      throw StateError(
+        'Não gerou a legenda pelo still. Detalhe: $cfError',
+      );
+    }
+
     final prepared = _prepareStillForUpload(
-      bytes,
+      rawBytes,
       maxSide: 1280,
       quality: 78,
       maxBytes: 1_200_000,
@@ -565,8 +580,6 @@ class GenerationService {
       });
       return cap;
     } catch (e) {
-      // Uma retomada mais rígida — ainda sem banco.
-      // One stricter retry — still no bank.
       try {
         final cap = await _captionFromStillViaFirebaseAi(
           post: post,
@@ -598,7 +611,7 @@ class GenerationService {
   }) async {
     final callable = _functions.httpsCallable(
       'generatePublisherCaptionFromStill',
-      options: HttpsCallableOptions(timeout: const Duration(seconds: 20)),
+      options: HttpsCallableOptions(timeout: const Duration(seconds: 100)),
     );
     await callable.call(<String, dynamic>{'postId': post.id});
     final refreshed = await _posts.getById(post.id);
@@ -619,44 +632,50 @@ class GenerationService {
     return cap;
   }
 
-  /// Regenera só a legenda (still permanece) — outra dica/ângulo ou edição manual.
-  /// Regenerates caption only (still stays) — another tip/angle or manual edit.
+  /// Regenera só a legenda (still + prompt) — não mexe no status/motion.
+  /// Regenerates caption only (still + prompt) — does not touch status/motion.
   Future<String> regenerateCaptionFromStill({
     required SocialPost post,
+    Uint8List? stillBytesHint,
   }) async {
-    if (post.status != PostStatus.revisaoStill &&
-        post.status != PostStatus.pendente &&
-        post.status != PostStatus.erroGeracao) {
+    final may =
+        post.status == PostStatus.revisaoStill ||
+        post.status == PostStatus.pendente ||
+        post.status == PostStatus.erroGeracao ||
+        post.status == PostStatus.gerando ||
+        post.status == PostStatus.aguardandoArteCursor;
+    if (!may) {
       throw StateError(
-        'Gere outra legenda só em revisão de still/pendente '
+        'Gere a legenda com still anexado '
         '(status: ${post.status.id}).',
       );
     }
-    if ((post.stillUrl ?? '').trim().isEmpty) {
-      throw StateError('Still ausente — anexe antes de regenerar a legenda.');
+    if ((post.stillUrl ?? '').trim().isEmpty &&
+        post.motionKeyframeUrl.isEmpty) {
+      throw StateError('Still ausente — anexe antes de gerar a legenda.');
     }
     final previous = post.caption.trim();
     final salt = DateTime.now().millisecondsSinceEpoch;
     final cap = await generateCaptionFromApprovedStill(
       post: post,
       variationSalt: salt,
-      previousCaption: previous,
+      previousCaption: previous.isEmpty ||
+              previous.contains('legenda final será gerada')
+          ? null
+          : previous,
+      stillUrlOverride: post.motionKeyframeUrl.isNotEmpty
+          ? post.motionKeyframeUrl
+          : null,
+      stillBytesHint: stillBytesHint,
     );
-    // Mantém o status atual — NÃO volta para revisao_still (isso re-dispara motion).
-    // Keep current status — do NOT flip to revisao_still (that re-triggers motion).
-    final hasVideo = SocialPost.looksLikeVideoUrl(post.mediaUrl ?? '');
-    final keepStatus = post.status == PostStatus.pendente || hasVideo
-        ? post.status.id
-        : PostStatus.revisaoStill.id;
+    // Só grava legenda — nunca altera status (motion pode estar rodando).
+    // Only writes caption — never changes status (motion may be running).
     await _posts.updateFields(post.id, {
       'caption': cap,
       'captionSuggested': cap,
       'captionEdited': false,
       'lastTextNotesPt':
-          'Nova legenda gerada (still mantido). Edite à mão se quiser, '
-          'ou reprove para remontar a proposta inteira.',
-      'status': keepStatus,
-      'errorMessage': null,
+          'Legenda gerada do still + prompt da arte. Revise e aprove.',
     });
     return cap;
   }
