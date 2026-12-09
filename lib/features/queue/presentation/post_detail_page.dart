@@ -13,6 +13,7 @@ import '../../../core/app_colors.dart';
 import '../../../core/web_download.dart';
 import '../../generation/data/generation_service.dart';
 import '../../generation/data/media_upload_service.dart';
+import '../../generation/domain/caption_quality.dart';
 import '../../generation/domain/imagineart_credit.dart';
 import '../../generation/domain/reject_reason_category.dart';
 import '../data/social_posts_repository.dart';
@@ -99,11 +100,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
         post.status == PostStatus.aguardandoArteCursor ||
         post.status == PostStatus.pendente;
     if (!may) return;
-    final c = post.caption.trim().toLowerCase();
-    final needs = c.isEmpty ||
-        c.contains('legenda final será gerada') ||
-        c.startsWith('revise o prompt');
-    if (!needs) return;
+    if (!isCaptionPlaceholder(post.caption)) return;
     _autoCaptionTriedForPostId = post.id;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -1026,9 +1023,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
   /// Saves the caption and starts motion (flow step 3).
   Future<void> _approveCaptionAndGenerateMotion(SocialPost post) async {
     var cap = _caption.text.trim();
-    final placeholder = cap.isEmpty ||
-        cap.toLowerCase().contains('legenda final será gerada') ||
-        cap.toLowerCase().startsWith('revise o prompt');
+    final placeholder = isCaptionPlaceholder(cap);
     setState(() => _error = null);
     try {
       if (placeholder) {
@@ -1046,8 +1041,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
           cap = _caption.text.trim();
         }
       }
-      if (cap.isNotEmpty &&
-          !cap.toLowerCase().contains('legenda final será gerada')) {
+      if (!isCaptionPlaceholder(cap)) {
         final edited = cap != post.captionSuggested.trim();
         await context.read<SocialPostsRepository>().saveCaption(
               post.id,
@@ -1270,10 +1264,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
               // Single player when VALIDAR MOTION already covers the preview.
               final showValidateMotion =
                   post.canApprove && post.isMotionPiece;
-              final captionText = _caption.text.trim().toLowerCase();
-              final isPlaceholderText = captionText.isEmpty ||
-                  captionText.contains('legenda final será gerada') ||
-                  captionText.startsWith('revise o prompt');
+              final isPlaceholderText = isCaptionPlaceholder(_caption.text);
               // Na aprovação/revisão a legenda SEMPRE aparece (mesmo placeholder).
               // On approve/review the caption ALWAYS shows (even if placeholder).
               final mustShowCaption = post.canApprove ||
