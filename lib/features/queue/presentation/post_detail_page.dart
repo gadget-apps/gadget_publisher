@@ -1366,18 +1366,18 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               ),
                             ),
                           ],
-                          const SizedBox(height: 12),
-                          FilledButton.icon(
-                            onPressed: _busy
-                                ? null
-                                : () => _generateMotionFromStill(post),
-                            icon: const Icon(Icons.animation),
-                            label: Text(
-                              _busy || post.status == PostStatus.gerando
-                                  ? 'Gerando motion…'
-                                  : 'Gerar motion a partir do still',
+                          if (post.status == PostStatus.erroGeracao) ...[
+                            const SizedBox(height: 12),
+                            FilledButton.icon(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _generateMotionFromStill(post),
+                              icon: const Icon(Icons.animation),
+                              label: const Text(
+                                'Gerar motion de novo',
+                              ),
                             ),
-                          ),
+                          ],
                         ],
                       ),
                     ),
