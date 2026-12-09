@@ -20,10 +20,12 @@ import '../../generation/domain/reject_reason_category.dart';
 import '../data/social_posts_repository.dart';
 import '../domain/art_engine.dart';
 import '../domain/creative_brief.dart';
+import '../domain/post_flow_step.dart';
 import '../domain/social_post.dart';
 import 'widgets/approve_dialog.dart';
 import 'widgets/didactic_help.dart';
 import 'widgets/flow_outcome_dialog.dart';
+import 'widgets/post_step_bar.dart';
 import 'widgets/web_video_player.dart';
 
 /// Detalhe: revisar prompt → gerar arte → aprovar/reprovar / melhoria.
@@ -90,6 +92,69 @@ class _PostDetailPageState extends State<PostDetailPage> {
       if (!mounted) return;
       _generateMotionFromStill(post, silentStart: true);
     });
+  }
+
+  /// Após still em peça MOTION: gera o MP4 sozinho (sem escolher motor).
+  /// After still on a MOTION piece: generates the MP4 alone (no engine picker).
+  void _maybeAutoStartMotionAfterStillReview(SocialPost post) {
+    if (!post.isMotionPiece) return;
+    if (post.status != PostStatus.revisaoStill) return;
+    if (post.motionKeyframeUrl.isEmpty) return;
+    if (_busy) return;
+    if (_autoMotionStartedForPostId == post.id) return;
+    _autoMotionStartedForPostId = post.id;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _generateMotionFromStill(post, silentStart: true);
+    });
+  }
+
+  /// CTA primário sticky da etapa atual.
+  /// Sticky primary CTA for the current step.
+  ({String label, VoidCallback? onPressed}) _primaryCta(SocialPost post) {
+    if (_busy ||
+        post.status == PostStatus.gerando ||
+        post.status == PostStatus.gerandoStill) {
+      return (label: 'Aguarde…', onPressed: null);
+    }
+    if (post.status == PostStatus.revisaoPrompt) {
+      return (label: 'Aprovar texto', onPressed: () => _confirmStill(post));
+    }
+    if (post.status == PostStatus.aguardandoStillCursor) {
+      return (
+        label: 'Anexar still',
+        onPressed: () => _attachStillFromApp(post),
+      );
+    }
+    if (post.canApproveStillAsFinal) {
+      return (
+        label: 'Aprovar still e legenda',
+        onPressed: () => _approveStillAsFinal(post),
+      );
+    }
+    if (post.canConfirmArt && post.isMotionPiece) {
+      return (
+        label: 'Gerar vídeo',
+        onPressed: () => _generateMotionFromStill(post),
+      );
+    }
+    if (post.canApprove) {
+      return (label: 'Aprovar…', onPressed: () => _approve(post));
+    }
+    if (post.status == PostStatus.aprovado) {
+      return (
+        label: 'Rodar publicação agora',
+        onPressed: () => _runPublishTick(),
+      );
+    }
+    if (post.status == PostStatus.aguardandoArteCursor ||
+        post.status == PostStatus.erroGeracao) {
+      return (
+        label: 'Gerar vídeo',
+        onPressed: () => _generateMotionFromStill(post),
+      );
+    }
+    return (label: 'Continuar', onPressed: null);
   }
 
   /// Retoma Vertex Veo sozinho (pós-ImagineArt ou post preso em aguardando Cursor).
@@ -805,15 +870,27 @@ class _PostDetailPageState extends State<PostDetailPage> {
       // Próximo passo é neste post — sem atalho para a fila.
       // Next step is on this post — no queue shortcut.
       final replacing = post.canReplaceAttachedStill;
+      if (post.isMotionPiece) {
+        // Motion: gera o MP4 sozinho — sem pedir motor ao operador.
+        // Motion: generate the MP4 alone — do not ask the operator for an engine.
+        _autoMotionStartedForPostId = post.id;
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Still ok. Gerando vídeo automaticamente…'),
+            ),
+          );
+        }
+        await _generateMotionFromStill(post, silentStart: true);
+        return;
+      }
       final action = await showFlowOutcomeDialog(
         context,
         success: true,
         title: replacing ? 'Still trocado' : 'Still anexado',
-        body: post.isStaticPiece
-            ? 'Legenda gerada pela imagem. Revise a legenda e use '
-                '“Aprovar still e legenda” — ainda sem publicar.'
-            : 'Still anexado e legenda gerada pela imagem. '
-                'Revise a legenda; depois escolha o motor e valide o vídeo.',
+        body:
+            'Legenda gerada pela imagem. Revise a legenda e use '
+            '“Aprovar still e legenda” — ainda sem publicar.',
         primaryLabel: 'Continuar neste post',
       );
       if (mounted && action != null) await _applyFlowOutcome(action);
@@ -1087,7 +1164,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
               _syncFields(post);
               _maybeAutoResumeVeo(post);
               _maybeAutoGenerateMotionFromStill(post);
+              _maybeAutoStartMotionAfterStillReview(post);
 
+              final flowStep = PostFlowStep.fromPost(post);
+              final primaryCta = _primaryCta(post);
               final reviewingPrompt = post.status == PostStatus.revisaoPrompt;
               final reviewingStill = post.status == PostStatus.revisaoStill;
               final waitingStill =
@@ -1113,12 +1193,33 @@ class _PostDetailPageState extends State<PostDetailPage> {
                   reviewingPrompt ||
                   waitingStill;
 
-              return Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: ListView(
-                    padding: const EdgeInsets.all(20),
-                    children: [
+              return Column(
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 720),
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                          children: [
+                      PostStepBar(current: flowStep),
+                      const SizedBox(height: 12),
+                      Text(
+                        flowStep == PostFlowStep.text
+                            ? 'Revise o texto e aprove para liberar o still.'
+                            : flowStep == PostFlowStep.still
+                                ? (post.isMotionPiece
+                                    ? 'Anexe o still. O vídeo gera sozinho em seguida.'
+                                    : 'Anexe o still e revise a legenda.')
+                                : 'Valide a arte e publique ou agende.',
+                        style: TextStyle(
+                          fontSize: 14,
+                          height: 1.35,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.text.withValues(alpha: 0.8),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       if (widget.uploadJustSucceeded) ...[
                         Container(
                           width: double.infinity,
@@ -1156,27 +1257,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       ],
                       _brandHeader(post.brand),
                       const SizedBox(height: 12),
-                      const TipBanner(text: BrandGoldenRule.uiBannerPt),
-                  const SizedBox(height: 8),
-                  TipBanner(
-                    text: reviewingPrompt
-                        ? 'Aprove o texto → liberar still fora do app (Cursor). ImagineArt só no final.'
-                        : waitingStill
-                            ? 'Still fora do app: gere na IA e anexe o arquivo aqui (Anexar still na aplicação).'
-                            : post.canApproveStillAsFinal
-                                ? 'Config STILL: anexar still → revisar legenda → Aprovar…'
-                                : reviewingStill ||
-                                        (post.status == PostStatus.erroGeracao &&
-                                            post.canConfirmArt)
-                                    ? 'Config MOTION: still ok → gerar e validar o vídeo antes de agenda/publicar.'
-                                    : post.status ==
-                                            PostStatus.aguardandoArteCursor
-                                        ? 'Proposta liberada para o Cursor. Copie o pedido, cole neste chat '
-                                            'e peça para gerar a cena final do post.'
-                                        : post.isMotionPiece
-                                            ? 'Config MOTION: valide o vídeo final, depois Aprovar → agenda/publica.'
-                                            : 'Config STILL: valide a arte, depois Aprovar → agenda/publica.',
-                  ),
                   if (post.status == PostStatus.aprovado) ...[
                     const SizedBox(height: 12),
                     Container(
@@ -1535,64 +1615,18 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       },
                     ),
                   ],
-                  const SizedBox(height: 10),
-                  DidacticHelp(
-                    initiallyExpanded: reviewingStill || waitingStill,
-                    title: reviewingPrompt
-                        ? 'Passo 1 — texto (sem crédito ImagineArt)'
-                        : waitingStill
-                            ? 'Passo 2 — still fora do app'
-                            : reviewingStill
-                                ? 'Passo 3 — still → motor final'
-                                : post.status == PostStatus.aguardandoArteCursor
-                                    ? 'Aguardando arte no chat Cursor'
-                                    : 'Guia rápido desta tela',
-                    body: reviewingPrompt
-                        ? '1) Revise o PROMPT do still (cena/arte).\n'
-                            '2) Aprovar texto → libera geração do still.\n'
-                            '3) A LEGENDA FINAL nasce ao anexar o still.\n'
-                            '4) ImagineArt ainda NÃO roda neste passo.'
-                        : waitingStill
-                            ? '1) Gere o still a partir do prompt/brief.\n'
-                                '2) Anexe o arquivo na aplicação.\n'
-                                '3) Sem crédito ImagineArt neste passo.\n'
-                                '4) Ao anexar, a legenda é gerada — ainda sem publicar.'
-                            : post.canApproveStillAsFinal
-                                ? '1) Confira o still e a legenda gerada.\n'
-                                    '2) Se errou a arte, use Trocar still.\n'
-                                    '3) “Aprovar still e legenda” — ainda SEM publicar.\n'
-                                    '4) Depois use Aprovar… para agendar/publicar.'
-                                : reviewingStill
-                                    ? '1) Confira o still e a legenda gerada.\n'
-                                        '2) Se errou, use Trocar still.\n'
-                                        '3) Revise a legenda antes do motor da motion.\n'
-                                        '4) Depois escolha o motor da motion.'
-                                : post.status == PostStatus.aguardandoArteCursor
-                                    ? '1) Copiar pedido (texto).\n'
-                                        '2) Copiar caminhos dos arquivos do kit e anexar um a um na IA.\n'
-                                        '3) Gerar/entregar a arte.\n'
-                                        '4) Ou volte a ajustar a proposta se quiser.'
-                                    : '• Legenda = o texto que acompanha a arte nas redes.\n'
-                                        '• “Restaurar sugestão IA” volta o texto que a IA propôs.\n'
-                                        '• Legenda: edite à mão, “Gerar outra legenda” (still fica) '
-                                    'ou reprove/melhoria para nova proposta.\n'
-                                    '• Melhoria = nova proposta (descarta still/arte).\n'
-                                    '• Reprovar = nova proposta com motivo (obrigatório).\n\n'
-                                    'Lembrete: aprovar não é o mesmo que “já postei no Instagram à mão”. '
-                                    'É liberar este sistema a enviar (agora ou no horário agendado).',
-                    action: post.canReplaceAttachedStill
-                        ? Align(
-                            alignment: Alignment.centerLeft,
-                            child: FilledButton.tonalIcon(
-                              onPressed: _busy
-                                  ? null
-                                  : () => _attachStillFromApp(post),
-                              icon: const Icon(Icons.upload_file),
-                              label: const Text('Trocar still'),
-                            ),
-                          )
-                        : null,
-                  ),
+                  if (post.canReplaceAttachedStill) ...[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        onPressed:
+                            _busy ? null : () => _attachStillFromApp(post),
+                        icon: const Icon(Icons.upload_file),
+                        label: const Text('Trocar still'),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   Card(
                     child: Padding(
@@ -2156,311 +2190,79 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  if (post.canConfirmArt) ...[
-                    Builder(
-                      builder: (context) {
-                        final engine = _engineOverride;
-                        final plan = post.imagineArtPlan;
-                        final promptOk = _imagePrompt.text.trim().length >= 80;
-                        final engineChosen = engine != null;
-                        final engineOk = engineChosen && engine.available;
-                        final imagineOk = engine != ArtEngine.imagineArt ||
-                            plan.canSpendCredits;
-                        final ready = engineOk && promptOk && imagineOk;
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Card(
-                              color: AppColors.muted.withValues(alpha: 0.5),
-                              child: Padding(
-                                padding: const EdgeInsets.all(14),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    const Text(
-                                      'Peça MOTION — validar vídeo',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    const Text(
-                                      'Regra: config = MOTION → o still é só '
-                                      'intermediário. Gere a cena, valide o '
-                                      'vídeo e só então agenda/publica.',
-                                      style:
-                                          TextStyle(fontSize: 13, height: 1.35),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    const Text(
-                                      'Duração do vídeo',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    SegmentedButton<VideoDurationPreset>(
-                                      showSelectedIcon: false,
-                                      segments: [
-                                        for (final d
-                                            in VideoDurationPreset.values)
-                                          ButtonSegment(
-                                            value: d,
-                                            label: Text(d.id),
-                                          ),
-                                      ],
-                                      selected: {_videoDuration},
-                                      onSelectionChanged: (s) {
-                                        if (s.isEmpty) return;
-                                        setState(
-                                          () => _videoDuration = s.first,
-                                        );
-                                      },
-                                    ),
-                                    const SizedBox(height: 12),
-                                    const Text(
-                                      'Estilo de motion',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    SegmentedButton<MotionStyle>(
-                                      showSelectedIcon: false,
-                                      segments: [
-                                        for (final m in MotionStyle.values)
-                                          ButtonSegment(
-                                            value: m,
-                                            label: Text(
-                                              m == MotionStyle.simpleFromStill
-                                                  ? 'Simples'
-                                                  : 'Completo',
-                                            ),
-                                          ),
-                                      ],
-                                      selected: {_motionStyle},
-                                      onSelectionChanged: (s) {
-                                        if (s.isEmpty) return;
-                                        setState(() => _motionStyle = s.first);
-                                      },
-                                    ),
-                                    const SizedBox(height: 12),
-                                    SegmentedButton<ArtEngine>(
-                                      emptySelectionAllowed: true,
-                                      showSelectedIcon: false,
-                                      segments: [
-                                        for (final e in ArtEngine.values)
-                                          ButtonSegment(
-                                            value: e,
-                                            enabled: e.available,
-                                            label: Text(e.label),
-                                            icon: Icon(
-                                              e == ArtEngine.imagineArt
-                                                  ? Icons.brush_outlined
-                                                  : Icons.terminal,
-                                            ),
-                                          ),
-                                      ],
-                                      selected: {
-                                        if (engine != null) engine,
-                                      },
-                                      onSelectionChanged: (s) => setState(
-                                        () => _engineOverride =
-                                            s.isEmpty ? null : s.first,
-                                      ),
-                                    ),
-                                    if (engine != null) ...[
-                                      const SizedBox(height: 10),
-                                      Text(
-                                        engine.helpPt,
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          height: 1.4,
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: ready
-                                    ? const Color(0xFFE8F5E9)
-                                    : const Color(0xFFFFEBEE),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: ready
-                                      ? AppColors.success
-                                      : AppColors.exception,
-                                ),
-                              ),
-                              child: Text(
-                                ready
-                                    ? (engine == ArtEngine.imagineArt
-                                        ? 'Still OK. Confirmar → ImagineArt gera a cena final (crédito).'
-                                        : 'Still OK. Confirmar → Cursor gera a cena final neste chat.')
-                                    : [
-                                        if (!engineChosen)
-                                          '• Escolha o motor da cena final.',
-                                        if (engine == ArtEngine.imagineArt &&
-                                            plan.blockersPt.isNotEmpty)
-                                          'Bloqueios:\n${plan.blockersPt.map((e) => '• $e').join('\n')}',
-                                        if (engine == ArtEngine.imagineArt &&
-                                            !plan.canSpendCredits &&
-                                            plan.blockersPt.isEmpty)
-                                          '• Confiança baixa demais para gastar crédito ImagineArt.',
-                                        if (engineChosen && !promptOk)
-                                          '• Prompt curto demais.',
-                                      ].where((e) => e.isNotEmpty).join('\n'),
-                                style: TextStyle(
-                                  height: 1.4,
-                                  fontWeight: FontWeight.w600,
-                                  color: ready
-                                      ? const Color(0xFF1B5E20)
-                                      : AppColors.exception,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            FilledButton.icon(
-                              onPressed: _busy || !ready
-                                  ? null
-                                  : () => _confirmArt(post),
-                              icon: Icon(
-                                engine == ArtEngine.cursor
-                                    ? Icons.terminal
-                                    : Icons.brush_outlined,
-                              ),
-                              label: Text(
-                                engine == null
-                                    ? 'Escolha o motor da cena final'
-                                    : engine == ArtEngine.imagineArt
-                                        ? (post.status ==
-                                                PostStatus.erroGeracao
-                                            ? 'Tentar cena final ImagineArt de novo'
-                                            : 'Gerar cena final com ImagineArt')
-                                        : (post.status ==
-                                                PostStatus.erroGeracao
-                                            ? 'Tentar cena final Cursor de novo'
-                                            : 'Confirmar → Cursor gera a cena final'),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                          ],
-                        );
-                      },
-                    ),
-                  ],
-                  if (post.status == PostStatus.aguardandoArteCursor) ...[
-                    if (post.fellBackFromImagineArtNoCredit) ...[
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFF3E0),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: const Color(0xFFF57C00),
-                            width: 2,
-                          ),
-                        ),
-                        child: Text(
-                          (post.engineFallbackNotePt ??
-                                  imagineArtNoCreditFallbackPt)
-                              .trim(),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            height: 1.4,
-                            color: Color(0xFFE65100),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
+                  if (post.canConfirmArt && post.isMotionPiece) ...[
                     Card(
-                      color: const Color(0xFFE8F5E9),
+                      color: const Color(0xFFE3F2FD),
                       child: Padding(
                         padding: const EdgeInsets.all(14),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
-                              post.fellBackFromImagineArtNoCredit
-                                  ? 'Fallback: gerar no Cursor'
-                                  : 'Próximo passo: neste chat do Cursor',
-                              style: const TextStyle(
+                            const Text(
+                              'Vídeo automático',
+                              style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16,
                               ),
                             ),
                             const SizedBox(height: 6),
                             const Text(
-                              '1) Copiar pedido (texto).\n'
-                              '2) Copiar caminhos dos arquivos e anexar um a um '
-                              'no Gemini (ou outra IA).\n'
-                              '3) Gerar/entregar a arte. Sem crédito ImagineArt.',
+                              'O still já está pronto. O sistema gera o MP4 '
+                              'sozinho (ImagineArt → reserva automática).',
                               style: TextStyle(fontSize: 13, height: 1.35),
                             ),
                             const SizedBox(height: 12),
                             FilledButton.icon(
-                              onPressed:
-                                  _busy ? null : () => _copyCursorHandoff(post),
-                              icon: const Icon(Icons.copy),
-                              label: const Text('Copiar pedido para o Cursor'),
-                            ),
-                            const SizedBox(height: 8),
-                            FilledButton.tonalIcon(
-                              onPressed:
-                                  _busy ? null : () => _copyHandoffObjects(post),
-                              icon: const Icon(Icons.folder_open),
-                              label: const Text(
-                                'Copiar caminhos (Posts Redes Sociais)',
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            SelectableText(
-                              post.handoffKitPathsOnly,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                height: 1.45,
-                                fontFamily: 'Consolas',
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            OutlinedButton(
                               onPressed: _busy
                                   ? null
-                                  : () async {
-                                      setState(() {
-                                        _busy = true;
-                                        _error = null;
-                                      });
-                                      try {
-                                        await context
-                                            .read<GenerationService>()
-                                            .reopenPromptReview(post);
-                                        _boundEditorsKey = null;
-                                        setState(
-                                          () =>
-                                              _engineOverride = ArtEngine.cursor,
-                                        );
-                                      } catch (e) {
-                                        setState(() => _error = e.toString());
-                                      } finally {
-                                        if (mounted) {
-                                          setState(() => _busy = false);
-                                        }
-                                      }
-                                    },
-                              child: const Text('Voltar a ajustar a proposta'),
+                                  : () => _generateMotionFromStill(post),
+                              icon: const Icon(Icons.movie_creation_outlined),
+                              label: Text(
+                                post.status == PostStatus.erroGeracao
+                                    ? 'Gerar vídeo de novo'
+                                    : 'Gerar vídeo',
+                              ),
                             ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (post.status == PostStatus.aguardandoArteCursor ||
+                      post.status == PostStatus.gerando) ...[
+                    Card(
+                      color: const Color(0xFFE3F2FD),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Text(
+                              'Gerando vídeo…',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              (post.engineFallbackNotePt ??
+                                      'Motion automático em andamento a partir do still.')
+                                  .trim(),
+                              style: const TextStyle(fontSize: 13, height: 1.35),
+                            ),
+                            if (post.status ==
+                                PostStatus.aguardandoArteCursor) ...[
+                              const SizedBox(height: 12),
+                              FilledButton.icon(
+                                onPressed: _busy
+                                    ? null
+                                    : () => _generateMotionFromStill(post),
+                                icon: const Icon(Icons.refresh),
+                                label: const Text('Retomar geração do vídeo'),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -2674,11 +2476,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             'Erro anterior: peça estática — aprove o still '
                             'como arte final (botão verde acima).',
                       )
-                    else if (post.canConfirmArt)
+                    else if (post.canConfirmArt || post.isMotionPiece)
                       const TipBanner(
                         text:
-                            'Erro na cena final: escolha o motor acima '
-                            '(ImagineArt ou Cursor) e confirme de novo.',
+                            'Erro ao gerar vídeo — use Gerar vídeo abaixo '
+                            '(automático, sem escolher motor).',
                       )
                     else
                       const SizedBox(height: 4),
@@ -2695,9 +2497,84 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       child: const Text('Remontar prompt / legenda'),
                     ),
                   ],
-                    ],
+                    ExpansionTile(
+                      initiallyExpanded: false,
+                      title: const Text(
+                        'Avançado',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      subtitle: const Text(
+                        'Kit Cursor, motores manuais, guia',
+                      ),
+                      children: [
+                        const TipBanner(text: BrandGoldenRule.uiBannerPt),
+                        const SizedBox(height: 8),
+                        DidacticHelp(
+                          initiallyExpanded: false,
+                          title: 'Guia detalhado',
+                          body:
+                              '• Texto → Still → Publicar.\n'
+                              '• Motion: o vídeo gera sozinho após o still.\n'
+                              '• Melhoria/reprovar remontam a proposta.',
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed:
+                              _busy ? null : () => _copyCursorHandoff(post),
+                          icon: const Icon(Icons.copy),
+                          label: const Text('Copiar pedido Cursor'),
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed:
+                              _busy ? null : () => _copyHandoffObjects(post),
+                          icon: const Icon(Icons.folder_open),
+                          label: const Text('Copiar caminhos do kit'),
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: _busy || !post.canConfirmArt
+                              ? null
+                              : () {
+                                  setState(
+                                    () => _engineOverride = ArtEngine.imagineArt,
+                                  );
+                                  _confirmArt(post);
+                                },
+                          icon: const Icon(Icons.brush_outlined),
+                          label: const Text('Gerar com ImagineArt (manual)'),
+                        ),
+                      ],
+                    ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  Material(
+                    elevation: 8,
+                    color: AppColors.surface,
+                    child: SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 720),
+                          child: FilledButton(
+                            onPressed: primaryCta.onPressed,
+                            child: Text(
+                              primaryCta.label,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               );
             },
           ),

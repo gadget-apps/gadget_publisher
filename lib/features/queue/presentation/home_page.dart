@@ -79,21 +79,21 @@ class _HomePageState extends State<HomePage> {
                     'Novo post',
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
-                  subtitle: Text('Escolha o tipo de fluxo'),
+                  subtitle: Text('Escolha só uma opção'),
                 ),
                 ListTile(
                   leading: Icon(Icons.calendar_month, color: _brandColor(PostBrand.angelsCare)),
-                  title: const Text('Processo automatizado'),
+                  title: const Text('Automatizado'),
                   subtitle: const Text(
-                    'Slot da grade (Reels/YouTube=MOTION · Feed=proposta auto)',
+                    'Próximo horário da grade · texto → still → publicar',
                   ),
                   onTap: () => Navigator.pop(ctx, 'auto'),
                 ),
                 ListTile(
                   leading: const Icon(Icons.flash_on, color: AppColors.primary),
-                  title: const Text('Post avulso'),
+                  title: const Text('Avulso'),
                   subtitle: const Text(
-                    'Fora da grade · marca/formato/tipo livres',
+                    'Fora da grade · marca e formato livres',
                   ),
                   onTap: () => Navigator.pop(ctx, 'avulso'),
                 ),
