@@ -599,6 +599,46 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
+  /// Bullets do wizard: volta/avança só em etapas já liberadas.
+  /// Wizard bullets: go back/forward only on unlocked stages.
+  Future<void> _onWizardStepTap(SocialPost post, PostFlowStep target) async {
+    final reached = PostFlowStep.fromPost(post);
+    if (target.number > reached.number) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Conclua a etapa atual antes de avançar.'),
+        ),
+      );
+      return;
+    }
+    if (target == reached) return;
+
+    if (target == PostFlowStep.pedido) {
+      context.push(
+        '/solicitar?brand=${post.brand.id}&format=${post.format.id}',
+      );
+      return;
+    }
+
+    final generation = context.read<GenerationService>();
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await generation.goToWizardStep(post: post, target: target);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.toString());
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$e')),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _confirmArt(SocialPost post) async {
     final engine = _engineOverride;
     if (engine == null) {
@@ -1156,7 +1196,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                   child: ListView(
                     padding: const EdgeInsets.all(20),
                     children: [
-                      PostStepBar(current: flowStep),
+                      PostStepBar(
+                        current: flowStep,
+                        onStepTap: (step) => _onWizardStepTap(post, step),
+                      ),
                       const SizedBox(height: 16),
                       if (widget.uploadJustSucceeded) ...[
                         Container(

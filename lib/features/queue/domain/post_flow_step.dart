@@ -26,11 +26,8 @@ enum PostFlowStep {
       case PostStatus.gerando:
       case PostStatus.aguardandoArteCursor:
       case PostStatus.erroGeracao:
-        // STILL estático já aprovável como final → Publicar.
-        // Static STILL already approvable as final → Publish.
-        if (post.isStaticPiece && post.canApproveStillAsFinal) {
-          return PostFlowStep.publicar;
-        }
+        // Arte cobre still/anexo/revisão; Publicar só após pendente+.
+        // Art covers still/attach/review; Publish only after pending+.
         return PostFlowStep.arte;
       case PostStatus.pendente:
       case PostStatus.aprovado:
