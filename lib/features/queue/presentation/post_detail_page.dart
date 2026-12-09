@@ -336,9 +336,17 @@ class _PostDetailPageState extends State<PostDetailPage> {
           return;
         }
       }
-      _autoMotionStartedForPostId = null;
-      // Sem diálogo de falha — próxima tentativa via stream/Retomar.
-      // No failure dialog — next attempt via stream/Retry.
+      // Marca erro no post — evita loop infinito de auto-retry em revisaoStill.
+      // Mark post as error — avoids infinite auto-retry loop on revisaoStill.
+      try {
+        await context.read<SocialPostsRepository>().updateFields(post.id, {
+          'status': PostStatus.erroGeracao.id,
+          'errorMessage': 'Motion automático falhou: $e',
+        });
+      } catch (_) {}
+      // Mantém o id: não re-dispara auto até o operador pedir “de novo”.
+      // Keep the id: do not re-fire auto until the operator asks “again”.
+      _autoMotionStartedForPostId = post.id;
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -1452,11 +1460,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           if (post.canAttachMotion) ...[
                             const SizedBox(height: 8),
                             OutlinedButton.icon(
-                              onPressed: _busy
-                                  ? null
-                                  : () => _attachMotionFromApp(post),
+                              onPressed: () => _attachMotionFromApp(post),
                               icon: const Icon(Icons.upload_file),
-                              label: const Text('Anexar vídeo'),
+                              label: const Text('Anexar vídeo (opcional)'),
                             ),
                           ],
                         ],
@@ -2123,6 +2129,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       builder: (context) {
                         final failed =
                             post.status == PostStatus.erroGeracao;
+                        // Spinner só enquanto a geração realmente roda.
+                        // Spinner only while generation is actually running.
+                        final running = _busy ||
+                            post.status == PostStatus.gerando ||
+                            post.status == PostStatus.aguardandoArteCursor;
                         return Card(
                           color: const Color(0xFFE3F2FD),
                           child: Padding(
@@ -2133,7 +2144,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 Text(
                                   failed
                                       ? 'Falha ao gerar o vídeo'
-                                      : 'Gerando vídeo…',
+                                      : running
+                                          ? 'Gerando vídeo…'
+                                          : 'Motion a partir do still',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w800,
                                     fontSize: 16,
@@ -2142,14 +2155,16 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 const SizedBox(height: 6),
                                 Text(
                                   failed
-                                      ? 'Toque abaixo para tentar de novo a partir do still.'
-                                      : 'Aguarde — o MP4 está sendo gerado a partir do still.',
+                                      ? 'Tente gerar de novo. Anexar vídeo é opcional.'
+                                      : running
+                                          ? 'Gerando automaticamente a partir do still…'
+                                          : 'A geração automática inicia sozinha a partir do still.',
                                   style: const TextStyle(
                                     fontSize: 13,
                                     height: 1.35,
                                   ),
                                 ),
-                                if (!failed) ...[
+                                if (running) ...[
                                   const SizedBox(height: 14),
                                   const Center(
                                     child: SizedBox(
@@ -2161,7 +2176,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     ),
                                   ),
                                 ],
-                                if (failed) ...[
+                                if (!running) ...[
                                   const SizedBox(height: 12),
                                   FilledButton.icon(
                                     onPressed: _busy
@@ -2171,17 +2186,24 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     icon: const Icon(
                                       Icons.movie_creation_outlined,
                                     ),
-                                    label: const Text('Gerar vídeo de novo'),
+                                    label: Text(
+                                      failed
+                                          ? 'Gerar vídeo de novo'
+                                          : 'Gerar vídeo automaticamente',
+                                    ),
                                   ),
                                 ],
                                 if (post.canAttachMotion) ...[
                                   const SizedBox(height: 8),
                                   OutlinedButton.icon(
-                                    onPressed: _busy
-                                        ? null
-                                        : () => _attachMotionFromApp(post),
+                                    // Extra opcional — não bloqueia no _busy do auto.
+                                    // Optional extra — not blocked by auto _busy.
+                                    onPressed: () =>
+                                        _attachMotionFromApp(post),
                                     icon: const Icon(Icons.upload_file),
-                                    label: const Text('Anexar vídeo'),
+                                    label: const Text(
+                                      'Anexar vídeo (opcional)',
+                                    ),
                                   ),
                                 ],
                               ],
@@ -2229,11 +2251,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             if (post.canAttachMotion) ...[
                               const SizedBox(height: 8),
                               OutlinedButton.icon(
-                                onPressed: _busy
-                                    ? null
-                                    : () => _attachMotionFromApp(post),
+                                onPressed: () => _attachMotionFromApp(post),
                                 icon: const Icon(Icons.upload_file),
-                                label: const Text('Anexar vídeo'),
+                                label: const Text('Anexar vídeo (opcional)'),
                               ),
                             ],
                           ],
@@ -2249,10 +2269,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       post.status != PostStatus.aguardandoArteCursor &&
                       post.status != PostStatus.gerando) ...[
                     OutlinedButton.icon(
-                      onPressed:
-                          _busy ? null : () => _attachMotionFromApp(post),
+                      onPressed: () => _attachMotionFromApp(post),
                       icon: const Icon(Icons.upload_file),
-                      label: const Text('Anexar vídeo'),
+                      label: const Text('Anexar vídeo (opcional)'),
                     ),
                     const SizedBox(height: 16),
                   ],
@@ -2260,8 +2279,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: OutlinedButton.icon(
-                        onPressed:
-                            _busy ? null : () => _attachMotionFromApp(post),
+                        onPressed: () => _attachMotionFromApp(post),
                         icon: const Icon(Icons.upload_file),
                         label: const Text('Trocar vídeo'),
                       ),
