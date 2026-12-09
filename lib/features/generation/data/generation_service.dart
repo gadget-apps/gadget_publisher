@@ -508,12 +508,13 @@ class GenerationService {
       throw StateError('Still/vídeo ausente — não dá para gerar a legenda.');
     }
 
-    // Preferência: CF Vertex (still + imagePrompt). Sem banco em nenhum caminho.
-    // Prefer: Vertex CF (still + imagePrompt). No bank on any path.
+    // CF opcional e curta — se travar/deploy, cai no Gemini local (sem banco).
+    // Optional short CF — if hung/deploying, fall back to local Gemini (no bank).
     if (stillUrlOverride == null ||
         stillUrlOverride.trim() == (post.stillUrl ?? '').trim()) {
       try {
-        final cap = await _captionFromStillViaCloudFunction(post: post);
+        final cap = await _captionFromStillViaCloudFunction(post: post)
+            .timeout(const Duration(seconds: 25));
         if (_captionAgreesWithStillRequest(
           caption: cap,
           onImageText: '',
@@ -586,7 +587,7 @@ class GenerationService {
   }) async {
     final callable = _functions.httpsCallable(
       'generatePublisherCaptionFromStill',
-      options: HttpsCallableOptions(timeout: const Duration(seconds: 120)),
+      options: HttpsCallableOptions(timeout: const Duration(seconds: 20)),
     );
     await callable.call(<String, dynamic>{'postId': post.id});
     final refreshed = await _posts.getById(post.id);
@@ -630,6 +631,12 @@ class GenerationService {
       variationSalt: salt,
       previousCaption: previous,
     );
+    // Mantém o status atual — NÃO volta para revisao_still (isso re-dispara motion).
+    // Keep current status — do NOT flip to revisao_still (that re-triggers motion).
+    final hasVideo = SocialPost.looksLikeVideoUrl(post.mediaUrl ?? '');
+    final keepStatus = post.status == PostStatus.pendente || hasVideo
+        ? post.status.id
+        : PostStatus.revisaoStill.id;
     await _posts.updateFields(post.id, {
       'caption': cap,
       'captionSuggested': cap,
@@ -637,7 +644,7 @@ class GenerationService {
       'lastTextNotesPt':
           'Nova legenda gerada (still mantido). Edite à mão se quiser, '
           'ou reprove para remontar a proposta inteira.',
-      'status': PostStatus.revisaoStill.id,
+      'status': keepStatus,
       'errorMessage': null,
     });
     return cap;
