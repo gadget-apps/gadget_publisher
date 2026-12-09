@@ -242,4 +242,13 @@ void main() {
     expect(next.audioPlan, AudioPlan.musicOnly);
     expect(next.useTalkingAvatar, isFalse);
   });
+
+  test('asSimpleStillAnimation preserva narração do brief', () {
+    final next = _solid(
+      audioPlan: AudioPlan.narrationOnly,
+      narrationScript: 'Uniforme fixo gera confiança no cuidado.',
+    ).asSimpleStillAnimation();
+    expect(next.audioPlan, AudioPlan.narrationOnly);
+    expect(next.narrationScript, contains('Uniforme'));
+  });
 }
