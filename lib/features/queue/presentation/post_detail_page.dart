@@ -1199,19 +1199,27 @@ class _PostDetailPageState extends State<PostDetailPage> {
                   waitingStill ||
                   waitingCursor ||
                   post.status == PostStatus.pendente ||
-                  post.status == PostStatus.rascunho;
+                  post.status == PostStatus.rascunho ||
+                  post.status == PostStatus.erroGeracao ||
+                  post.status == PostStatus.gerando;
               // Um só player quando VALIDAR MOTION já cobre a prévia.
               // Single player when VALIDAR MOTION already covers the preview.
               final showValidateMotion =
                   post.canApprove && post.isMotionPiece;
               final captionText = _caption.text.trim().toLowerCase();
-              // Placeholder / passo ainda sem legenda real → não mostra o campo.
-              // Placeholder / step without real caption → do not show the field.
-              final captionIsPlaceholder = captionText.isEmpty ||
+              final isPlaceholderText = captionText.isEmpty ||
                   captionText.contains('legenda final será gerada') ||
-                  captionText.startsWith('revise o prompt') ||
-                  reviewingPrompt ||
-                  waitingStill;
+                  captionText.startsWith('revise o prompt');
+              // Na aprovação/revisão a legenda SEMPRE aparece (mesmo placeholder).
+              // On approve/review the caption ALWAYS shows (even if placeholder).
+              final mustShowCaption = post.canApprove ||
+                  post.canApproveStillAsFinal ||
+                  reviewingStill ||
+                  post.status == PostStatus.erroGeracao ||
+                  post.status == PostStatus.gerando ||
+                  waitingCursor;
+              final showCaptionField = mustShowCaption ||
+                  (!reviewingPrompt && !waitingStill && !isPlaceholderText);
 
               return Center(
                 child: ConstrainedBox(
@@ -1870,74 +1878,46 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                     const SizedBox(height: 12),
                   ],
-                  if (!captionIsPlaceholder) ...[
-                    TextField(
-                      controller: _caption,
-                      maxLines: 8,
-                      decoration: InputDecoration(
-                        labelText: 'Legenda',
-                        helperText: post.status == PostStatus.revisaoStill
-                            ? (post.captionSuggested.trim().isNotEmpty
-                                ? 'Edite à mão, gere outra legenda, ou reprove para nova proposta.'
-                                : null)
-                            : (post.captionSuggested.isEmpty
-                                ? null
-                                : 'Sugestão IA — edite à mão, gere outra ou reprove.'),
-                      ),
-                      enabled: captionEditable,
-                    ),
-                    if (captionEditable) ...[
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                  if (reviewingPrompt || post.imagePrompt.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    // Fora da etapa Texto o prompt fica recolhido — a legenda
+                    // não some atrás do bloco EN.
+                    // Outside Text step the prompt is collapsed — caption
+                    // does not hide behind the EN block.
+                    if (reviewingPrompt)
+                      TextField(
+                        controller: _imagePrompt,
+                        maxLines: 8,
+                        decoration: const InputDecoration(
+                          labelText: 'Prompt técnico (EN)',
+                          alignLabelWithHint: true,
+                          helperText:
+                              'Na etapa Arte o pedido completo fica acima, pronto para copiar.',
+                        ),
+                        enableInteractiveSelection: true,
+                      )
+                    else
+                      ExpansionTile(
+                        initiallyExpanded: false,
+                        tilePadding: EdgeInsets.zero,
+                        title: const Text(
+                          'Prompt técnico (EN) — opcional',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
                         children: [
-                          if ((post.stillUrl ?? '').trim().isNotEmpty &&
-                              (post.status == PostStatus.revisaoStill ||
-                                  post.status == PostStatus.pendente ||
-                                  post.status == PostStatus.erroGeracao))
-                            FilledButton.tonalIcon(
-                              onPressed: _busy
-                                  ? null
-                                  : () => _regenerateCaption(post),
-                              icon: const Icon(Icons.autorenew, size: 18),
-                              label: const Text('Gerar outra legenda'),
+                          TextField(
+                            controller: _imagePrompt,
+                            maxLines: 8,
+                            decoration: const InputDecoration(
+                              labelText: 'Prompt técnico (EN)',
+                              alignLabelWithHint: true,
                             ),
-                          if (post.captionSuggested.isNotEmpty)
-                            OutlinedButton(
-                              onPressed: () => setState(
-                                () => _caption.text = post.captionSuggested,
-                              ),
-                              child: const Text('Restaurar sugestão IA'),
-                            ),
-                          OutlinedButton(
-                            onPressed: () => setState(() => _caption.clear()),
-                            child: const Text('Limpar e escrever à mão'),
+                            readOnly: !(waitingCursor ||
+                                post.status == PostStatus.erroGeracao),
+                            enableInteractiveSelection: true,
                           ),
                         ],
                       ),
-                    ],
-                  ],
-                  if (reviewingPrompt || post.imagePrompt.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: _imagePrompt,
-                      maxLines: 8,
-                      decoration: const InputDecoration(
-                        labelText: 'Prompt técnico (EN)',
-                        alignLabelWithHint: true,
-                        helperText:
-                            'Na etapa Arte o pedido completo fica acima, pronto para copiar.',
-                      ),
-                      // Etapa Texto edita; nas outras permite selecionar/copiar.
-                      // Text step edits; other steps allow select/copy.
-                      readOnly: !(reviewingPrompt ||
-                          waitingCursor ||
-                          post.status == PostStatus.erroGeracao),
-                      enableInteractiveSelection: true,
-                    ),
-                    // Cópia do pedido fica na etapa Arte (pedido completo).
-                    // Full request copy lives on the Art stage.
                   ],
                   if (_error != null) ...[
                     const SizedBox(height: 12),
@@ -1946,7 +1926,98 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       style: const TextStyle(color: AppColors.exception),
                     ),
                   ],
-                  const SizedBox(height: 16),
+                  // Legenda colada nas ações (aprovar / falha / motion).
+                  // Caption glued to actions (approve / failure / motion).
+                  if (showCaptionField) ...[
+                    const SizedBox(height: 16),
+                    Card(
+                      color: const Color(0xFFFFF8E1),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        side: const BorderSide(
+                          color: Color(0xFFF9A825),
+                          width: 2,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Text(
+                              'LEGENDA (aprovar / editar)',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w900,
+                                fontSize: 16,
+                                color: Color(0xFFF57F17),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            TextField(
+                              controller: _caption,
+                              maxLines: 8,
+                              decoration: InputDecoration(
+                                labelText: 'Legenda do post',
+                                filled: true,
+                                fillColor: Colors.white,
+                                helperText: isPlaceholderText
+                                    ? 'Ainda sem legenda final — gere outra ou escreva à mão.'
+                                    : 'Edite, gere outra, depois aprove o post.',
+                              ),
+                              enabled: captionEditable ||
+                                  post.canApprove ||
+                                  post.canApproveStillAsFinal,
+                            ),
+                            if (captionEditable ||
+                                post.canApprove ||
+                                post.canApproveStillAsFinal) ...[
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  if ((post.stillUrl ?? '')
+                                      .trim()
+                                      .isNotEmpty)
+                                    FilledButton.tonalIcon(
+                                      onPressed: _busy
+                                          ? null
+                                          : () => _regenerateCaption(post),
+                                      icon: const Icon(
+                                        Icons.autorenew,
+                                        size: 18,
+                                      ),
+                                      label: const Text(
+                                        'Gerar outra legenda',
+                                      ),
+                                    ),
+                                  if (post.captionSuggested.isNotEmpty)
+                                    OutlinedButton(
+                                      onPressed: () => setState(
+                                        () => _caption.text =
+                                            post.captionSuggested,
+                                      ),
+                                      child: const Text(
+                                        'Restaurar sugestão IA',
+                                      ),
+                                    ),
+                                  OutlinedButton(
+                                    onPressed: () => setState(
+                                      () => _caption.clear(),
+                                    ),
+                                    child: const Text(
+                                      'Limpar e escrever à mão',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   if (post.canConfirmStill) ...[
                     FilledButton.icon(
                       onPressed: _busy || _imagePrompt.text.trim().length < 80
