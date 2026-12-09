@@ -18,10 +18,12 @@ import '../../queue/domain/text_engine.dart';
 import '../domain/angels_care_caption_bank.dart';
 import '../domain/caption_quality.dart';
 import '../domain/diaria_segura_caption_bank.dart';
+import '../domain/generation_service_gates.dart';
 import '../domain/image_prompt_builder.dart';
 import '../domain/imagineart_catalog.dart';
 import '../domain/imagineart_credit.dart';
 import '../domain/imagineart_router.dart';
+import '../domain/media_upload_rules.dart';
 import 'media_upload_service.dart';
 import 'still_kit_prepare.dart' as still_kit;
 
@@ -279,18 +281,11 @@ class GenerationService {
     required SocialPost post,
     required String stillUrl,
   }) async {
-    final mayAttach = post.status == PostStatus.aguardandoStillCursor;
-    final mayReplace = post.canReplaceAttachedStill;
-    if (!mayAttach && !mayReplace) {
-      throw StateError(
-        'Anexe ou troque still só em “Aguardando still Cursor” '
-        'ou na revisão do still.',
-      );
-    }
+    final stillGate = gateDeliverCursorStill(post);
+    if (stillGate != null) throw StateError(stillGate);
     final url = stillUrl.trim();
-    if (url.isEmpty) {
-      throw ArgumentError('Informe a URL/arquivo do still.');
-    }
+    final urlGate = gateStillUrlNotEmpty(url);
+    if (urlGate != null) throw ArgumentError(urlGate);
     final previous = (post.stillUrl ?? '').trim();
     if (previous.isNotEmpty && previous != url) {
       await _media.deleteOwnedUrl(previous);
@@ -635,22 +630,8 @@ class GenerationService {
     required SocialPost post,
     Uint8List? stillBytesHint,
   }) async {
-    final may =
-        post.status == PostStatus.revisaoStill ||
-        post.status == PostStatus.pendente ||
-        post.status == PostStatus.erroGeracao ||
-        post.status == PostStatus.gerando ||
-        post.status == PostStatus.aguardandoArteCursor;
-    if (!may) {
-      throw StateError(
-        'Gere a legenda com still anexado '
-        '(status: ${post.status.id}).',
-      );
-    }
-    if ((post.stillUrl ?? '').trim().isEmpty &&
-        post.motionKeyframeUrl.isEmpty) {
-      throw StateError('Still ausente — anexe antes de gerar a legenda.');
-    }
+    final capGate = gateRegenerateCaptionFromStill(post);
+    if (capGate != null) throw StateError(capGate);
     final previous = post.caption.trim();
     final salt = DateTime.now().millisecondsSinceEpoch;
     final cap = await generateCaptionFromApprovedStill(
@@ -1436,36 +1417,20 @@ class GenerationService {
     required Uint8List bytes,
     required String fileName,
   }) async {
-    if (!post.canAttachMotion && !post.canReplaceAttachedMotion) {
-      throw StateError(
-        'Anexe ou troque o vídeo só enquanto o motion está pendente '
-        '(após o still) ou em revisão com MP4.',
-      );
-    }
-    if (bytes.isEmpty) {
-      throw ArgumentError('Arquivo do vídeo vazio.');
-    }
+    final motionGate = gateAttachMotion(post);
+    if (motionGate != null) throw StateError(motionGate);
+    final bytesGate = gateMotionBytes(
+      bytesEmpty: bytes.isEmpty,
+      fileName: fileName,
+    );
+    if (bytesGate != null) throw ArgumentError(bytesGate);
     final name = fileName.trim().isEmpty ? 'motion.mp4' : fileName.trim();
-    final lower = name.toLowerCase();
-    final okExt = lower.endsWith('.mp4') ||
-        lower.endsWith('.webm') ||
-        lower.endsWith('.mov');
-    if (!okExt) {
-      throw ArgumentError(
-        'Formato não suportado. Use .mp4, .webm ou .mov.',
-      );
-    }
     // Vídeo não cabe em data-URL no Firestore — só Storage.
     // Video does not fit a Firestore data-URL — Storage only.
-    final contentType = lower.endsWith('.webm')
-        ? 'video/webm'
-        : lower.endsWith('.mov')
-            ? 'video/quicktime'
-            : 'video/mp4';
     final url = await _media.uploadBytes(
       bytes: bytes,
       fileName: name,
-      contentType: contentType,
+      contentType: motionContentTypeForFileName(name),
     );
     final previous = (post.mediaUrl ?? '').trim();
     if (previous.isNotEmpty &&
@@ -1473,29 +1438,17 @@ class GenerationService {
         SocialPost.looksLikeVideoUrl(previous)) {
       await _media.deleteOwnedUrl(previous);
     }
-    await _posts.updateFields(post.id, {
-      'status': PostStatus.pendente.id,
-      'mediaUrl': url,
-      'generationProvider': 'motion→attached',
-      'artEngine': ArtEngine.cursor.id,
-      'errorMessage': null,
-      'engineFallbackNotePt': null,
-    });
+    await _posts.updateFields(
+      post.id,
+      attachMotionSuccessFields(mediaUrl: url),
+    );
   }
 
   /// Volta o item Cursor (still ou arte) para revisão da proposta.
   /// Returns a Cursor item (still or art) to proposal review.
   Future<void> reopenPromptReview(SocialPost post) async {
-    if (post.status != PostStatus.aguardandoArteCursor &&
-        post.status != PostStatus.aguardandoStillCursor &&
-        post.status != PostStatus.revisaoStill &&
-        post.status != PostStatus.pendente &&
-        post.status != PostStatus.erroGeracao &&
-        post.status != PostStatus.gerando) {
-      throw StateError(
-        'Não dá para voltar ao texto neste status (${post.status.labelPt}).',
-      );
-    }
+    final gate = gateReopenPromptReview(post);
+    if (gate != null) throw StateError(gate);
     await _posts.updateFields(post.id, {
       'status': PostStatus.revisaoPrompt.id,
       'errorMessage': null,
@@ -1512,10 +1465,9 @@ class GenerationService {
     required SocialPost post,
     required PostFlowStep target,
   }) async {
+    final wizardGate = gateGoToWizardStep(post: post, target: target);
+    if (wizardGate != null) throw StateError(wizardGate);
     final reached = PostFlowStep.fromPost(post);
-    if (target.number > reached.number) {
-      throw StateError('Conclua a etapa atual antes de avançar.');
-    }
     if (target == reached) return;
 
     switch (target) {
@@ -1529,9 +1481,7 @@ class GenerationService {
       case PostFlowStep.arte:
         final hasStill = post.motionKeyframeUrl.isNotEmpty;
         await _posts.updateFields(post.id, {
-          'status': hasStill
-              ? PostStatus.revisaoStill.id
-              : PostStatus.aguardandoStillCursor.id,
+          'status': wizardArteStatusFor(post).id,
           'errorMessage': null,
           'agendarEm': null,
           'statusPublishQueued': false,
@@ -1550,16 +1500,9 @@ class GenerationService {
   /// Still foi aprovado/agendado no lugar do vídeo — volta para gerar motion.
   /// Still was approved/scheduled instead of the video — return to generate motion.
   Future<void> reopenMistakenStillForMotion(SocialPost post) async {
-    if (!post.canReopenMistakenStillAsMotion) {
-      throw StateError(
-        'Só reabre quando o still foi usado no lugar do vídeo '
-        '(pendente/aprovado, ainda não publicado).',
-      );
-    }
+    final gate = gateReopenMistakenStillForMotion(post);
+    if (gate != null) throw StateError(gate);
     final still = (post.stillUrl ?? post.mediaUrl ?? '').trim();
-    if (still.isEmpty) {
-      throw StateError('Still ausente — não dá para reabrir motion.');
-    }
     final brief = post.creativeBrief
         .copyWith(pieceKind: PieceKind.motionVideo)
         .normalizedFor(post.brand);
