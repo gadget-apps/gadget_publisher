@@ -2,6 +2,8 @@
 # Local agent: listens on 127.0.0.1:7921 and builds Envio_IA\{postId}.
 # Deixe rodando enquanto usa o Publisher no navegador.
 # Keep it running while using Publisher in the browser.
+# Usa TcpListener (evita conflito de URL ACL do HttpListener no Windows).
+# Uses TcpListener (avoids Windows HttpListener URL ACL conflicts).
 param(
   [int]$Port = 7921
 )
@@ -11,60 +13,114 @@ $prepareScript = Join-Path $PSScriptRoot 'prepare-post-package.ps1'
 Write-Host "Still-kit agent em http://127.0.0.1:$Port/prepare"
 Write-Host "Ctrl+C para parar."
 
-$listener = [System.Net.HttpListener]::new()
-$listener.Prefixes.Add("http://127.0.0.1:$Port/")
-$listener.Start()
-
-function Read-Body($req) {
-  $reader = [System.IO.StreamReader]::new($req.InputStream, $req.ContentEncoding)
-  try { return $reader.ReadToEnd() } finally { $reader.Close() }
+$endpoint = [System.Net.IPEndPoint]::new([System.Net.IPAddress]::Loopback, $Port)
+$listener = [System.Net.Sockets.TcpListener]::new($endpoint)
+try {
+  $listener.Start()
+} catch {
+  Write-Host "Falha ao abrir porta $Port : $_"
+  Write-Host "Feche outro processo na $Port e tente de novo."
+  exit 1
 }
 
-function Write-Json($res, [int]$code, $obj) {
-  $json = ($obj | ConvertTo-Json -Compress)
+function Read-HttpRequest([System.Net.Sockets.TcpClient]$client) {
+  $stream = $client.GetStream()
+  $stream.ReadTimeout = 30000
+  $buffer = New-Object byte[] 65536
+  $ms = New-Object System.IO.MemoryStream
+  while ($true) {
+    $n = $stream.Read($buffer, 0, $buffer.Length)
+    if ($n -le 0) { break }
+    $ms.Write($buffer, 0, $n)
+    $text = [System.Text.Encoding]::UTF8.GetString($ms.ToArray())
+    if ($text -match "`r`n`r`n") { break }
+    if ($ms.Length -gt 2MB) { break }
+  }
+  $raw = [System.Text.Encoding]::UTF8.GetString($ms.ToArray())
+  $parts = $raw -split "`r`n`r`n", 2
+  $header = $parts[0]
+  $body = if ($parts.Count -gt 1) { $parts[1] } else { '' }
+  $lines = $header -split "`r`n"
+  $reqLine = $lines[0]
+  $method, $path, $null = $reqLine -split ' ', 3
+  $contentLength = 0
+  foreach ($line in $lines) {
+    if ($line -match '^(?i)Content-Length:\s*(\d+)') {
+      $contentLength = [int]$Matches[1]
+    }
+  }
+  $bodyBytes = [System.Text.Encoding]::UTF8.GetBytes($body)
+  while ($bodyBytes.Length -lt $contentLength) {
+    $need = $contentLength - $bodyBytes.Length
+    $chunk = New-Object byte[] ([Math]::Min($need, 65536))
+    $n = $stream.Read($chunk, 0, $chunk.Length)
+    if ($n -le 0) { break }
+    $bodyBytes = $bodyBytes + $chunk[0..($n - 1)]
+  }
+  if ($contentLength -gt 0 -and $bodyBytes.Length -gt $contentLength) {
+    $bodyBytes = $bodyBytes[0..($contentLength - 1)]
+  }
+  $bodyText = [System.Text.Encoding]::UTF8.GetString($bodyBytes)
+  return @{
+    Method = $method
+    Path   = $path
+    Body   = $bodyText
+    Stream = $stream
+  }
+}
+
+function Write-HttpJson($stream, [int]$code, $obj) {
+  $json = ($obj | ConvertTo-Json -Compress -Depth 6)
   $bytes = [System.Text.Encoding]::UTF8.GetBytes($json)
-  $res.StatusCode = $code
-  $res.ContentType = 'application/json; charset=utf-8'
-  $res.Headers.Add('Access-Control-Allow-Origin', '*')
-  $res.Headers.Add('Access-Control-Allow-Methods', 'POST, OPTIONS')
-  $res.Headers.Add('Access-Control-Allow-Headers', 'Content-Type')
-  $res.ContentLength64 = $bytes.Length
-  $res.OutputStream.Write($bytes, 0, $bytes.Length)
-  $res.OutputStream.Close()
+  $statusText = switch ($code) {
+    200 { 'OK' }
+    204 { 'No Content' }
+    400 { 'Bad Request' }
+    404 { 'Not Found' }
+    default { 'Error' }
+  }
+  $header = "HTTP/1.1 $code $statusText`r`n" +
+    "Content-Type: application/json; charset=utf-8`r`n" +
+    "Access-Control-Allow-Origin: *`r`n" +
+    "Access-Control-Allow-Methods: POST, OPTIONS`r`n" +
+    "Access-Control-Allow-Headers: Content-Type`r`n" +
+    "Content-Length: $($bytes.Length)`r`n" +
+    "Connection: close`r`n`r`n"
+  $headerBytes = [System.Text.Encoding]::ASCII.GetBytes($header)
+  $stream.Write($headerBytes, 0, $headerBytes.Length)
+  if ($code -ne 204 -and $bytes.Length -gt 0) {
+    $stream.Write($bytes, 0, $bytes.Length)
+  }
+  $stream.Flush()
 }
 
-while ($listener.IsListening) {
-  $ctx = $listener.GetContext()
-  $req = $ctx.Request
-  $res = $ctx.Response
+while ($true) {
+  $client = $listener.AcceptTcpClient()
   try {
-    if ($req.HttpMethod -eq 'OPTIONS') {
-      $res.StatusCode = 204
-      $res.Headers.Add('Access-Control-Allow-Origin', '*')
-      $res.Headers.Add('Access-Control-Allow-Methods', 'POST, OPTIONS')
-      $res.Headers.Add('Access-Control-Allow-Headers', 'Content-Type')
-      $res.Close()
+    $req = Read-HttpRequest $client
+    $stream = $req.Stream
+    if ($req.Method -eq 'OPTIONS') {
+      Write-HttpJson $stream 204 @{ ok = $true }
       continue
     }
-    if ($req.HttpMethod -ne 'POST' -or $req.Url.AbsolutePath -ne '/prepare') {
-      Write-Json $res 404 @{ ok = $false; error = 'Use POST /prepare' }
+    if ($req.Method -ne 'POST' -or $req.Path -ne '/prepare') {
+      Write-HttpJson $stream 404 @{ ok = $false; error = 'Use POST /prepare' }
       continue
     }
-    $raw = Read-Body $req
-    $data = $raw | ConvertFrom-Json
+    $data = $req.Body | ConvertFrom-Json
     $postId = [string]$data.postId
     $brand = [string]$data.brand
     $withMascot = [bool]$data.withMascot
     $prompt = [string]$data.prompt
     if ([string]::IsNullOrWhiteSpace($postId) -or [string]::IsNullOrWhiteSpace($brand)) {
-      Write-Json $res 400 @{ ok = $false; error = 'postId e brand obrigatórios' }
+      Write-HttpJson $stream 400 @{ ok = $false; error = 'postId e brand obrigatórios' }
       continue
     }
     $promptFile = Join-Path $env:TEMP "publisher_still_$postId.txt"
     if (-not [string]::IsNullOrWhiteSpace($prompt)) {
       Set-Content -LiteralPath $promptFile -Value $prompt -Encoding UTF8
     }
-    $args = @('-ExecutionPolicy', 'Bypass', '-File', $prepareScript, '-PostId', $postId, '-Brand', $brand)
+    $args = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $prepareScript, '-PostId', $postId, '-Brand', $brand)
     if ($withMascot) { $args += '-WithMascot' }
     if (Test-Path -LiteralPath $promptFile) {
       $args += @('-PromptFile', $promptFile)
@@ -72,8 +128,15 @@ while ($listener.IsListening) {
     $out = & powershell.exe @args 2>&1 | Out-String
     $pkg = "G:\Meu Drive\GadgetApps\Marketing\Posts Redes Sociais\Envio_IA\$postId"
     Write-Host "OK $pkg"
-    Write-Json $res 200 @{ ok = $true; folder = $pkg; log = $out }
+    Write-HttpJson $stream 200 @{ ok = $true; folder = $pkg; log = $out }
   } catch {
-    Write-Json $res 500 @{ ok = $false; error = "$_" }
+    try {
+      if ($null -ne $stream) {
+        Write-HttpJson $stream 500 @{ ok = $false; error = "$_" }
+      }
+    } catch {}
+    Write-Host "ERR $_"
+  } finally {
+    try { $client.Close() } catch {}
   }
 }

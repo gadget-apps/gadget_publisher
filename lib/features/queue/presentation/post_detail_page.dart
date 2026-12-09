@@ -109,42 +109,50 @@ class _PostDetailPageState extends State<PostDetailPage> {
     });
   }
 
-  /// CTA primário sticky da etapa atual.
-  /// Sticky primary CTA for the current step.
-  ({String label, VoidCallback? onPressed}) _primaryCta(SocialPost post) {
+  /// CTA primário sticky da etapa atual (oculto se o card da etapa já tem o mesmo botão).
+  /// Sticky primary CTA for the current step (hidden if the step card already has it).
+  ({String label, VoidCallback? onPressed, bool show}) _primaryCta(
+    SocialPost post,
+  ) {
     if (_busy ||
         post.status == PostStatus.gerando ||
         post.status == PostStatus.gerandoStill) {
-      return (label: 'Aguarde…', onPressed: null);
+      return (label: 'Aguarde…', onPressed: null, show: true);
     }
     if (post.status == PostStatus.revisaoPrompt) {
-      return (label: 'Aprovar texto', onPressed: () => _confirmStill(post));
-    }
-    if (post.status == PostStatus.aguardandoStillCursor) {
       return (
-        label: 'Anexar still',
-        onPressed: () => _attachStillFromApp(post),
+        label: 'Aprovar texto',
+        onPressed: () => _confirmStill(post),
+        show: true,
       );
+    }
+    // Card “Still” já tem Anexar — não duplica no rodapé.
+    // “Still” card already has Attach — do not duplicate in the footer.
+    if (post.canAttachCursorStill) {
+      return (label: '', onPressed: null, show: false);
     }
     if (post.canApproveStillAsFinal) {
       return (
         label: 'Aprovar still e legenda',
         onPressed: () => _approveStillAsFinal(post),
+        show: true,
       );
     }
     if (post.canConfirmArt && post.isMotionPiece) {
       return (
         label: 'Gerar vídeo',
         onPressed: () => _generateMotionFromStill(post),
+        show: true,
       );
     }
     if (post.canApprove) {
-      return (label: 'Aprovar…', onPressed: () => _approve(post));
+      return (label: 'Aprovar…', onPressed: () => _approve(post), show: true);
     }
     if (post.status == PostStatus.aprovado) {
       return (
         label: 'Rodar publicação agora',
         onPressed: () => _runPublishTick(),
+        show: true,
       );
     }
     if (post.status == PostStatus.aguardandoArteCursor ||
@@ -152,9 +160,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
       return (
         label: 'Gerar vídeo',
         onPressed: () => _generateMotionFromStill(post),
+        show: true,
       );
     }
-    return (label: 'Continuar', onPressed: null);
+    return (label: 'Continuar', onPressed: null, show: false);
   }
 
   /// Retoma Vertex Veo sozinho (pós-ImagineArt ou post preso em aguardando Cursor).
@@ -809,10 +818,17 @@ class _PostDetailPageState extends State<PostDetailPage> {
       );
     } catch (e) {
       if (mounted) {
+        final blob = e.toString();
+        final agentDown = blob.contains('Failed to fetch') ||
+            blob.contains('ClientException') ||
+            blob.contains('SocketException') ||
+            blob.contains('Connection refused');
         setState(() {
-          _error =
-              'Não deu para montar a pasta no disco. '
-              'Use Preparar de novo ou avise no chat.\n$e';
+          _error = agentDown
+              ? 'Agentinho local parado (porta 7921). '
+                  'No PC, rode: Publisher_web\\scripts\\still-kit-local-agent.ps1 '
+                  'e clique de novo em Preparar pasta.'
+              : 'Não deu para montar a pasta no disco.\n$blob';
         });
       }
     } finally {
@@ -2010,7 +2026,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             const Text(
-                              'Still fora do app (Cursor)',
+                              'Anexar still',
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16,
@@ -2018,55 +2034,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             ),
                             const SizedBox(height: 6),
                             const Text(
-                              '1) Preparar pasta do kit.\n'
-                              '2) Copiar caminho e colar na barra do Explorer.\n'
-                              '3) Copiar pedido do still e colar na IA.\n'
-                              '4) Na IA, anexar TODOS os arquivos da pasta.\n'
-                              '5) Gerar o still e anexar aqui. Sem crédito ImagineArt.',
+                              'Gere o still fora do app e anexe o arquivo aqui. '
+                              'Kit/caminhos ficam em Avançado.',
                               style: TextStyle(fontSize: 13, height: 1.35),
                             ),
-                            const SizedBox(height: 10),
-                            const Text(
-                              'Pasta do kit (pegue tudo daqui):',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            SelectableText(
-                              post.stillKitFolderWindows,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                height: 1.45,
-                                fontFamily: 'Consolas',
-                              ),
-                            ),
                             const SizedBox(height: 12),
-                            FilledButton.tonalIcon(
-                              onPressed: _busy
-                                  ? null
-                                  : () => _prepareStillKitFolder(post),
-                              icon: const Icon(Icons.create_new_folder_outlined),
-                              label: const Text('Preparar pasta do kit'),
-                            ),
-                            const SizedBox(height: 8),
-                            FilledButton.tonalIcon(
-                              onPressed: _busy
-                                  ? null
-                                  : () => _copyStillKitFolderPath(post),
-                              icon: const Icon(Icons.folder_open),
-                              label: const Text('Copiar caminho da pasta'),
-                            ),
-                            const SizedBox(height: 8),
-                            FilledButton.tonalIcon(
-                              onPressed: _busy
-                                  ? null
-                                  : () => _copyCursorStillHandoff(post),
-                              icon: const Icon(Icons.copy),
-                              label: const Text('Copiar pedido do still'),
-                            ),
-                            const SizedBox(height: 8),
                             FilledButton.icon(
                               onPressed: _busy
                                   ? null
@@ -2075,7 +2047,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               style: FilledButton.styleFrom(
                                 backgroundColor: const Color(0xFF2E7D32),
                               ),
-                              label: const Text('Anexar still na aplicação'),
+                              label: const Text('Anexar still'),
                             ),
                             const SizedBox(height: 8),
                             OutlinedButton(
@@ -2099,7 +2071,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                         }
                                       }
                                     },
-                              child: const Text('Voltar a ajustar a proposta'),
+                              child: const Text('Voltar ao texto'),
                             ),
                           ],
                         ),
@@ -2518,6 +2490,41 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               '• Melhoria/reprovar remontam a proposta.',
                         ),
                         const SizedBox(height: 8),
+                        if (post.canAttachCursorStill) ...[
+                          SelectableText(
+                            post.stillKitFolderWindows,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              height: 1.45,
+                              fontFamily: 'Consolas',
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            onPressed: _busy
+                                ? null
+                                : () => _prepareStillKitFolder(post),
+                            icon: const Icon(Icons.create_new_folder_outlined),
+                            label: const Text('Preparar pasta do kit'),
+                          ),
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            onPressed: _busy
+                                ? null
+                                : () => _copyStillKitFolderPath(post),
+                            icon: const Icon(Icons.folder_open),
+                            label: const Text('Copiar caminho da pasta'),
+                          ),
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            onPressed: _busy
+                                ? null
+                                : () => _copyCursorStillHandoff(post),
+                            icon: const Icon(Icons.copy),
+                            label: const Text('Copiar pedido do still'),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
                         OutlinedButton.icon(
                           onPressed:
                               _busy ? null : () => _copyCursorHandoff(post),
@@ -2551,29 +2558,30 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       ),
                     ),
                   ),
-                  Material(
-                    elevation: 8,
-                    color: AppColors.surface,
-                    child: SafeArea(
-                      top: false,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 720),
-                          child: FilledButton(
-                            onPressed: primaryCta.onPressed,
-                            child: Text(
-                              primaryCta.label,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 16,
+                  if (primaryCta.show)
+                    Material(
+                      elevation: 8,
+                      color: AppColors.surface,
+                      child: SafeArea(
+                        top: false,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 720),
+                            child: FilledButton(
+                              onPressed: primaryCta.onPressed,
+                              child: Text(
+                                primaryCta.label,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 16,
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
                 ],
               );
             },
