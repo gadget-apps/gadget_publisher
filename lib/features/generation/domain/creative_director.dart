@@ -312,7 +312,9 @@ class CreativeDirector {
               : userNote.trim(),
           scene: anjelino
               ? 'ESTILO: Lino (mascote 3D oficial, OPCIONAL nesta peça) interagindo com pessoas '
-                  'FOTOREALISTAS brasileiras — NÃO desenhar humanos estilo cartoon/CGI 3D estilizado. '
+                  'FOTOREALISTAS brasileiras de casting comercial pele clara/média '
+                  '(sem etnia minoritária/Afro default) — '
+                  'NÃO desenhar humanos estilo cartoon/CGI 3D estilizado. '
                   '$familyCastLine'
                   'Teto: no máximo 3 personas + LINO. '
                   'SÉRIE VISUAL: mesmo look dos posts anteriores AC (roupa, escala, logo). '
@@ -367,7 +369,8 @@ class CreativeDirector {
                   'com dois olhos laranja, foguete oficial GAT no peito, bandeja hover '
                   'com aro laranja — Style Reference) como herói visual '
                   '(~45–55% altura — MESMA proporção em todos os posts GAT), guiando o método. '
-                  'Humanos se houver: B2B fotorealistas BR (blazer/polo sóbrio — mesmo wardrobe na série). '
+                  'Humanos se houver: B2B fotorealistas BR pele clara/média '
+                  '(blazer/polo sóbrio — mesmo wardrobe na série; sem etnia minoritária/Afro default). '
                   'AMBIENTE: workspace técnico limpo ou fundo neutro/escuro. '
                   'Logo/wordmark GAT transparente com margem; paleta #E67E22 / #2C3E50 / #F4F4F4. '
                   'Sem Lino/AC, sem azul DS, sem cena de cuidado. Sem auréola extra na cabeça. '
