@@ -375,6 +375,25 @@ class SocialPost {
       artEngine == ArtEngine.cursor &&
       imagePrompt.trim().isNotEmpty;
 
+  /// MOTION: anexar MP4 já gerado fora (espelho do Anexar still).
+  /// MOTION: attach an already-generated MP4 (mirrors Attach still).
+  bool get canAttachMotion {
+    if (!isMotionPiece) return false;
+    if ((stillUrl ?? '').trim().isEmpty) return false;
+    if (hasPublishableFinalArt) return false;
+    return status == PostStatus.revisaoStill ||
+        status == PostStatus.erroGeracao ||
+        status == PostStatus.gerando ||
+        status == PostStatus.aguardandoArteCursor;
+  }
+
+  /// MOTION pendente com MP4: trocar o vídeo anexado.
+  /// MOTION pending with MP4: replace the attached video.
+  bool get canReplaceAttachedMotion =>
+      isMotionPiece &&
+      status == PostStatus.pendente &&
+      looksLikeVideoUrl((mediaUrl ?? '').trim());
+
   /// Raiz concentrada das postagens (Marketing → Posts Redes Sociais).
   /// Concentrated posts root (Marketing → Posts Redes Sociais).
   static const postsRootWindows =
