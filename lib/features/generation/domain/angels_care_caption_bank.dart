@@ -268,18 +268,49 @@ abstract final class AngelsCareCaptionBank {
     'ac_both_respeito': 'AC-B03',
   };
 
-  /// Legenda alinhada ao brief (hook/objetivo) — não sorteia outro assunto.
-  /// Caption aligned to the brief (hook/objective) — does not roll another topic.
+  /// Tenta travar a legenda no tip do still/brief — null se não houver match.
+  /// Tries to lock caption to the still/brief tip — null if no match.
+  static String? tryMatchLocked({
+    required CreativeBrief brief,
+    String? imagePrompt,
+    String? briefing,
+    String? excludeText,
+  }) {
+    final hay = [
+      brief.hookOnArt,
+      brief.supportOnArt,
+      brief.objective,
+      imagePrompt ?? '',
+      briefing ?? '',
+    ].join('\n');
+    final entry = _entryForHaystack(hay);
+    if (entry == null) return null;
+    final exclude = (excludeText ?? '').trim();
+    // Mesmo tip: ok devolver a oficial (assunto certo > variação aleatória).
+    // Same tip: OK to return official (correct subject > random variation).
+    if (exclude.isNotEmpty && entry.text.trim() == exclude) {
+      return entry.text;
+    }
+    return entry.text;
+  }
+
+  /// Legenda alinhada ao brief — NUNCA sorteia outro assunto da lente.
+  /// Caption aligned to the brief — NEVER rolls another tip in the lens.
   static String pickAligned({
     required CreativeBrief brief,
     DateTime? now,
     int? seed,
     String? excludeText,
+    String? imagePrompt,
+    String? briefing,
   }) {
-    final byHook = _entryForHook(brief.hookOnArt);
-    if (byHook != null && byHook.text.trim() != (excludeText ?? '').trim()) {
-      return byHook.text;
-    }
+    final locked = tryMatchLocked(
+      brief: brief,
+      imagePrompt: imagePrompt,
+      briefing: briefing,
+      excludeText: excludeText,
+    );
+    if (locked != null) return locked;
     final byScore = _bestScoredEntry(
       lens: lensFromAudience(brief.audience),
       hook: brief.hookOnArt,
@@ -288,6 +319,17 @@ abstract final class AngelsCareCaptionBank {
       excludeText: excludeText,
     );
     if (byScore != null) return byScore.text;
+    // Sem match: ainda assim NÃO sorteia tip aleatório — usa score frouxo no pool.
+    // No match: still do NOT roll a random tip — use loose score on the pool.
+    final loose = _bestScoredEntry(
+      lens: lensFromAudience(brief.audience),
+      hook: brief.hookOnArt,
+      support: brief.supportOnArt,
+      objective: brief.objective,
+      excludeText: excludeText,
+      minScore: 1,
+    );
+    if (loose != null) return loose.text;
     return pick(
       now: now,
       seed: seed,
@@ -296,29 +338,45 @@ abstract final class AngelsCareCaptionBank {
     );
   }
 
-  static AngelsCareCaptionEntry? _entryForHook(String hookRaw) {
-    final hook = hookRaw.trim().toLowerCase();
-    if (hook.isEmpty) return null;
-    for (final theme in AngelsCareTipStrategy.themes) {
-      if (theme.hookOnArt.trim().toLowerCase() != hook) continue;
-      final capId = tipIdToCaptionId[theme.id];
-      if (capId == null) continue;
+  static AngelsCareCaptionEntry? _entryForHaystack(String hayRaw) {
+    final hay = hayRaw.trim().toLowerCase();
+    if (hay.isEmpty) return null;
+    AngelsCareCaptionEntry? fromTipId(String tipId) {
+      final capId = tipIdToCaptionId[tipId];
+      if (capId == null) return null;
       for (final e in entries) {
         if (e.id == capId) return e;
       }
+      return null;
     }
-    // Hook parcial / texto na arte.
-    // Partial hook / on-art text.
+
     for (final theme in AngelsCareTipStrategy.themes) {
-      final th = theme.hookOnArt.trim().toLowerCase();
-      if (th.length < 12) continue;
-      if (hook.contains(th) || th.contains(hook)) {
-        final capId = tipIdToCaptionId[theme.id];
-        if (capId == null) continue;
-        for (final e in entries) {
-          if (e.id == capId) return e;
-        }
+      final hook = theme.hookOnArt.trim().toLowerCase();
+      final support = theme.supportOnArt.trim().toLowerCase();
+      if (hook.length >= 10 && hay.contains(hook)) {
+        return fromTipId(theme.id);
       }
+      if (support.length >= 10 && hay.contains(support)) {
+        return fromTipId(theme.id);
+      }
+    }
+    // Tokens fortes por tip (ex.: uniforme/scrub → AC-P05).
+    // Strong tokens per tip (e.g. uniforme/scrub → AC-P05).
+    const strong = <String, String>{
+      'uniforme': 'ac_pro_uniforme',
+      'scrub': 'ac_pro_uniforme',
+      'polo': 'ac_pro_uniforme',
+      'presença profissional': 'ac_pro_uniforme',
+      'passagem de plantão': 'ac_pro_registro',
+      'anote e passe': 'ac_pro_registro',
+      'hidratação': 'ac_pro_hidratacao',
+      'goles': 'ac_pro_hidratacao',
+      'quadro': 'ac_fam_rotina',
+      'tapete solto': 'ac_fam_queda',
+      'escute de novo': 'ac_fam_escuta',
+    };
+    for (final e in strong.entries) {
+      if (hay.contains(e.key)) return fromTipId(e.value);
     }
     return null;
   }
@@ -329,6 +387,7 @@ abstract final class AngelsCareCaptionBank {
     required String support,
     required String objective,
     String? excludeText,
+    int minScore = 3,
   }) {
     final query = '$hook $support $objective'.toLowerCase();
     final tokens = query
@@ -351,9 +410,7 @@ abstract final class AngelsCareCaptionBank {
         best = e;
       }
     }
-    // Exige overlap mínimo para não “ganhar” por acaso.
-    // Requires minimum overlap so it does not “win” by chance.
-    if (bestScore < 3) return null;
+    if (bestScore < minScore) return null;
     return best;
   }
 

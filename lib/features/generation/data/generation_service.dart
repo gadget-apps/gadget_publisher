@@ -16,7 +16,6 @@ import '../../queue/domain/social_post.dart';
 import '../../queue/domain/text_engine.dart';
 import '../domain/angels_care_caption_bank.dart';
 import '../domain/diaria_segura_caption_bank.dart';
-import '../domain/gadget_apps_caption_bank.dart';
 import '../domain/image_prompt_builder.dart';
 import '../domain/imagineart_catalog.dart';
 import '../domain/imagineart_credit.dart';
@@ -495,8 +494,8 @@ class GenerationService {
     });
   }
 
-  /// Gera legenda completa lendo o still aprovado + brief da marca.
-  /// Generates a full caption by reading the approved still + brand brief.
+  /// Legenda = IA lendo o still + pedido/prompt da peça (sem banco de legendas).
+  /// Caption = AI reading the still + piece request/prompt (no caption bank).
   Future<String> generateCaptionFromApprovedStill({
     required SocialPost post,
     int? variationSalt,
@@ -504,43 +503,55 @@ class GenerationService {
     String? stillUrlOverride,
   }) async {
     final stillUrl =
-        (stillUrlOverride ?? post.stillUrl ?? '').trim();
+        (stillUrlOverride ?? post.stillUrl ?? post.motionKeyframeUrl).trim();
     if (stillUrl.isEmpty) {
-      throw StateError('Still ausente — não dá para gerar a legenda.');
+      throw StateError('Still/vídeo ausente — não dá para gerar a legenda.');
     }
+
+    final bytes = await _media.downloadBytes(stillUrl);
+    final prepared = _prepareStillForUpload(
+      bytes,
+      maxSide: 1280,
+      quality: 78,
+      maxBytes: 1_200_000,
+    );
     try {
-      final bytes = await _media.downloadBytes(stillUrl);
-      final prepared = _prepareStillForUpload(
-        bytes,
-        maxSide: 1280,
-        quality: 78,
-        maxBytes: 1_200_000,
-      );
-      return await _captionFromStillViaFirebaseAi(
+      final cap = await _captionFromStillViaFirebaseAi(
         post: post,
         stillBytes: prepared.bytes,
         stillMime: prepared.contentType,
         variationSalt: variationSalt,
         previousCaption: previousCaption,
       );
-    } catch (e) {
-      // Fallback: banco completo da marca (nunca filler de 2 linhas).
-      // Fallback: full brand bank (never 2-line filler).
-      final salt = variationSalt ?? DateTime.now().millisecondsSinceEpoch;
-      final fallback = switch (post.brand) {
-        PostBrand.angelsCare => AngelsCareCaptionBank.pickAligned(
-            brief: post.creativeBrief,
-            seed: salt,
-            excludeText: previousCaption,
-          ),
-        PostBrand.gadgetApps => GadgetAppsCaptionBank.pick(seed: salt),
-        PostBrand.diariaSegura => DiariaSeguraCaptionBank.pick(seed: salt),
-      };
       await _posts.updateFields(post.id, {
         'lastTextNotesPt':
-            'Legenda pelo still (visão) falhou — usada do banco/brief. Detalhe: $e',
+            'Legenda gerada pela IA a partir do still + prompt da solicitação.',
       });
-      return fallback;
+      return cap;
+    } catch (e) {
+      // Uma retomada mais rígida — ainda sem banco.
+      // One stricter retry — still no bank.
+      try {
+        final cap = await _captionFromStillViaFirebaseAi(
+          post: post,
+          stillBytes: prepared.bytes,
+          stillMime: prepared.contentType,
+          variationSalt: variationSalt ?? DateTime.now().millisecondsSinceEpoch,
+          previousCaption: previousCaption,
+          strictRetry: true,
+        );
+        await _posts.updateFields(post.id, {
+          'lastTextNotesPt':
+              'Legenda gerada na 2ª tentativa (still + prompt). Detalhe 1ª: $e',
+        });
+        return cap;
+      } catch (e2) {
+        await _posts.updateFields(post.id, {
+          'lastTextNotesPt':
+              'Falha ao gerar legenda pelo still/prompt. Edite à mão. ($e2)',
+        });
+        rethrow;
+      }
     }
   }
 
@@ -580,84 +591,74 @@ class GenerationService {
     return cap;
   }
 
-  /// Gemini multimodal: still aprovado + brief → legenda PT-BR completa.
-  /// Gemini multimodal: approved still + brief → full PT-BR caption.
+  /// Gemini: still + prompt da solicitação → legenda (sem banco).
+  /// Gemini: still + request prompt → caption (no bank).
   Future<String> _captionFromStillViaFirebaseAi({
     required SocialPost post,
     required Uint8List stillBytes,
     required String stillMime,
     int? variationSalt,
     String? previousCaption,
+    bool strictRetry = false,
   }) async {
     if (stillBytes.isEmpty) {
       throw StateError('Bytes do still vazios.');
     }
     final brief = post.creativeBrief;
+    final stillRequest = post.imagePrompt.trim();
     final acLensLabel = AngelsCareTipStrategy.lensLabelPt(
       AngelsCareCaptionBank.lensFromAudience(brief.audience),
     );
-    final editorial = switch (post.brand) {
+    final tone = switch (post.brand) {
       PostBrand.angelsCare =>
-        'EDITORIAL Angel\'s Care: ${acLensLabel.toUpperCase()}. '
-            'TIP LOCK (NON-NEGOTIABLE): the caption MUST be about the SAME tip '
-            'already on the still / brief — hook="${brief.hookOnArt.trim()}" / '
-            'support="${brief.supportOnArt.trim()}" / objective="${brief.objective.trim()}". '
-            'FORBIDDEN: inventing another tip (e.g. plantão handoff when the still '
-            'is about uniform, or hydration when the still is about listening). '
-            'Fale DIRETO a esse público na abertura com dica CONCRETA (o quê + como) '
-            'SOBRE ESSE assunto; '
-            '2–3 parágrafos de contexto/benefício; ponte Angel\'s Care; '
+        'Tom Angel\'s Care (${acLensLabel}; público ${brief.audience.label}): '
+            'abertura com a dica concreta do still; 2–3 parágrafos; ponte da marca; '
             'fecho + hashtags #AngelsCare #CuidadoComCarinho #CuidadoIdoso. '
-            'Público da peça: ${brief.audience.label}. '
-            'PROIBIDO meta “uma dica simples pode…” sem dizer a dica. '
-            'Legenda LONGA e completa. '
-            '${AngelsCareCaptionBank.styleGuidePt}',
+            'PROIBIDO meta “uma dica simples…” sem a dica. Legenda LONGA.',
       PostBrand.gadgetApps =>
-        'EDITORIAL Gadget Apps: afirmação B2B completa (padrão GAT-01…08). '
-            '${GadgetAppsCaptionBank.styleGuidePt}',
+        'Tom Gadget Apps B2B sóbrio; legenda LONGA completa; hashtags da marca.',
       PostBrand.diariaSegura =>
-        'EDITORIAL DiáriaSegura: curiosidade CONCRETA de limpeza (o quê + por quê) '
-            'na abertura; 2–3 parágrafos práticos; ponte rotina/agenda da diarista; '
-            'fecho DiáriaSegura; hashtags #DiariaSegura #Diarista #LimpezaDomestica. '
-            'PROIBIDO meta “uma dica simples pode…” sem dizer a curiosidade. '
-            'Estilo banco DS-01…08 (legenda LONGA e completa). '
-            '${DiariaSeguraCaptionBank.styleGuidePt}',
+        'Tom DiáriaSegura prático; curiosidade concreta; legenda LONGA; '
+            '#DiariaSegura #Diarista #LimpezaDomestica.',
     };
-    final vary = variationSalt != null
-        ? 'VARIATION #$variationSalt: write a DIFFERENT concrete tip/angle '
-            'than any previous caption for this post (same audience lens). '
-            'Do not paraphrase the previous caption.'
-        : '';
-    final prev = (previousCaption ?? '').trim();
-    final avoidPrev = prev.length > 40
-        ? 'AVOID repeating this previous caption (write another angle):\n'
-            '${prev.length > 400 ? prev.substring(0, 400) : prev}'
-        : '';
     final prompt = [
       'You are the Gadget Publisher social copywriter.',
-      'TASK: write a COMPLETE ready-to-post PT-BR caption from the APPROVED STILL image.',
-      'Look at the image carefully — the tip/angle must match what is VISIBLE '
-          'AND the brief tip lock (same subject as on-image text).',
+      'TASK: write a COMPLETE ready-to-post PT-BR caption.',
+      'SOURCE OF TRUTH (in order):',
+      '1) The attached still/video frame — read ALL on-image PT-BR text.',
+      '2) The STILL REQUEST PROMPT that generated this art (below).',
+      '3) hook/support/objective of the brief (must agree with 1 and 2).',
+      'The caption MUST describe the SAME tip/subject as the still + request prompt.',
+      'FORBIDDEN: picking a random tip from memory/training; inventing another topic '
+          '(e.g. plantão/registro when the still/request is about uniforme/scrub).',
+      'Do NOT use a canned caption bank. Write fresh copy for THIS media.',
+      if (strictRetry)
+        'STRICT RETRY: previous attempt failed topic lock — quote on-image text first, '
+            'then expand ONLY that tip.',
       'GOLDEN RULE: never mix Angel\'s Care, Gadget Apps, DiáriaSegura.',
       'Brand: ${post.brand.id} (${post.brand.label})',
       'Format: ${post.format.id}',
-      'Briefing: ${post.briefing}',
+      'Operator briefing: ${post.briefing}',
       'hookOnArt: ${brief.hookOnArt}',
       'supportOnArt: ${brief.supportOnArt}',
       'objective: ${brief.objective}',
-      'HARD FAIL if caption topic differs from hookOnArt / on-image tip.',
-      editorial,
-      if (vary.isNotEmpty) vary,
-      if (avoidPrev.isNotEmpty) avoidPrev,
-      'Return ONLY JSON: {"caption":"...","notesPt":"..."}',
-      'Caption must be LONG and complete (several paragraphs), not 2 short lines.',
-      'FORBIDDEN: placeholder text; generation instructions; vague filler.',
+      'STILL REQUEST PROMPT (EN/PT — obey this subject):\n'
+          '${stillRequest.isEmpty ? '(empty)' : stillRequest}',
+      tone,
+      if (variationSalt != null)
+        'VARIATION #$variationSalt: same subject as the still/request; different wording only.',
+      if ((previousCaption ?? '').trim().length > 40)
+        'Previous caption to avoid copying verbatim '
+            '(keep SAME subject):\n${previousCaption!.trim().substring(0, previousCaption.trim().length > 400 ? 400 : previousCaption.trim().length)}',
+      'Return ONLY JSON: {"onImageTextPt":"...","caption":"...","notesPt":"..."}',
+      'onImageTextPt = exact tip text visible on the image.',
+      'Caption = several paragraphs, ready to post.',
     ].join('\n');
 
     final model = FirebaseAI.googleAI().generativeModel(
       model: 'gemini-2.0-flash',
       generationConfig: GenerationConfig(
-        temperature: 0.55,
+        temperature: strictRetry ? 0.1 : 0.25,
         maxOutputTokens: 4096,
         responseMimeType: 'application/json',
       ),
@@ -679,42 +680,52 @@ class GenerationService {
     }
     final parsed =
         jsonDecode(raw.substring(start, end + 1)) as Map<String, dynamic>;
-    var caption = '${parsed['caption'] ?? ''}'.trim();
+    final caption = '${parsed['caption'] ?? ''}'.trim();
     if (caption.length < 120 || _looksLikeCaptionInstruction(caption)) {
       throw StateError('Firebase AI devolveu legenda incompleta/inválida.');
     }
-    if (post.brand == PostBrand.angelsCare) {
-      if (AngelsCareCaptionBank.isMetaFiller(caption) ||
-          !_acCaptionMatchesTip(caption, brief)) {
-        caption = AngelsCareCaptionBank.pickAligned(
-          brief: brief,
-          seed: variationSalt,
-          excludeText: previousCaption,
-        );
-      }
+    if (post.brand == PostBrand.angelsCare &&
+        AngelsCareCaptionBank.isMetaFiller(caption)) {
+      throw StateError('Legenda meta/curta demais — regenerar pelo still/prompt.');
     }
     if (post.brand == PostBrand.diariaSegura &&
         DiariaSeguraCaptionBank.isMetaFiller(caption)) {
-      caption = DiariaSeguraCaptionBank.pick();
+      throw StateError('Legenda meta/curta demais — regenerar pelo still/prompt.');
+    }
+    // Guarda: se o pedido/still fala de X e a legenda ignora, falha (retry sem banco).
+    // Guard: if request/still is about X and caption ignores it, fail (retry, no bank).
+    if (!_captionAgreesWithStillRequest(
+      caption: caption,
+      onImageText: '${parsed['onImageTextPt'] ?? ''}',
+      brief: brief,
+      stillRequestPrompt: stillRequest,
+    )) {
+      throw StateError(
+        'Legenda fora do assunto do still/prompt — regenerar.',
+      );
     }
     return caption;
   }
 
-  /// Legenda AC deve falar do mesmo assunto do hook/texto na arte.
-  /// AC caption must talk about the same tip as the hook/on-art text.
-  bool _acCaptionMatchesTip(String caption, CreativeBrief brief) {
-    final hook = brief.hookOnArt.trim().toLowerCase();
-    if (hook.length < 8) return true;
+  /// Confere se a legenda fala do mesmo assunto do still/prompt (sem banco).
+  /// Checks caption talks about the same still/prompt subject (no bank).
+  bool _captionAgreesWithStillRequest({
+    required String caption,
+    required String onImageText,
+    required CreativeBrief brief,
+    required String stillRequestPrompt,
+  }) {
     final hay = caption.toLowerCase();
-    final tokens = <String>{
-      ...hook.split(RegExp(r'[^a-zà-ü0-9]+')).where((t) => t.length >= 5),
-      ...brief.supportOnArt
-          .toLowerCase()
-          .split(RegExp(r'[^a-zà-ü0-9]+'))
-          .where((t) => t.length >= 5),
-    };
-    // Stopwords curtas de baixo sinal.
-    // Low-signal short stopwords.
+    final source = [
+      onImageText,
+      brief.hookOnArt,
+      brief.supportOnArt,
+      stillRequestPrompt,
+    ].join(' ').toLowerCase();
+    final tokens = source
+        .split(RegExp(r'[^a-zà-ü0-9]+'))
+        .where((t) => t.length >= 5)
+        .toSet();
     const noise = {
       'mesmo',
       'sempre',
@@ -730,16 +741,28 @@ class GenerationService {
       'casa',
       'cuidado',
       'pessoa',
+      'image',
+      'prompt',
+      'scene',
+      'style',
+      'reference',
+      'brand',
+      'must',
+      'with',
+      'from',
+      'that',
+      'this',
+      'have',
+      'should',
     };
-    final meaningful = tokens.where((t) => !noise.contains(t)).toList();
+    final meaningful = tokens.where((t) => !noise.contains(t)).take(24).toList();
     if (meaningful.isEmpty) return true;
     var hits = 0;
     for (final t in meaningful) {
       if (hay.contains(t)) hits++;
     }
-    // Ex.: "scrub/polo" + "presença" + "profissional" → precisa overlap.
-    // E.g. "scrub/polo" + "presence" + "professional" → needs overlap.
-    return hits >= (meaningful.length >= 4 ? 2 : 1);
+    final need = meaningful.length >= 8 ? 3 : (meaningful.length >= 4 ? 2 : 1);
+    return hits >= need;
   }
 
   /// Estático → motion simples: flip brief + plano I2V/SFX (still permanece).
