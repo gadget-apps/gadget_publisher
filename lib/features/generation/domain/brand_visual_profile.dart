@@ -191,7 +191,8 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'care recipient under 80 appearance; ANY contact family↔professional '
         '(hand on back/shoulder, hug, caress — instant reject); '
         'fear/alarm tone; mix GAT rocket or DiáriaSegura blue; '
-        'distort logo / logo on plate; purple/neon generic AI look; Korean/East-Asian default humans; '
+        'distort logo / logo on plate; purple/neon generic AI look; '
+        'Korean/East-Asian default humans; Black/Afro or dark-skin diversity casting; '
         'caregiver without uniform / casual clothes / random new uniform colors each post; '
         'off-cast roles (athlete, celebrity, random professions)',
     anjelinoRule:
@@ -239,7 +240,8 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'purple/neon; handshake stock; empty hype; recolor/redraw the rocket or mascot wrongly; '
         'changing mascot proportions between posts; cropping head/tray; '
         'orange-on-orange corner wordmark; old modular multi-part robot; '
-        'extra head halo beyond the official tray rim; Korean/East-Asian default humans; off-cast roles',
+        'extra head halo beyond the official tray rim; Korean/East-Asian default humans; '
+        'Black/Afro or dark-skin diversity casting; off-cast roles',
     anjelinoRule:
         'NO GAT mascot in this piece (mascot optional/OFF) — rocket/wordmark + palette only. '
         'FORBIDDEN: Anjelino (Lino) — Angel\'s Care mascot only.',
@@ -276,6 +278,7 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
     dontLine:
         'Lino/Anjelino; Angel\'s Care orange/cream world; GAT rocket/copper tech look; '
         'hype or fear; colors outside the blue–gray family; Korean/East-Asian default humans; '
+        'Black/Afro or dark-skin diversity casting; '
         'photoreal hospital; reinventing diarista outfit every post; off-cast roles',
     anjelinoRule: 'FORBIDDEN: Anjelino (Lino) — Angel\'s Care mascot only.',
   );

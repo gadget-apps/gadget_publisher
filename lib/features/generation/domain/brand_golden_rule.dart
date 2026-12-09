@@ -38,14 +38,19 @@ abstract final class BrandGoldenRule {
       'idade do cast, tratamento do logo e escala relativa. '
       'Proibido reinventar look, altura do mascote ou uniforme de um post para o outro.';
 
-  /// Travamento de pessoas: Brasil/LatAm — bloqueia viés “coreano/asiático default” da IA.
-  /// People lock: Brazil/LatAm — blocks AI default Korean/East-Asian casting bias.
+  /// Travamento de pessoas: casting BR comercial claro/médio — sem etnia “diversidade default” da IA.
+  /// People lock: light/medium BR commercial casting — no AI “diversity default” ethnicity.
   static const castingLockEn =
       'CASTING LOCK (NON-NEGOTIABLE): Any human people in the scene MUST read as '
-      'Brazilian / Latin American (skin tones, facial features, hair typical of Brazil). '
-      'FORBIDDEN unless the briefing explicitly asks: Korean, K-pop, East-Asian default faces, '
-      'anime-idol look, Chinese/Japanese stock beauty defaults, or any ethnicity the brief did not request. '
-      'Do not invent nationality or “pretty default” faces — match Brazilian everyday reality. '
+      'light-to-medium skin Brazilian commercial casting '
+      '(Southern European / Latin features common in mainstream Brazilian advertising; '
+      'straight or soft-wavy hair). '
+      'FORBIDDEN unless the briefing explicitly asks: Black / Afro-Brazilian / African-featured people, '
+      'dark-skin “diversity casting”, Indigenous phenotype as default, '
+      'Korean, K-pop, East-Asian default faces, anime-idol look, '
+      'Chinese/Japanese stock beauty defaults, or any ethnicity/phenotype the brief did not request. '
+      'Do NOT invent diversity casting, minority ethnicity extras, nationality, or “pretty default” faces — '
+      'match the locked light/medium BR series look. '
       'Mascot Anjelino/Lino stays the official character design (not a Korean child substitute).';
 
   /// Altura máxima do Anjelino vs adultos (HARD FAIL se violar).
@@ -156,7 +161,8 @@ abstract final class BrandGoldenRule {
       'on-image PT-BR quotes, audience, scene/composition notes, casting, wardrobes, '
       'mascot scale, format/aspect, and ImagineArt pipeline steps. '
       'IF SOMETHING IS NOT SPECIFIED: leave it simple/neutral — do NOT invent '
-      'ethnicity, country vibes, celebrity lookalikes, extra products, extra logos, '
+      'ethnicity, diversity casting, Black/Afro extras, country vibes, celebrity lookalikes, '
+      'extra products, extra logos, '
       'extra UI screens, medical claims, prices, URLs, QR codes, watermarks, '
       'English slogans, unrelated props, or a second story. '
       'When unsure, prefer emptiness/negative space over guessing.';
@@ -242,7 +248,7 @@ Obey BRAND IDENTITY + SCENE DIRECTION below (stated once) — do not reinvent id
   static const uiBannerPt =
       'Regra de ouro: identidade e contexto da marca em todo post e toda geração. '
       'Sem misturar AC / GAT / DS. Série visual consistente (roupa, escala, logo). '
-      'Pessoas = Brasil/LatAm. '
+      'Pessoas = casting BR comercial pele clara/média (sem etnia minoritária default). '
       'Lino (AC): NO MÁXIMO 1,50 m; mesma roupa em todo post. '
       'Cuidador: uniforme fixo. Assistido: 80+. '
       'GAT mascote v3: matrizes oficiais; logo de canto branca em fundo laranja.';
