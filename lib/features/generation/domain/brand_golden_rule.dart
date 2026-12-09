@@ -38,6 +38,29 @@ abstract final class BrandGoldenRule {
       'idade do cast, tratamento do logo e escala relativa. '
       'Proibido reinventar look, altura do mascote ou uniforme de um post para o outro.';
 
+  /// Still: linguagem simples — sem jargão técnico na arte nem inventado na cena.
+  /// Still: plain language — no technical jargon on art or invented in the scene.
+  static const plainLanguageStillLockEn =
+      'PLAIN LANGUAGE STILL LOCK (NON-NEGOTIABLE — HARD FAIL): '
+      'On-image copy and visible scene language MUST be everyday Brazilian Portuguese '
+      'anyone can understand in one glance. '
+      'FORBIDDEN on the still (text, labels, UI mockups, props, screens, watermarks): '
+      'technical jargon, product/engineering terms, API/pipeline names, English acronyms '
+      '(e.g. I2V, Veo, ffmpeg, SaaS, B2B as on-art text, MVP, CTA, CDN, LLM, prompt, '
+      'kit, Style Reference, ImagineArt, Cursor, Publisher), dashboards with code/metrics, '
+      'or “how the tool works” explanations. '
+      'If the brief needs a benefit, say it in plain human words — never as tech vocabulary. '
+      'Pipeline/engine instructions in this prompt are for the renderer only — '
+      'NEVER print them into the image.';
+
+  static const plainLanguageStillLockPt =
+      'LOCK LINGUAGEM SIMPLES NO STILL (FALHA GRAVE): '
+      'texto na arte e linguagem visível da cena = português do dia a dia, '
+      'entendível de relance. '
+      'Proibido no still: jargão técnico, termos de produto/engenharia, siglas em inglês, '
+      'nomes de pipeline/API, telas com código/métricas ou “como a ferramenta funciona”. '
+      'Benefício em palavras humanas — nunca vocabulário técnico.';
+
   /// Travamento de pessoas: casting BR comercial claro/médio — sem etnia “diversidade default” da IA.
   /// People lock: light/medium BR commercial casting — no AI “diversity default” ethnicity.
   static const castingLockEn =
@@ -185,6 +208,8 @@ $noAutonomousDecisionsEn
 
 $castingLockEn
 
+$plainLanguageStillLockEn
+
 THIS PIECE IS ONLY FOR: ${brand.label}.
 Do not use colors, logos, mascots, wardrobe, or tone from any other brand.
 Obey BRAND IDENTITY + SCENE DIRECTION below (stated once) — do not reinvent identity.
@@ -206,6 +231,7 @@ Obey BRAND IDENTITY + SCENE DIRECTION below (stated once) — do not reinvent id
       'Match prior posts of this brand (series): wardrobe, mascot scale, logo, casting ages.',
       'Text never covers faces or the main interaction; logo never covers text or mascot face.',
       'If the frame is tight: remove props first, never compress people.',
+      'PLAIN LANGUAGE: no technical jargon, English acronyms, or pipeline/tool names on the still.',
     ];
     switch (brand) {
       case PostBrand.angelsCare:
@@ -249,6 +275,7 @@ Obey BRAND IDENTITY + SCENE DIRECTION below (stated once) — do not reinvent id
       'Regra de ouro: identidade e contexto da marca em todo post e toda geração. '
       'Sem misturar AC / GAT / DS. Série visual consistente (roupa, escala, logo). '
       'Pessoas = casting BR comercial pele clara/média (sem etnia minoritária default). '
+      'Still: linguagem simples — sem jargão técnico na arte. '
       'Lino (AC): NO MÁXIMO 1,50 m; mesma roupa em todo post. '
       'Cuidador: uniforme fixo. Assistido: 80+. '
       'GAT mascote v3: matrizes oficiais; logo de canto branca em fundo laranja.';

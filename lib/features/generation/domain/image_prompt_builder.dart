@@ -126,7 +126,8 @@ class ImagePromptBuilder {
     }
     textOnArt.writeln(
       'Clean sans-serif typography; high contrast against the brand background; '
-      'no illegible text, generic watermarks, or lorem ipsum.',
+      'no illegible text, generic watermarks, or lorem ipsum. '
+      '${BrandGoldenRule.plainLanguageStillLockEn}',
     );
 
     final avoid = brief.avoidNotes.trim().isEmpty

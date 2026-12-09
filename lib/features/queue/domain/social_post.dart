@@ -596,6 +596,7 @@ class SocialPost {
       'dos profissionais, mesmo tratamento de logo e mesmas idades do cast. '
       'Não reinventar identidade de um post para o outro.',
     );
+    buf.writeln('- ${BrandGoldenRule.plainLanguageStillLockPt}');
     if (brand == PostBrand.angelsCare) {
       buf.writeln(
         '- Cast essencial: cuidador + assistido 80+. Familiar OPCIONAL. '
@@ -689,6 +690,8 @@ class SocialPost {
       ..writeln()
       ..writeln(
         'Ação: gerar UMA imagem still fiel ao prompt/brief. '
+        'Linguagem na arte: simples (PT-BR do dia a dia) — '
+        'SEM jargão técnico, siglas de pipeline ou nomes de ferramenta. '
         'A LEGENDA FINAL será gerada depois, quando o still for aprovado '
         '(não invente legenda agora). Não gaste ImagineArt. '
         'Grave o arquivo e informe o caminho neste chat Cursor — '
