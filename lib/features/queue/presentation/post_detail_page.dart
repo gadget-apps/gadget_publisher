@@ -16,6 +16,7 @@ import '../../generation/data/media_upload_service.dart';
 import '../../generation/domain/caption_quality.dart';
 import '../../generation/domain/imagineart_credit.dart';
 import '../../generation/domain/reject_reason_category.dart';
+import '../../generation/domain/still_kit_agent_rules.dart';
 import '../data/social_posts_repository.dart';
 import '../domain/art_engine.dart';
 import '../domain/creative_brief.dart';
@@ -787,9 +788,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
             blob.contains('Connection refused');
         setState(() {
           _error = agentDown
-              ? 'Agentinho local parado (porta 7921). '
-                  'No PC, rode: Publisher_web\\scripts\\still-kit-local-agent.ps1 '
-                  'e clique de novo em Preparar pasta.'
+              ? stillKitAgentStoppedUiMessage()
               : 'Não deu para montar a pasta no disco.\n$blob';
         });
       }
