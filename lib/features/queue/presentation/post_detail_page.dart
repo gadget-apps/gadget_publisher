@@ -1568,7 +1568,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     const SizedBox(height: 12),
                     _StillPreviewCard(
                       stillUrl: post.stillUrl!,
-                      stillEngine: post.stillEngine,
                       format: post.format,
                       localBytes: _localStillBytes,
                       onBytesLoaded: (url, bytes) {
@@ -2642,14 +2641,12 @@ class _StillPreviewCard extends StatefulWidget {
   const _StillPreviewCard({
     required this.stillUrl,
     required this.format,
-    this.stillEngine,
     this.localBytes,
     this.onBytesLoaded,
   });
 
   final String stillUrl;
   final PostFormat format;
-  final String? stillEngine;
   final Uint8List? localBytes;
   final void Function(String url, Uint8List bytes)? onBytesLoaded;
 
@@ -2753,45 +2750,15 @@ class _StillPreviewCardState extends State<_StillPreviewCard> {
       );
     }
 
-    return Card(
-      color: const Color(0xFFE8F5E9),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Still anexado${widget.stillEngine != null ? ' (${widget.stillEngine})' : ''}',
-              style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 16,
-              ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Confira a imagem abaixo antes de aprovar.',
-              style: TextStyle(fontSize: 13, height: 1.35),
-            ),
-            const SizedBox(height: 12),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFA5D6A7)),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: AspectRatio(
-                  aspectRatio: ratio,
-                  child: ColoredBox(
-                    color: const Color(0xFFF5F5F5),
-                    child: preview,
-                  ),
-                ),
-              ),
-            ),
-          ],
+    // Só a prévia do still — sem banner “Still anexado / Confira…”.
+    // Still preview only — no “Still attached / Check below…” banner.
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: AspectRatio(
+        aspectRatio: ratio,
+        child: ColoredBox(
+          color: const Color(0xFFF5F5F5),
+          child: preview,
         ),
       ),
     );
