@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/app_colors.dart';
 import '../../domain/post_flow_step.dart';
 
-/// Barra visual das 3 etapas (Texto → Still → Publicar).
-/// Visual bar for the 3 steps (Text → Still → Publish).
+/// Barra das 4 etapas (Pedido → Texto → Arte → Publicar).
+/// Bar for the 4 stages (Request → Text → Art → Publish).
 class PostStepBar extends StatelessWidget {
   const PostStepBar({super.key, required this.current});
 
@@ -12,25 +12,40 @@ class PostStepBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final step in PostFlowStep.values) ...[
-          if (step.number > 1)
-            Expanded(
-              child: Container(
-                height: 2,
-                color: step.number <= current.number
-                    ? AppColors.primary
-                    : AppColors.border,
+        Row(
+          children: [
+            for (final step in PostFlowStep.values) ...[
+              if (step.number > 1)
+                Expanded(
+                  child: Container(
+                    height: 2,
+                    color: step.number <= current.number
+                        ? AppColors.primary
+                        : AppColors.border,
+                  ),
+                ),
+              _StepChip(
+                number: step.number,
+                label: step.labelPt,
+                active: step.number == current.number,
+                done: step.number < current.number,
               ),
-            ),
-          _StepChip(
-            number: step.number,
-            label: step.labelPt,
-            active: step.number == current.number,
-            done: step.number < current.number,
+            ],
+          ],
+        ),
+        const SizedBox(height: 10),
+        Text(
+          current.hintPt,
+          style: TextStyle(
+            fontSize: 14,
+            height: 1.35,
+            fontWeight: FontWeight.w600,
+            color: AppColors.text.withValues(alpha: 0.8),
           ),
-        ],
+        ),
       ],
     );
   }
@@ -74,7 +89,9 @@ class _StepChip extends StatelessWidget {
           style: TextStyle(
             fontSize: 11,
             fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-            color: active ? AppColors.text : AppColors.text.withValues(alpha: 0.55),
+            color: active
+                ? AppColors.text
+                : AppColors.text.withValues(alpha: 0.55),
           ),
         ),
       ],

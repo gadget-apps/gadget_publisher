@@ -114,21 +114,21 @@ enum PostStatus {
   String get labelPt {
     switch (this) {
       case PostStatus.gerando:
-        return 'Gerando vídeo';
+        return 'Arte · gerando vídeo';
       case PostStatus.revisaoPrompt:
-        return 'Revisar texto';
+        return 'Texto · revisar';
       case PostStatus.gerandoStill:
-        return 'Preparando still';
+        return 'Arte · preparando';
       case PostStatus.aguardandoStillCursor:
-        return 'Anexar still';
+        return 'Arte · anexar still';
       case PostStatus.revisaoStill:
-        return 'Revisar still';
+        return 'Arte · revisar still';
       case PostStatus.aguardandoArteCursor:
-        return 'Gerando vídeo';
+        return 'Arte · gerando vídeo';
       case PostStatus.pendente:
-        return 'Pronto para publicar';
+        return 'Publicar · pronto';
       case PostStatus.aprovado:
-        return 'Aprovado';
+        return 'Publicar · aprovado';
       case PostStatus.publicado:
         return 'Publicado';
       case PostStatus.usoExterno:
@@ -136,9 +136,9 @@ enum PostStatus {
       case PostStatus.erro:
         return 'Erro na publicação';
       case PostStatus.erroGeracao:
-        return 'Erro ao gerar';
+        return 'Arte · erro ao gerar';
       case PostStatus.rascunho:
-        return 'Rascunho';
+        return 'Pedido · rascunho';
     }
   }
 }

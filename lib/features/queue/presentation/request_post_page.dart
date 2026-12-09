@@ -570,8 +570,8 @@ class _RequestPostPageState extends State<RequestPostPage> {
               else
                 Text(
                   _isAvulso
-                      ? 'Marca + formato + recado. Depois: texto → still → publicar.'
-                      : 'Slot da grade. Só complete o recado e gere a proposta.',
+                      ? 'Etapa Pedido: marca + formato + recado. Depois: Texto → Arte → Publicar.'
+                      : 'Etapa Pedido (grade). Complete o recado e continue.',
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.35,
@@ -1331,7 +1331,7 @@ class _RequestPostPageState extends State<RequestPostPage> {
                         const SizedBox(height: 8),
                         Text(
                           _aiMode
-                              ? 'Abre o post na etapa Texto.'
+                              ? 'Abre o post na etapa Texto (2 de 4).'
                               : 'Escolha o arquivo e envie. Depois abra o post.',
                           style: const TextStyle(fontSize: 12, height: 1.4),
                         ),
