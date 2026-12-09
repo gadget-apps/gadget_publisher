@@ -3,6 +3,28 @@ import 'dart:typed_data';
 // ignore: avoid_web_libraries_in_flutter
 import 'dart:html' as html;
 
+/// Copia texto pro clipboard do browser (gesto do clique — File Explorer).
+/// Copies text to the browser clipboard (click gesture — File Explorer).
+Future<void> copyTextToClipboard(String text) async {
+  final trimmed = text.trim();
+  if (trimmed.isEmpty) return;
+  try {
+    await html.window.navigator.clipboard!.writeText(trimmed);
+    return;
+  } catch (_) {
+    // Fallback: textarea + execCommand (Chrome sem Clipboard API).
+    // Fallback: textarea + execCommand (Chrome without Clipboard API).
+  }
+  final ta = html.TextAreaElement()
+    ..value = trimmed
+    ..style.position = 'fixed'
+    ..style.left = '-9999px';
+  html.document.body!.append(ta);
+  ta.select();
+  html.document.execCommand('copy');
+  ta.remove();
+}
+
 /// Dispara download no navegador (Publisher Web).
 /// Triggers a browser download (Publisher Web).
 void downloadBytesInBrowser({
