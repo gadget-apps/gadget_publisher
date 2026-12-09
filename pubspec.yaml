@@ -28,6 +28,7 @@ dependencies:
   uuid: ^4.6.0
   image: ^4.13.1
   firebase_ai: ^5.2.0
+  archive: ^4.7.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -35,3 +36,14 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/brand_kits/angels_care/logo.png
+    - assets/brand_kits/angels_care/icone.png
+    - assets/brand_kits/angels_care/anjelino.png
+    - assets/brand_kits/angels_care/lino_variacoes/angelino_cenario_A_sala_residencial.jpg
+    - assets/brand_kits/gadget_apps/logo_sem_fundo.png
+    - assets/brand_kits/gadget_apps/mascote_oficial_alpha.png
+    - assets/brand_kits/gadget_apps/mascote_variacoes/mascote_gat_transparent.png
+    - assets/brand_kits/gadget_apps/mascote_gat_ambiente_bokeh_laranja.jpg
+    - assets/brand_kits/diaria_segura/logo_sem_fundo.png
+    - assets/brand_kits/diaria_segura/icone.png
