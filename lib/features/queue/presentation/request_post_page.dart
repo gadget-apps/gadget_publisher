@@ -18,9 +18,11 @@ import '../data/editorial_strategy_service.dart';
 import '../domain/art_engine.dart';
 import '../domain/creative_brief.dart';
 import '../domain/fixed_weekly_grid.dart';
+import '../domain/post_flow_step.dart';
 import '../domain/posting_schedule_policy.dart';
 import '../domain/social_post.dart';
 import 'widgets/didactic_help.dart';
+import 'widgets/post_step_bar.dart';
 
 /// Solicitar post no modo “sistema decide → humano valida/ajusta/veta”.
 /// Request post in “system decides → human validates/adjusts/vetoes” mode.
@@ -527,6 +529,22 @@ class _RequestPostPageState extends State<RequestPostPage> {
     );
   }
 
+  /// Bullets: no Pedido só avança se já existir post gerado nesta tela.
+  /// Bullets: on Request, only advance if a post was already created here.
+  void _onWizardStepTap(PostFlowStep target) {
+    if (target == PostFlowStep.pedido) return;
+    final id = (_uploadedPostId ?? '').trim();
+    if (id.isNotEmpty) {
+      context.go('/post/$id');
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Conclua o pedido e gere a proposta antes de avançar.'),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final proposal = _proposal;
@@ -560,26 +578,19 @@ class _RequestPostPageState extends State<RequestPostPage> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              PostStepBar(
+                current: PostFlowStep.pedido,
+                onStepTap: _onWizardStepTap,
+              ),
+              const SizedBox(height: 16),
               _brandHeader(_brand),
               const SizedBox(height: 12),
               if (_isPastGridSlot)
                 TipBanner(
                   text:
                       'Horário passado: volte à agenda e use um horário futuro.',
-                )
-              else
-                Text(
-                  _isAvulso
-                      ? 'Etapa Pedido: marca + formato + recado. Depois: Texto → Arte → Publicar.'
-                      : 'Etapa Pedido (grade). Complete o recado e continue.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    height: 1.35,
-                    color: AppColors.text.withValues(alpha: 0.8),
-                    fontWeight: FontWeight.w600,
-                  ),
                 ),
-              const SizedBox(height: 12),
+              if (_isPastGridSlot) const SizedBox(height: 12),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(20),
