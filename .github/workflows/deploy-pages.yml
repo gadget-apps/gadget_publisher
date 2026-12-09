@@ -44,6 +44,14 @@ jobs:
         # GitHub Pages serves 404.html for paths without a file (/post/:id, /fila…).
         run: cp build/web/index.html build/web/404.html
 
+      - name: Cache-bust entrypoint (evita Chrome grudar main.dart.js antigo)
+        # Cache-bust entrypoint (stops Chrome sticking to stale main.dart.js).
+        run: |
+          SHA="${GITHUB_SHA:0:7}"
+          sed -i "s|main.dart.js|main.dart.js?v=${SHA}|g" build/web/flutter_bootstrap.js
+          sed -i "s|flutter_bootstrap.js|flutter_bootstrap.js?v=${SHA}|g" build/web/index.html build/web/404.html
+          echo "cache-bust=${SHA}"
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
