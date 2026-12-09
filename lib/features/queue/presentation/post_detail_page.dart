@@ -2038,41 +2038,68 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     const SizedBox(height: 16),
                   ],
                   if (post.canConfirmArt && post.isMotionPiece) ...[
-                    Card(
-                      color: const Color(0xFFE3F2FD),
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const Text(
-                              'Vídeo automático',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 16,
-                              ),
+                    Builder(
+                      builder: (context) {
+                        final failed =
+                            post.status == PostStatus.erroGeracao;
+                        final running = _busy ||
+                            _autoMotionStartedForPostId == post.id;
+                        return Card(
+                          color: const Color(0xFFE3F2FD),
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  failed
+                                      ? 'Falha ao gerar o vídeo'
+                                      : 'Gerando vídeo…',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  failed
+                                      ? 'Toque abaixo para tentar de novo a partir do still.'
+                                      : 'Aguarde — o MP4 está sendo gerado a partir do still.',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    height: 1.35,
+                                  ),
+                                ),
+                                if (!failed) ...[
+                                  const SizedBox(height: 14),
+                                  const Center(
+                                    child: SizedBox(
+                                      width: 28,
+                                      height: 28,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 3,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                                if (failed) ...[
+                                  const SizedBox(height: 12),
+                                  FilledButton.icon(
+                                    onPressed: _busy
+                                        ? null
+                                        : () =>
+                                            _generateMotionFromStill(post),
+                                    icon: const Icon(
+                                      Icons.movie_creation_outlined,
+                                    ),
+                                    label: const Text('Gerar vídeo de novo'),
+                                  ),
+                                ],
+                              ],
                             ),
-                            const SizedBox(height: 6),
-                            const Text(
-                              'O still já está pronto. O sistema gera o MP4 '
-                              'sozinho (ImagineArt → reserva automática).',
-                              style: TextStyle(fontSize: 13, height: 1.35),
-                            ),
-                            const SizedBox(height: 12),
-                            FilledButton.icon(
-                              onPressed: _busy
-                                  ? null
-                                  : () => _generateMotionFromStill(post),
-                              icon: const Icon(Icons.movie_creation_outlined),
-                              label: Text(
-                                post.status == PostStatus.erroGeracao
-                                    ? 'Gerar vídeo de novo'
-                                    : 'Gerar vídeo',
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                          ),
+                        );
+                      },
                     ),
                     const SizedBox(height: 16),
                   ],
