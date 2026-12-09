@@ -752,13 +752,15 @@ class _PostDetailPageState extends State<PostDetailPage> {
     );
   }
 
-  /// Um clique: copia caminho Envio_IA + ZIP (pedido + logo/refs), sem agentinho.
-  /// One click: copies Envio_IA path + ZIP (prompt + logo/refs), no local agent.
+  /// Um clique: copia Envio_IA (existe) + ZIP com pasta {postId} dentro.
+  /// One click: copies Envio_IA (exists) + ZIP with {postId} folder inside.
   Future<void> _downloadStillKitZip(SocialPost post) async {
-    // Copia no gesto do clique (antes do ZIP) — cola na barra do Explorer.
-    // Copy on click gesture (before ZIP) — paste into Explorer address bar.
-    final folder = post.stillKitFolderWindows;
-    await copyTextToClipboard(folder);
+    // Browser não cria pasta no G: — copia Envio_IA (já existe) e o ZIP
+    // traz {postId}/; extrair ali cria a pasta do post.
+    // Browser cannot mkdir on G: — copy Envio_IA (already there); ZIP carries
+    // {postId}/; extracting there creates the post folder.
+    final envioIa = post.postsPackageFolderWindows;
+    await copyTextToClipboard(envioIa);
     if (!mounted) return;
     setState(() {
       _busy = true;
@@ -771,18 +773,16 @@ class _PostDetailPageState extends State<PostDetailPage> {
         fileName: stillKitZipFileName(post),
         mimeType: 'application/zip',
       );
-      // Reforça o caminho (caso o download mexa no clipboard).
-      // Re-copy path (in case the download touches the clipboard).
-      await copyTextToClipboard(folder);
+      await copyTextToClipboard(envioIa);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Caminho copiado — Ctrl+V na barra do Explorer.\n'
-            '$folder\n'
-            'Kit ZIP baixado: extraia nessa pasta.',
+            'Caminho Envio_IA copiado — Ctrl+V no Explorer.\n'
+            '$envioIa\n'
+            'Extraia o ZIP ali → cria a pasta ${post.id}.',
           ),
-          duration: const Duration(seconds: 8),
+          duration: const Duration(seconds: 10),
         ),
       );
     } catch (e) {

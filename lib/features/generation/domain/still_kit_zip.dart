@@ -84,27 +84,33 @@ List<StillKitZipEntry> stillKitAssetEntries({
   }
 }
 
-/// Monta ZIP: pedido_still.txt + refs da marca (sem agentinho / sem disco).
-/// Builds ZIP: pedido_still.txt + brand refs (no local agent / no disk).
+/// Monta ZIP com pasta {postId}/ dentro (extrair em Envio_IA cria a pasta).
+/// Builds ZIP with {postId}/ folder inside (extract in Envio_IA creates it).
 Future<Uint8List> buildStillKitZipBytes({
   required SocialPost post,
   Future<ByteData> Function(String assetPath)? loadAsset,
 }) async {
   final load = loadAsset ?? rootBundle.load;
   final archive = Archive();
+  // Raiz do ZIP = postId → Extract em Envio_IA cria Envio_IA\{postId}.
+  // ZIP root = postId → extract into Envio_IA creates Envio_IA\{postId}.
+  final root = post.id;
+  String inKit(String name) => '$root/$name';
+
   final pedido = utf8.encode(post.cursorStillHandoffPt);
   archive.addFile(
-    ArchiveFile('pedido_still.txt', pedido.length, pedido),
+    ArchiveFile(inKit('pedido_still.txt'), pedido.length, pedido),
   );
   final readme = utf8.encode(
     'Kit do still — post ${post.id}\n'
-    '1) Extraia esta pasta em:\n'
-    '   ${post.stillKitFolderWindows}\n'
-    '2) Cole pedido_still.txt + refs no Cursor/IA.\n'
-    '3) Gere o still e anexe no Publisher.\n',
+    '1) No Explorer, abra:\n'
+    '   ${post.postsPackageFolderWindows}\n'
+    '2) Extraia ESTE ZIP ali (cria a pasta ${post.id}).\n'
+    '3) Use pedido_still.txt + refs no Cursor/IA.\n'
+    '4) Gere o still e anexe no Publisher.\n',
   );
   archive.addFile(
-    ArchiveFile('LEIA-ME.txt', readme.length, readme),
+    ArchiveFile(inKit('LEIA-ME.txt'), readme.length, readme),
   );
 
   final entries = stillKitAssetEntries(
@@ -115,7 +121,9 @@ Future<Uint8List> buildStillKitZipBytes({
     try {
       final data = await load(e.assetPath);
       final bytes = data.buffer.asUint8List();
-      archive.addFile(ArchiveFile(e.zipName, bytes.length, bytes));
+      archive.addFile(
+        ArchiveFile(inKit(e.zipName), bytes.length, bytes),
+      );
     } catch (_) {
       // Asset ausente no bundle — kit segue com o que existir.
       // Missing asset in bundle — kit continues with what exists.
