@@ -855,6 +855,77 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
+  /// Anexa MP4/WebM/MOV já gerado fora — espelho do Anexar still.
+  /// Attaches an externally generated MP4/WebM/MOV — mirrors Attach still.
+  Future<void> _attachMotionFromApp(SocialPost post) async {
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['mp4', 'webm', 'mov'],
+      webOptions: const FilePickerWebOptions(
+        cancelUploadOnWindowBlur: false,
+      ),
+    );
+    if (files.isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nenhum vídeo selecionado.')),
+      );
+      return;
+    }
+    final file = files.first;
+    late final Uint8List raw;
+    try {
+      raw = await file.readAsBytes();
+    } catch (e) {
+      setState(() => _error = 'Não foi possível ler o vídeo: $e');
+      return;
+    }
+    if (raw.isEmpty) {
+      setState(() => _error = 'Arquivo do vídeo vazio.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+      // Impede auto-motion após o upload manual.
+      // Blocks auto-motion after the manual upload.
+      _autoMotionStartedForPostId = post.id;
+      _autoVeoStartedForPostId = post.id;
+    });
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Anexando vídeo (${file.name})…')),
+      );
+    }
+    try {
+      await context.read<GenerationService>().attachMotionBytes(
+            post: post,
+            bytes: raw,
+            fileName: file.name,
+          );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Vídeo anexado — valide e aprove.')),
+      );
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = 'Falha ao anexar vídeo: $e');
+        final action = await showFlowOutcomeDialog(
+          context,
+          success: false,
+          title: 'Falha ao anexar vídeo',
+          body: '$e',
+          primaryLabel: 'Fechar',
+          secondaryLabel: 'Ir para a fila',
+          secondaryAction: FlowOutcomeAction.goQueue,
+        );
+        if (mounted && action != null) await _applyFlowOutcome(action);
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _approve(SocialPost post) async {
     if (!post.canApprove) return;
     final result = await showApproveConfirmDialog(context, post: post);
@@ -1376,6 +1447,16 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               label: const Text(
                                 'Gerar motion de novo',
                               ),
+                            ),
+                          ],
+                          if (post.canAttachMotion) ...[
+                            const SizedBox(height: 8),
+                            OutlinedButton.icon(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _attachMotionFromApp(post),
+                              icon: const Icon(Icons.upload_file),
+                              label: const Text('Anexar vídeo'),
                             ),
                           ],
                         ],
@@ -2093,6 +2174,16 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     label: const Text('Gerar vídeo de novo'),
                                   ),
                                 ],
+                                if (post.canAttachMotion) ...[
+                                  const SizedBox(height: 8),
+                                  OutlinedButton.icon(
+                                    onPressed: _busy
+                                        ? null
+                                        : () => _attachMotionFromApp(post),
+                                    icon: const Icon(Icons.upload_file),
+                                    label: const Text('Anexar vídeo'),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
@@ -2135,11 +2226,47 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 label: const Text('Retomar geração do vídeo'),
                               ),
                             ],
+                            if (post.canAttachMotion) ...[
+                              const SizedBox(height: 8),
+                              OutlinedButton.icon(
+                                onPressed: _busy
+                                    ? null
+                                    : () => _attachMotionFromApp(post),
+                                icon: const Icon(Icons.upload_file),
+                                label: const Text('Anexar vídeo'),
+                              ),
+                            ],
                           ],
                         ),
                       ),
                     ),
                     const SizedBox(height: 16),
+                  ],
+                  // Anexar vídeo também fora dos cards (ex.: needsMotionFromStill).
+                  // Attach video also outside the cards (e.g. needsMotionFromStill).
+                  if (post.canAttachMotion &&
+                      !(post.canConfirmArt && post.isMotionPiece) &&
+                      post.status != PostStatus.aguardandoArteCursor &&
+                      post.status != PostStatus.gerando) ...[
+                    OutlinedButton.icon(
+                      onPressed:
+                          _busy ? null : () => _attachMotionFromApp(post),
+                      icon: const Icon(Icons.upload_file),
+                      label: const Text('Anexar vídeo'),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (post.canReplaceAttachedMotion) ...[
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        onPressed:
+                            _busy ? null : () => _attachMotionFromApp(post),
+                        icon: const Icon(Icons.upload_file),
+                        label: const Text('Trocar vídeo'),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                   ],
                   if (post.canApprove) ...[
                     if (post.isMotionPiece) ...[

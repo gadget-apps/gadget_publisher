@@ -1302,6 +1302,60 @@ class GenerationService {
         imagePrompt: imagePrompt,
       );
 
+  /// Anexa MP4/WebM/MOV já gerado fora → pendente (VALIDAR MOTION).
+  /// Attaches an externally generated MP4/WebM/MOV → pending (VALIDATE MOTION).
+  Future<void> attachMotionBytes({
+    required SocialPost post,
+    required Uint8List bytes,
+    required String fileName,
+  }) async {
+    if (!post.canAttachMotion && !post.canReplaceAttachedMotion) {
+      throw StateError(
+        'Anexe ou troque o vídeo só enquanto o motion está pendente '
+        '(após o still) ou em revisão com MP4.',
+      );
+    }
+    if (bytes.isEmpty) {
+      throw ArgumentError('Arquivo do vídeo vazio.');
+    }
+    final name = fileName.trim().isEmpty ? 'motion.mp4' : fileName.trim();
+    final lower = name.toLowerCase();
+    final okExt = lower.endsWith('.mp4') ||
+        lower.endsWith('.webm') ||
+        lower.endsWith('.mov');
+    if (!okExt) {
+      throw ArgumentError(
+        'Formato não suportado. Use .mp4, .webm ou .mov.',
+      );
+    }
+    // Vídeo não cabe em data-URL no Firestore — só Storage.
+    // Video does not fit a Firestore data-URL — Storage only.
+    final contentType = lower.endsWith('.webm')
+        ? 'video/webm'
+        : lower.endsWith('.mov')
+            ? 'video/quicktime'
+            : 'video/mp4';
+    final url = await _media.uploadBytes(
+      bytes: bytes,
+      fileName: name,
+      contentType: contentType,
+    );
+    final previous = (post.mediaUrl ?? '').trim();
+    if (previous.isNotEmpty &&
+        previous != url &&
+        SocialPost.looksLikeVideoUrl(previous)) {
+      await _media.deleteOwnedUrl(previous);
+    }
+    await _posts.updateFields(post.id, {
+      'status': PostStatus.pendente.id,
+      'mediaUrl': url,
+      'generationProvider': 'motion→attached',
+      'artEngine': ArtEngine.cursor.id,
+      'errorMessage': null,
+      'engineFallbackNotePt': null,
+    });
+  }
+
   /// Volta o item Cursor (still ou arte) para revisão da proposta.
   /// Returns a Cursor item (still or art) to proposal review.
   Future<void> reopenPromptReview(SocialPost post) async {
