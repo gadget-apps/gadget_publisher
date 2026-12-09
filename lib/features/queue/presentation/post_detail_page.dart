@@ -14,7 +14,6 @@ import '../../../core/web_download.dart';
 import '../../generation/data/generation_service.dart';
 import '../../generation/data/media_upload_service.dart';
 import '../../generation/domain/brand_golden_rule.dart';
-import '../../generation/domain/didactic_script_builder.dart';
 import '../../generation/domain/imagineart_credit.dart';
 import '../../generation/domain/reject_reason_category.dart';
 import '../data/social_posts_repository.dart';
@@ -1845,38 +1844,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ],
                   ],
                   if (reviewingPrompt || post.imagePrompt.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      'Roteiro didático',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Leia isto para validar a cena. Não é o prompt técnico.',
-                      style: TextStyle(fontSize: 12, height: 1.35),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.muted.withValues(alpha: 0.45),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: SelectableText(
-                        const DidacticScriptBuilder().build(
-                          brand: post.brand,
-                          format: post.format,
-                          brief: post.creativeBrief,
-                          stillEngine: post.stillEngine ?? '',
-                        ),
-                        style: const TextStyle(
-                          fontSize: 13,
-                          height: 1.45,
-                        ),
-                      ),
-                    ),
                     const SizedBox(height: 16),
                     TextField(
                       controller: _imagePrompt,
