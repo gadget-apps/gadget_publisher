@@ -222,14 +222,12 @@ abstract final class AngelsCareCaptionBank {
     AngelsCareCaptionEntry(
       id: 'AC-B03',
       lens: AngelsCareTipLens.both,
-      text: 'Família e cuidador: o afeto é com quem tem 80+. Entre vocês dois, deixem espaço.\n\n'
-          'Toque e carinho com o assistido — sim. Mão nas costas, abraço ou carícia '
-          'entre familiar e profissional — não. Espaço visível entre os dois corpos '
-          'é respeito, não frieza.\n\n'
-          'Mãos do cuidador: no assistido ou no objeto. Mãos da família: no assistido. '
-          'Assim o cuidado fica claro e seguro para todo mundo.\n\n'
-          'Limite combinado reduz constrangimento e protege o vínculo de trabalho.\n\n'
-          'Na Angel\'s Care, organizamos o encontro com método, afeto e limites claros.\n\n'
+      text: 'Família e cuidador não se tocam. O carinho fica com o idoso.\n\n'
+          'Abraço, mão nas costas ou carinho entre familiar e profissional — não. '
+          'Cada um pode cuidar do idoso, mas um não toca o outro.\n\n'
+          'Isso é respeito, não frieza. Deixa o papel de cada um claro e o cuidado '
+          'mais seguro para todo mundo.\n\n'
+          'Na Angel\'s Care, o encontro tem método, afeto e limite combinado.\n\n'
           'Angel\'s Care — respeito no mesmo time.\n\n'
           '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #FamiliaECuidador',
     ),

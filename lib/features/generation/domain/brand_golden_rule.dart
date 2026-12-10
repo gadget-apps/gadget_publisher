@@ -48,7 +48,9 @@ abstract final class BrandGoldenRule {
       'technical jargon, product/engineering terms, API/pipeline names, English acronyms '
       '(e.g. I2V, Veo, ffmpeg, SaaS, B2B as on-art text, MVP, CTA, CDN, LLM, prompt, '
       'kit, Style Reference, ImagineArt, Cursor, Publisher), dashboards with code/metrics, '
-      'or “how the tool works” explanations. '
+      '“how the tool works” explanations, ambiguous clever lines '
+      '(e.g. “nunca entre vocês dois”), or muddling family+caregiver in one unclear phrase. '
+      'If both roles appear, name them plainly (Família / cuidador / idoso). '
       'If the brief needs a benefit, say it in plain human words — never as tech vocabulary. '
       'Pipeline/engine instructions in this prompt are for the renderer only — '
       'NEVER print them into the image.';
@@ -58,7 +60,9 @@ abstract final class BrandGoldenRule {
       'texto na arte e linguagem visível da cena = português do dia a dia, '
       'entendível de relance. '
       'Proibido no still: jargão técnico, termos de produto/engenharia, siglas em inglês, '
-      'nomes de pipeline/API, telas com código/métricas ou “como a ferramenta funciona”. '
+      'nomes de pipeline/API, telas com código/métricas ou “como a ferramenta funciona”; '
+      'frases ambíguas (“nunca entre vocês dois”) ou misturar família e cuidador '
+      'numa frase sem nomear cada um. '
       'Benefício em palavras humanas — nunca vocabulário técnico.';
 
   /// Travamento de pessoas: casting BR comercial claro/médio — sem etnia “diversidade default” da IA.
