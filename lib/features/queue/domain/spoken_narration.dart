@@ -1,3 +1,5 @@
+import 'social_post.dart';
+
 /// Roteiro falado: só texto que a voz consegue ler sem distorcer.
 /// Spoken script: only text the voice can read without distortion.
 ///
@@ -5,6 +7,9 @@
 /// "plus"/"PLIS" e notas internas não devem ir ao áudio.
 /// Blocks symbols (`+`, `#`, arrows, meta parentheses etc.) — TTS says
 /// "plus"/"PLIS" and internal notes must not go to audio.
+///
+/// Sempre assina o fecho: marca, "acesse nosso site" ou "link está na bio".
+/// Always signs off: brand, "acesse nosso site" or "link está na bio".
 class SpokenNarration {
   SpokenNarration._();
 
@@ -60,6 +65,72 @@ class SpokenNarration {
   static bool isSpeakable(String raw, {int minChars = 12}) {
     if (hasForbidden(raw)) return false;
     return sanitize(raw).length >= minChars;
+  }
+
+  /// Fechos faláveis por marca (sem URL — TTS lê link mal).
+  /// Speakable sign-offs per brand (no URL — TTS mangles links).
+  static List<String> signOffOptions(PostBrand brand) {
+    switch (brand) {
+      case PostBrand.gadgetApps:
+        return const [
+          'Gadget Apps.',
+          'Acesse nosso site.',
+          'O link está na bio.',
+        ];
+      case PostBrand.angelsCare:
+        return const [
+          "Angel's Care.",
+          'Acesse nosso site.',
+          'O link está na bio.',
+        ];
+      case PostBrand.diariaSegura:
+        return const [
+          'DiáriaSegura.',
+          'Acesse nosso site.',
+          'O link está na bio.',
+        ];
+    }
+  }
+
+  /// Já tem fecho de marca ou CTA de site/bio no final.
+  /// Already has brand or site/bio CTA near the end.
+  static bool hasSignOff(String raw, PostBrand brand) {
+    final t = sanitize(raw).toLowerCase();
+    if (t.isEmpty) return false;
+    final tail = t.length > 56 ? t.substring(t.length - 56) : t;
+    if (tail.contains('acesse nosso site')) return true;
+    if (tail.contains('link está na bio') || tail.contains('link na bio')) {
+      return true;
+    }
+    switch (brand) {
+      case PostBrand.gadgetApps:
+        return tail.contains('gadget apps') || tail.contains('gadgetapps');
+      case PostBrand.angelsCare:
+        return tail.contains("angel's care") ||
+            tail.contains('angels care') ||
+            tail.contains('angelscare');
+      case PostBrand.diariaSegura:
+        return tail.contains('diáriasegura') ||
+            tail.contains('diariasegura') ||
+            tail.contains('diária segura');
+    }
+  }
+
+  /// Limpa e garante fecho (marca / site / bio).
+  /// Cleans and ensures sign-off (brand / site / bio).
+  static String ensureSigned(
+    String raw,
+    PostBrand brand, {
+    int? variationSeed,
+  }) {
+    final clean = sanitize(raw);
+    if (clean.isEmpty) return '';
+    if (hasSignOff(clean, brand)) return clean;
+    final options = signOffOptions(brand);
+    final i = ((variationSeed ?? clean.hashCode) & 0x7fffffff) % options.length;
+    final close = options[i];
+    final base = RegExp(r'[.!?…]$').hasMatch(clean) ? clean : '$clean.';
+    return '$base $close';
   }
 
   /// Mensagem de bloqueio para UI / geração.

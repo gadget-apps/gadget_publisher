@@ -356,11 +356,17 @@ class CreativeBrief {
         sceneDirection: SceneDirection.defaultsFor(brand: brand, brief: next),
       );
     }
-    // Narração: só texto falável (sem + / meta / símbolos).
-    // Narration: spoken text only (no + / meta / symbols).
-    final spoken = SpokenNarration.sanitize(next.narrationScript);
-    if (spoken != next.narrationScript.trim()) {
-      next = next.copyWith(narrationScript: spoken);
+    // Narração: falável + fecho de marca/site/bio.
+    // Narration: speakable + brand/site/bio sign-off.
+    if (next.narrationScript.trim().isNotEmpty ||
+        next.audioPlan.needsNarration) {
+      final spoken = SpokenNarration.ensureSigned(
+        next.narrationScript,
+        brand,
+      );
+      if (spoken != next.narrationScript.trim()) {
+        next = next.copyWith(narrationScript: spoken);
+      }
     }
     return next;
   }
@@ -437,6 +443,8 @@ class CreativeBrief {
         'hookOnArt': hookOnArt.trim(),
         'supportOnArt': supportOnArt.trim(),
         'musicMood': musicMood.trim(),
+        // toMap sem marca: só limpa símbolos; fecho completo em normalizedFor.
+        // toMap without brand: strip symbols only; full sign-off in normalizedFor.
         'narrationScript': SpokenNarration.sanitize(narrationScript),
         'avoidNotes': avoidNotes.trim(),
         'sceneDirection': sceneDirection.toMap(),

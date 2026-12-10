@@ -84,7 +84,7 @@ class ImagePromptBuilder {
                 'readable through the LAST frame — never fade, rewrite, morph or erase text. '
                 'Still describe the key visual frame.';
 
-    final spoken = SpokenNarration.sanitize(brief.narrationScript);
+    final spoken = SpokenNarration.ensureSigned(brief.narrationScript, brand);
     final lectureLock = !simple &&
             brief.pieceKind == PieceKind.motionVideo &&
             brief.audioPlan.needsNarration
