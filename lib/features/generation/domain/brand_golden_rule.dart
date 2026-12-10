@@ -29,14 +29,20 @@ abstract final class BrandGoldenRule {
       'FORBIDDEN between posts: reinventing outfits, recoloring the mascot, changing mascot '
       'height/scale, swapping caregiver uniform style, aging the care recipient younger, '
       'or inventing a new logo backing. '
-      'If a still/reference from this brand series exists, treat it as the style lock.';
+      'If a still/reference from this brand series exists, treat it as the style lock '
+      'for IDENTITY only — NOT as a license to clone the same room/pose/composition. '
+      'SCENE VARIETY (HARD FAIL IF CLONED): each tip MUST change room/zone, camera angle, '
+      'and hero prop. FORBIDDEN default loop: always the same cream living-room armchair '
+      'group portrait with mascot pointing. Same wardrobe ≠ same living-room template.';
 
   static const crossPostConsistencyLockPt =
       'LOCK DE CONSISTÊNCIA ENTRE POSTS (FALHA GRAVE): cada peça nova da marca deve '
       'combinar com os posts anteriores da mesma marca como uma série. '
       'Mantenha idênticos: roupa/proporção do mascote, uniforme dos profissionais, '
       'idade do cast, tratamento do logo e escala relativa. '
-      'Proibido reinventar look, altura do mascote ou uniforme de um post para o outro.';
+      'Proibido reinventar look, altura do mascote ou uniforme de um post para o outro. '
+      'VARIAR CENA: cada dica muda cômodo/ângulo/prop. Proibido repetir sempre a mesma '
+      'sala creme com poltrona e pose de retrato.';
 
   /// Still: linguagem simples — sem jargão técnico na arte nem inventado na cena.
   /// Still: plain language — no technical jargon on art or invented in the scene.

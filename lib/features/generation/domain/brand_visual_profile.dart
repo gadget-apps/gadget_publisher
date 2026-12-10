@@ -187,9 +187,11 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'testimonial rhythm when storytelling. Style splits by Lino: '
         'WITH Lino = mascot + photoreal humans; WITHOUT Lino = stylized 3D CGI series default (not photoreal)',
     ambientLockEn:
-        'Brazilian home interior only — cream/warm living room or soft residential room, '
-        'window daylight, cozy furniture. FORBIDDEN: stadium, hospital corridor, office tower, '
-        'Korean/Asian cityscape, nightclub, unrelated public places.',
+        'Brazilian home interior only — cream/warm palette, window daylight when fits. '
+        'Room/zone MUST follow the tip LOCATION (foyer, kitchen, hallway, bedroom, bathroom doorway, '
+        'dining table, etc.) — NOT always the same cream living-room armchair. '
+        'FORBIDDEN: stadium, hospital corridor, office tower, Korean/Asian cityscape, '
+        'nightclub, unrelated public places; cloning one living-room template across tips.',
     castLockEn:
         'Cast FOLLOWS the piece audience: FAMILY tip = family + elderly 80+ (NO professional scrub); '
         'CAREGIVER tip = professional caregiver + elderly 80+ (NO family); '

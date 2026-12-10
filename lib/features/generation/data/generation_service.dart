@@ -17,6 +17,7 @@ import '../../queue/domain/social_post.dart';
 import '../../queue/domain/spoken_narration.dart';
 import '../../queue/domain/text_engine.dart';
 import '../domain/angels_care_caption_bank.dart';
+import '../domain/caption_lock.dart';
 import '../domain/caption_quality.dart';
 import '../domain/diaria_segura_caption_bank.dart';
 import '../domain/gadget_apps_caption_bank.dart';
@@ -232,11 +233,24 @@ class GenerationService {
       if (ask.isNotEmpty) 'PEDIDO DE MELHORIA / FEEDBACK: $ask',
     ].where((s) => s.isNotEmpty).join('\n');
 
+    // Melhoria local: força a cena do brief a mudar com o pedido do operador.
+    // Local improvement: force the brief scene to change with the operator ask.
+    final briefForBuild = ask.isEmpty
+        ? post.creativeBrief
+        : post.creativeBrief.copyWith(
+            scene:
+                '${post.creativeBrief.scene.trim()}\n'
+                'OPERATOR CHANGE (mandatory visual rewrite): $ask',
+            objective:
+                '${post.creativeBrief.objective.trim()} '
+                '(ajuste pedido: $ask)',
+          );
+
     final built = _promptBuilder.buildWithPlan(
       brand: post.brand,
       format: post.format,
       briefing: briefing.isEmpty ? post.briefing : briefing,
-      creativeBrief: post.creativeBrief,
+      creativeBrief: briefForBuild,
     );
 
     final seed = DateTime.now().millisecondsSinceEpoch;
@@ -248,13 +262,17 @@ class GenerationService {
           seed: seed,
         ),
     };
+    final promptWithLock = CaptionLock.apply(
+      imagePrompt: built.prompt,
+      caption: caption,
+    );
 
     await _posts.updateFields(post.id, {
       'status': PostStatus.revisaoPrompt.id,
       'caption': caption,
       'captionSuggested': caption,
       'captionEdited': false,
-      'imagePrompt': built.prompt,
+      'imagePrompt': promptWithLock,
       'imagineArtPlan': built.plan.toMap(),
       'creativeBrief': built.brief.toMap(),
       'textEngine': TextEngine.gemini.id,
@@ -281,15 +299,18 @@ class GenerationService {
         'Libere o still só após revisar o prompt (status: ${post.status.id}).',
       );
     }
-    // Prompt do still vem do brief — sem CAPTION LOCK (legenda ainda não existe).
-    // Still prompt comes from the brief — no CAPTION LOCK (caption does not exist yet).
+    // Still sai do brief: remove CAPTION LOCK antigo (legenda final só depois).
+    // Still comes from the brief: strip old CAPTION LOCK (final caption comes later).
     final rebuilt = _promptBuilder.buildWithPlan(
       brand: post.brand,
       format: post.format,
       briefing: post.briefing,
       creativeBrief: post.creativeBrief,
     );
-    var prompt = imagePrompt.trim();
+    var prompt = CaptionLock.stripToSceneBody(imagePrompt);
+    if (prompt.length < 80) {
+      prompt = CaptionLock.stripToSceneBody(rebuilt.prompt);
+    }
     if (prompt.length < 80) {
       prompt = rebuilt.prompt.trim();
     }
@@ -751,10 +772,17 @@ class GenerationService {
     );
     // Só grava legenda — nunca altera status (motion pode estar rodando).
     // Only writes caption — never changes status (motion may be running).
+    // Sincroniza só o gancho do CAPTION LOCK — mantém a cena EN do still.
+    // Sync only the CAPTION LOCK hook — keep the still's EN scene.
+    final synced = CaptionLock.apply(
+      imagePrompt: post.imagePrompt,
+      caption: cap,
+    );
     await _posts.updateFields(post.id, {
       'caption': cap,
       'captionSuggested': cap,
       'captionEdited': false,
+      if (synced.trim().length >= 80) 'imagePrompt': synced,
       'lastTextNotesPt':
           'Legenda gerada do still + prompt da arte. Revise e aprove.',
     });
