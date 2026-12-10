@@ -507,8 +507,11 @@ class GenerationService {
     // Web: só CF (Admin baixa o still). downloadBytes no Chrome = Failed to fetch.
     // Web: CF only (Admin downloads still). downloadBytes in Chrome = Failed to fetch.
     try {
-      final cap = await _captionFromStillViaCloudFunction(post: post)
-          .timeout(const Duration(seconds: 90));
+      final cap = await _captionFromStillViaCloudFunction(
+        post: post,
+        variationSalt: variationSalt,
+        previousCaption: previousCaption,
+      ).timeout(const Duration(seconds: 90));
       // Aceita a CF — validação dura empurrava para Gemini local (sem permissão).
       // Accept the CF — strict validation pushed to local Gemini (no permission).
       await _posts.updateFields(post.id, {
@@ -520,13 +523,24 @@ class GenerationService {
       cfError = e;
     }
 
+    // Web: Firebase AI no browser → "Permission denied on the service".
+    // Não cair no fallback local; mostrar o erro real da CF.
+    // Web: browser Firebase AI → "Permission denied on the service".
+    // Do not fall into local fallback; surface the real CF error.
+    if (kIsWeb) {
+      throw StateError(
+        'Não gerou a legenda (Cloud Function). ${_formatCallableError(cfError)} '
+        'Edite à mão ou tente de novo.',
+      );
+    }
+
     Uint8List? rawBytes = stillBytesHint;
-    if ((rawBytes == null || rawBytes.isEmpty) && !kIsWeb && stillUrl.isNotEmpty) {
+    if ((rawBytes == null || rawBytes.isEmpty) && stillUrl.isNotEmpty) {
       rawBytes = await _media.downloadBytes(stillUrl);
     }
     if (rawBytes == null || rawBytes.isEmpty) {
-      // Web / sem bytes: legenda pelo prompt do still (mesmo contexto da arte).
-      // Web / no bytes: caption from still prompt (same art context).
+      // Desktop / sem bytes: legenda pelo prompt do still.
+      // Desktop / no bytes: caption from still prompt.
       try {
         final cap = await _captionFromPromptContextViaFirebaseAi(
           post: post,
@@ -540,7 +554,7 @@ class GenerationService {
         return cap;
       } catch (e2) {
         throw StateError(
-          'Não gerou a legenda pelo still. CF: $cfError · local: $e2',
+          'Não gerou a legenda pelo still. CF: ${_formatCallableError(cfError)} · local: $e2',
         );
       }
     }
@@ -582,23 +596,49 @@ class GenerationService {
       } catch (e2) {
         await _posts.updateFields(post.id, {
           'lastTextNotesPt':
-              'Falha ao gerar legenda pelo still/prompt. Edite à mão. ($e2)',
+              'Falha ao gerar legenda pelo still/prompt. '
+              'CF: ${_formatCallableError(cfError)}. Local: $e2',
         });
-        rethrow;
+        throw StateError(
+          'Não gerou a legenda. CF: ${_formatCallableError(cfError)} · local: $e2',
+        );
       }
     }
+  }
+
+  /// Mensagem legível de callable / CF (evita só “Permission denied…” opaco).
+  /// Readable callable / CF message (avoids opaque “Permission denied…” alone).
+  String _formatCallableError(Object? error) {
+    if (error == null) return '(sem detalhe)';
+    if (error is FirebaseFunctionsException) {
+      final msg = (error.message ?? '').trim();
+      final details = error.details;
+      final extra = details == null ? '' : ' · $details';
+      return '[${error.code}] ${msg.isEmpty ? error.toString() : msg}$extra';
+    }
+    return error.toString();
   }
 
   /// CF Vertex: lê still + imagePrompt e grava legenda (sem banco).
   /// Vertex CF: reads still + imagePrompt and saves caption (no bank).
   Future<String> _captionFromStillViaCloudFunction({
     required SocialPost post,
+    int? variationSalt,
+    String? previousCaption,
   }) async {
     final callable = _functions.httpsCallable(
       'generatePublisherCaptionFromStill',
       options: HttpsCallableOptions(timeout: const Duration(seconds: 100)),
     );
-    await callable.call(<String, dynamic>{'postId': post.id});
+    final payload = <String, dynamic>{'postId': post.id};
+    if (variationSalt != null) {
+      payload['variationSalt'] = variationSalt;
+    }
+    final prev = (previousCaption ?? '').trim();
+    if (prev.length > 40) {
+      payload['previousCaption'] = prev;
+    }
+    await callable.call(payload);
     final refreshed = await _posts.getById(post.id);
     final cap = (refreshed?.caption ?? '').trim();
     // Contrato puro em caption_quality — mesma regra dos testes.
