@@ -212,20 +212,21 @@ void main() {
       expect(p.canApprove, isFalse);
     });
 
-    test('7) pendente com JPEG (=still): NÃO publica; precisa reabrir motion', () {
+    test('7) pendente com JPEG (=still): NÃO publica; CTA motion + anexar', () {
       final p = _snap(
         status: PostStatus.pendente,
         stillUrl: _still,
         mediaUrl: _still,
         caption: _cfFallbackCaptionAc(),
       );
-      expect(PostFlowStep.fromPost(p), PostFlowStep.publicar);
+      expect(PostFlowStep.fromPost(p), PostFlowStep.arte);
       expect(p.mediaIsStillOnly, isTrue);
       expect(p.hasPublishableFinalArt, isFalse);
       expect(p.canApprove, isFalse);
       expect(p.needsMotionFromStill, isTrue);
+      expect(p.canConfirmArt, isTrue);
       expect(p.canReopenMistakenStillAsMotion, isTrue);
-      expect(p.canAttachMotion, isFalse);
+      expect(p.canAttachMotion, isTrue);
       expect(p.canReplaceAttachedMotion, isFalse);
     });
 
