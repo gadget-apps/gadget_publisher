@@ -105,18 +105,18 @@ void main() {
         loadAsset: _fakeLoad,
       );
       expect(bytes.length, greaterThan(32));
-      expect(stillKitZipFileName(post), 'still_kit_angels_care_kitZip1.zip');
+      expect(stillKitZipFileName(post), 'kitZip1.zip');
 
       final archive = ZipDecoder().decodeBytes(bytes);
       final names = archive.map((f) => f.name).toSet();
       expect(names, containsAll([
-        'pedido_still.txt',
-        'logo.png',
-        'lino_mascote.png',
+        'kitZip1/pedido_still.txt',
+        'kitZip1/logo.png',
+        'kitZip1/lino_mascote.png',
       ]));
       expect(names, isNot(contains('LEIA-ME.txt')));
 
-      final pedido = archive.findFile('pedido_still.txt')!;
+      final pedido = archive.findFile('kitZip1/pedido_still.txt')!;
       final pedidoText = utf8.decode(pedido.content as List<int>);
       expect(pedidoText, contains(post.id));
     });
@@ -134,9 +134,9 @@ void main() {
       );
       final archive = ZipDecoder().decodeBytes(bytes);
       final names = archive.map((f) => f.name).toSet();
-      expect(names, contains('pedido_still.txt'));
-      expect(names, contains('logo.png'));
-      expect(names, isNot(contains('icone.png')));
+      expect(names, contains('kitZip1/pedido_still.txt'));
+      expect(names, contains('kitZip1/logo.png'));
+      expect(names, isNot(contains('kitZip1/icone.png')));
     });
   });
 }

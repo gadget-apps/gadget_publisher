@@ -92,9 +92,12 @@ Future<Uint8List> buildStillKitZipBytes({
 }) async {
   final load = loadAsset ?? rootBundle.load;
   final archive = Archive();
+  // Pasta raiz no ZIP = código do post (igual ao nome do .zip / Envio_IA).
+  // ZIP root folder = post code (same as .zip name / Envio_IA).
+  final root = post.displayCode.trim().isEmpty ? post.id : post.displayCode.trim();
   final pedido = utf8.encode(post.cursorStillHandoffPt);
   archive.addFile(
-    ArchiveFile('pedido_still.txt', pedido.length, pedido),
+    ArchiveFile('$root/pedido_still.txt', pedido.length, pedido),
   );
 
   final entries = stillKitAssetEntries(
@@ -105,7 +108,9 @@ Future<Uint8List> buildStillKitZipBytes({
     try {
       final data = await load(e.assetPath);
       final bytes = data.buffer.asUint8List();
-      archive.addFile(ArchiveFile(e.zipName, bytes.length, bytes));
+      archive.addFile(
+        ArchiveFile('$root/${e.zipName}', bytes.length, bytes),
+      );
     } catch (_) {
       // Asset ausente no bundle — kit segue com o que existir.
       // Missing asset in bundle — kit continues with what exists.
@@ -119,7 +124,9 @@ Future<Uint8List> buildStillKitZipBytes({
   return Uint8List.fromList(encoded);
 }
 
-/// Nome do arquivo ZIP baixado.
-/// Downloaded ZIP file name.
-String stillKitZipFileName(SocialPost post) =>
-    'still_kit_${post.brand.id}_${post.id}.zip';
+/// Nome do ZIP = código do post (ao extrair vira a mesma pasta Envio_IA).
+/// ZIP name = post code (extracts to the same Envio_IA folder name).
+String stillKitZipFileName(SocialPost post) {
+  final code = post.displayCode.trim().isEmpty ? post.id : post.displayCode.trim();
+  return '$code.zip';
+}
