@@ -2586,20 +2586,38 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       'Teto de ${SocialPost.maxImprovements} melhorias atingido. '
                       'Edite a legenda à mão, gere outra, ou faça nova solicitação.',
                     ),
-                  if (post.status == PostStatus.erroGeracao &&
+                  if ((post.status == PostStatus.erroGeracao ||
+                          (post.errorMessage ?? '')
+                              .toLowerCase()
+                              .contains('rotacionar')) &&
                       !post.canConfirmArt &&
                       !post.canApproveStillAsFinal) ...[
                     const SizedBox(height: 12),
-                    OutlinedButton(
+                    FilledButton.icon(
                       onPressed: _busy
                           ? null
-                          : () {
-                              _boundEditorsKey = null;
-                              context
-                                  .read<GenerationService>()
-                                  .retryGeneration(post);
+                          : () async {
+                              setState(() {
+                                _busy = true;
+                                _error = null;
+                              });
+                              try {
+                                _boundEditorsKey = null;
+                                await context
+                                    .read<GenerationService>()
+                                    .retryGeneration(post);
+                              } catch (e) {
+                                if (mounted) {
+                                  setState(() => _error = e.toString());
+                                }
+                              } finally {
+                                if (mounted) {
+                                  setState(() => _busy = false);
+                                }
+                              }
                             },
-                      child: const Text('Remontar prompt / legenda'),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Gerar texto de novo'),
                     ),
                   ],
                     ],
