@@ -252,11 +252,84 @@ class SocialPostsRepository {
     });
   }
 
-  Future<void> saveCaption(String id, String caption, {required bool edited}) {
-    return updateFields(id, {
+  Future<void> saveCaption(String id, String caption, {required bool edited}) async {
+    final post = await getById(id);
+    final patch = <String, dynamic>{
       'caption': caption,
       'captionEdited': edited,
-    });
+    };
+    // Se já existe prompt técnico, atualiza só o gancho do CAPTION LOCK.
+    // If a technical prompt already exists, update only the CAPTION LOCK hook.
+    final current = (post?.imagePrompt ?? '').trim();
+    if (current.length >= 80) {
+      // Import local via string apply — CaptionLock no domínio de generation.
+      // Applied below through GenerationService callers when available; here
+      // keep a minimal sync so edited captions do not leave a stale lock.
+      final synced = _syncCaptionLockHook(current, caption);
+      if (synced != null && synced.length >= 80) {
+        patch['imagePrompt'] = synced;
+      }
+    }
+    return updateFields(id, patch);
+  }
+
+  /// Atualiza aspas do CAPTION LOCK sem reescrever a cena EN.
+  /// Updates CAPTION LOCK quotes without rewriting the EN scene.
+  String? _syncCaptionLockHook(String imagePrompt, String caption) {
+    // Evita dependência circular: mirror leve do CaptionLock.apply.
+    // Avoid circular dependency: light mirror of CaptionLock.apply.
+    final hook = _illustrationHook(caption);
+    if (hook.isEmpty) return null;
+    final scene = _stripCaptionLock(imagePrompt);
+    if (scene.isEmpty) return null;
+    return 'CAPTION LOCK (NON-NEGOTIABLE — still must illustrate THIS caption):\n'
+        '"$hook"\n'
+        '\n'
+        'SCENE / COMPOSITION (English instructions only — never paste Portuguese prose outside the quotes above):\n'
+        '$scene';
+  }
+
+  String _illustrationHook(String caption) {
+    var text = caption.trim();
+    if (text.isEmpty) return '';
+    text = text
+        .replaceAll(RegExp(r'https?:\/\/\S+', caseSensitive: false), ' ')
+        .replaceAll(RegExp(r'#[\wÀ-ÿ]+'), ' ')
+        .trim();
+    final para = text.split(RegExp(r'\n\s*\n')).first.trim();
+    if (para.length <= 320) return para;
+    final cut = para.substring(0, 320);
+    final m = RegExp(r'^[\s\S]*?[.!?…](?=\s|$)').firstMatch(cut);
+    return (m?.group(0) ?? cut).trim();
+  }
+
+  String _stripCaptionLock(String imagePrompt) {
+    var scene = imagePrompt.trim();
+    scene = scene
+        .replaceFirst(
+          RegExp(
+            r'^CAPTION\s+LOCK[\s\S]*?(?=(?:SCENE\s*/\s*COMPOSITION|$))',
+            caseSensitive: false,
+          ),
+          '',
+        )
+        .trim();
+    scene = scene
+        .replaceFirst(
+          RegExp(r'^SCENE\s*/\s*COMPOSITION[^\n]*:\s*', caseSensitive: false),
+          '',
+        )
+        .trim();
+    final quoted = RegExp(r'^"([\s\S]*?)"\s*').firstMatch(scene);
+    if (quoted != null) {
+      final inner = (quoted.group(1) ?? '').trim();
+      if (inner.length > 80 ||
+          RegExp(r'[áàâãéêíóôõúç]|não ', caseSensitive: false)
+              .hasMatch(inner)) {
+        scene = scene.substring(quoted.end).trim();
+      }
+    }
+    return scene;
   }
 
   /// Apaga um item só se ainda estiver antes do gasto ImagineArt.
@@ -267,6 +340,14 @@ class SocialPostsRepository {
       throw StateError('Post não encontrado.');
     }
     if (!post.canDeletePermanently) {
+      if (post.status == PostStatus.publicado ||
+          post.publishedAt != null ||
+          post.youtubePublishedAt != null) {
+        throw StateError(
+          'Não dá para excluir “${post.displayCode}”: '
+          'já foi publicado e fica no histórico.',
+        );
+      }
       throw StateError(
         'Não dá para excluir “${post.status.labelPt}”: '
         'já existe arte ImagineArt real (não é o placeholder local).',
