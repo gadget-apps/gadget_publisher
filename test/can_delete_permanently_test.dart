@@ -75,7 +75,7 @@ void main() {
     );
   });
 
-  test('publicado nunca pode excluir do histórico', () {
+  test('publicado (sucesso) nunca pode excluir do histórico', () {
     expect(
       _post(
         status: PostStatus.publicado,
@@ -83,6 +83,17 @@ void main() {
         generationProvider: 'cursor_chat',
       ).canDeletePermanently,
       isFalse,
+    );
+  });
+
+  test('erro de publicação não bloqueia exclusão por “já publicado”', () {
+    expect(
+      _post(
+        status: PostStatus.erro,
+        mediaUrl: null,
+        generationProvider: 'cursor_chat',
+      ).canDeletePermanently,
+      isTrue,
     );
   });
 }

@@ -340,12 +340,10 @@ class SocialPostsRepository {
       throw StateError('Post não encontrado.');
     }
     if (!post.canDeletePermanently) {
-      if (post.status == PostStatus.publicado ||
-          post.publishedAt != null ||
-          post.youtubePublishedAt != null) {
+      if (post.status == PostStatus.publicado) {
         throw StateError(
           'Não dá para excluir “${post.displayCode}”: '
-          'já foi publicado e fica no histórico.',
+          'status Publicado (sucesso) — fica no histórico.',
         );
       }
       throw StateError(

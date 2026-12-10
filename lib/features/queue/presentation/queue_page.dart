@@ -68,7 +68,7 @@ class _QueuePageState extends State<QueuePage> {
         const SnackBar(
           content: Text(
             'Nenhum item selecionado pode ser excluído. '
-            'Bloqueado se já foi publicado ou se tem arte ImagineArt real.',
+            'Bloqueado se status é Publicado (sucesso) ou se tem arte ImagineArt real.',
           ),
         ),
       );
@@ -82,8 +82,8 @@ class _QueuePageState extends State<QueuePage> {
         content: Text(
           'Vai apagar ${deletable.length} item(ns) da fila.\n\n'
           'Apaga da fila de verdade. Placeholder/stub local pode sair; '
-          'publicado e arte ImagineArt real ficam bloqueados.\n'
-          '${blockedInSelection > 0 ? '\n$blockedInSelection selecionado(s) ignorados (publicado ou arte real).' : ''}'
+          'status Publicado (sucesso) e arte ImagineArt real ficam bloqueados.\n'
+          '${blockedInSelection > 0 ? '\n$blockedInSelection selecionado(s) ignorados (sucesso ou arte real).' : ''}'
           '\n\nNão dá para desfazer.',
         ),
         actions: [
@@ -192,7 +192,7 @@ class _QueuePageState extends State<QueuePage> {
                   '• Baixado / outros canais — arte validada só para download (sem Meta).\n'
                   '• Erro / Rascunho — demais estados.\n\n'
                   'ImagineArt só no final (crédito). Upload pronto pula a proposta.\n'
-                  'Exclusão bloqueada para publicados e para arte ImagineArt real.',
+                  'Exclusão bloqueada para status Publicado (sucesso) e arte ImagineArt real. Erro não trava.',
             ),
           ),
           const Padding(
@@ -329,9 +329,8 @@ class _QueuePageState extends State<QueuePage> {
                           }
                           if (!canDelete && _selectMode) {
                             foot.write(
-                              p.status == PostStatus.publicado ||
-                                      p.publishedAt != null
-                                  ? ' · bloqueado (já publicado)'
+                              p.status == PostStatus.publicado
+                                  ? ' · bloqueado (publicado · sucesso)'
                                   : ' · bloqueado (arte ImagineArt real)',
                             );
                           }
@@ -434,9 +433,8 @@ class _QueuePageState extends State<QueuePage> {
                                             .showSnackBar(
                                           const SnackBar(
                                             content: Text(
-                                              p.status == PostStatus.publicado ||
-                                                      p.publishedAt != null
-                                                  ? 'Este item já foi publicado e fica no histórico.'
+                                              p.status == PostStatus.publicado
+                                                  ? 'Este item está Publicado (sucesso) e fica no histórico.'
                                                   : 'Este item tem arte ImagineArt real e não pode ser excluído por aqui.',
                                             ),
                                           ),
