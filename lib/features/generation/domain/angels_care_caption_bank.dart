@@ -221,14 +221,14 @@ abstract final class AngelsCareCaptionBank {
     ),
     AngelsCareCaptionEntry(
       id: 'AC-B03',
-      lens: AngelsCareTipLens.both,
-      text: 'Na troca, contem o que aconteceu hoje.\n\n'
-          'Família e cuidador precisam da mesma informação: o que comeu, como dormiu, '
-          'o humor e o que precisa atenção. Duas frases claras evitam achismo no próximo turno.\n\n'
-          'Anote se ajudar — mas fale. Cuidado contínuo começa nessa passagem.\n\n'
-          'Na Angel\'s Care, família e profissional alinham o dia a dia com método e carinho.\n\n'
-          'Angel\'s Care — mesma página, cuidado contínuo.\n\n'
-          '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #FamiliaECuidador',
+      lens: AngelsCareTipLens.caregiver,
+      text: 'Na troca de plantão, passe o que aconteceu.\n\n'
+          'Quem sai conta para quem entra: o que comeu, como dormiu, o humor e o que '
+          'precisa atenção. Duas frases claras evitam achismo no próximo turno.\n\n'
+          'Anote se ajudar — mas fale com o colega. Cuidado contínuo começa nessa passagem.\n\n'
+          'Na Angel\'s Care, o plantão tem método e carinho — informação que acompanha o cuidado.\n\n'
+          'Angel\'s Care — plantão alinhado.\n\n'
+          '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #CuidadorProfissional',
     ),
   ];
 

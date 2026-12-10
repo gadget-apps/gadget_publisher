@@ -233,26 +233,31 @@ abstract final class AngelsCareTipStrategy {
           'Shared wall board being updated by family AND caregiver (two hands/pens, '
           'space between adults); Lino (if ON) points at two name slots on the board.',
     ),
-    // Ponte útil: passagem de plantão — NÃO usar regra visual de toque como “dica”.
-    // Useful bridge: shift handoff — do NOT use the visual touch lock as a “tip”.
+    // Passagem de plantão: 2 CUIDADORES (quem sai → quem entra). Não é cena família+cuidador.
+    // Shift handoff: 2 CAREGIVERS (outgoing → incoming). Not a family+caregiver scene.
     AngelsCareTipTheme(
       id: 'ac_both_respeito',
-      lens: AngelsCareTipLens.both,
-      audience: PieceAudience.mixedCare,
-      hookOnArt: 'Na troca, contem o que aconteceu hoje.',
-      supportOnArt: 'Família e cuidador na mesma página.',
+      lens: AngelsCareTipLens.caregiver,
+      audience: PieceAudience.caregiver,
+      hookOnArt: 'Na troca de plantão, passe o que aconteceu.',
+      supportOnArt: 'O próximo cuidador precisa saber.',
       objective:
-          'Orientar FAMÍLIA e CUIDADOR a fazer uma passagem rápida do dia: '
-          'o que comeu, como dormiu, humor e o que precisa atenção — sem achismo.',
+          'Orientar CUIDADORES PROFISSIONAIS na passagem de plantão: quem sai '
+          'conta para quem entra — refeição, sono, humor e o que precisa atenção.',
       narration:
-          'Família e cuidador: na troca, digam o que aconteceu hoje — '
-          'refeição, sono, humor e o que precisa atenção. Assim o cuidado continua.',
+          'Cuidador: na troca de plantão, diga ao colega o que aconteceu — '
+          'refeição, sono, humor e o que precisa atenção. Sem achismo no próximo turno.',
       captionSeedHint:
-          'dica de passagem de plantão: contar o dia entre família e cuidador',
+          'dica de passagem de plantão entre dois cuidadores profissionais',
       sceneContextEn:
-          'Family and caregiver doing a short handoff talk near the 80+ '
-          '(visible gap, no touch between the two adults); one holds a small notebook '
-          'with blank page; Lino (if ON) points between them as “pass the update”.',
+          'TWO professional caregivers in the SAME light scrub/polo uniform look, '
+          'standing face-to-face in a short shift handoff: outgoing caregiver speaks/'
+          'points to a small notebook (blank page), incoming caregiver listens and nods; '
+          '80+ elder seated nearby in armchair but NOT the talking pair; '
+          'FORBIDDEN: family member in the handoff pair; family hugging the elder as hero beat; '
+          'FORBIDDEN: only one caregiver posing with family. '
+          'Lino (if ON) points between the two caregivers as the handoff cue. '
+          'Visible gap — caregivers do not hug each other.',
     ),
   ];
 
