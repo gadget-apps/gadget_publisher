@@ -1,5 +1,6 @@
 import '../../queue/domain/creative_brief.dart';
 import '../../queue/domain/social_post.dart';
+import '../../queue/domain/spoken_narration.dart';
 import 'brand_golden_rule.dart';
 import 'brand_visual_profile.dart';
 import 'brand_voice_profile.dart';
@@ -83,14 +84,13 @@ class ImagePromptBuilder {
                 'readable through the LAST frame — never fade, rewrite, morph or erase text. '
                 'Still describe the key visual frame.';
 
+    final spoken = SpokenNarration.sanitize(brief.narrationScript);
     final lectureLock = !simple &&
             brief.pieceKind == PieceKind.motionVideo &&
             brief.audioPlan.needsNarration
         ? MotionLectureStrategy.promptLockEn(
             mascotOn: brief.useAnjelino,
-            narrationOrTip: brief.narrationScript.trim().isNotEmpty
-                ? brief.narrationScript
-                : brief.hookOnArt,
+            narrationOrTip: spoken.isNotEmpty ? spoken : brief.hookOnArt,
           )
         : '';
 
@@ -113,14 +113,14 @@ class ImagePromptBuilder {
         case AudioPlan.narrationOnly:
           audioLines.add(
             'AUDIO: off-camera Brazilian Portuguese NARRATOR only. Script (keep exact wording): '
-            '"${brief.narrationScript.trim()}". No music. '
+            '"$spoken". No music. '
             'Actors on screen stay silent (no lip-sync). '
             'Leave clean visual space for reading + voice.',
           );
         case AudioPlan.musicAndNarration:
           audioLines.add(
             'AUDIO: soft bed (${brief.musicMood.trim()}) + off-camera Brazilian Portuguese NARRATOR '
-            '(keep exact wording): "${brief.narrationScript.trim()}". '
+            '(keep exact wording): "$spoken". '
             'Music under the voice; actors on screen stay silent (no lip-sync); no visual clutter.',
           );
       }
@@ -130,7 +130,7 @@ class ImagePromptBuilder {
             brand: brand,
             voiceCast: brief.voiceCast,
             officialMascotOn: brief.useAnjelino,
-            narrationScript: brief.narrationScript,
+            narrationScript: spoken,
           ),
         );
       }

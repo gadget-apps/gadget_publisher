@@ -1,5 +1,6 @@
 import 'scene_direction.dart';
 import 'social_post.dart';
+import 'spoken_narration.dart';
 
 /// Tipo de peça visual (estático vs motion).
 /// Visual piece kind (static vs motion).
@@ -355,6 +356,12 @@ class CreativeBrief {
         sceneDirection: SceneDirection.defaultsFor(brand: brand, brief: next),
       );
     }
+    // Narração: só texto falável (sem + / meta / símbolos).
+    // Narration: spoken text only (no + / meta / symbols).
+    final spoken = SpokenNarration.sanitize(next.narrationScript);
+    if (spoken != next.narrationScript.trim()) {
+      next = next.copyWith(narrationScript: spoken);
+    }
     return next;
   }
 
@@ -375,9 +382,16 @@ class CreativeBrief {
     if (brief.audioPlan.needsMusic && brief.musicMood.trim().length < 8) {
       errors.add('Com música: descreva o clima da trilha (ex.: calmo, sem letra).');
     }
-    if (brief.audioPlan.needsNarration &&
-        brief.narrationScript.trim().length < 12) {
-      errors.add('Com narração: escreva o roteiro falado (mín. 12 caracteres).');
+    if (brief.audioPlan.needsNarration) {
+      final raw = narrationScript.trim();
+      if (SpokenNarration.hasForbidden(raw)) {
+        errors.add(SpokenNarration.blockReasonPt(raw));
+      } else if (SpokenNarration.sanitize(raw).length < 12) {
+        errors.add(
+          'Com narração: escreva o roteiro falado (mín. 12 caracteres), '
+          'só frases em PT-BR — sem +, #, setas ou parênteses.',
+        );
+      }
     }
     if (brief.useAnjelino && !officialMascotAllowed(brand)) {
       errors.add(
@@ -423,7 +437,7 @@ class CreativeBrief {
         'hookOnArt': hookOnArt.trim(),
         'supportOnArt': supportOnArt.trim(),
         'musicMood': musicMood.trim(),
-        'narrationScript': narrationScript.trim(),
+        'narrationScript': SpokenNarration.sanitize(narrationScript),
         'avoidNotes': avoidNotes.trim(),
         'sceneDirection': sceneDirection.toMap(),
         'videoDuration': videoDuration.id,

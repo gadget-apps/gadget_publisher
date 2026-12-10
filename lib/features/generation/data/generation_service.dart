@@ -14,6 +14,7 @@ import '../../queue/domain/creative_brief.dart';
 import '../../queue/domain/post_flow_step.dart';
 import '../../queue/domain/posting_schedule_policy.dart';
 import '../../queue/domain/social_post.dart';
+import '../../queue/domain/spoken_narration.dart';
 import '../../queue/domain/text_engine.dart';
 import '../domain/angels_care_caption_bank.dart';
 import '../domain/caption_quality.dart';
@@ -1440,6 +1441,9 @@ class GenerationService {
   /// Gera motion automático (Veo → ffmpeg). Sempre deve devolver MP4.
   /// Generates automatic motion (Veo → ffmpeg). Must always return an MP4.
   Future<void> generateVeoMotion({required String postId}) async {
+    // Limpa / bloqueia roteiro com símbolo antes de gastar Veo.
+    // Clean / block symbol-laden script before spending Veo.
+    await _ensureSpeakableNarrationOrThrow(postId);
     final callable = _functions.httpsCallable(
       'generatePublisherVeoMotion',
       options: HttpsCallableOptions(timeout: const Duration(seconds: 540)),
@@ -1452,6 +1456,34 @@ class GenerationService {
     throw StateError(
       'Motion automático não entregou MP4: ${data is Map ? data['error'] ?? data : data}',
     );
+  }
+
+  /// Sanitiza narração suja; se não der para falar, bloqueia (não gasta crédito).
+  /// Sanitizes dirty narration; if unspeakable, blocks (no credit spend).
+  Future<void> _ensureSpeakableNarrationOrThrow(String postId) async {
+    final post = await _posts.getById(postId);
+    if (post == null) return;
+    final brief = post.creativeBrief;
+    final needs = brief.audioPlan.needsNarration ||
+        SpokenNarration.hasForbidden(brief.narrationScript);
+    if (!needs && brief.narrationScript.trim().isEmpty) return;
+    final raw = brief.narrationScript;
+    if (SpokenNarration.hasForbidden(raw)) {
+      final clean = SpokenNarration.sanitize(raw);
+      if (brief.audioPlan.needsNarration && clean.length < 12) {
+        throw StateError(SpokenNarration.blockReasonPt(raw));
+      }
+      if (clean != raw.trim()) {
+        await _posts.updateFields(postId, {
+          'creativeBrief': brief.copyWith(narrationScript: clean).toMap(),
+        });
+      }
+      return;
+    }
+    if (brief.audioPlan.needsNarration &&
+        SpokenNarration.sanitize(raw).length < 12) {
+      throw StateError(SpokenNarration.blockReasonPt(raw));
+    }
   }
 
   /// Retoma motion automático quando ImagineArt falhou / post preso sem MP4.
