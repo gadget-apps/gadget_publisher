@@ -169,6 +169,9 @@ class ImagePromptBuilder {
         ? 'CAPTION LOCK: (none yet — follow brief only).'
         : 'CAPTION LOCK (NON-NEGOTIABLE — still must illustrate THIS caption):\n'
             '"$caption"\n'
+            'LANGUAGE SPLIT: the quoted caption above is Brazilian Portuguese only. '
+            'All scene/camera/lighting instructions below stay English only — '
+            'never paste Portuguese caption prose into the English scene block. '
             'The frame must make this caption true/visible. '
             'Do not invent a second story that ignores the caption.';
 
