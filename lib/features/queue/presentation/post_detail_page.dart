@@ -15,6 +15,7 @@ import '../../generation/data/generation_service.dart';
 import '../../generation/data/media_upload_service.dart';
 import '../../generation/domain/caption_quality.dart';
 import '../../generation/domain/imagineart_credit.dart';
+import '../../generation/domain/motion_error_message.dart';
 import '../../generation/domain/reject_reason_category.dart';
 import '../../generation/domain/still_kit_zip.dart';
 import '../data/social_posts_repository.dart';
@@ -356,10 +357,18 @@ class _PostDetailPageState extends State<PostDetailPage> {
       // Marca erro no post — evita loop infinito de auto-retry em revisaoStill.
       // Mark post as error — avoids infinite auto-retry loop on revisaoStill.
       try {
+        final human = motionErrorMessagePt(e);
         await context.read<SocialPostsRepository>().updateFields(post.id, {
           'status': PostStatus.erroGeracao.id,
-          'errorMessage': 'Motion automático falhou: $e',
+          'errorMessage': human.startsWith('Motion')
+              ? human
+              : 'Motion automático falhou: $human',
+          if ('$e'.toLowerCase().contains('person/face') ||
+              '$e'.toLowerCase().contains('17301594') ||
+              '$e'.toLowerCase().contains('safety'))
+            'motionErrorCode': 'veo_safety_person_face',
         });
+        if (mounted) setState(() => _error = human);
       } catch (_) {}
       // Mantém o id: não re-dispara auto até o operador pedir “de novo”.
       // Keep the id: do not re-fire auto until the operator asks “again”.
