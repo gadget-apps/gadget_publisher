@@ -122,6 +122,26 @@ void main() {
       );
     });
 
+    test('rejeita dump de objective GAT e mistura com cuidado AC', () {
+      const dump = 'Método. Entrega.\n\n'
+          'Afirmar a Gadget Apps Technology no mercado: método — '
+          'tom B2B sóbrio, sem hype vazio.\n\n'
+          'Se fizer sentido para você, salve e compartilhe com quem vive '
+          'essa rotina de cuidado no dia a dia.\n\n#GadgetApps';
+      expect(looksLikeCaptionInstruction(dump), isTrue);
+      expect(
+        isAcceptableCloudFunctionCaption(dump, brandLabel: 'Gadget Apps'),
+        isFalse,
+      );
+      expect(
+        looksLikeBrandMixedCaption(
+          'Delivery B2B.\n\nrotina de cuidado no dia a dia.\n\n#GadgetApps',
+          brandLabel: 'Gadget Apps',
+        ),
+        isTrue,
+      );
+    });
+
     test('aceita fallback longo do still (mesmo <280)', () {
       const cap = 'Uniforme fixo gera confiança.\n\n'
           'Na arte desta peça a dica está no still: scrub/polo estável.\n\n'
