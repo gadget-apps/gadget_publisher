@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../generation/domain/imagineart_catalog.dart';
 import '../domain/art_engine.dart';
 import '../domain/creative_brief.dart';
+import '../domain/post_code.dart';
 import '../domain/social_post.dart';
 import '../domain/text_engine.dart';
 
@@ -92,7 +93,10 @@ class SocialPostsRepository {
     if (channels.isEmpty) {
       throw ArgumentError('Selecione ao menos um canal.');
     }
-    final ref = _col.doc();
+    // ID do doc = código operacional (pastas, fila e URL usam o mesmo).
+    // Doc ID = operational code (folders, queue and URL share it).
+    final code = await allocatePostCode(brand: brand);
+    final ref = _col.doc(code);
     await ref.set({
       'brand': brand.id,
       'format': format.id,
@@ -119,6 +123,7 @@ class SocialPostsRepository {
       'fromWeeklyGrid': fromWeeklyGrid,
       if (gridScheduleAt != null)
         'gridScheduleAt': Timestamp.fromDate(gridScheduleAt),
+      'postCode': code,
       'improvementCount': 0,
       'createdByUid': user?.uid ?? 'private_owner',
       'createdByEmail': user?.email ?? 'private@local',
@@ -131,7 +136,37 @@ class SocialPostsRepository {
       'publishedAt': null,
       'approvedByUid': null,
     });
-    return ref.id;
+    return code;
+  }
+
+  /// Reserva o próximo `MARCA-AAAAMMDD-NNN` (transação no publisher_settings).
+  /// Reserves the next `BRAND-YYYYMMDD-NNN` (transaction on publisher_settings).
+  Future<String> allocatePostCode({
+    required PostBrand brand,
+    DateTime? day,
+  }) async {
+    final when = day ?? DateTime.now();
+    final prefix = PostCode.dayPrefix(brand: brand, day: when);
+    final counterRef =
+        _db.collection('publisher_settings').doc('post_seq_$prefix');
+    final sequence = await _db.runTransaction<int>((tx) async {
+      final snap = await tx.get(counterRef);
+      final next = (snap.data()?['next'] as num?)?.toInt() ?? 1;
+      tx.set(
+        counterRef,
+        {
+          'next': next + 1,
+          'brand': brand.id,
+          'brandCode': brand.code,
+          'day': PostCode.dayStamp(when),
+          'prefix': prefix,
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
+      return next;
+    });
+    return PostCode.format(brand: brand, day: when, sequence: sequence);
   }
 
   Future<void> updateFields(String id, Map<String, dynamic> data) async {

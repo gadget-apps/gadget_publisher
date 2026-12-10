@@ -927,7 +927,7 @@ class _DayBrandCell extends StatelessWidget {
               filled: true,
               title: post.format.label,
               subtitle: timeFmt.format(post.scheduleAt!),
-              footer: post.status.labelPt,
+              footer: '${post.displayCode} · ${post.status.labelPt}',
               onTap: () => onOpen(post.id),
             ),
           );
@@ -962,7 +962,7 @@ class _DayBrandCell extends StatelessWidget {
           filled: true,
           title: p.format.label,
           subtitle: timeFmt.format(p.scheduleAt!),
-          footer: p.status.labelPt,
+          footer: '${p.displayCode} · ${p.status.labelPt}',
           onTap: () => onOpen(p.id),
         ),
       );

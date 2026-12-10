@@ -149,8 +149,9 @@ class _QueuePageState extends State<QueuePage> {
             padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: TipBanner(
               text:
-                  'Histórico e itens em andamento. A agenda da semana fica no início (☰). '
-                  'Toque em um item para revisar; nada aqui é público ainda.',
+                  'Histórico e itens em andamento. Cada card mostra o código '
+                  'MARCA-AAAAMMDD-NNN (ex.: GAT-20261210-001) — o mesmo da pasta Envio_IA. '
+                  'A agenda fica no início (☰). Toque para revisar; nada aqui é público ainda.',
             ),
           ),
           const Padding(
@@ -312,14 +313,24 @@ class _QueuePageState extends State<QueuePage> {
                                     )
                                   : _StatusDot(status: p.status),
                               title: Text(
-                                '${p.brand.label} · ${p.format.label}',
+                                p.displayCode,
                                 style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w700,
+                                  fontFamily: 'Consolas',
+                                  fontSize: 15,
                                 ),
                               ),
                               subtitle: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${p.brand.label} · ${p.format.label}',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13,
+                                    ),
+                                  ),
                                   const SizedBox(height: 4),
                                   Text(
                                     p.caption.isEmpty

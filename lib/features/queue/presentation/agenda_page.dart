@@ -397,6 +397,15 @@ class _ScheduledTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
+                    post.displayCode,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: 'Consolas',
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
                     '${post.format.label} · ${post.status.labelPt}',
                     style: const TextStyle(fontSize: 12),
                   ),

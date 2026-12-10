@@ -5,23 +5,38 @@ import '../../generation/domain/brand_voice_profile.dart';
 import '../../generation/domain/imagineart_catalog.dart';
 import 'art_engine.dart';
 import 'creative_brief.dart';
+import 'post_code.dart';
 import 'text_engine.dart';
 
 /// Marcas do ecossistema publicáveis pelo Gadget Publisher.
 /// Ecosystem brands publishable by Gadget Publisher.
 enum PostBrand {
-  angelsCare('angels_care', "Angel's Care"),
-  gadgetApps('gadget_apps', 'Gadget Apps'),
-  diariaSegura('diaria_segura', 'DiáriaSegura');
+  angelsCare('angels_care', "Angel's Care", 'AGC'),
+  gadgetApps('gadget_apps', 'Gadget Apps', 'GAT'),
+  diariaSegura('diaria_segura', 'DiáriaSegura', 'DSG');
 
-  const PostBrand(this.id, this.label);
+  const PostBrand(this.id, this.label, this.code);
   final String id;
   final String label;
+
+  /// Prefixo de 3 letras do código operacional (AGC / GAT / DSG).
+  /// 3-letter operational code prefix (AGC / GAT / DSG).
+  final String code;
 
   static PostBrand fromId(String raw) => PostBrand.values.firstWhere(
         (b) => b.id == raw,
         orElse: () => PostBrand.gadgetApps,
       );
+
+  /// Resolve pelo código de 3 letras; null se desconhecido.
+  /// Resolves by 3-letter code; null if unknown.
+  static PostBrand? fromCode(String raw) {
+    final t = raw.trim().toUpperCase();
+    for (final b in PostBrand.values) {
+      if (b.code == t) return b;
+    }
+    return null;
+  }
 }
 
 /// Formatos de peça (Feed / Reels / Stories).
@@ -185,9 +200,14 @@ class SocialPost {
     this.youtubePublishedAt,
     this.fromWeeklyGrid = false,
     this.gridScheduleAt,
+    this.postCode,
   });
 
   final String id;
+
+  /// Código operacional `MARCA-AAAAMMDD-NNN` (pode coincidir com [id]).
+  /// Operational code `BRAND-YYYYMMDD-NNN` (may match [id]).
+  final String? postCode;
   final PostBrand brand;
   final PostFormat format;
   final List<PostChannel> channels;
@@ -415,6 +435,15 @@ class SocialPost {
   String get postsBrandFolderWindows =>
       '$postsRootWindows\\Marcas\\${brand.id}';
 
+  /// Código visível na fila/histórico, kits e pastas.
+  /// Visible code in queue/history, kits and folders.
+  String get displayCode {
+    final stored = (postCode ?? '').trim();
+    if (stored.isNotEmpty) return stored;
+    if (PostCode.isValid(id)) return id;
+    return id;
+  }
+
   /// Raiz de envio às IAs (Envio_IA).
   /// AI handoff root (Envio_IA).
   String get postsPackageFolderWindows =>
@@ -423,7 +452,7 @@ class SocialPost {
   /// Pasta do kit deste post — pegue TUDO daqui para gerar o still.
   /// This post's kit folder — take EVERYTHING from here to generate the still.
   String get stillKitFolderWindows =>
-      '$postsPackageFolderWindows\\$id';
+      '$postsPackageFolderWindows\\$displayCode';
 
   /// Compat: pasta do post (kit do still).
   /// Compat: post folder (still kit).
@@ -584,7 +613,8 @@ class SocialPost {
   String get handoffObjectsBlockPt {
     final buf = StringBuffer()
       ..writeln('=== KIT PERMANENTE Marcas\\${brand.id} ===')
-      ..writeln('postId: $id')
+      ..writeln('postId: $displayCode')
+      ..writeln('postCode: $displayCode')
       ..writeln('marca: ${brand.label}')
       ..writeln(postsBrandFolderWindows)
       ..writeln()
@@ -725,7 +755,8 @@ class SocialPost {
   String get cursorStillHandoffPt {
     final buf = StringBuffer()
       ..writeln('Gadget Publisher — gerar STILL (fora do app)')
-      ..writeln('postId: $id')
+      ..writeln('postId: $displayCode')
+      ..writeln('postCode: $displayCode')
       ..writeln('marca: ${brand.label}')
       ..writeln('formato: ${format.label}')
       ..writeln('canais: ${channels.map((c) => c.label).join(', ')}')
@@ -752,7 +783,8 @@ class SocialPost {
   String get cursorHandoffPt {
     final buf = StringBuffer()
       ..writeln('Gadget Publisher — gerar arte (motor Cursor)')
-      ..writeln('postId: $id')
+      ..writeln('postId: $displayCode')
+      ..writeln('postCode: $displayCode')
       ..writeln('marca: ${brand.label}')
       ..writeln('formato: ${format.label}')
       ..writeln('canais: ${channels.map((c) => c.label).join(', ')}')
@@ -884,8 +916,10 @@ class SocialPost {
   factory SocialPost.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final d = doc.data() ?? {};
     final channelRaw = (d['channels'] as List?)?.cast<String>() ?? const [];
+    final storedCode = '${d['postCode'] ?? ''}'.trim();
     return SocialPost(
       id: doc.id,
+      postCode: storedCode.isEmpty ? null : storedCode,
       brand: PostBrand.fromId('${d['brand'] ?? ''}'),
       format: PostFormat.fromId('${d['format'] ?? ''}'),
       channels: channelRaw
