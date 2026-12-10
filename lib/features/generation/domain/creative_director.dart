@@ -4,6 +4,7 @@ import '../../queue/domain/angels_care_tip_strategy.dart';
 import '../../queue/domain/creative_brief.dart';
 import '../../queue/domain/scene_direction.dart';
 import '../../queue/domain/social_post.dart';
+import '../../queue/domain/spoken_narration.dart';
 import '../../queue/domain/weekly_creative_mix.dart';
 import 'brand_visual_profile.dart';
 import 'imagineart_catalog.dart';
@@ -426,10 +427,12 @@ class CreativeDirector {
           hook: 'Método. Entrega.',
           support: 'Análise → proposta → desenvolvimento → implantação.',
           music: 'eletrônico leve corporativo, sem letra',
+          // Só frases faláveis — sem +, parênteses de meta nem ids de banco.
+          // Spoken sentences only — no +, meta parentheses or bank ids.
           narration:
-              'Startup de Inteligência Artificial não se prova em slide. Se prova em delivery. '
-              'Ciclo completo + consultoria em processos e orquestração de IA '
-              '(padrão banco GAT-01…08).',
+              'Startup de Inteligência Artificial não se prova em slide. '
+              'Se prova em delivery. '
+              'Ciclo completo: consultoria em processos e orquestração de IA.',
           avoid:
               'Sem hype vazio; sem stock de aperto de mão; sem Lino/Anjelino; sem neon/roxo genérico; '
               'sem redesenhar o mascote oficial; sem legenda infantil ou slogan empilhado; '
@@ -494,7 +497,7 @@ class CreativeDirector {
       musicMood: motion && audio.needsMusic ? seed.music : '',
       // Narração também alimenta a legenda local quando a CF não roda.
       // Narration also feeds the local caption when the CF does not run.
-      narrationScript: seed.narration,
+      narrationScript: SpokenNarration.sanitize(seed.narration),
       avoidNotes: seed.avoid,
       videoDuration: duration,
       motionStyle: motionStyle,
