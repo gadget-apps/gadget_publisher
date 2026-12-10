@@ -784,9 +784,9 @@ class SocialPost {
       if (creativeBrief.useAnjelino) {
         buf.writeln(
           '- PREMISSA LINO (FALHA GRAVE): ~1,50 m vs adulto '
-          '(topo da cabeça no PEITO do adulto; mesmo plano + distância de câmera parecida). '
+          '(topo da cabeça no OMBRO/QUEIXO do adulto; mesmo plano + distância de câmera parecida). '
           'MESMA escala em todos os posts. '
-          'Proibido Lino anãozinho (cintura/joelho) e Lino gigante (ombro/adulto).',
+          'Proibido Lino anãozinho (peito/cintura/joelho) e Lino gigante (olhos/adulto).',
         );
         buf.writeln(
           '- ROUPA LINO (igual em todo post): moletom laranja com logo AC, '

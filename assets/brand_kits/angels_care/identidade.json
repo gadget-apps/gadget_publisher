@@ -19,8 +19,8 @@
     "wardrobeRuleEn": "WARDROBE LOCK (same every post): orange hoodie with AC logo, light denim, white sneakers, golden wings, amber eyes, chestnut wavy hair. Never swap outfit/color/accessories.",
     "presenceRulePt": "Lino nunca fica voando no cenário nem é só 'colado' na cena. Deve estar contextualizado no ambiente, com gesto/postura de ação no contexto — nunca pose aleatória.",
     "presenceRuleEn": "Lino never floats/flies in the scene and must not be merely pasted in. He must be grounded and contextualized in the environment, with a gesture/posture that shows a purposeful action in context — never a random pose.",
-    "heightRulePt": "PREMISSA (FALHA GRAVE): Anjelino mede NO MÁXIMO 1,50 m. Em comparação a um adulto (~1,70 m), é bem mais baixo — topo da cabeça na altura do peito do adulto, mesmo plano de chão. MESMA escala em todos os posts. Proibido Lino gigante, monstro, ou em primeiro plano exagerado que o faça parecer do tamanho de um adulto.",
-    "heightRuleEn": "PREMISE (HARD FAIL): Anjelino is MAXIMUM 1.50 m tall. Versus an adult (~1.70 m) he is much shorter — top of head at adult chest height on the same ground plane. SAME scale in every post. Forbidden: giant/monster Lino, or exaggerated foreground scale that makes him look adult-sized.",
+    "heightRulePt": "PREMISSA (FALHA GRAVE): Anjelino mede cerca de 1,50 m (alvo 145–155 cm). Ao lado de um adulto (~1,65–1,70 m), o topo da cabeça fica na altura do OMBRO / QUEIXO (clavícula–gola) — NUNCA no meio do peito (isso seria ~1,20 m). Mesmo plano de chão. MESMA escala em todos os posts. Proibido Lino anãozinho (peito/cintura), gigante, ou perspectiva forçada.",
+    "heightRuleEn": "PREMISE (HARD FAIL): Anjelino is approximately 1.50 m tall (target 145–155 cm). Versus an adult (~1.65–1.70 m), top of head at adult SHOULDER / lower chin (clavicle–collar) — NEVER mid-chest (that would be ~1.20 m). Same ground plane. SAME scale in every post. Forbidden: chest/waist-high toddler Lino, giant/monster Lino, or forced-perspective scale cheats.",
     "castCountRulePt": "Essenciais: cuidador + assistido 80+. Familiar opcional. Lino opcional. Teto: no máximo 3 personas + LINO. Nunca 4ª persona humana.",
     "castCountRuleEn": "Essential: caregiver + elderly 80+. Family optional. Lino optional. Ceiling: at most 3 personas + LINO. Never a 4th human persona.",
     "assistidoAgeRulePt": "Assistidos devem ter aparência de 80+ anos (cabelo grisalho/branco; nunca aspecto 50–75).",
@@ -63,7 +63,7 @@
     "subjects": "family ↔ caregiver connection; Lino interacting with real people when present; gentle elder-care scenes",
     "caregiverUniformRulePt": "Cuidador profissional SEMPRE com o mesmo uniforme: scrub/polo claro + calça de trabalho; tênis fechado. Proibido jeans, roupa de casa, jaleco hospitalar de herói ou cores que mudam de post para post.",
     "caregiverUniformRuleEn": "Professional caregiver ALWAYS wears the same uniform: light scrub/polo + work trousers; closed sneakers. Forbidden: jeans, home clothes, hospital white coat as hero look, or colors that change between posts.",
-    "composition": "one focus; logo transparent cutout with ≥6% edge margin; Lino max 1.50 m on same ground plane as adults (head at adult chest); never foreground-giant scale; series-consistent",
+    "composition": "one focus; logo transparent cutout with ≥6% edge margin; Lino ~1.50 m on same ground plane as adults (head at adult shoulder/chin); never mid-chest toddler scale nor foreground-giant; series-consistent",
     "motion": "soft fades, calm piano beds; testimonial rhythm when human story"
   },
   "voiceTone": {

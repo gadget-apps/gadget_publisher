@@ -205,7 +205,7 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'when caregiver is in cast: SAME scrub/polo every post; care recipient looks 80+; '
         'match audience cast (never force plantão hero on a family tip); '
         'bridge: never family↔professional touch; '
-        'when Lino ON: ~1.50 m (head at adult CHEST — not waist toddler, not adult giant) + '
+        'when Lino ON: ~1.50 m (head at adult SHOULDER/chin — not mid-chest toddler, not adult giant) + '
         'SAME wardrobe every post; grounded contextual gesture; '
         'max 3 personas + LINO; match prior AC posts (series consistency); '
         'clean hierarchy; avoid heavy white cards',
@@ -216,7 +216,7 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'photoreal/live-action when Lino is OFF (CGI series default); '
         'third-party studio/film brand names or watermarks on badges/clothes/props; '
         'Lino flying/floating or pasted with random pose; '
-        'toddler/waist-high Lino; giant/adult-sized Lino; forced-perspective scale cheat; '
+        'chest/waist-high Lino; giant/adult-sized Lino; forced-perspective scale cheat; '
         'changing Lino outfit or scale between posts; '
         '4+ human personas; '
         'care recipient under 80 appearance; ANY contact family↔professional on bridge pieces '

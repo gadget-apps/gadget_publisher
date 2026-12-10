@@ -125,7 +125,7 @@ class DidacticScriptBuilder {
           if (b.useAnjelino)
             'Lino presença: ancorado no ambiente; gesto/ação no contexto — nunca voando nem pose aleatória',
           if (b.useAnjelino)
-            'PREMISSA Lino: ~1,50 m vs adulto (topo da cabeça no PEITO; mesmo plano). '
+            'PREMISSA Lino: ~1,50 m vs adulto (topo da cabeça no OMBRO/QUEIXO; mesmo plano). '
                 'Mesma escala em todos os posts. '
                 'Proibido anãozinho (cintura/joelho) e gigante (ombro/adulto / 1º plano)',
           if (!b.useAnjelino)

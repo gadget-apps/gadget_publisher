@@ -37,7 +37,7 @@ void main() {
     expect(prompt, contains('IMAGINEART PIPELINE'));
     expect(prompt, contains('LINO WARDROBE LOCK'));
     expect(prompt, contains('orange hoodie'));
-    expect(prompt, contains('MAXIMUM 1.50'));
+    expect(prompt, contains('approximately 1.50'));
     expect(prompt, contains('CAREGIVER UNIFORM LOOK LOCK'));
     expect(prompt, contains('80+'));
     expect(prompt, isNot(contains('If Gadget Apps')));

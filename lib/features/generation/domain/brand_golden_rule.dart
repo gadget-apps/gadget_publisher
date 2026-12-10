@@ -90,26 +90,30 @@ abstract final class BrandGoldenRule {
   /// Anjelino target height vs adults (~1.50 m — HARD FAIL if broken).
   static const linoSizeLockEn =
       'LINO SIZE LOCK (HARD FAIL — PREMISE): Anjelino/Lino is approximately 1.50 meters tall '
-      '(~150 cm) — a short teen / small adult, NOT a toddler and NOT a giant. '
+      '(target 145–155 cm) — short teen / small adult, NOT a toddler and NOT a giant. '
       'SCALE CHECK (same ground plane, similar distance to camera as the humans): '
-      'top of Lino\'s head MUST align with adult CHEST / mid-torso (~nipple-to-sternum band). '
-      'If his head only reaches adult waist, hip, or knee → TOO SMALL (fail). '
-      'If his head reaches adult shoulders/chin or he looks adult-sized → TOO BIG (fail). '
-      'Rough visual: Lino ≈ 85–90% of a 1.65–1.70 m caregiver\'s height. '
+      'top of Lino\'s head MUST align with adult SHOULDER / lower chin '
+      '(clavicle–collar band on a ~1.65–1.70 m caregiver). '
+      'Physics: 1.50 m next to 1.70 m reaches the shoulder/chin — NEVER mid-chest. '
+      'If his head only reaches adult mid-chest, waist, hip, or knee → TOO SMALL (fail). '
+      'If his head reaches adult eyes / crown or he looks full adult-sized → TOO BIG (fail). '
+      'Rough visual: Lino ≈ 88–90% of a 1.65–1.70 m caregiver\'s height. '
       'This EXACT scale must hold in EVERY Angel\'s Care post — never grow or shrink Lino. '
-      'FORBIDDEN: toddler/dwarf Lino; knee-high or waist-high Lino; giant Lino; '
+      'FORBIDDEN: toddler/dwarf Lino; chest-high / waist-high Lino; giant Lino; '
       'adult-sized Lino; forced-perspective foreground inflate/shrink; '
       'Lino closer/farther than humans just to fake scale.';
 
   static const linoSizeLockPt =
-      'PREMISSA ALTURA LINO (FALHA GRAVE): Anjelino mede cerca de 1,50 m (~150 cm) — '
-      'adolescente baixo / adulto baixo, NÃO bebê/anão e NÃO gigante. '
+      'PREMISSA ALTURA LINO (FALHA GRAVE): Anjelino mede cerca de 1,50 m '
+      '(alvo 145–155 cm) — adolescente baixo / adulto baixo, NÃO bebê e NÃO gigante. '
       'CHECAGEM (mesmo plano de chão, distância de câmera parecida com os humanos): '
-      'topo da cabeça do Lino NA ALTURA DO PEITO do adulto (faixa peito/esterno). '
-      'Se a cabeça só chega na cintura/joelho → PEQUENO DEMAIS (falha). '
-      'Se chega no ombro/queixo ou parece adulto → GRANDE DEMAIS (falha). '
+      'topo da cabeça do Lino NA ALTURA DO OMBRO / QUEIXO do adulto '
+      '(faixa clavícula–gola de um cuidador ~1,65–1,70 m). '
+      'Física: 1,50 m ao lado de 1,70 m chega no ombro/queixo — NUNCA no meio do peito. '
+      'Se a cabeça só chega no peito/cintura/joelho → PEQUENO DEMAIS (falha). '
+      'Se chega nos olhos / topo da cabeça do adulto ou parece adulto → GRANDE DEMAIS (falha). '
       'A MESMA escala em TODOS os posts AC. '
-      'Proibido Lino anãozinho, Lino gigante ou perspectiva forçada que mude a escala.';
+      'Proibido Lino anãozinho (peito/cintura), Lino gigante ou perspectiva forçada.';
 
   /// Roupa fixa do Anjelino (mesmo look em todos os posts).
   /// Fixed Anjelino wardrobe (same look in every post).
@@ -257,7 +261,7 @@ Obey BRAND IDENTITY + SCENE DIRECTION below (stated once) — do not reinvent id
           'Cast ceiling: at most 3 humans + Lino; never invent extras outside the audience cast.',
           'Bridge TOUCH: ZERO contact family↔professional; affection only with the 80+ recipient.',
           if (mascotOn)
-            'Lino ON: ~1.50 m (head at adult CHEST — not waist toddler, not adult giant), '
+            'Lino ON: ~1.50 m (head at adult SHOULDER/chin — not mid-chest toddler, not adult giant), '
                 'fixed orange-hoodie wardrobe, grounded gesture — never flying.',
           if (!mascotOn) 'Lino/Anjelino OFF — do not insert the mascot.',
         ]);
@@ -292,7 +296,7 @@ Obey BRAND IDENTITY + SCENE DIRECTION below (stated once) — do not reinvent id
       'Sem misturar AC / GAT / DS. Série visual consistente (roupa, escala, logo). '
       'Pessoas = casting BR comercial pele clara/média (sem etnia minoritária default). '
       'Still: linguagem simples — sem jargão técnico na arte. '
-      'Lino (AC): ~1,50 m (cabeça no peito do adulto; sem anãozinho nem gigante); mesma roupa. '
+      'Lino (AC): ~1,50 m (cabeça no ombro/queixo do adulto; sem peito/anãozinho nem gigante); mesma roupa. '
       'Cuidador: uniforme fixo. Assistido: 80+. '
       'GAT mascote v3: matrizes oficiais; logo de canto branca em fundo laranja.';
 }
