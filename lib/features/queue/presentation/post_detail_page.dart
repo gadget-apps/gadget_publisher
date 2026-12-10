@@ -514,8 +514,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
             : url.contains('.webp')
                 ? 'webp'
                 : 'png');
-    final fileName =
-        '${post.brand.id}_${post.format.id}_${post.id}.$ext';
+    final fileName = '${post.displayCode}_${post.format.id}.$ext';
     final mime = isVideo
         ? (ext == 'webm' ? 'video/webm' : 'video/mp4')
         : (ext == 'jpg'
@@ -1219,11 +1218,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
     return StreamBuilder<SocialPost?>(
       stream: repo.watchById(widget.postId),
       builder: (context, snap) {
-        final postTitle = snap.data?.brand.label;
+        final post = snap.data;
+        final postTitle = post == null
+            ? 'Detalhe do post'
+            : '${post.displayCode} · ${post.brand.label}';
         return Scaffold(
           appBar: AppBar(
             title: Text(
-              postTitle ?? 'Detalhe do post',
+              postTitle,
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
             leading: IconButton(

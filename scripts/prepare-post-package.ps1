@@ -1,5 +1,7 @@
 # Monta o kit do still em Envio_IA\{PostId}\ (uma pasta = tudo para a IA).
 # Builds the still kit in Envio_IA\{PostId}\ (one folder = everything for the AI).
+# PostId = código operacional MARCA-AAAAMMDD-NNN (ex.: GAT-20261210-001).
+# PostId = operational code BRAND-YYYYMMDD-NNN (e.g. GAT-20261210-001).
 # Uso: .\prepare-post-package.ps1 -PostId <id> -Brand angels_care|gadget_apps|diaria_segura [-WithMascot] [-PromptFile path]
 param(
   [Parameter(Mandatory = $true)][string]$PostId,
