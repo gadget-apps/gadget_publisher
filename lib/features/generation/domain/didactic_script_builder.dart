@@ -1,6 +1,7 @@
 import '../../queue/domain/creative_brief.dart';
 import '../../queue/domain/social_post.dart';
 import 'brand_voice_profile.dart';
+import 'motion_lecture_strategy.dart';
 
 /// Monta um roteiro didático em PT-BR para o operador validar a cena.
 /// Builds a didactic PT-BR script so the operator can validate the scene.
@@ -27,6 +28,9 @@ class DidacticScriptBuilder {
     buf.writeln('Formato: ${format.label}');
     buf.writeln('Tipo de peça: ${b.pieceKind.label}');
     buf.writeln('Público: ${b.audience.label}');
+    if (b.pieceKind == PieceKind.motionVideo) {
+      buf.writeln('Estratégia vídeo: ${MotionLectureStrategy.statementPt}');
+    }
     buf.writeln('');
 
     buf.writeln('1) Objetivo da peça');
@@ -36,6 +40,14 @@ class DidacticScriptBuilder {
     buf.writeln('2) Personagens / papéis');
     for (final line in _castLines(brand, b)) {
       buf.writeln('· $line');
+    }
+    if (b.pieceKind == PieceKind.motionVideo) {
+      buf.writeln(
+        '· Palestra: só o NARRADOR fala; atores mudos; ação visual = '
+        '${MotionLectureStrategy.visualActionFromNarrationPt(
+          b.narrationScript.trim().isNotEmpty ? b.narrationScript : b.hookOnArt,
+        )}',
+      );
     }
     buf.writeln('');
 
@@ -126,7 +138,10 @@ class DidacticScriptBuilder {
             'Regra visual: Lino estilizado + humanos fotorealistas (não cartoon/CGI 3D nos humanos)',
           if (!b.useAnjelino)
             'Regra visual: sem Lino; mundo 3D CGI estilizado obrigatório (padrão da série — não fotoreal)',
-          'Regra cast: toda a cena → no máximo 3 personas + LINO',
+          if (b.pieceKind == PieceKind.motionVideo)
+            'Motion palestra: Lino apresentador + até 2 humanos mudos (sem trio ponte)',
+          if (b.pieceKind != PieceKind.motionVideo)
+            'Regra cast: toda a cena → no máximo 3 personas + LINO',
           'Regra idade: assistido com aparência 80+',
           if (bridge)
             'Regra toque (ponte): familiar↔profissional ZERO contato; '
@@ -153,15 +168,19 @@ class DidacticScriptBuilder {
             'Regra visual: mascote estilizado + humanos B2B fotorealistas (se houver)',
           if (!b.useAnjelino)
             'Mascote OFF: logo/foguete como foco; pessoas B2B só se necessárias',
+          if (b.pieceKind == PieceKind.motionVideo && b.useAnjelino)
+            'Motion palestra: mascote apresentador; humano B2B opcional/mudo',
           'Profissionais B2B: blazer/polo sóbrio (sem scrub AC, sem avental DS)',
           'Proibido: Lino, cuidador, cena de cuidado, diarista, robô modular antigo',
         ];
       case PostBrand.diariaSegura:
-        return const [
+        return [
           'Série visual: mesmo guarda-roupa prático e mundo azul–cinza em todos os posts DS',
           'Diarista e/ou contexto doméstico simples',
           'Diarista: avental ou top sólido prático + calça de trabalho',
           'Logo: casa/escudo transparente (Diária navy / Segura sky)',
+          if (b.pieceKind == PieceKind.motionVideo)
+            'Motion palestra: mascote (se ON) apresenta; diarista muda demonstra a dica',
           'Proibido: Lino, cena de cuidado AC, foguete GAT',
         ];
     }

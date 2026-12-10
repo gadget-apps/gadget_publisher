@@ -5,6 +5,7 @@ import 'brand_visual_profile.dart';
 import 'brand_voice_profile.dart';
 import 'imagineart_catalog.dart';
 import 'imagineart_router.dart';
+import 'motion_lecture_strategy.dart';
 
 /// Pacote texto + plano + brief já normalizado pelo motor.
 /// Text pack + plan + brief already normalized by the engine.
@@ -75,10 +76,22 @@ class ImagePromptBuilder {
                 'change layout. On-image PT-BR text and logo must stay identical, sharp and '
                 'readable in EVERY frame including the LAST frame. '
                 'Keep composition pixel-locked except basic object motion.'
-            : 'SHORT MOTION/VIDEO piece (${durationSec}s): light object/camera motion only '
-                '(minimal sway). On-image PT-BR text and logo stay identical, sharp and '
+            : 'LECTURE-FORMAT MOTION/VIDEO (${durationSec}s): didactic presentation pace — '
+                'moving tip information + sparse silent cast. '
+                'On-image PT-BR text and logo stay identical, sharp and '
                 'readable through the LAST frame — never fade, rewrite, morph or erase text. '
                 'Still describe the key visual frame.';
+
+    final lectureLock = !simple &&
+            brief.pieceKind == PieceKind.motionVideo &&
+            brief.audioPlan.needsNarration
+        ? MotionLectureStrategy.promptLockEn(
+            mascotOn: brief.useAnjelino,
+            narrationOrTip: brief.narrationScript.trim().isNotEmpty
+                ? brief.narrationScript
+                : brief.hookOnArt,
+          )
+        : '';
 
     final audioLines = <String>[];
     if (simple) {
@@ -98,14 +111,16 @@ class ImagePromptBuilder {
           );
         case AudioPlan.narrationOnly:
           audioLines.add(
-            'AUDIO: Brazilian Portuguese narration. Script (keep exact wording): '
-            '"${brief.narrationScript.trim()}". No music. Leave clean visual space for reading + voice.',
+            'AUDIO: off-camera Brazilian Portuguese NARRATOR only. Script (keep exact wording): '
+            '"${brief.narrationScript.trim()}". No music. '
+            'Actors on screen stay silent (no lip-sync). '
+            'Leave clean visual space for reading + voice.',
           );
         case AudioPlan.musicAndNarration:
           audioLines.add(
-            'AUDIO: background music (${brief.musicMood.trim()}) + Brazilian Portuguese narration '
+            'AUDIO: soft bed (${brief.musicMood.trim()}) + off-camera Brazilian Portuguese NARRATOR '
             '(keep exact wording): "${brief.narrationScript.trim()}". '
-            'Music under the voice; no visual clutter.',
+            'Music under the voice; actors on screen stay silent (no lip-sync); no visual clutter.',
           );
       }
       if (brief.audioPlan.needsNarration) {
@@ -168,7 +183,7 @@ Quoted on-image copy and narration stay in Brazilian Portuguese exactly — do n
 
 TASK: create social marketing creative for ${brand.label}, format ${format.label} ($aspect).
 $pieceLine
-
+${lectureLock.isEmpty ? '' : '\n$lectureLock\n'}
 $captionBlock
 
 ${plan.toPromptBlockEn()}
