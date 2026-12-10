@@ -361,12 +361,18 @@ class SocialPost {
 
   /// MOTION: still ok → gerar/validar cena final (ImagineArt | Cursor).
   /// MOTION: still ok → generate/validate final scene (ImagineArt | Cursor).
-  bool get canConfirmArt =>
-      isMotionPiece &&
-      (status == PostStatus.revisaoStill ||
-          status == PostStatus.erroGeracao) &&
-      (stillUrl ?? '').trim().isNotEmpty &&
-      imagePrompt.trim().isNotEmpty;
+  bool get canConfirmArt {
+    if (!isMotionPiece) return false;
+    if (imagePrompt.trim().isEmpty) return false;
+    if (motionKeyframeUrl.isEmpty) return false;
+    if (status == PostStatus.revisaoStill ||
+        status == PostStatus.erroGeracao) {
+      return true;
+    }
+    // Upload antigo: pendente com still e sem MP4 — ainda precisa do motion.
+    // Legacy upload: pending with still and no MP4 — still needs motion.
+    return status == PostStatus.pendente && needsMotionFromStill;
+  }
 
   /// Aguardando a arte gerada no chat Cursor.
   /// Waiting for art generated in the Cursor chat.
@@ -379,12 +385,17 @@ class SocialPost {
   /// MOTION: attach an already-generated MP4 (mirrors Attach still).
   bool get canAttachMotion {
     if (!isMotionPiece) return false;
-    if ((stillUrl ?? '').trim().isEmpty) return false;
+    if (motionKeyframeUrl.isEmpty) return false;
     if (hasPublishableFinalArt) return false;
-    return status == PostStatus.revisaoStill ||
+    if (status == PostStatus.revisaoStill ||
         status == PostStatus.erroGeracao ||
         status == PostStatus.gerando ||
-        status == PostStatus.aguardandoArteCursor;
+        status == PostStatus.aguardandoArteCursor) {
+      return true;
+    }
+    // Upload legado: pendente com still e sem MP4.
+    // Legacy upload: pending with still and no MP4.
+    return status == PostStatus.pendente && needsMotionFromStill;
   }
 
   /// MOTION pendente com MP4: trocar o vídeo anexado.

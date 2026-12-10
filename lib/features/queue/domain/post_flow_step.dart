@@ -30,6 +30,10 @@ enum PostFlowStep {
         // Art covers still/attach/review; Publish only after pending+.
         return PostFlowStep.arte;
       case PostStatus.pendente:
+        // Upload motion antigo: still sem MP4 — ainda é Arte (não Publicar).
+        // Legacy motion upload: still without MP4 — still Art (not Publish).
+        if (post.needsMotionFromStill) return PostFlowStep.arte;
+        return PostFlowStep.publicar;
       case PostStatus.aprovado:
       case PostStatus.publicado:
       case PostStatus.usoExterno:

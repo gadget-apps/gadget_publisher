@@ -1671,6 +1671,8 @@ class GenerationService {
             format == PostFormat.reels) &&
         url.isNotEmpty &&
         !SocialPost.looksLikeVideoUrl(url);
+    // Motion + still: revisaoStill (não pendente) — libera CTA e I2V.
+    // Motion + still: revisaoStill (not pending) — unlocks CTA and I2V.
     return _posts.createRequest(
       brand: brand,
       format: format,
@@ -1681,7 +1683,8 @@ class GenerationService {
           : brief,
       artEngine: ArtEngine.imagineArt,
       origin: PostOrigin.upload,
-      initialStatus: PostStatus.pendente,
+      initialStatus:
+          motionNeedsI2V ? PostStatus.revisaoStill : PostStatus.pendente,
       mediaUrl: motionNeedsI2V ? null : url,
       stillUrl: motionNeedsI2V ? url : null,
       caption: pack.caption,

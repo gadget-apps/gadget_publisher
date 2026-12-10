@@ -1274,6 +1274,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
               final mustShowCaption = post.canApprove ||
                   post.canApproveStillAsFinal ||
                   reviewingStill ||
+                  post.needsMotionFromStill ||
+                  post.canConfirmArt ||
                   post.status == PostStatus.erroGeracao ||
                   post.status == PostStatus.gerando ||
                   waitingCursor;
@@ -1512,15 +1514,18 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               ),
                             ),
                           ],
-                          if (post.status == PostStatus.erroGeracao) ...[
+                          if (!_busy &&
+                              post.status != PostStatus.gerando) ...[
                             const SizedBox(height: 12),
                             FilledButton.icon(
-                              onPressed: _busy
-                                  ? null
-                                  : () => _generateMotionFromStill(post),
+                              onPressed: () => _approveCaptionAndGenerateMotion(
+                                post,
+                              ),
                               icon: const Icon(Icons.animation),
-                              label: const Text(
-                                'Gerar motion de novo',
+                              label: Text(
+                                post.status == PostStatus.erroGeracao
+                                    ? 'Gerar motion de novo'
+                                    : 'Gerar motion a partir do still',
                               ),
                             ),
                           ],
