@@ -10,7 +10,7 @@ void main() {
         'Support codes: 17301594"} [500]';
     final pt = motionErrorMessagePt(raw);
     expect(pt, contains('bloqueou'));
-    expect(pt, contains('Troque o still'));
+    expect(pt, contains('fallback'));
     expect(pt, isNot(contains('"code":3')));
   });
 }
