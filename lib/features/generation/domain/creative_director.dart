@@ -237,29 +237,23 @@ class CreativeDirector {
     final gatMascot = brand == PostBrand.gadgetApps && useOfficialMascot;
     final dsMascot = brand == PostBrand.diariaSegura && useOfficialMascot;
 
-    // AC: dica família / profissional / ponte — lente da grade; tema varia a cada proposta.
-    // AC: family / professional / bridge tip — grid lens; theme varies each proposal.
+    // AC: dica estável (grade) — sem sorteio a cada proposta.
+    // AC: stable tip (grid) — no re-roll on every proposal.
     final AngelsCareTipTheme? acTip;
     if (brand == PostBrand.angelsCare) {
-      final varySeed = Object.hash(
-        userNote,
-        DateTime.now().microsecondsSinceEpoch,
-      );
       if (weekly?.acTip != null) {
-        // Mantém a lente da semana; o tema da dica gira a cada proposta.
-        // Keeps the week lens; tip theme rotates on each proposal.
-        acTip = AngelsCareTipStrategy.pick(
-          slotIndex: weekly!.slotIndex,
-          forceLens: weekly.acTip!.lens,
-          seed: varySeed,
-        );
+        acTip = weekly!.acTip;
       } else {
+        final stableSeed = Object.hash(
+          userNote.trim(),
+          format.id,
+          DateTime.now().weekday,
+          DateTime.now().day,
+        );
         acTip = AngelsCareTipStrategy.pick(
-          slotIndex: math.Random(
-            Object.hash(userNote, DateTime.now().day),
-          ).nextInt(3),
+          slotIndex: math.Random(stableSeed).nextInt(3),
           weekSalt: DateTime.now().weekday,
-          seed: varySeed,
+          seed: stableSeed,
         );
       }
     } else {
@@ -369,10 +363,13 @@ class CreativeDirector {
                   'mesmo plano; proibido gigante/primeiro plano exagerado); '
                   'mesma escala em todos os posts; '
                   'logo Angel\'s Care transparente com margem. '
+                  'CONTEXTO DA DICA (obrigatório na ação): '
+                  '${acTip?.sceneContextEn ?? 'cast acting the tip, not posing'}. '
                   'DICA OBRIGATÓRIA: tipografia grande PT-BR na faixa de texto (overlay) '
                   'com o gancho EXATO do brief — NÃO no caderno/mão do Lino; '
                   'caderno/celular do Lino vazio ou fechado (sem rabisco ilegível). '
-                  'Cena só de pessoas/mascote SEM a tipografia da dica = falha. '
+                  'Lino participa da MESMA ação da dica (gesto útil), não pose aleatória. '
+                  'Cena genérica / só retrato SEM ação da dica = falha. '
                   'Sem jogador/celebridade/hospital. Sem auréola/halo extra na cabeça do Lino.'
               : 'ESTILO: mundo 3D CGI estilizado acolhedor — padrão obrigatório da série sem Lino '
                   '(NÃO fotoreal; humanos + ambiente no mesmo render CGI). '
@@ -382,6 +379,8 @@ class CreativeDirector {
                   '$acCaregiverUniformLine'
                   'ASSISTIDO: aparência 80+. Série visual consistente com posts AC anteriores. '
                   '$acTouchLine'
+                  'CONTEXTO DA DICA (obrigatório na ação): '
+                  '${acTip?.sceneContextEn ?? 'cast acting the tip, not posing'}. '
                   'Logo Angel\'s Care topo; dica tipográfica overlay grande e legível (#E67E22) '
                   'com o gancho EXATO — não só cena institucional. Sem papéis fora do cast.',
           hook: acTip?.hookOnArt ??
@@ -403,6 +402,7 @@ class CreativeDirector {
               'Sem tom de medo; sem redesenhar Lino/Anjelino; sem misturar identidade GAT/DS; '
               'sem legenda meta “uma dica simples…” sem dizer qual é a dica; '
               'sem virar só propaganda / lifestyle sem tipografia da dica na arte; '
+              'sem cena genérica sem a ação da dica; '
               'sem rabisco ilegível no caderno do Lino no lugar da dica; '
               '${acFamilyOnly ? 'sem inventar cuidador de uniforme nesta peça de família; ' : ''}'
               'ângulo da dica: ${acTip?.captionSeedHint ?? 'cuidado acolhedor concreto'}.',

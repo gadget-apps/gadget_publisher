@@ -149,7 +149,11 @@ The still MUST display this exact Brazilian Portuguese tip as LARGE, sharp, read
 ${support.isEmpty ? '' : 'Optional support line (smaller, same zone): "$support"'}
 HARD FAIL if: lifestyle scene only with NO readable tip; tip missing/cropped/blurry; tip replaced by a vague slogan; tip only as tiny scribble on a notepad/phone/prop; fake handwriting, lorem ipsum, or illegible marks pretending to be the tip.
 Props (notebook, phone, clipboard) stay blank/closed — they do NOT carry the tip. The tip is overlay type, not writing on objects.
-${brand == PostBrand.angelsCare ? 'This is a CARE TIP post, not a brand-only lifestyle portrait.' : ''}
+${brand == PostBrand.angelsCare ? '''TIP SCENE CONTEXT LOCK (NON-NEGOTIABLE):
+People (and Lino if ON) must be ACTING this tip — visible cause/effect matching the objective — not a random brand portrait.
+OBJECTIVE CONTEXT: ${brief.objective.trim()}
+If Lino is ON: Lino joins the SAME tip action with a matching helpful gesture; still no tip text on his props.
+HARD FAIL: smiling group with no tip action / generic living-room pose unrelated to the tip.''' : ''}
 '''.trim();
 
     final textOnArt = StringBuffer()

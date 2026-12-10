@@ -28,6 +28,7 @@ class AngelsCareTipTheme {
     required this.objective,
     required this.narration,
     required this.captionSeedHint,
+    required this.sceneContextEn,
   });
 
   final String id;
@@ -41,6 +42,10 @@ class AngelsCareTipTheme {
   /// Dica para o banco/Gemini escolher ângulo na legenda.
   /// Hint so the bank/Gemini picks the caption angle.
   final String captionSeedHint;
+
+  /// Ação visual obrigatória da cena (EN) — ilustra a dica, não pose genérica.
+  /// Mandatory scene visual beat (EN) — illustrates the tip, not a generic pose.
+  final String sceneContextEn;
 }
 
 /// Estratégia AC: rotaciona dicas para família e para profissionais na semana.
@@ -64,13 +69,17 @@ abstract final class AngelsCareTipStrategy {
           'Família: em casa, antes do banho ou da troca, diga com carinho '
           'o que vem a seguir. Essa frase simples devolve segurança a quem você ama.',
       captionSeedHint: 'dica para a família avisar com carinho o próximo gesto em casa',
+      sceneContextEn:
+          'Family member kneeling/near 80+ before a care step, mouth clearly '
+          'speaking a calm heads-up; Lino (if ON) mirrors the same gentle cue gesture — '
+          'not a random group smile.',
     ),
     AngelsCareTipTheme(
       id: 'ac_fam_rotina',
       lens: AngelsCareTipLens.family,
       audience: PieceAudience.family,
       hookOnArt: 'Rotina visível acalma a casa.',
-      supportOnArt: 'Horário + responsável — escrito e combinado.',
+      supportOnArt: 'Horário e responsável, escrito e combinado.',
       objective:
           'Ensinar a FAMÍLIA a fixar âncoras do dia (remédio, refeição, descanso) '
           'em um quadro visível, alinhado com quem divide o cuidado.',
@@ -78,6 +87,9 @@ abstract final class AngelsCareTipStrategy {
           'Família: horário fixo para remédio, refeição e descanso não é rigidez — '
           'é segurança emocional. Escreva no quadro quem faz o quê.',
       captionSeedHint: 'dica para a família organizar a rotina em casa',
+      sceneContextEn:
+          'Visible wall routine board with time slots; family pointing/writing '
+          'who does what; Lino (if ON) points at the board — board is the hero prop.',
     ),
     AngelsCareTipTheme(
       id: 'ac_fam_queda',
@@ -92,6 +104,9 @@ abstract final class AngelsCareTipStrategy {
           'Família: uma volta de dois minutos no quarto e no corredor — '
           'luz, chinelo antiderrapante e nenhum tapete solto — evita susto na madrugada.',
       captionSeedHint: 'dica para a família prevenir queda em casa',
+      sceneContextEn:
+          'Night hallway path cleared: soft night light, firm slippers by bed, '
+          'loose rug removed; family checking the path; Lino (if ON) helps clear the way.',
     ),
     AngelsCareTipTheme(
       id: 'ac_fam_escuta',
@@ -106,6 +121,9 @@ abstract final class AngelsCareTipStrategy {
           'Família: corrigir cada detalhe vira briga. Escutar de novo, '
           'com calma, protege o vínculo que o remédio não reconstrói.',
       captionSeedHint: 'dica para a família praticar escuta ativa',
+      sceneContextEn:
+          '80+ speaking; family member listening with open posture (no correcting finger); '
+          'Lino (if ON) sits quietly listening — empathy beat, not lecture pose.',
     ),
 
     // —— Profissional ——
@@ -114,7 +132,7 @@ abstract final class AngelsCareTipStrategy {
       lens: AngelsCareTipLens.caregiver,
       audience: PieceAudience.caregiver,
       hookOnArt: 'Nomeie o próximo passo no plantão.',
-      supportOnArt: 'Técnica + voz calma = menos resistência.',
+      supportOnArt: 'Técnica e voz calma: menos resistência.',
       objective:
           'Treinar o CUIDADOR PROFISSIONAL a anunciar cada manobra '
           '(banho, transferência, troca) em voz baixa, uma frase por vez.',
@@ -122,6 +140,9 @@ abstract final class AngelsCareTipStrategy {
           'Cuidador profissional: antes de molhar o cabelo ou transferir, '
           'diga o que vem. Técnica e respeito andam juntos no plantão.',
       captionSeedHint: 'dica para o cuidador profissional comunicar a manobra',
+      sceneContextEn:
+          'Caregiver in scrub announcing the next care step to 80+ before acting; '
+          'Lino (if ON) cues the same “say it first” gesture — action mid-explanation.',
     ),
     AngelsCareTipTheme(
       id: 'ac_pro_registro',
@@ -136,6 +157,9 @@ abstract final class AngelsCareTipStrategy {
           'Cuidador profissional: anote o que deu certo no turno e compartilhe. '
           'Informação clara é continuidade do cuidado — não burocracia vazia.',
       captionSeedHint: 'dica para o cuidador registrar e passar o plantão',
+      sceneContextEn:
+          'Caregiver writing a clear handoff note after the shift; '
+          'Lino (if ON) holds a blank closed notebook as helper — focus is the handover.',
     ),
     AngelsCareTipTheme(
       id: 'ac_pro_uniforme',
@@ -150,6 +174,10 @@ abstract final class AngelsCareTipStrategy {
           'Cuidador profissional: o mesmo uniforme de trabalho em todo plantão '
           'ajuda a pessoa 80+ a reconhecer quem cuida — e a família a confiar.',
       captionSeedHint: 'dica para o cuidador sobre presença e uniforme',
+      sceneContextEn:
+          'Caregiver in consistent light scrub/polo supporting 80+; uniform is the '
+          'visual proof of method; Lino (if ON) stands beside them affirming presence — '
+          'not a casual home outfit.',
     ),
     AngelsCareTipTheme(
       id: 'ac_pro_hidratacao',
@@ -164,6 +192,9 @@ abstract final class AngelsCareTipStrategy {
           'Cuidador profissional: muita gente 80+ sente menos sede. '
           'Ofereça goles pequenos em intervalos — ao acordar, após remédio, à tarde.',
       captionSeedHint: 'dica técnica de hidratação para o cuidador',
+      sceneContextEn:
+          'Caregiver offering a small glass of water to 80+ (sip, not a huge bottle); '
+          'Lino (if ON) brings/offers water too — hydration action is the beat.',
     ),
 
     // —— Ponte família + profissional ——
@@ -172,7 +203,7 @@ abstract final class AngelsCareTipStrategy {
       lens: AngelsCareTipLens.both,
       audience: PieceAudience.mixedCare,
       hookOnArt: 'Alinhem o que já funciona em casa.',
-      supportOnArt: 'Família + profissional no mesmo combinado.',
+      supportOnArt: 'Família e profissional no mesmo combinado.',
       objective:
           'Mostrar FAMÍLIA e CUIDADOR PROFISSIONAL alinhando horários, medos '
           'e preferências — um só método, sem improviso.',
@@ -180,6 +211,10 @@ abstract final class AngelsCareTipStrategy {
           'Família e cuidador: alinhem o que já funciona em casa — horários, '
           'preferências e o que evita irritação. O combinado precisa ser o mesmo.',
       captionSeedHint: 'dica de alinhamento família e cuidador profissional',
+      sceneContextEn:
+          'Family and caregiver reviewing the SAME routine list together '
+          '(visible distance, no touch between them); 80+ nearby; '
+          'Lino (if ON) points at the shared list — alignment meeting, not a portrait.',
     ),
     AngelsCareTipTheme(
       id: 'ac_both_quadro',
@@ -194,6 +229,9 @@ abstract final class AngelsCareTipStrategy {
           'Família e profissional: escrevam a rotina no mesmo quadro — '
           'horário, o quê e quem é responsável. Atualizem juntos.',
       captionSeedHint: 'dica de rotina compartilhada família e profissional',
+      sceneContextEn:
+          'Shared wall board being updated by family AND caregiver (two hands/pens, '
+          'space between adults); Lino (if ON) points at two name slots on the board.',
     ),
     AngelsCareTipTheme(
       id: 'ac_both_respeito',
@@ -208,6 +246,10 @@ abstract final class AngelsCareTipStrategy {
           'Família e cuidador: o afeto é com quem tem 80+. '
           'Entre vocês dois, deixem espaço — mãos só no assistido ou no objeto.',
       captionSeedHint: 'dica de limites de toque família e profissional',
+      sceneContextEn:
+          'Family touches only the 80+; caregiver supports 80+ from the other side; '
+          'clear empty space between family and caregiver (no handshake); '
+          'Lino (if ON) stands in the gap as a gentle boundary cue.',
     ),
   ];
 
