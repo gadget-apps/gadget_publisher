@@ -995,9 +995,14 @@ class SocialPost {
     return true;
   }
 
-  /// Exclusão definitiva enquanto não houver gasto real ImagineArt.
-  /// Permanent delete while there is no real ImagineArt spend.
+  /// Exclusão definitiva: bloqueia publicado e gasto real ImagineArt.
+  /// Permanent delete: blocks published posts and real ImagineArt spend.
   bool get canDeletePermanently {
+    // Já postado no histórico — nunca apagar.
+    // Already posted in history — never delete.
+    if (status == PostStatus.publicado) return false;
+    if (publishedAt != null) return false;
+    if (youtubePublishedAt != null) return false;
     if (hasRealImagineArtSpend) return false;
     // Stub/local ou ainda sem arte: pode limpar a fila sem “perder crédito”.
     // Stub/local or still no art: queue can be cleared without “losing credit”.

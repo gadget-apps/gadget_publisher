@@ -68,7 +68,7 @@ class _QueuePageState extends State<QueuePage> {
         const SnackBar(
           content: Text(
             'Nenhum item selecionado pode ser excluído. '
-            'Bloqueado só quando já existe arte ImagineArt real (não stub).',
+            'Bloqueado se já foi publicado ou se tem arte ImagineArt real.',
           ),
         ),
       );
@@ -82,8 +82,8 @@ class _QueuePageState extends State<QueuePage> {
         content: Text(
           'Vai apagar ${deletable.length} item(ns) da fila.\n\n'
           'Apaga da fila de verdade. Placeholder/stub local pode sair; '
-          'item com arte ImagineArt real fica bloqueado.\n'
-          '${blockedInSelection > 0 ? '\n$blockedInSelection selecionado(s) ignorados (arte real).' : ''}'
+          'publicado e arte ImagineArt real ficam bloqueados.\n'
+          '${blockedInSelection > 0 ? '\n$blockedInSelection selecionado(s) ignorados (publicado ou arte real).' : ''}'
           '\n\nNão dá para desfazer.',
         ),
         actions: [
@@ -192,7 +192,7 @@ class _QueuePageState extends State<QueuePage> {
                   '• Baixado / outros canais — arte validada só para download (sem Meta).\n'
                   '• Erro / Rascunho — demais estados.\n\n'
                   'ImagineArt só no final (crédito). Upload pronto pula a proposta.\n'
-                  'Exclusão bloqueada só com arte ImagineArt real.',
+                  'Exclusão bloqueada para publicados e para arte ImagineArt real.',
             ),
           ),
           const Padding(
@@ -328,7 +328,12 @@ class _QueuePageState extends State<QueuePage> {
                             foot.write(' · ${dateFmt.format(p.createdAt!)}');
                           }
                           if (!canDelete && _selectMode) {
-                            foot.write(' · bloqueado (arte ImagineArt real)');
+                            foot.write(
+                              p.status == PostStatus.publicado ||
+                                      p.publishedAt != null
+                                  ? ' · bloqueado (já publicado)'
+                                  : ' · bloqueado (arte ImagineArt real)',
+                            );
                           }
                           if (summary != null && summary.isNotEmpty) {
                             foot.write(' · $summary');
@@ -429,7 +434,10 @@ class _QueuePageState extends State<QueuePage> {
                                             .showSnackBar(
                                           const SnackBar(
                                             content: Text(
-                                              'Este item tem arte ImagineArt real e não pode ser excluído por aqui.',
+                                              p.status == PostStatus.publicado ||
+                                                      p.publishedAt != null
+                                                  ? 'Este item já foi publicado e fica no histórico.'
+                                                  : 'Este item tem arte ImagineArt real e não pode ser excluído por aqui.',
                                             ),
                                           ),
                                         );

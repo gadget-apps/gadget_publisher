@@ -74,4 +74,15 @@ void main() {
       isFalse,
     );
   });
+
+  test('publicado nunca pode excluir do histórico', () {
+    expect(
+      _post(
+        status: PostStatus.publicado,
+        mediaUrl: null,
+        generationProvider: 'cursor_chat',
+      ).canDeletePermanently,
+      isFalse,
+    );
+  });
 }
