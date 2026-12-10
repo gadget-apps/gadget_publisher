@@ -70,9 +70,9 @@ abstract final class AngelsCareTipStrategy {
           'o que vem a seguir. Essa frase simples devolve segurança a quem você ama.',
       captionSeedHint: 'dica para a família avisar com carinho o próximo gesto em casa',
       sceneContextEn:
-          'Family member kneeling/near 80+ before a care step, mouth clearly '
-          'speaking a calm heads-up; Lino (if ON) mirrors the same gentle cue gesture — '
-          'not a random group smile.',
+          'LOCATION: bathroom doorway / washbasin area (NOT the cream living-room armchair). '
+          'Family member near 80+ before a care step, mouth clearly speaking a calm heads-up; '
+          'Lino (if ON) mirrors the cue — not a living-room group smile.',
     ),
     AngelsCareTipTheme(
       id: 'ac_fam_rotina',
@@ -88,8 +88,8 @@ abstract final class AngelsCareTipStrategy {
           'é segurança emocional. Escreva no quadro quem faz o quê.',
       captionSeedHint: 'dica para a família organizar a rotina em casa',
       sceneContextEn:
-          'Visible wall routine board with time slots; family pointing/writing '
-          'who does what; Lino (if ON) points at the board — board is the hero prop.',
+          'LOCATION: kitchen wall / fridge side with a visible routine board (NOT living-room sofa). '
+          'Family pointing/writing who does what; Lino (if ON) points at the board — board is hero prop.',
     ),
     AngelsCareTipTheme(
       id: 'ac_fam_queda',
@@ -105,8 +105,9 @@ abstract final class AngelsCareTipStrategy {
           'luz, chinelo antiderrapante e nenhum tapete solto — evita susto na madrugada.',
       captionSeedHint: 'dica para a família prevenir queda em casa',
       sceneContextEn:
-          'Night hallway path cleared: soft night light, firm slippers by bed, '
-          'loose rug removed; family checking the path; Lino (if ON) helps clear the way.',
+          'LOCATION: bedroom→bathroom night hallway (dim night light). '
+          'Firm slippers by bed, loose rug removed; family checking the path; '
+          'Lino (if ON) helps clear the way — NOT a bright living-room portrait.',
     ),
     AngelsCareTipTheme(
       id: 'ac_fam_escuta',
@@ -122,8 +123,9 @@ abstract final class AngelsCareTipStrategy {
           'com calma, protege o vínculo que o remédio não reconstrói.',
       captionSeedHint: 'dica para a família praticar escuta ativa',
       sceneContextEn:
-          '80+ speaking; family member listening with open posture (no correcting finger); '
-          'Lino (if ON) sits quietly listening — empathy beat, not lecture pose.',
+          'LOCATION: bedroom edge / bedside chairs (close two-shot). '
+          '80+ speaking; family listening with open posture (no correcting finger); '
+          'Lino (if ON) sits quietly listening — NOT the living-room group template.',
     ),
 
     // —— Profissional ——
@@ -141,8 +143,9 @@ abstract final class AngelsCareTipStrategy {
           'diga o que vem. Técnica e respeito andam juntos no plantão.',
       captionSeedHint: 'dica para o cuidador profissional comunicar a manobra',
       sceneContextEn:
-          'Caregiver in scrub announcing the next care step to 80+ before acting; '
-          'Lino (if ON) cues the same “say it first” gesture — action mid-explanation.',
+          'LOCATION: beside the bed / transfer belt moment (care action, not sofa portrait). '
+          'Caregiver in scrub announcing the next step to 80+ before acting; '
+          'Lino (if ON) cues “say it first” — mid-explanation action.',
     ),
     AngelsCareTipTheme(
       id: 'ac_pro_registro',
@@ -158,8 +161,9 @@ abstract final class AngelsCareTipStrategy {
           'Informação clara é continuidade do cuidado — não burocracia vazia.',
       captionSeedHint: 'dica para o cuidador registrar e passar o plantão',
       sceneContextEn:
-          'Caregiver writing a clear handoff note after the shift; '
-          'Lino (if ON) holds a blank closed notebook as helper — focus is the handover.',
+          'LOCATION: small entry table / kitchen counter at shift end (NOT sofa portrait). '
+          'ONE caregiver writing a clear handoff note; Lino (if ON) with blank closed notebook — '
+          'focus is the note, not a living-room group.',
     ),
     AngelsCareTipTheme(
       id: 'ac_pro_uniforme',
@@ -175,9 +179,9 @@ abstract final class AngelsCareTipStrategy {
           'ajuda a pessoa 80+ a reconhecer quem cuida — e a família a confiar.',
       captionSeedHint: 'dica para o cuidador sobre presença e uniforme',
       sceneContextEn:
-          'Caregiver in consistent light scrub/polo supporting 80+; uniform is the '
-          'visual proof of method; Lino (if ON) stands beside them affirming presence — '
-          'not a casual home outfit.',
+          'LOCATION: assisting 80+ standing near a walker in the corridor (action shot). '
+          'Caregiver in consistent light scrub/polo; uniform is the proof of method; '
+          'Lino (if ON) beside them — NOT a casual living-room outfit portrait.',
     ),
     AngelsCareTipTheme(
       id: 'ac_pro_hidratacao',
@@ -193,8 +197,9 @@ abstract final class AngelsCareTipStrategy {
           'Ofereça goles pequenos em intervalos — ao acordar, após remédio, à tarde.',
       captionSeedHint: 'dica técnica de hidratação para o cuidador',
       sceneContextEn:
-          'Caregiver offering a small glass of water to 80+ (sip, not a huge bottle); '
-          'Lino (if ON) brings/offers water too — hydration action is the beat.',
+          'LOCATION: bedside table / morning light by the bed. '
+          'Caregiver offering a small glass of water to 80+ (sip); '
+          'Lino (if ON) offers water too — hydration beat, NOT living-room armchair group.',
     ),
 
     // —— Ponte família + profissional ——
@@ -212,9 +217,9 @@ abstract final class AngelsCareTipStrategy {
           'preferências e o que evita irritação. O combinado precisa ser o mesmo.',
       captionSeedHint: 'dica de alinhamento família e cuidador profissional',
       sceneContextEn:
-          'Family and caregiver reviewing the SAME routine list together '
-          '(visible distance, no touch between them); 80+ nearby; '
-          'Lino (if ON) points at the shared list — alignment meeting, not a portrait.',
+          'LOCATION: dining table with a shared printed list (NOT armchair hug scene). '
+          'Family and caregiver review the SAME list (visible gap, no touch); 80+ nearby; '
+          'Lino (if ON) points at the list — alignment meeting.',
     ),
     AngelsCareTipTheme(
       id: 'ac_both_quadro',
@@ -230,8 +235,9 @@ abstract final class AngelsCareTipStrategy {
           'horário, o quê e quem é responsável. Atualizem juntos.',
       captionSeedHint: 'dica de rotina compartilhada família e profissional',
       sceneContextEn:
-          'Shared wall board being updated by family AND caregiver (two hands/pens, '
-          'space between adults); Lino (if ON) points at two name slots on the board.',
+          'LOCATION: hallway cork/magnetic board by the kitchen door. '
+          'Family AND caregiver update the board (two pens, space between adults); '
+          'Lino (if ON) points at two name slots — board is hero, not sofa portrait.',
     ),
     // Passagem de plantão: 2 CUIDADORES (quem sai → quem entra). Não é cena família+cuidador.
     // Shift handoff: 2 CAREGIVERS (outgoing → incoming). Not a family+caregiver scene.
@@ -250,14 +256,14 @@ abstract final class AngelsCareTipStrategy {
       captionSeedHint:
           'dica de passagem de plantão entre dois cuidadores profissionais',
       sceneContextEn:
-          'TWO professional caregivers in the SAME light scrub/polo uniform look, '
-          'standing face-to-face in a short shift handoff: outgoing caregiver speaks/'
-          'points to a small notebook (blank page), incoming caregiver listens and nods; '
-          '80+ elder seated nearby in armchair but NOT the talking pair; '
-          'FORBIDDEN: family member in the handoff pair; family hugging the elder as hero beat; '
-          'FORBIDDEN: only one caregiver posing with family. '
-          'Lino (if ON) points between the two caregivers as the handoff cue. '
-          'Visible gap — caregivers do not hug each other.',
+          'LOCATION: home entry foyer / front-door area at shift change '
+          '(bags/keys on a side table — NOT the cream living-room armchair portrait). '
+          'Camera: medium shot, slight side angle on TWO caregivers only as the talking pair. '
+          'SAME light scrub/polo uniform; outgoing speaks + blank notebook; incoming listens/nods. '
+          '80+ may appear FAR in soft background through a doorway — secondary, not hugged. '
+          'FORBIDDEN: family in the talking pair; family hand on elder shoulder as hero; '
+          'ONLY one caregiver with family; recycling the living-room group template. '
+          'Lino (if ON) between the two caregivers as handoff cue. Visible gap — no hug.',
     ),
   ];
 

@@ -4,6 +4,7 @@ import '../../queue/domain/spoken_narration.dart';
 import 'brand_golden_rule.dart';
 import 'brand_visual_profile.dart';
 import 'brand_voice_profile.dart';
+import 'caption_lock.dart';
 import 'imagineart_catalog.dart';
 import 'imagineart_router.dart';
 import 'motion_lecture_strategy.dart';
@@ -36,8 +37,8 @@ class ImagePromptBuilder {
   /// Normaliza brief, decide pipeline e monta o prompt (EN para a API).
   /// Normalizes brief, decides pipeline and builds the prompt (EN for the API).
   ///
-  /// [captionLock] = legenda já fechada — o still/prompt deve ilustrá-la.
-  /// [captionLock] = locked caption — still/prompt must illustrate it.
+  /// [captionLock] = gancho da legenda (curto) — o still deve ilustrá-lo.
+  /// [captionLock] = caption hook (short) — the still must illustrate it.
   PromptBuildResult buildWithPlan({
     required PostBrand brand,
     required PostFormat format,
@@ -186,15 +187,18 @@ HARD FAIL: smiling group with no tip action / generic living-room pose unrelated
       mascotOn: brief.useAnjelino,
     );
 
-    final caption = (captionLock ?? '').trim();
+    // Só o gancho ilustrável — nunca a legenda social inteira no prompt técnico.
+    // Illustration hook only — never the full social caption in the technical prompt.
+    final caption = CaptionLock.illustrationFromCaption(captionLock);
     final captionBlock = caption.isEmpty
         ? 'CAPTION LOCK: (none yet — follow brief only).'
         : 'CAPTION LOCK (NON-NEGOTIABLE — still must illustrate THIS caption):\n'
             '"$caption"\n'
-            'LANGUAGE SPLIT: the quoted caption above is Brazilian Portuguese only. '
+            'LANGUAGE SPLIT: the quoted line above is a SHORT Brazilian Portuguese '
+            'hook only (not the full social post). '
             'All scene/camera/lighting instructions below stay English only — '
             'never paste Portuguese caption prose into the English scene block. '
-            'The frame must make this caption true/visible. '
+            'The frame must make this hook true/visible. '
             'Do not invent a second story that ignores the caption.';
 
     // Contrato único (todos os motores): prefácio curto → tarefa → pipeline →
