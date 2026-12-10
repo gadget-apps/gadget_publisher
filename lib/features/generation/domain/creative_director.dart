@@ -368,7 +368,11 @@ class CreativeDirector {
                   'PREMISSA: Lino NO MÁXIMO 1,50 m (cabeça na altura do peito do adulto, '
                   'mesmo plano; proibido gigante/primeiro plano exagerado); '
                   'mesma escala em todos os posts; '
-                  'logo Angel\'s Care transparente com margem; texto da dica limpo. '
+                  'logo Angel\'s Care transparente com margem. '
+                  'DICA OBRIGATÓRIA: tipografia grande PT-BR na faixa de texto (overlay) '
+                  'com o gancho EXATO do brief — NÃO no caderno/mão do Lino; '
+                  'caderno/celular do Lino vazio ou fechado (sem rabisco ilegível). '
+                  'Cena só de pessoas/mascote SEM a tipografia da dica = falha. '
                   'Sem jogador/celebridade/hospital. Sem auréola/halo extra na cabeça do Lino.'
               : 'ESTILO: mundo 3D CGI estilizado acolhedor — padrão obrigatório da série sem Lino '
                   '(NÃO fotoreal; humanos + ambiente no mesmo render CGI). '
@@ -378,15 +382,16 @@ class CreativeDirector {
                   '$acCaregiverUniformLine'
                   'ASSISTIDO: aparência 80+. Série visual consistente com posts AC anteriores. '
                   '$acTouchLine'
-                  'Logo Angel\'s Care topo; dica tipográfica; #E67E22. Sem papéis fora do cast.',
+                  'Logo Angel\'s Care topo; dica tipográfica overlay grande e legível (#E67E22) '
+                  'com o gancho EXATO — não só cena institucional. Sem papéis fora do cast.',
           hook: acTip?.hookOnArt ??
               (acFamilyOnly
                   ? 'Rotina visível acalma a casa.'
                   : 'Nomeie o próximo passo no plantão.'),
           support: acTip?.supportOnArt ??
               (acFamilyOnly
-                  ? 'Horário + responsável — escrito e combinado.'
-                  : 'Técnica + voz calma = menos resistência.'),
+                  ? 'Horário e responsável, escrito e combinado.'
+                  : 'Técnica e voz calma: menos resistência.'),
           music: 'piano suave acolhedor, sem letra, ritmo calmo de depoimento',
           narration: acTip?.narration ??
               (acFamilyOnly
@@ -397,7 +402,8 @@ class CreativeDirector {
           avoid:
               'Sem tom de medo; sem redesenhar Lino/Anjelino; sem misturar identidade GAT/DS; '
               'sem legenda meta “uma dica simples…” sem dizer qual é a dica; '
-              'sem virar só propaganda sem dica útil; '
+              'sem virar só propaganda / lifestyle sem tipografia da dica na arte; '
+              'sem rabisco ilegível no caderno do Lino no lugar da dica; '
               '${acFamilyOnly ? 'sem inventar cuidador de uniforme nesta peça de família; ' : ''}'
               'ângulo da dica: ${acTip?.captionSeedHint ?? 'cuidado acolhedor concreto'}.',
         ),
