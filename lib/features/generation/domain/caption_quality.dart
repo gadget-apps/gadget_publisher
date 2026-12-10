@@ -33,15 +33,38 @@ bool looksLikeCaptionInstruction(String raw) {
     'imageprompt',
     'publicar uma dica',
     'afirmar a gadget',
+    'tom b2b',
+    'sem hype vazio',
     'objetivo:',
     'briefing:',
     'creative brief',
-    'execução',
+    'execução do prompt',
+    'execução do brief',
     'non-negotiable',
     'golden rule',
   ];
   for (final m in markers) {
     if (t.contains(m)) return true;
+  }
+  return false;
+}
+
+/// Mistura de marca óbvia (ex.: GAT com fecho de cuidado AC).
+/// Obvious brand mix (e.g. GAT with AC care closing).
+bool looksLikeBrandMixedCaption(String raw, {required String brandLabel}) {
+  final t = raw.toLowerCase();
+  final brand = brandLabel.toLowerCase();
+  if (brand.contains('gadget') && t.contains('rotina de cuidado')) {
+    return true;
+  }
+  if (brand.contains('gadget') &&
+      (t.contains('#angelscare') || t.contains('#cuidado'))) {
+    return true;
+  }
+  if ((brand.contains('angel') || brand.contains("angel's")) &&
+      t.contains('#gadgetapps') &&
+      !t.contains('#angelscare')) {
+    return true;
   }
   return false;
 }
@@ -67,6 +90,7 @@ bool isAcceptableCloudFunctionCaption(
   if (cap == captionPendingStillPlaceholder(brandLabel)) return false;
   if (isCaptionPlaceholder(cap)) return false;
   if (looksLikeCaptionInstruction(cap)) return false;
+  if (looksLikeBrandMixedCaption(cap, brandLabel: brandLabel)) return false;
   return true;
 }
 
