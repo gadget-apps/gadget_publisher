@@ -201,6 +201,7 @@ class SocialPost {
     this.fromWeeklyGrid = false,
     this.gridScheduleAt,
     this.postCode,
+    this.publishDiagnostics,
   });
 
   final String id;
@@ -275,6 +276,96 @@ class SocialPost {
   /// Horário engessado do slot da grade (aprovação agenda neste instante).
   /// Locked weekly-grid slot time (approval schedules at this instant).
   final DateTime? gridScheduleAt;
+
+  /// Diagnóstico do worker de publicação (card / “ver detalhes”).
+  /// Publish-worker diagnostics (card / “see details”).
+  final Map<String, dynamic>? publishDiagnostics;
+
+  /// Resumo curto para o rodapé do card da fila.
+  /// Short summary for the queue card footer.
+  String? get publishCardSummary {
+    final d = publishDiagnostics;
+    if (d == null) return null;
+    final summary = '${d['summaryPt'] ?? ''}'.trim();
+    if (summary.isNotEmpty) return summary;
+    final reasons = d['incompleteReasons'];
+    if (reasons is List && reasons.isNotEmpty) {
+      return '${reasons.first}'.trim();
+    }
+    return null;
+  }
+
+  /// Há diagnóstico de falha/incompleto para abrir no card.
+  /// Has failure/incomplete diagnostics to open on the card.
+  bool get hasPublishDiagnostics {
+    final d = publishDiagnostics;
+    if (d == null || d.isEmpty) return false;
+    final outcome = '${d['outcome'] ?? ''}'.toLowerCase();
+    return outcome == 'error' ||
+        outcome == 'incomplete' ||
+        status == PostStatus.erro ||
+        (errorMessage ?? '').trim().isNotEmpty;
+  }
+
+  /// Texto completo para o diálogo “Ver detalhes do erro”.
+  /// Full text for the “See error details” dialog.
+  String get publishDiagnosticsDetailText {
+    final d = publishDiagnostics;
+    if (d == null || d.isEmpty) {
+      return (errorMessage ?? publishNote ?? 'Sem detalhe registrado.').trim();
+    }
+    final buf = StringBuffer();
+    final summary = '${d['summaryPt'] ?? ''}'.trim();
+    if (summary.isNotEmpty) buf.writeln(summary);
+    final outcome = '${d['outcome'] ?? ''}'.trim();
+    final reason = '${d['reasonCode'] ?? ''}'.trim();
+    if (outcome.isNotEmpty || reason.isNotEmpty) {
+      buf.writeln('Resultado: ${outcome.isEmpty ? '—' : outcome}'
+          '${reason.isNotEmpty ? ' ($reason)' : ''}');
+    }
+    final elapsed = d['elapsedMs'];
+    if (elapsed is num) {
+      buf.writeln(
+        'Tempo: ${(elapsed / 1000).toStringAsFixed(elapsed >= 10000 ? 0 : 1)}s'
+        '${d['slow'] == true ? ' · lentidão' : ''}',
+      );
+    }
+    final phases = d['phases'];
+    if (phases is Map && phases.isNotEmpty) {
+      final parts = <String>[];
+      for (final e in phases.entries) {
+        final v = e.value;
+        if (v is num) parts.add('${e.key}: ${v.round()}ms');
+      }
+      if (parts.isNotEmpty) buf.writeln('Fases: ${parts.join(' · ')}');
+    }
+    final rejection = d['apiRejection'];
+    if (rejection is Map && rejection.isNotEmpty) {
+      buf.writeln('Rejeição da API:');
+      final src = '${rejection['source'] ?? ''}'.trim();
+      final code = rejection['code'];
+      final type = '${rejection['type'] ?? ''}'.trim();
+      final msg = '${rejection['message'] ?? ''}'.trim();
+      if (src.isNotEmpty) buf.writeln('  origem: $src');
+      if (code != null) buf.writeln('  código: $code');
+      if (type.isNotEmpty) buf.writeln('  tipo: $type');
+      if (msg.isNotEmpty) buf.writeln('  $msg');
+    }
+    final reasons = d['incompleteReasons'];
+    if (reasons is List && reasons.isNotEmpty) {
+      buf.writeln('Motivos:');
+      for (final r in reasons) {
+        final line = '$r'.trim();
+        if (line.isNotEmpty) buf.writeln('  · $line');
+      }
+    }
+    final err = (errorMessage ?? '').trim();
+    if (err.isNotEmpty && !buf.toString().contains(err)) {
+      buf.writeln('Erro: $err');
+    }
+    final text = buf.toString().trim();
+    return text.isEmpty ? 'Sem detalhe registrado.' : text;
+  }
 
   /// Post inclui canal YouTube (Reels dual).
   /// Post includes YouTube channel (dual Reels).
@@ -971,6 +1062,9 @@ class SocialPost {
           // Legacy grid posts: default briefing “Proposta automática”.
           '${d['briefing'] ?? ''}'.trim().startsWith('Proposta automática'),
       gridScheduleAt: (d['gridScheduleAt'] as Timestamp?)?.toDate(),
+      publishDiagnostics: d['publishDiagnostics'] is Map
+          ? Map<String, dynamic>.from(d['publishDiagnostics'] as Map)
+          : null,
     );
   }
 
