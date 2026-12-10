@@ -18,6 +18,7 @@ import '../../queue/domain/text_engine.dart';
 import '../domain/angels_care_caption_bank.dart';
 import '../domain/caption_quality.dart';
 import '../domain/diaria_segura_caption_bank.dart';
+import '../domain/gadget_apps_caption_bank.dart';
 import '../domain/generation_service_gates.dart';
 import '../domain/image_prompt_builder.dart';
 import '../domain/imagineart_catalog.dart';
@@ -197,11 +198,72 @@ class GenerationService {
       'generatePublisherTextProposal',
       options: HttpsCallableOptions(timeout: const Duration(seconds: 300)),
     );
-    await callable.call(<String, dynamic>{
-      'postId': postId,
-      'advance': advance,
-      if (feedback != null && feedback.trim().isNotEmpty)
-        'feedback': feedback.trim(),
+    try {
+      await callable.call(<String, dynamic>{
+        'postId': postId,
+        'advance': advance,
+        if (feedback != null && feedback.trim().isNotEmpty)
+          'feedback': feedback.trim(),
+      });
+    } catch (e) {
+      // CF Gemini/Vertex fora → remontagem local (kit + banco), sem travar o operador.
+      // CF Gemini/Vertex down → local rebuild (kit + bank), do not block the operator.
+      final post = await _posts.getById(postId);
+      if (post == null) rethrow;
+      await _applyLocalTextRebuild(
+        post: post,
+        feedback: feedback ?? '',
+        cfError: e,
+      );
+    }
+  }
+
+  /// Remonta prompt + legenda no cliente quando a CF de texto falha.
+  /// Rebuilds prompt + caption on the client when the text CF fails.
+  Future<void> _applyLocalTextRebuild({
+    required SocialPost post,
+    required String feedback,
+    required Object cfError,
+  }) async {
+    final ask = feedback.trim();
+    final briefing = [
+      post.briefing.trim(),
+      if (ask.isNotEmpty) 'PEDIDO DE MELHORIA / FEEDBACK: $ask',
+    ].where((s) => s.isNotEmpty).join('\n');
+
+    final built = _promptBuilder.buildWithPlan(
+      brand: post.brand,
+      format: post.format,
+      briefing: briefing.isEmpty ? post.briefing : briefing,
+      creativeBrief: post.creativeBrief,
+    );
+
+    final seed = DateTime.now().millisecondsSinceEpoch;
+    final caption = switch (post.brand) {
+      PostBrand.gadgetApps => GadgetAppsCaptionBank.pick(seed: seed),
+      PostBrand.diariaSegura => DiariaSeguraCaptionBank.pick(seed: seed),
+      PostBrand.angelsCare => AngelsCareCaptionBank.pickAligned(
+          brief: built.brief,
+          seed: seed,
+        ),
+    };
+
+    await _posts.updateFields(post.id, {
+      'status': PostStatus.revisaoPrompt.id,
+      'caption': caption,
+      'captionSuggested': caption,
+      'captionEdited': false,
+      'imagePrompt': built.prompt,
+      'imagineArtPlan': built.plan.toMap(),
+      'creativeBrief': built.brief.toMap(),
+      'textEngine': TextEngine.gemini.id,
+      'textEngineLabel': 'local_cursor_fallback',
+      'generationProvider': 'text→local_cursor_fallback',
+      'errorMessage': null,
+      'lastTextNotesPt':
+          'Proposta remontada localmente (kit + banco da marca). '
+          'CF Gemini indisponível: ${_formatCallableError(cfError)}'
+          '${ask.isEmpty ? '' : ' · Pedido: $ask'}',
     });
   }
 
