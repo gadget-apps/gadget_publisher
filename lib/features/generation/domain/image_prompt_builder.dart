@@ -76,8 +76,9 @@ class ImagePromptBuilder {
                 'change layout. On-image PT-BR text and logo must stay identical, sharp and '
                 'readable in EVERY frame including the LAST frame. '
                 'Keep composition pixel-locked except basic object motion.'
-            : 'LECTURE-FORMAT MOTION/VIDEO (${durationSec}s): didactic presentation pace — '
-                'moving tip information + sparse silent cast. '
+            : 'SIMPLE LECTURE-FORMAT MOTION/VIDEO (${durationSec}s): brand-led presentation '
+                '(logo, palette, tip typography, mascot if ON) sharp in the foreground; '
+                'optional contextual real background motion stays blurred/secondary. '
                 'On-image PT-BR text and logo stay identical, sharp and '
                 'readable through the LAST frame — never fade, rewrite, morph or erase text. '
                 'Still describe the key visual frame.';

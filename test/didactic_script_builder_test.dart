@@ -33,7 +33,7 @@ void main() {
       expect(text, contains('4) Diretrizes'));
       expect(text, contains('5) Texto na arte'));
       expect(text, contains('6) Áudio'));
-      expect(text, contains('formato palestra'));
+      expect(text, contains('formato palestra simples'));
       expect(text, contains('só o NARRADOR fala'));
       expect(text, contains('Uniforme fixo gera confiança'));
       expect(text, contains('Still gerado por'));

@@ -206,7 +206,8 @@ class SceneDirection {
         }
         final String secondary;
         if (lectureMotion) {
-          secondary = 'moving_info_props_no_dialogue';
+          secondary =
+              'soft_blurred_contextual_bg_plate_secondary_to_brand_presentation';
         } else if (bridge) {
           secondary = withLino
               ? 'caregiver_supports_elderly_no_family_pro_touch'
@@ -288,7 +289,9 @@ class SceneDirection {
           // Bridge: family↔professional no touch. Family-only: affection with recipient OK.
           secondaryInteraction: secondary,
           lighting: 'soft_window_daylight',
-          backgroundType: 'brazilian_living_room',
+          backgroundType: lectureMotion
+              ? 'brand_presentation_over_soft_real_bokeh'
+              : 'brazilian_living_room',
           requiredProps: [
             'sofa_or_armchair',
             'window_with_sheer_curtain',
@@ -303,8 +306,8 @@ class SceneDirection {
               : (motion ? 'slow_care' : 'still_hold'),
           logoZone: 'logo_top_left',
           textZone: 'text_top_band',
-          // Palestra: apresentador em destaque; apoio humano secundário.
-          // Lecture: presenter forward; human support secondary.
+          // Palestra: marca/apresentador nítidos; fundo humano desfocado.
+          // Lecture: brand/presenter sharp; human background soft-focus.
           peopleZone: lectureMotion && withLino
               ? 'presenter_foreground_support_mid'
               : 'people_midground_same_plane_as_adults',
@@ -363,12 +366,14 @@ class SceneDirection {
                   ? 'mascot_guides_method'
                   : 'shared_attention_on_routine'),
           secondaryInteraction: motion
-              ? 'moving_info_diagram_no_dialogue'
+              ? 'soft_blurred_contextual_bg_plate_secondary_to_brand_presentation'
               : (withGatMascot
                   ? 'shared_attention_on_routine'
                   : 'task_handoff'),
           lighting: 'neutral_studio_even',
-          backgroundType: 'clean_tech_workspace',
+          backgroundType: motion
+              ? 'brand_presentation_over_soft_real_bokeh'
+              : 'clean_tech_workspace',
           requiredProps: withGatMascot
               ? const [
                   'rocket_logo_mark',
@@ -442,12 +447,14 @@ class SceneDirection {
                   ? 'mascot_guides_diarista_tip'
                   : 'shared_attention_on_routine'),
           secondaryInteraction: motion
-              ? 'moving_info_props_no_dialogue'
+              ? 'soft_blurred_contextual_bg_plate_secondary_to_brand_presentation'
               : (withDsMascot
                   ? 'shared_attention_on_routine'
                   : 'task_handoff'),
           lighting: 'cool_clean_daylight',
-          backgroundType: 'simple_home_interior_bluegray',
+          backgroundType: motion
+              ? 'brand_presentation_over_soft_real_bokeh'
+              : 'simple_home_interior_bluegray',
           requiredProps: withDsMascot
               ? const [
                   'mascot_official_ref',
@@ -599,10 +606,12 @@ class SceneDirection {
         framingType == 'lecture_presenter' ||
         framingType == 'tip_demo_sparse') {
       sceneOps.writeln(
-        'SCENE OP — LECTURE FORMAT: off-camera narrator only; '
-        'human actors NEVER speak or lip-sync; '
-        'visual action MUST match the narration topic; '
-        'prefer moving tip info/props over crowded dialogue blocking.',
+        'SCENE OP — SIMPLE LECTURE: brand identity leads (logo/palette/typography/mascot); '
+        'off-camera narrator only; human actors NEVER speak or lip-sync; '
+        'keep the presentation layer simple and sharp. '
+        'Optional real-life background motion matching the tip may sit BEHIND, '
+        'heavily blurred / soft bokeh / low contrast — NEVER more attention than the presentation. '
+        'Example: mobility tip → soft out-of-focus people walking behind the presenter.',
       );
     }
     return '''
