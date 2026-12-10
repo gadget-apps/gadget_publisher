@@ -138,8 +138,9 @@ void main() {
         motionStyle: MotionStyle.fullScene,
       ),
     );
-    expect(prompt, contains('LECTURE-FORMAT MOTION/VIDEO'));
-    expect(prompt, contains('LECTURE-FORMAT VIDEO'));
+    expect(prompt, contains('SIMPLE LECTURE-FORMAT MOTION/VIDEO'));
+    expect(prompt, contains('SIMPLE LECTURE-FORMAT VIDEO'));
+    expect(prompt, contains('blurred'));
     expect(prompt, contains('off-camera'));
     expect(prompt, contains('LAST frame'));
     expect(prompt.toLowerCase(), isNot(contains('text fade')));

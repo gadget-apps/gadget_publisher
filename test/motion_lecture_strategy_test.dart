@@ -48,7 +48,7 @@ void main() {
         MotionLectureStrategy.visualActionFromNarrationPt(
           'Família: escreva no quadro quem faz o quê na rotina.',
         ),
-        contains('organiz'),
+        contains('organiza'),
       );
       expect(
         MotionLectureStrategy.visualActionFromNarrationPt(
@@ -58,14 +58,24 @@ void main() {
       );
     });
 
-    test('prompt lock EN cita narrador e cena alinhada', () {
+    test('fundo contextual de mobilidade é real desfocado', () {
+      final bg = MotionLectureStrategy.backgroundPlateFromNarrationPt(
+        'Apoie o assistido a caminhar no corredor sem risco de queda.',
+      );
+      expect(bg.toLowerCase(), contains('desfocado'));
+      expect(bg.toLowerCase(), contains('caminh'));
+    });
+
+    test('prompt lock EN prioriza marca e fundo secundário', () {
       final lock = MotionLectureStrategy.promptLockEn(
         mascotOn: true,
         narrationOrTip: 'Organize a rotina no quadro.',
       );
-      expect(lock, contains('LECTURE-FORMAT'));
+      expect(lock, contains('SIMPLE LECTURE-FORMAT'));
       expect(lock, contains('NEVER speak'));
-      expect(lock, contains('organiz'));
+      expect(lock, contains('BACKGROUND PLATE'));
+      expect(lock, contains('blurred'));
+      expect(lock, contains('organiza'));
     });
   });
 }
