@@ -164,8 +164,20 @@ class SceneDirection {
         final bridge = brief.audience == PieceAudience.mixedCare;
         final includeFamily = familyOnly || bridge;
         final includeCaregiver = caregiverOnly || bridge;
+        // Motion palestra: cast enxuto (sem trio ponte); still mantém cast completo.
+        // Lecture motion: sparse cast (no bridge trio); still keeps full cast.
+        final lectureMotion = motion;
+        final includeCaregiverMotion = lectureMotion
+            ? (caregiverOnly || bridge)
+            : includeCaregiver;
+        final includeFamilyMotion = lectureMotion
+            ? familyOnly
+            : includeFamily;
+
         final String framing;
-        if (withLino) {
+        if (lectureMotion) {
+          framing = withLino ? 'lecture_presenter' : 'tip_demo_sparse';
+        } else if (withLino) {
           framing = 'hero_plus_support';
         } else if (bridge) {
           framing = 'three_person_home_group';
@@ -175,7 +187,11 @@ class SceneDirection {
           framing = 'caregiver_elderly_pair';
         }
         final String primary;
-        if (withLino) {
+        if (lectureMotion) {
+          primary = withLino
+              ? 'lino_lectures_tip_humans_silent_demo'
+              : 'silent_humans_demo_tip_matching_narration';
+        } else if (withLino) {
           primary = bridge
               ? 'lino_guides_group'
               : (familyOnly
@@ -189,7 +205,9 @@ class SceneDirection {
           primary = 'caregiver_supports_elderly';
         }
         final String secondary;
-        if (bridge) {
+        if (lectureMotion) {
+          secondary = 'moving_info_props_no_dialogue';
+        } else if (bridge) {
           secondary = withLino
               ? 'caregiver_supports_elderly_no_family_pro_touch'
               : 'family_and_caregiver_near_but_no_mutual_touch';
@@ -209,21 +227,27 @@ class SceneDirection {
               : 'no_orbit',
           framingType: framing,
           environmentEmotion: 'warm_safe',
-          // Teto: no máximo 3 personas + LINO. Herói humano = pela audiência.
-          // Ceiling: at most 3 personas + LINO. Human hero = by audience.
+          // Motion: Lino apresentador + ≤2 humanos mudos. Still: até 3 + LINO.
+          // Motion: Lino presenter + ≤2 silent humans. Still: up to 3 + LINO.
           personas: [
             if (withLino)
-              const PersonaDirection(
+              PersonaDirection(
                 roleId: 'lino',
                 roleLabelPt: 'Lino',
                 emotion: 'welcoming',
-                gaze: 'look_at_other_person',
-                // Ancorado no ambiente (chão/móvel); gesto de ação no contexto — nunca voando/pose aleatória.
-                // Grounded in the environment (floor/furniture); contextual action — never flying/random pose.
-                gesture: 'grounded_guiding_gesture',
-                microAction: 'points_to_tip_while_standing_or_leaning_in_scene',
+                gaze: lectureMotion
+                    ? 'look_toward_camera_or_tip'
+                    : 'look_at_other_person',
+                // Ancorado; palestra = gesto didático; still = guia na cena.
+                // Grounded; lecture = didactic gesture; still = scene guide.
+                gesture: lectureMotion
+                    ? 'lecture_presenter_gesture'
+                    : 'grounded_guiding_gesture',
+                microAction: lectureMotion
+                    ? 'presents_tip_like_lecture_no_lip_sync'
+                    : 'points_to_tip_while_standing_or_leaning_in_scene',
               ),
-            if (includeCaregiver)
+            if (includeCaregiverMotion)
               const PersonaDirection(
                 roleId: 'caregiver',
                 roleLabelPt: 'Cuidador',
@@ -233,7 +257,7 @@ class SceneDirection {
                 // Uniform; hands only on recipient or prop — NEVER on the family member (if any).
                 gesture: 'reassuring_hand_toward_elderly_only',
                 microAction:
-                    'supports_elderly_or_prop_zero_contact_with_family',
+                    'supports_elderly_or_prop_zero_contact_with_family_silent',
               ),
             const PersonaDirection(
               roleId: 'elderly',
@@ -243,9 +267,9 @@ class SceneDirection {
               // Aparência 80+ obrigatória (série visual AC).
               // Must appear 80+ years old (AC visual series).
               gesture: 'relaxed_seated_age_80_plus',
-              microAction: 'soft_smile_onset',
+              microAction: 'soft_smile_onset_silent',
             ),
-            if (includeFamily)
+            if (includeFamilyMotion)
               PersonaDirection(
                 roleId: 'family',
                 roleLabelPt: 'Familiar',
@@ -255,8 +279,8 @@ class SceneDirection {
                 // Family: affection with recipient; if professional present, no touch with them.
                 gesture: 'caring_hand_toward_elderly_only',
                 microAction: bridge
-                    ? 'stands_apart_from_professional_no_contact'
-                    : 'family_supports_or_listens_to_elderly',
+                    ? 'stands_apart_from_professional_no_contact_silent'
+                    : 'family_supports_or_listens_to_elderly_silent',
               ),
           ],
           primaryInteraction: primary,
@@ -265,19 +289,25 @@ class SceneDirection {
           secondaryInteraction: secondary,
           lighting: 'soft_window_daylight',
           backgroundType: 'brazilian_living_room',
-          requiredProps: const [
+          requiredProps: [
             'sofa_or_armchair',
             'window_with_sheer_curtain',
             'eyeglasses',
             'water_glass',
+            if (lectureMotion) 'tip_visual_prop_or_checklist',
           ],
-          environmentDensity: 'balanced_lived_in',
-          motionPace: motion ? 'slow_care' : 'still_hold',
+          environmentDensity:
+              lectureMotion ? 'sparse_clean' : 'balanced_lived_in',
+          motionPace: lectureMotion
+              ? 'lecture_didactic'
+              : (motion ? 'slow_care' : 'still_hold'),
           logoZone: 'logo_top_left',
           textZone: 'text_top_band',
-          // Mesmo plano/profundidade que os adultos — evita Lino gigante em close.
-          // Same plane/depth as adults — avoids giant close-up Lino.
-          peopleZone: 'people_midground_same_plane_as_adults',
+          // Palestra: apresentador em destaque; apoio humano secundário.
+          // Lecture: presenter forward; human support secondary.
+          peopleZone: lectureMotion && withLino
+              ? 'presenter_foreground_support_mid'
+              : 'people_midground_same_plane_as_adults',
           musicRole: needsMusic ? 'supportive_bed' : 'none',
           musicInstruments:
               needsMusic ? const ['soft_piano', 'soft_pads'] : const [],
@@ -295,33 +325,48 @@ class SceneDirection {
               ? (withGatMascot ? 'gentle_arc' : 'soft_lateral_slide')
               : 'static_locked',
           cameraOrbit: 'no_orbit',
-          framingType: withGatMascot ? 'hero_plus_support' : 'task_led',
+          framingType: motion
+              ? (withGatMascot ? 'lecture_presenter' : 'tip_demo_sparse')
+              : (withGatMascot ? 'hero_plus_support' : 'task_led'),
           environmentEmotion: 'confident_professional',
+          // Motion palestra: mascote apresentador; humano B2B só se sem mascote.
+          // Lecture motion: mascot presenter; B2B human only if no mascot.
           personas: [
             if (withGatMascot)
-              const PersonaDirection(
+              PersonaDirection(
                 roleId: 'gat_mascot',
                 roleLabelPt: 'Mascote GAT',
                 emotion: 'welcoming',
-                gaze: 'look_at_task',
-                gesture: 'open_welcoming_pose',
-                microAction: 'points_to_tip',
+                gaze: motion ? 'look_toward_camera_or_tip' : 'look_at_task',
+                gesture: motion
+                    ? 'lecture_presenter_gesture'
+                    : 'open_welcoming_pose',
+                microAction: motion
+                    ? 'presents_method_like_lecture_no_lip_sync'
+                    : 'points_to_tip',
               ),
-            const PersonaDirection(
-              roleId: 'pro',
-              roleLabelPt: 'Profissional B2B (se houver)',
-              emotion: 'focused',
-              gaze: 'look_at_task',
-              gesture: 'hands_on_task',
-              microAction: 'checks_list_mark',
-            ),
+            if (!motion || !withGatMascot)
+              const PersonaDirection(
+                roleId: 'pro',
+                roleLabelPt: 'Profissional B2B (se houver)',
+                emotion: 'focused',
+                gaze: 'look_at_task',
+                gesture: 'hands_on_task',
+                microAction: 'checks_list_mark_silent',
+              ),
           ],
-          primaryInteraction: withGatMascot
-              ? 'mascot_guides_method'
-              : 'shared_attention_on_routine',
-          secondaryInteraction: withGatMascot
-              ? 'shared_attention_on_routine'
-              : 'task_handoff',
+          primaryInteraction: motion
+              ? (withGatMascot
+                  ? 'mascot_lectures_method_silent_demo'
+                  : 'silent_process_demo_matching_narration')
+              : (withGatMascot
+                  ? 'mascot_guides_method'
+                  : 'shared_attention_on_routine'),
+          secondaryInteraction: motion
+              ? 'moving_info_diagram_no_dialogue'
+              : (withGatMascot
+                  ? 'shared_attention_on_routine'
+                  : 'task_handoff'),
           lighting: 'neutral_studio_even',
           backgroundType: 'clean_tech_workspace',
           requiredProps: withGatMascot
@@ -337,11 +382,14 @@ class SceneDirection {
                   'process_board_or_cards',
                 ],
           environmentDensity: 'sparse_clean',
-          motionPace: motion ? 'crisp_professional' : 'still_hold',
+          motionPace: motion ? 'lecture_didactic' : 'still_hold',
           logoZone: 'logo_top_left',
           textZone: 'text_top_band',
-          peopleZone:
-              withGatMascot ? 'people_center_low' : 'people_center',
+          peopleZone: withGatMascot
+              ? (motion
+                  ? 'presenter_foreground_support_mid'
+                  : 'people_center_low')
+              : 'people_center',
           musicRole: needsMusic ? 'brand_affirmation_bed' : 'none',
           musicInstruments: needsMusic
               ? const ['subtle_electronic_pulse', 'clean_plucks']
@@ -349,7 +397,7 @@ class SceneDirection {
           musicTempoBpm: needsMusic ? 100 : 0,
           musicDynamics: 'low',
           musicNotes: needsMusic
-              ? 'Sober B2B bed; no hype drops; instrumental only.'
+              ? 'Sober B2B bed; no hype drops; instrumental only; duck under narration.'
               : '',
         );
       case PostBrand.diariaSegura:
@@ -359,7 +407,9 @@ class SceneDirection {
           cameraMotion: motion ? 'soft_lateral_slide' : 'static_locked',
           cameraOrbit:
               motion ? 'environment_reveal_orbit' : 'no_orbit',
-          framingType: withDsMascot ? 'hero_plus_support' : 'task_led',
+          framingType: motion
+              ? (withDsMascot ? 'lecture_presenter' : 'tip_demo_sparse')
+              : (withDsMascot ? 'hero_plus_support' : 'task_led'),
           environmentEmotion: 'focused_practical',
           personas: [
             const PersonaDirection(
@@ -368,23 +418,34 @@ class SceneDirection {
               emotion: 'focused',
               gaze: 'look_at_task',
               gesture: 'hands_on_task',
-              microAction: 'wipes_or_organizes',
+              microAction: 'wipes_or_organizes_silent',
             ),
             if (withDsMascot)
-              const PersonaDirection(
+              PersonaDirection(
                 roleId: 'ds_mascot',
                 roleLabelPt: 'Mascote DS',
                 emotion: 'helpful',
-                gaze: 'look_at_task',
-                gesture: 'points_or_guides',
-                microAction: 'assists_cleaning_tip',
+                gaze: motion ? 'look_toward_camera_or_tip' : 'look_at_task',
+                gesture: motion
+                    ? 'lecture_presenter_gesture'
+                    : 'points_or_guides',
+                microAction: motion
+                    ? 'presents_cleaning_tip_like_lecture_no_lip_sync'
+                    : 'assists_cleaning_tip',
               ),
           ],
-          primaryInteraction: withDsMascot
-              ? 'mascot_guides_diarista_tip'
-              : 'shared_attention_on_routine',
-          secondaryInteraction:
-              withDsMascot ? 'shared_attention_on_routine' : 'task_handoff',
+          primaryInteraction: motion
+              ? (withDsMascot
+                  ? 'mascot_lectures_cleaning_tip_silent_demo'
+                  : 'silent_cleaning_demo_matching_narration')
+              : (withDsMascot
+                  ? 'mascot_guides_diarista_tip'
+                  : 'shared_attention_on_routine'),
+          secondaryInteraction: motion
+              ? 'moving_info_props_no_dialogue'
+              : (withDsMascot
+                  ? 'shared_attention_on_routine'
+                  : 'task_handoff'),
           lighting: 'cool_clean_daylight',
           backgroundType: 'simple_home_interior_bluegray',
           requiredProps: withDsMascot
@@ -399,19 +460,23 @@ class SceneDirection {
                   'checklist_or_agenda',
                   'organized_shelf',
                 ],
-          environmentDensity: 'balanced_lived_in',
-          motionPace: motion ? 'practical_pace' : 'still_hold',
+          environmentDensity:
+              motion ? 'sparse_clean' : 'balanced_lived_in',
+          motionPace: motion ? 'lecture_didactic' : 'still_hold',
           logoZone: 'logo_top_left',
           textZone: 'text_top_band',
-          peopleZone:
-              withDsMascot ? 'people_center_low' : 'people_center',
+          peopleZone: withDsMascot
+              ? (motion
+                  ? 'presenter_foreground_support_mid'
+                  : 'people_center_low')
+              : 'people_center',
           musicRole: needsMusic ? 'practical_bed' : 'none',
           musicInstruments:
               needsMusic ? const ['clean_plucks'] : const [],
           musicTempoBpm: needsMusic ? 92 : 0,
           musicDynamics: 'low',
           musicNotes: needsMusic
-              ? 'Practical clean bed; no drama; instrumental only.'
+              ? 'Practical clean bed; no drama; instrumental only; duck under narration.'
               : '',
         );
     }
@@ -528,6 +593,16 @@ class SceneDirection {
       sceneOps.writeln(
         'SCENE OP — TOUCH: ZERO contact family↔professional; visible gap; '
         'affection only with the 80+ recipient or a prop.',
+      );
+    }
+    if (motionPace == 'lecture_didactic' ||
+        framingType == 'lecture_presenter' ||
+        framingType == 'tip_demo_sparse') {
+      sceneOps.writeln(
+        'SCENE OP — LECTURE FORMAT: off-camera narrator only; '
+        'human actors NEVER speak or lip-sync; '
+        'visual action MUST match the narration topic; '
+        'prefer moving tip info/props over crowded dialogue blocking.',
       );
     }
     return '''

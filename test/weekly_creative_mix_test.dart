@@ -12,7 +12,7 @@ void main() {
       expect(WeeklyCreativeMix.metaSlots(PostBrand.diariaSegura), hasLength(3));
     });
 
-    test('áudio motion cicla música / narração / ambos nos 3 índices', () {
+    test('áudio motion palestra: narrador sempre (± cama); sem musicOnly', () {
       final seen = <AudioPlan>{};
       for (var i = 0; i < 3; i++) {
         final p = WeeklyCreativeMix.planAt(
@@ -22,14 +22,15 @@ void main() {
           slotCount: 3,
         );
         expect(p.motion, isTrue);
-        expect(p.audioPlan, isNot(AudioPlan.none));
+        expect(p.audioPlan.needsNarration, isTrue);
+        expect(p.audioPlan, isNot(AudioPlan.musicOnly));
         expect(p.useTalkingAvatar, isFalse);
+        expect(p.motionStyle, MotionStyle.fullScene);
         seen.add(p.audioPlan);
       }
       expect(
         seen,
         containsAll([
-          AudioPlan.musicOnly,
           AudioPlan.narrationOnly,
           AudioPlan.musicAndNarration,
         ]),
@@ -48,8 +49,10 @@ void main() {
       }
     });
 
-    test('mascote ~50% uniforme (pares ON) na semana', () {
-      var on = 0;
+    test('still pares ON; motion palestra mascote ~2/3', () {
+      // Feed i=0 still ON; i=1 motion ON; i=2 still ON → 3/3 neste salt.
+      // Feed i=0 still ON; i=1 motion ON; i=2 still ON → 3/3 for this salt.
+      var feedOn = 0;
       for (var i = 0; i < 3; i++) {
         final p = WeeklyCreativeMix.planAt(
           brand: PostBrand.angelsCare,
@@ -57,9 +60,22 @@ void main() {
           slotIndex: i,
           slotCount: 3,
         );
-        if (p.useOfficialMascot) on++;
+        if (p.useOfficialMascot) feedOn++;
       }
-      expect(on, 2); // índices 0 e 2
+      expect(feedOn, 3);
+
+      var reelsOn = 0;
+      for (var i = 0; i < 3; i++) {
+        final p = WeeklyCreativeMix.planAt(
+          brand: PostBrand.angelsCare,
+          format: PostFormat.reels,
+          slotIndex: i,
+          slotCount: 3,
+        );
+        expect(p.motion, isTrue);
+        if (p.useOfficialMascot) reelsOn++;
+      }
+      expect(reelsOn, 2); // OFF só em i%3==2
     });
 
     test('Feed Tue 11:30 AC resolve índice e plano estável', () {

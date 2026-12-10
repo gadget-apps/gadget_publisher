@@ -8,6 +8,7 @@ import '../../queue/domain/weekly_creative_mix.dart';
 import 'brand_visual_profile.dart';
 import 'imagineart_catalog.dart';
 import 'imagineart_router.dart';
+import 'motion_lecture_strategy.dart';
 
 /// Direção criativa automática: o sistema propõe; humano só valida/ajusta/veta.
 /// Automatic creative direction: system proposes; human only validates/adjusts/vetoes.
@@ -196,8 +197,16 @@ class CreativeDirector {
           (format == PostFormat.stories && roll.nextInt(100) < 20);
       final audiences = PieceAudience.forBrand(brand);
       audience = audiences[roll.nextInt(audiences.length)];
-      useOfficialMascot = CreativeBrief.officialMascotAllowed(brand) &&
-          roll.nextBool();
+      // Avulso motion: mascote didático ~2/3; still mantém ~50%.
+      // One-off motion: didactic mascot ~2/3; still keeps ~50%.
+      useOfficialMascot = !CreativeBrief.officialMascotAllowed(brand)
+          ? false
+          : motion
+              ? MotionLectureStrategy.preferMascotForMotionSlot(
+                  brand: brand,
+                  slotIndex: roll.nextInt(3),
+                )
+              : roll.nextBool();
       duration = motion
           ? VideoDurationPreset
               .values[roll.nextInt(VideoDurationPreset.values.length)]
@@ -205,15 +214,12 @@ class CreativeDirector {
       if (!motion) {
         audio = AudioPlan.none;
       } else {
-        const motionAudios = <AudioPlan>[
-          AudioPlan.musicOnly,
-          AudioPlan.narrationOnly,
-          AudioPlan.musicAndNarration,
-        ];
-        audio = motionAudios[roll.nextInt(motionAudios.length)];
+        // Palestra: sempre narrador (± cama); sem musicOnly.
+        // Lecture: always narrator (± bed); no musicOnly.
+        audio = MotionLectureStrategy.audioForMotionSlot(roll.nextInt(3));
       }
-      // Sem avatar falante no auto (evita lip-sync); VO/música só.
-      // No talking avatar in auto (avoids lip-sync); VO/music only.
+      // Sem avatar falante — só narrador; atores mudos.
+      // No talking avatar — narrator only; silent actors.
       useTalkingAvatar = false;
       voiceCast = VoiceCast.suggest(
         brand: brand,
@@ -221,8 +227,8 @@ class CreativeDirector {
         audioPlan: audio,
         duration: duration,
       );
-      motionStyle = motion && roll.nextBool()
-          ? MotionStyle.simpleFromStill
+      motionStyle = motion
+          ? MotionLectureStrategy.motionStyleForLectureSlot(roll.nextInt(5))
           : MotionStyle.fullScene;
     }
 
@@ -261,6 +267,9 @@ class CreativeDirector {
     final resolvedAudience = acTip?.audience ?? audience;
 
     notes.add('Formato ${format.label} decidido para ${brand.label}.');
+    if (motion) {
+      notes.add(MotionLectureStrategy.statementPt);
+    }
     if (acTip != null) {
       notes.add(
         'Estratégia de dica AC: ${AngelsCareTipStrategy.lensLabelPt(acTip.lens)} '
@@ -461,6 +470,16 @@ class CreativeDirector {
         ),
     };
 
+    // Motion palestra: overlay de narrador + cena alinhada à narração.
+    // Lecture motion: narrator + scene-aligned-to-narration overlay.
+    final lectureScene = motion
+        ? '${MotionLectureStrategy.sceneOverlayPt(
+            brand: brand,
+            mascotOn: useOfficialMascot,
+            narrationOrTip: seed.narration,
+          )} ${seed.scene}'
+        : seed.scene;
+
     final seeded = CreativeBrief(
       pieceKind: motion ? PieceKind.motionVideo : PieceKind.staticImage,
       useAnjelino: useOfficialMascot,
@@ -469,7 +488,7 @@ class CreativeDirector {
       voiceCast: voiceCast,
       audience: resolvedAudience,
       objective: seed.objective,
-      scene: seed.scene,
+      scene: lectureScene,
       hookOnArt: seed.hook,
       supportOnArt: seed.support,
       musicMood: motion && audio.needsMusic ? seed.music : '',

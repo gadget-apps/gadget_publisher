@@ -1,3 +1,4 @@
+import '../../generation/domain/motion_lecture_strategy.dart';
 import 'angels_care_tip_strategy.dart';
 import 'creative_brief.dart';
 import 'fixed_weekly_grid.dart';
@@ -150,31 +151,29 @@ abstract final class WeeklyCreativeMix {
       motion = i % 2 == 1;
     }
 
-    // Mascote: ON nos índices pares → ~50% uniforme na semana.
-    // Mascot: ON on even indices → ~50% uniform in the week.
-    final useOfficialMascot =
-        CreativeBrief.officialMascotAllowed(brand) && (i % 2 == 0);
+    // Still: mascote ~50% (pares). Motion palestra: mascote ~2/3 didático.
+    // Still: mascot ~50% (even). Lecture motion: mascot ~2/3 didactic.
+    final useOfficialMascot = !CreativeBrief.officialMascotAllowed(brand)
+        ? false
+        : motion
+            ? MotionLectureStrategy.preferMascotForMotionSlot(
+                brand: brand,
+                slotIndex: i,
+              )
+            : (i % 2 == 0);
 
-    // Áudio: estático = nenhum; motion cicla música / narração / ambos.
-    // Audio: static = none; motion cycles music / narration / both.
-    final AudioPlan audioPlan;
-    if (!motion) {
-      audioPlan = AudioPlan.none;
-    } else {
-      const motionAudios = <AudioPlan>[
-        AudioPlan.musicOnly,
-        AudioPlan.narrationOnly,
-        AudioPlan.musicAndNarration,
-      ];
-      audioPlan = motionAudios[i % motionAudios.length];
-    }
+    // Áudio: estático = nenhum; motion palestra = sempre narrador (± cama musical).
+    // Audio: static = none; lecture motion = always narrator (± music bed).
+    final AudioPlan audioPlan = !motion
+        ? AudioPlan.none
+        : MotionLectureStrategy.audioForMotionSlot(i);
 
     final durations = VideoDurationPreset.values;
     final duration =
         motion ? durations[i % durations.length] : VideoDurationPreset.s5;
 
-    // Avatar falante OFF no auto — lip-sync frágil; narração fica em off.
-    // Talking avatar OFF in auto — fragile lip-sync; narration stays off-camera.
+    // Avatar falante OFF — só narrador; atores mudos na cena.
+    // Talking avatar OFF — narrator only; silent actors in scene.
     const useTalkingAvatar = false;
 
     // AC: audiência e dica pela estratégia família/profissional/ponte.
@@ -189,9 +188,11 @@ abstract final class WeeklyCreativeMix {
       audience = audiences[i % audiences.length];
     }
 
+    // Motion palestra = cena completa na maioria; float raro.
+    // Lecture motion = mostly full scene; rare float.
     final motionStyle = !motion
         ? MotionStyle.fullScene
-        : (i % 2 == 0 ? MotionStyle.fullScene : MotionStyle.simpleFromStill);
+        : MotionLectureStrategy.motionStyleForLectureSlot(i);
 
     return WeeklyCreativePlan(
       brand: brand,
