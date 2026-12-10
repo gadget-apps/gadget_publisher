@@ -237,15 +237,18 @@ abstract final class AngelsCareTipStrategy {
       id: 'ac_both_respeito',
       lens: AngelsCareTipLens.both,
       audience: PieceAudience.mixedCare,
-      hookOnArt: 'Toque com o assistido — nunca entre vocês dois.',
-      supportOnArt: 'Espaço entre família e profissional é respeito.',
+      // Frase direta: quem faz o quê — sem “vocês dois” ambíguo.
+      // Direct line: who does what — no ambiguous “you two”.
+      hookOnArt: 'Família e cuidador não se tocam.',
+      supportOnArt: 'O carinho fica com o idoso.',
       objective:
-          'Lembrar FAMÍLIA e CUIDADOR que carinho é com o assistido 80+; '
-          'entre familiar e profissional, espaço visível — sem contato.',
+          'Deixar claro para família E cuidador: um não toca o outro. '
+          'Abraço e carinho só com o idoso 80+.',
       narration:
-          'Família e cuidador: o afeto é com quem tem 80+. '
-          'Entre vocês dois, deixem espaço — mãos só no assistido ou no objeto.',
-      captionSeedHint: 'dica de limites de toque família e profissional',
+          'Família e cuidador: um não abraça o outro. '
+          'O carinho é com o idoso. Isso é respeito.',
+      captionSeedHint:
+          'dica clara: família e cuidador sem toque entre si; carinho só no idoso',
       sceneContextEn:
           'Family touches only the 80+; caregiver supports 80+ from the other side; '
           'clear empty space between family and caregiver (no handshake); '
