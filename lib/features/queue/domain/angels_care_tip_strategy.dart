@@ -233,26 +233,26 @@ abstract final class AngelsCareTipStrategy {
           'Shared wall board being updated by family AND caregiver (two hands/pens, '
           'space between adults); Lino (if ON) points at two name slots on the board.',
     ),
+    // Ponte útil: passagem de plantão — NÃO usar regra visual de toque como “dica”.
+    // Useful bridge: shift handoff — do NOT use the visual touch lock as a “tip”.
     AngelsCareTipTheme(
       id: 'ac_both_respeito',
       lens: AngelsCareTipLens.both,
       audience: PieceAudience.mixedCare,
-      // Frase direta: quem faz o quê — sem “vocês dois” ambíguo.
-      // Direct line: who does what — no ambiguous “you two”.
-      hookOnArt: 'Família e cuidador não se tocam.',
-      supportOnArt: 'O carinho fica com o idoso.',
+      hookOnArt: 'Na troca, contem o que aconteceu hoje.',
+      supportOnArt: 'Família e cuidador na mesma página.',
       objective:
-          'Deixar claro para família E cuidador: um não toca o outro. '
-          'Abraço e carinho só com o idoso 80+.',
+          'Orientar FAMÍLIA e CUIDADOR a fazer uma passagem rápida do dia: '
+          'o que comeu, como dormiu, humor e o que precisa atenção — sem achismo.',
       narration:
-          'Família e cuidador: um não abraça o outro. '
-          'O carinho é com o idoso. Isso é respeito.',
+          'Família e cuidador: na troca, digam o que aconteceu hoje — '
+          'refeição, sono, humor e o que precisa atenção. Assim o cuidado continua.',
       captionSeedHint:
-          'dica clara: família e cuidador sem toque entre si; carinho só no idoso',
+          'dica de passagem de plantão: contar o dia entre família e cuidador',
       sceneContextEn:
-          'Family touches only the 80+; caregiver supports 80+ from the other side; '
-          'clear empty space between family and caregiver (no handshake); '
-          'Lino (if ON) stands in the gap as a gentle boundary cue.',
+          'Family and caregiver doing a short handoff talk near the 80+ '
+          '(visible gap, no touch between the two adults); one holds a small notebook '
+          'with blank page; Lino (if ON) points between them as “pass the update”.',
     ),
   ];
 
