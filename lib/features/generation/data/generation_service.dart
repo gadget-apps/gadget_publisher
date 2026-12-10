@@ -1658,7 +1658,7 @@ class GenerationService {
       );
     } catch (e) {
       await _posts.updateFields(post.id, {
-        'status': PostStatus.rascunho.id,
+        'status': PostStatus.erroGeracao.id,
         'errorMessage': 'Falha ao rotacionar IA após reprovar: $e',
       });
       rethrow;
@@ -1666,43 +1666,25 @@ class GenerationService {
   }
 
   Future<void> retryGeneration(SocialPost post) async {
-    // Se já havia prompt, reabre revisão; senão remonta o pacote de texto.
-    // If a prompt already exists, reopen review; otherwise rebuild the text pack.
-    if (post.imagePrompt.trim().isNotEmpty && post.mediaUrl == null) {
-      await _posts.updateFields(post.id, {
-        'status': PostStatus.revisaoPrompt.id,
-        'errorMessage': null,
-      });
-      return;
-    }
+    // Sempre remonta via CF de texto (Gemini atual) — não só limpa o erro velho.
+    // Always rebuild via text CF (current Gemini) — do not only clear the old error.
     await _posts.updateFields(post.id, {
       'status': PostStatus.gerando.id,
       'errorMessage': null,
     });
-    Future<void>(() async {
-      try {
-        await Future<void>.delayed(const Duration(milliseconds: 800));
-        final pack = _buildTextPack(
-          brand: post.brand,
-          format: post.format,
-          briefing: post.briefing,
-          creativeBrief: post.creativeBrief,
-        );
-        await _posts.updateFields(post.id, {
-          'status': PostStatus.revisaoPrompt.id,
-          'caption': pack.caption,
-          'captionSuggested': pack.caption,
-          'imagePrompt': pack.imagePrompt,
-          'imagineArtPlan': pack.imagineArtPlan.toMap(),
-          'mediaUrl': null,
-        });
-      } catch (e) {
-        await _posts.updateFields(post.id, {
-          'status': PostStatus.erroGeracao.id,
-          'errorMessage': 'Falha no retry: $e',
-        });
-      }
-    });
+    try {
+      await _callTextProposal(
+        postId: post.id,
+        advance: false,
+        feedback: post.rejectReason,
+      );
+    } catch (e) {
+      await _posts.updateFields(post.id, {
+        'status': PostStatus.erroGeracao.id,
+        'errorMessage': 'Falha no retry de texto: $e',
+      });
+      rethrow;
+    }
   }
 
   _GenPack _buildTextPack({
