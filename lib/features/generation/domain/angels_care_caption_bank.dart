@@ -222,13 +222,12 @@ abstract final class AngelsCareCaptionBank {
     AngelsCareCaptionEntry(
       id: 'AC-B03',
       lens: AngelsCareTipLens.both,
-      text: 'Família e cuidador não se tocam. O carinho fica com o idoso.\n\n'
-          'Abraço, mão nas costas ou carinho entre familiar e profissional — não. '
-          'Cada um pode cuidar do idoso, mas um não toca o outro.\n\n'
-          'Isso é respeito, não frieza. Deixa o papel de cada um claro e o cuidado '
-          'mais seguro para todo mundo.\n\n'
-          'Na Angel\'s Care, o encontro tem método, afeto e limite combinado.\n\n'
-          'Angel\'s Care — respeito no mesmo time.\n\n'
+      text: 'Na troca, contem o que aconteceu hoje.\n\n'
+          'Família e cuidador precisam da mesma informação: o que comeu, como dormiu, '
+          'o humor e o que precisa atenção. Duas frases claras evitam achismo no próximo turno.\n\n'
+          'Anote se ajudar — mas fale. Cuidado contínuo começa nessa passagem.\n\n'
+          'Na Angel\'s Care, família e profissional alinham o dia a dia com método e carinho.\n\n'
+          'Angel\'s Care — mesma página, cuidado contínuo.\n\n'
           '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #FamiliaECuidador',
     ),
   ];
