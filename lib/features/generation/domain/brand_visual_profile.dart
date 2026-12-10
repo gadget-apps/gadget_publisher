@@ -216,7 +216,7 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'photoreal/live-action when Lino is OFF (CGI series default); '
         'third-party studio/film brand names or watermarks on badges/clothes/props; '
         'Lino flying/floating or pasted with random pose; '
-        'giant Lino / adult-sized Lino / forced-perspective scale inflate; '
+        'toddler/waist-high Lino; giant/adult-sized Lino; forced-perspective scale cheat; '
         'changing Lino outfit or scale between posts; '
         '4+ human personas; '
         'care recipient under 80 appearance; ANY contact family↔professional on bridge pieces '

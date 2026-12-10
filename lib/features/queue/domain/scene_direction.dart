@@ -582,7 +582,8 @@ class SceneDirection {
     if (hasLino) {
       sceneOps.writeln(
         'SCENE OP — Lino: grounded on floor/furniture with a purposeful tip gesture; '
-        'obey size/wardrobe from BRAND IDENTITY (no flying, no giant scale).',
+        'SIZE ~1.50 m — head at adult CHEST on same floor (no toddler waist-high, '
+        'no giant/adult scale); wardrobe from BRAND IDENTITY; no flying.',
       );
     }
     if (hasLino || humanCount > 0) {

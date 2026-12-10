@@ -257,8 +257,8 @@ Obey BRAND IDENTITY + SCENE DIRECTION below (stated once) — do not reinvent id
           'Cast ceiling: at most 3 humans + Lino; never invent extras outside the audience cast.',
           'Bridge TOUCH: ZERO contact family↔professional; affection only with the 80+ recipient.',
           if (mascotOn)
-            'Lino ON: max 1.50 m (head at adult chest), fixed orange-hoodie wardrobe, '
-                'grounded gesture — never flying or giant.',
+            'Lino ON: ~1.50 m (head at adult CHEST — not waist toddler, not adult giant), '
+                'fixed orange-hoodie wardrobe, grounded gesture — never flying.',
           if (!mascotOn) 'Lino/Anjelino OFF — do not insert the mascot.',
         ]);
       case PostBrand.gadgetApps:
@@ -292,7 +292,7 @@ Obey BRAND IDENTITY + SCENE DIRECTION below (stated once) — do not reinvent id
       'Sem misturar AC / GAT / DS. Série visual consistente (roupa, escala, logo). '
       'Pessoas = casting BR comercial pele clara/média (sem etnia minoritária default). '
       'Still: linguagem simples — sem jargão técnico na arte. '
-      'Lino (AC): NO MÁXIMO 1,50 m; mesma roupa em todo post. '
+      'Lino (AC): ~1,50 m (cabeça no peito do adulto; sem anãozinho nem gigante); mesma roupa. '
       'Cuidador: uniforme fixo. Assistido: 80+. '
       'GAT mascote v3: matrizes oficiais; logo de canto branca em fundo laranja.';
 }
