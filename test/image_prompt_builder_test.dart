@@ -145,4 +145,27 @@ void main() {
     expect(prompt, contains('LAST frame'));
     expect(prompt.toLowerCase(), isNot(contains('text fade')));
   });
+
+  test('AC: lock de tipografia da dica obrigatória (não só cena)', () {
+    final prompt = builder.build(
+      brand: PostBrand.angelsCare,
+      format: PostFormat.feed,
+      briefing: '',
+      creativeBrief: const CreativeBrief(
+        pieceKind: PieceKind.staticImage,
+        useAnjelino: true,
+        audioPlan: AudioPlan.none,
+        audience: PieceAudience.family,
+        objective: 'Dica para a família avisar o próximo gesto em casa',
+        scene: 'Sala residencial com Lino e família fotoreal',
+        hookOnArt: 'Avise com carinho o que vem a seguir.',
+        supportOnArt: 'Em casa, uma frase calma muda o dia.',
+      ),
+    );
+    expect(prompt, contains("ANGEL'S CARE TIP TYPOGRAPHY LOCK"));
+    expect(prompt, contains('HARD FAIL'));
+    expect(prompt, contains('Avise com carinho o que vem a seguir.'));
+    expect(prompt, contains('not writing on objects'));
+    expect(prompt, contains('lifestyle scene only'));
+  });
 }

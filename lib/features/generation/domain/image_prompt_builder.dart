@@ -136,16 +136,34 @@ class ImagePromptBuilder {
       }
     }
 
+    final hook = brief.hookOnArt.trim();
+    final support = brief.supportOnArt.trim();
+    // AC (e peças com gancho): tipografia da dica é obrigatória — cena sem texto = falha.
+    // AC (and hooked pieces): tip typography is mandatory — scene without text = fail.
+    final tipTypographyLock = hook.isEmpty
+        ? ''
+        : '''
+${brand == PostBrand.angelsCare ? "ANGEL'S CARE TIP TYPOGRAPHY LOCK (NON-NEGOTIABLE — HARD FAIL):" : 'ON-IMAGE COPY LOCK (NON-NEGOTIABLE — HARD FAIL):'}
+The still MUST display this exact Brazilian Portuguese tip as LARGE, sharp, readable sans-serif overlay typography (top band / text zone — high contrast). Quote:
+"$hook"
+${support.isEmpty ? '' : 'Optional support line (smaller, same zone): "$support"'}
+HARD FAIL if: lifestyle scene only with NO readable tip; tip missing/cropped/blurry; tip replaced by a vague slogan; tip only as tiny scribble on a notepad/phone/prop; fake handwriting, lorem ipsum, or illegible marks pretending to be the tip.
+Props (notebook, phone, clipboard) stay blank/closed — they do NOT carry the tip. The tip is overlay type, not writing on objects.
+${brand == PostBrand.angelsCare ? 'This is a CARE TIP post, not a brand-only lifestyle portrait.' : ''}
+'''.trim();
+
     final textOnArt = StringBuffer()
       ..writeln(
         'ON-IMAGE TEXT (must remain Brazilian Portuguese exactly as quoted; clear hierarchy):',
       )
-      ..writeln('1. Hook (large): "${brief.hookOnArt.trim()}"');
-    if (brief.supportOnArt.trim().isNotEmpty) {
-      textOnArt.writeln('2. Support (medium): "${brief.supportOnArt.trim()}"');
+      ..writeln('1. Hook (large overlay typography — REQUIRED): "$hook"');
+    if (support.isNotEmpty) {
+      textOnArt.writeln(
+        '2. Support (medium overlay — same text zone): "$support"',
+      );
     }
     textOnArt.writeln(
-      'Clean sans-serif typography; high contrast against the brand background; '
+      'Clean sans-serif overlay; high contrast; never hand-written on props. '
       'no illegible text, generic watermarks, or lorem ipsum. '
       '${BrandGoldenRule.plainLanguageStillLockEn}',
     );
@@ -196,7 +214,8 @@ ${profile.toPromptBlock(brief: brief)}
 
 AUDIENCE FOR THIS PIECE: $audienceEn.
 PIECE OBJECTIVE: ${brief.objective.trim()}.
-SCENE / COMPOSITION (follow strictly): ${brief.scene.trim()}.
+${tipTypographyLock.isEmpty ? '' : '\n$tipTypographyLock\n'}
+SCENE / COMPOSITION (follow strictly — still obey tip typography lock above): ${brief.scene.trim()}.
 
 ${brief.sceneDirection.toPromptBlockEn()}
 
