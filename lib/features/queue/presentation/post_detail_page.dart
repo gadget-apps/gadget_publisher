@@ -1054,6 +1054,32 @@ class _PostDetailPageState extends State<PostDetailPage> {
       if (!mounted) return;
       setState(() => _caption.text = cap);
     } catch (e) {
+      // A CF pode ter gravado legenda boa e o cliente antigo rejeitar à toa.
+      // Recupera do Firestore para não deixar erro vermelho com texto válido.
+      // CF may have saved a good caption while an old client falsely rejected.
+      // Recover from Firestore so a valid text is not left under a red error.
+      if (!mounted) return;
+      try {
+        final refreshed =
+            await context.read<SocialPostsRepository>().getById(post.id);
+        final recovered = (refreshed?.caption ?? '').trim();
+        final low = recovered.toLowerCase();
+        // Aceita recuperação sem o filtro antigo “execução” (falso positivo B2B).
+        // Accept recovery without the old “execução” filter (B2B false positive).
+        final looksLikeDump = low.contains('afirmar a gadget') ||
+            low.contains('tom b2b') ||
+            low.contains('sem hype vazio');
+        if (recovered.length >= 80 &&
+            !isCaptionPlaceholder(recovered) &&
+            !looksLikeDump) {
+          _boundEditorsKey = null;
+          setState(() {
+            _caption.text = recovered;
+            _error = null;
+          });
+          return;
+        }
+      } catch (_) {}
       if (mounted) setState(() => _error = e.toString());
     } finally {
       if (mounted) setState(() => _captionBusy = false);

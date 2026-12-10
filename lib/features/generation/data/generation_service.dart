@@ -638,21 +638,29 @@ class GenerationService {
     if (prev.length > 40) {
       payload['previousCaption'] = prev;
     }
-    await callable.call(payload);
-    final refreshed = await _posts.getById(post.id);
-    final cap = (refreshed?.caption ?? '').trim();
-    // Contrato puro em caption_quality — mesma regra dos testes.
-    // Pure contract in caption_quality — same rule as tests.
+    final result = await callable.call(payload);
+    final data = result.data;
+    var cap = '';
+    if (data is Map) {
+      cap = '${data['caption'] ?? ''}'.trim();
+    }
+    // Fallback: re-lê Firestore se a CF antiga não devolver `caption`.
+    // Fallback: re-read Firestore if an old CF does not return `caption`.
+    if (cap.length < 40) {
+      final refreshed = await _posts.getById(post.id);
+      cap = (refreshed?.caption ?? '').trim();
+    }
+    // Aceita legenda pronta da CF. Só rejeita lixo óbvio (placeholder/dump).
+    // Accept ready CF caption. Only reject obvious junk (placeholder/dump).
     if (!isAcceptableCloudFunctionCaption(
       cap,
       brandLabel: post.brand.label,
     )) {
-      throw StateError('CF devolveu legenda inválida pelo still.');
+      throw StateError(
+        'CF devolveu legenda inválida pelo still '
+        '(${cap.length} chars).',
+      );
     }
-    // Confia na CF: o filtro “meta” por tamanho <280 rejeitava legendas boas
-    // do brief/still e forçava Gemini local (Permission denied no Web).
-    // Trust the CF: the <280 “meta” length filter rejected good brief/still
-    // captions and forced local Gemini (Permission denied on Web).
     return cap;
   }
 

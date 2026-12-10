@@ -58,7 +58,9 @@ bool looksLikeBrandMixedCaption(String raw, {required String brandLabel}) {
     return true;
   }
   if (brand.contains('gadget') &&
-      (t.contains('#angelscare') || t.contains('#cuidado'))) {
+      (t.contains('#angelscare') ||
+          t.contains('#cuidadocomcarinho') ||
+          t.contains('#cuidadoidoso'))) {
     return true;
   }
   if ((brand.contains('angel') || brand.contains("angel's")) &&
