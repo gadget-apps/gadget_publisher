@@ -154,6 +154,7 @@ ${brand == PostBrand.angelsCare ? '''TIP SCENE CONTEXT LOCK (NON-NEGOTIABLE):
 People (and Lino if ON) must be ACTING this tip — visible cause/effect matching the objective — not a random brand portrait.
 OBJECTIVE CONTEXT: ${brief.objective.trim()}
 If Lino is ON: Lino joins the SAME tip action with a matching helpful gesture; still no tip text on his props.
+${BrandGoldenRule.linoSizeLockEn}
 HARD FAIL: smiling group with no tip action / generic living-room pose unrelated to the tip.''' : ''}
 '''.trim();
 

@@ -187,11 +187,9 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'testimonial rhythm when storytelling. Style splits by Lino: '
         'WITH Lino = mascot + photoreal humans; WITHOUT Lino = stylized 3D CGI series default (not photoreal)',
     ambientLockEn:
-        'Brazilian home interior only — cream/warm palette, window daylight when fits. '
-        'Room/zone MUST follow the tip LOCATION (foyer, kitchen, hallway, bedroom, bathroom doorway, '
-        'dining table, etc.) — NOT always the same cream living-room armchair. '
-        'FORBIDDEN: stadium, hospital corridor, office tower, Korean/Asian cityscape, '
-        'nightclub, unrelated public places; cloning one living-room template across tips.',
+        'Brazilian home interior only — cream/warm living room or soft residential room, '
+        'window daylight, cozy furniture. FORBIDDEN: stadium, hospital corridor, office tower, '
+        'Korean/Asian cityscape, nightclub, unrelated public places.',
     castLockEn:
         'Cast FOLLOWS the piece audience: FAMILY tip = family + elderly 80+ (NO professional scrub); '
         'CAREGIVER tip = professional caregiver + elderly 80+ (NO family); '
@@ -207,7 +205,8 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'when caregiver is in cast: SAME scrub/polo every post; care recipient looks 80+; '
         'match audience cast (never force plantão hero on a family tip); '
         'bridge: never family↔professional touch; '
-        'when Lino ON: MAX 1.50 m + SAME wardrobe every post; grounded contextual gesture; '
+        'when Lino ON: ~1.50 m (head at adult SHOULDER/chin — not mid-chest toddler, not adult giant) + '
+        'SAME wardrobe every post; grounded contextual gesture; '
         'max 3 personas + LINO; match prior AC posts (series consistency); '
         'clean hierarchy; avoid heavy white cards',
     dontLine:
@@ -217,7 +216,7 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'photoreal/live-action when Lino is OFF (CGI series default); '
         'third-party studio/film brand names or watermarks on badges/clothes/props; '
         'Lino flying/floating or pasted with random pose; '
-        'giant Lino / adult-sized Lino / forced-perspective scale inflate; '
+        'chest/waist-high Lino; giant/adult-sized Lino; forced-perspective scale cheat; '
         'changing Lino outfit or scale between posts; '
         '4+ human personas; '
         'care recipient under 80 appearance; ANY contact family↔professional on bridge pieces '
