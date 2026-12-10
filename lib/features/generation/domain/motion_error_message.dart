@@ -9,9 +9,8 @@ String motionErrorMessagePt(Object error) {
       low.contains('safety settings') ||
       low.contains('17301594') ||
       low.contains('veo_safety_person_face')) {
-    return 'O Veo bloqueou person/rosto e o fallback ffmpeg também falhou. '
-        'Tente de novo; se repetir, use um still com menos rostos grandes '
-        '(ou priorize Lino/tipografia).';
+    return 'Falha ao gerar o MP4 automático (Veo person/rosto + ffmpeg). '
+        'Toque em Gerar de novo — animação simples usa Ken Burns + SFX sem Veo.';
   }
   if (low.contains('timeout')) {
     return 'O Veo demorou demais. Tente o motion de novo em alguns minutos.';
