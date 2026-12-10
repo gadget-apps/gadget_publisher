@@ -163,9 +163,11 @@ void main() {
       ),
     );
     expect(prompt, contains("ANGEL'S CARE TIP TYPOGRAPHY LOCK"));
+    expect(prompt, contains('TIP SCENE CONTEXT LOCK'));
     expect(prompt, contains('HARD FAIL'));
     expect(prompt, contains('Avise com carinho o que vem a seguir.'));
     expect(prompt, contains('not writing on objects'));
     expect(prompt, contains('lifestyle scene only'));
+    expect(prompt, contains('ACTING this tip'));
   });
 }
