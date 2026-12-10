@@ -1458,31 +1458,30 @@ class GenerationService {
     );
   }
 
-  /// Sanitiza narração suja; se não der para falar, bloqueia (não gasta crédito).
-  /// Sanitizes dirty narration; if unspeakable, blocks (no credit spend).
+  /// Sanitiza narração, assina fecho; se não der para falar, bloqueia.
+  /// Sanitizes narration, adds sign-off; if unspeakable, blocks.
   Future<void> _ensureSpeakableNarrationOrThrow(String postId) async {
     final post = await _posts.getById(postId);
     if (post == null) return;
     final brief = post.creativeBrief;
-    final needs = brief.audioPlan.needsNarration ||
-        SpokenNarration.hasForbidden(brief.narrationScript);
-    if (!needs && brief.narrationScript.trim().isEmpty) return;
     final raw = brief.narrationScript;
-    if (SpokenNarration.hasForbidden(raw)) {
-      final clean = SpokenNarration.sanitize(raw);
-      if (brief.audioPlan.needsNarration && clean.length < 12) {
-        throw StateError(SpokenNarration.blockReasonPt(raw));
-      }
-      if (clean != raw.trim()) {
-        await _posts.updateFields(postId, {
-          'creativeBrief': brief.copyWith(narrationScript: clean).toMap(),
-        });
-      }
-      return;
-    }
-    if (brief.audioPlan.needsNarration &&
-        SpokenNarration.sanitize(raw).length < 12) {
+    final needs = brief.audioPlan.needsNarration ||
+        raw.trim().isNotEmpty ||
+        SpokenNarration.hasForbidden(raw);
+    if (!needs) return;
+    if (SpokenNarration.hasForbidden(raw) &&
+        SpokenNarration.sanitize(raw).length < 12 &&
+        brief.audioPlan.needsNarration) {
       throw StateError(SpokenNarration.blockReasonPt(raw));
+    }
+    final signed = SpokenNarration.ensureSigned(raw, post.brand);
+    if (brief.audioPlan.needsNarration && signed.length < 12) {
+      throw StateError(SpokenNarration.blockReasonPt(raw));
+    }
+    if (signed != raw.trim()) {
+      await _posts.updateFields(postId, {
+        'creativeBrief': brief.copyWith(narrationScript: signed).toMap(),
+      });
     }
   }
 

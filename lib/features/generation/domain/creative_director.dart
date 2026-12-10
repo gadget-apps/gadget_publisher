@@ -432,7 +432,8 @@ class CreativeDirector {
           narration:
               'Startup de Inteligência Artificial não se prova em slide. '
               'Se prova em delivery. '
-              'Ciclo completo: consultoria em processos e orquestração de IA.',
+              'Ciclo completo: consultoria em processos e orquestração de IA. '
+              'Gadget Apps.',
           avoid:
               'Sem hype vazio; sem stock de aperto de mão; sem Lino/Anjelino; sem neon/roxo genérico; '
               'sem redesenhar o mascote oficial; sem legenda infantil ou slogan empilhado; '
@@ -497,7 +498,7 @@ class CreativeDirector {
       musicMood: motion && audio.needsMusic ? seed.music : '',
       // Narração também alimenta a legenda local quando a CF não roda.
       // Narration also feeds the local caption when the CF does not run.
-      narrationScript: SpokenNarration.sanitize(seed.narration),
+      narrationScript: SpokenNarration.ensureSigned(seed.narration, brand),
       avoidNotes: seed.avoid,
       videoDuration: duration,
       motionStyle: motionStyle,

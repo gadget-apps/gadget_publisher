@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gadget_publisher/features/queue/domain/social_post.dart';
 import 'package:gadget_publisher/features/queue/domain/spoken_narration.dart';
 
 void main() {
@@ -37,6 +38,37 @@ void main() {
       final r = SpokenNarration.blockReasonPt('foo + bar (meta)');
       expect(r.toLowerCase(), contains('caractere especial'));
       expect(r.toLowerCase(), contains('bloqueada'));
+    });
+
+    test('ensureSigned acrescenta fecho se faltar', () {
+      final signed = SpokenNarration.ensureSigned(
+        'Método e entrega real no ciclo completo.',
+        PostBrand.gadgetApps,
+        variationSeed: 0,
+      );
+      expect(SpokenNarration.hasSignOff(signed, PostBrand.gadgetApps), isTrue);
+      expect(
+        signed,
+        anyOf(
+          endsWith('Gadget Apps.'),
+          endsWith('Acesse nosso site.'),
+          endsWith('O link está na bio.'),
+        ),
+      );
+    });
+
+    test('ensureSigned não duplica fecho existente', () {
+      const withBrand =
+          'Se prova em delivery. Ciclo completo. Gadget Apps.';
+      expect(
+        SpokenNarration.ensureSigned(withBrand, PostBrand.gadgetApps),
+        withBrand,
+      );
+      const withBio = 'Uma dica simples de cuidado. O link está na bio.';
+      expect(
+        SpokenNarration.ensureSigned(withBio, PostBrand.angelsCare),
+        withBio,
+      );
     });
   });
 }
