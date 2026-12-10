@@ -33,6 +33,31 @@ class _QueuePageState extends State<QueuePage> {
     });
   }
 
+  /// Abre o diagnóstico de publicação só a partir do card da fila.
+  /// Opens publish diagnostics only from the queue card.
+  Future<void> _showPublishErrorDetails(SocialPost p) async {
+    final detail = p.publishDiagnosticsDetailText;
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Detalhes · ${p.displayCode}'),
+        content: SingleChildScrollView(
+          child: SelectableText(
+            detail,
+            style: const TextStyle(height: 1.4, fontSize: 14),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Fechar'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _confirmAndDelete(List<SocialPost> visible) async {
     final deletable = visible
         .where((p) => _selected.contains(p.id) && p.canDeletePermanently)
@@ -292,6 +317,27 @@ class _QueuePageState extends State<QueuePage> {
                           final p = items[i];
                           final selected = _selected.contains(p.id);
                           final canDelete = p.canDeletePermanently;
+                          final summary = p.publishCardSummary;
+                          final err = (p.errorMessage ?? '').trim();
+                          final foot = StringBuffer(p.status.labelPt);
+                          if (p.scheduleAt != null) {
+                            foot.write(
+                              ' · agendado ${dateFmt.format(p.scheduleAt!)}',
+                            );
+                          } else if (p.createdAt != null) {
+                            foot.write(' · ${dateFmt.format(p.createdAt!)}');
+                          }
+                          if (!canDelete && _selectMode) {
+                            foot.write(' · bloqueado (arte ImagineArt real)');
+                          }
+                          if (summary != null && summary.isNotEmpty) {
+                            foot.write(' · $summary');
+                          } else if (err.isNotEmpty) {
+                            foot.write(' · $err');
+                          }
+                          final highlightFoot = p.status == PostStatus.erro ||
+                              p.status == PostStatus.erroGeracao ||
+                              p.hasPublishDiagnostics;
 
                           return Card(
                             child: ListTile(
@@ -341,19 +387,38 @@ class _QueuePageState extends State<QueuePage> {
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    '${p.status.labelPt}'
-                                    '${p.scheduleAt != null ? ' · agendado ${dateFmt.format(p.scheduleAt!)}' : (p.createdAt != null ? ' · ${dateFmt.format(p.createdAt!)}' : '')}'
-                                    '${!canDelete && _selectMode ? ' · bloqueado (arte ImagineArt real)' : ''}'
-                                    '${p.errorMessage != null ? ' · ${p.errorMessage}' : ''}',
+                                    foot.toString(),
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: p.status == PostStatus.erro ||
-                                              p.status == PostStatus.erroGeracao
+                                      color: highlightFoot
                                           ? AppColors.exception
                                           : AppColors.text
                                               .withValues(alpha: 0.7),
                                     ),
                                   ),
+                                  if (p.hasPublishDiagnostics) ...[
+                                    const SizedBox(height: 2),
+                                    TextButton(
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                        minimumSize: const Size(0, 28),
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                        foregroundColor: AppColors.exception,
+                                      ),
+                                      onPressed: () =>
+                                          _showPublishErrorDetails(p),
+                                      child: const Text(
+                                        'Ver detalhes do erro',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                               onLongPress: _busyDelete
