@@ -783,10 +783,10 @@ class SocialPost {
       buf.writeln('- Assistido com aparência 80+ (nunca 50–75)');
       if (creativeBrief.useAnjelino) {
         buf.writeln(
-          '- PREMISSA LINO (FALHA GRAVE): NO MÁXIMO 1,50 m vs adulto '
-          '(topo da cabeça na altura do peito do adulto, mesmo plano de chão). '
+          '- PREMISSA LINO (FALHA GRAVE): ~1,50 m vs adulto '
+          '(topo da cabeça no PEITO do adulto; mesmo plano + distância de câmera parecida). '
           'MESMA escala em todos os posts. '
-          'Proibido Lino gigante, monstro ou primeiro plano que o faça parecer adulto.',
+          'Proibido Lino anãozinho (cintura/joelho) e Lino gigante (ombro/adulto).',
         );
         buf.writeln(
           '- ROUPA LINO (igual em todo post): moletom laranja com logo AC, '

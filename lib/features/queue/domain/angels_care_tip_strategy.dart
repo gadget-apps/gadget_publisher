@@ -263,7 +263,9 @@ abstract final class AngelsCareTipStrategy {
           '80+ may appear FAR in soft background through a doorway — secondary, not hugged. '
           'FORBIDDEN: family in the talking pair; family hand on elder shoulder as hero; '
           'ONLY one caregiver with family; recycling the living-room group template. '
-          'Lino (if ON) between the two caregivers as handoff cue. Visible gap — no hug.',
+          'Lino (if ON) between the two caregivers as handoff cue; ~1.50 m — '
+          'head at caregiver CHEST on same floor (NOT toddler waist-high, NOT adult giant). '
+          'Visible gap — no hug.',
     ),
   ];
 

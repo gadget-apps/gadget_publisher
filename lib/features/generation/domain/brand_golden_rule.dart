@@ -86,26 +86,30 @@ abstract final class BrandGoldenRule {
       'match the locked light/medium BR series look. '
       'Mascot Anjelino/Lino stays the official character design (not a Korean child substitute).';
 
-  /// Altura máxima do Anjelino vs adultos (HARD FAIL se violar).
-  /// Anjelino max height vs adults (HARD FAIL if broken).
+  /// Altura alvo do Anjelino vs adultos (~1,50 m — HARD FAIL se violar).
+  /// Anjelino target height vs adults (~1.50 m — HARD FAIL if broken).
   static const linoSizeLockEn =
-      'LINO SIZE LOCK (HARD FAIL — PREMISE): Anjelino/Lino is MAXIMUM 1.50 meters tall '
-      '(child/teen stature). Compared to adult humans (~1.65–1.75 m), he is MUCH shorter. '
-      'SCALE CHECK: top of Lino\'s head must sit at adult chest / mid-torso height when '
-      'they stand on the SAME ground plane at similar camera distance. '
-      'This SAME scale must hold in EVERY Angel\'s Care post — never grow or shrink Lino '
-      'between posts. '
-      'FORBIDDEN: giant Lino; adult-sized Lino; Lino taller than standing adults; '
-      'exaggerated foreground perspective that makes Lino look like a giant monster; '
-      'Lino closer to camera than adults just to inflate his size. '
-      'Keep Lino small relative to people — never dominate the frame by scale.';
+      'LINO SIZE LOCK (HARD FAIL — PREMISE): Anjelino/Lino is approximately 1.50 meters tall '
+      '(~150 cm) — a short teen / small adult, NOT a toddler and NOT a giant. '
+      'SCALE CHECK (same ground plane, similar distance to camera as the humans): '
+      'top of Lino\'s head MUST align with adult CHEST / mid-torso (~nipple-to-sternum band). '
+      'If his head only reaches adult waist, hip, or knee → TOO SMALL (fail). '
+      'If his head reaches adult shoulders/chin or he looks adult-sized → TOO BIG (fail). '
+      'Rough visual: Lino ≈ 85–90% of a 1.65–1.70 m caregiver\'s height. '
+      'This EXACT scale must hold in EVERY Angel\'s Care post — never grow or shrink Lino. '
+      'FORBIDDEN: toddler/dwarf Lino; knee-high or waist-high Lino; giant Lino; '
+      'adult-sized Lino; forced-perspective foreground inflate/shrink; '
+      'Lino closer/farther than humans just to fake scale.';
 
   static const linoSizeLockPt =
-      'PREMISSA ALTURA LINO (FALHA GRAVE): Anjelino mede NO MÁXIMO 1,50 m. '
-      'Em comparação a um adulto, é bem mais baixo (topo da cabeça na altura do peito '
-      'do adulto, mesmo plano de chão). A MESMA escala em TODOS os posts AC. '
-      'Proibido Lino gigante, monstro ou em primeiro plano exagerado que o faça '
-      'parecer do tamanho de um adulto.';
+      'PREMISSA ALTURA LINO (FALHA GRAVE): Anjelino mede cerca de 1,50 m (~150 cm) — '
+      'adolescente baixo / adulto baixo, NÃO bebê/anão e NÃO gigante. '
+      'CHECAGEM (mesmo plano de chão, distância de câmera parecida com os humanos): '
+      'topo da cabeça do Lino NA ALTURA DO PEITO do adulto (faixa peito/esterno). '
+      'Se a cabeça só chega na cintura/joelho → PEQUENO DEMAIS (falha). '
+      'Se chega no ombro/queixo ou parece adulto → GRANDE DEMAIS (falha). '
+      'A MESMA escala em TODOS os posts AC. '
+      'Proibido Lino anãozinho, Lino gigante ou perspectiva forçada que mude a escala.';
 
   /// Roupa fixa do Anjelino (mesmo look em todos os posts).
   /// Fixed Anjelino wardrobe (same look in every post).
