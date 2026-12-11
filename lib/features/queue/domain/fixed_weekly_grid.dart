@@ -346,11 +346,11 @@ enum GridSpotKind {
   /// Now/future: brand color; opens generation or the post.
   brandActive,
 
-  /// Passado sem post: cor da marca; somente leitura.
-  /// Past without post: brand color; read-only.
+  /// Passado sem post: cinza claro desabilitado; somente leitura.
+  /// Past without post: light grey disabled; read-only.
   brandReadOnly,
 
-  /// Passado com post: fundo cinza claro + texto cinza escuro; abre o post.
-  /// Past with post: light grey fill + dark grey text; opens the post.
+  /// Passado com post: fundo verde claro + texto verde escuro (sucesso); abre o post.
+  /// Past with post: light green fill + dark green text (success); opens the post.
   pastWithPost,
 }

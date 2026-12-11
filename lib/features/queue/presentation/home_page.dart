@@ -1039,17 +1039,32 @@ class _PostItCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final pastFilled = kind == GridSpotKind.pastWithPost;
     final readOnly = kind == GridSpotKind.brandReadOnly;
-    // Passado+post: fundo cinza claro + letras cinza escuro.
-    // Past+post: light grey fill + dark grey type.
-    final ink = pastFilled ? const Color(0xFF424242) : color;
-    final fill = pastFilled
-        ? const Color(0xFFE0E0E0)
-        : (filled
-            ? color.withValues(alpha: 0.16)
-            : color.withValues(alpha: 0.05));
-    final border = pastFilled
-        ? const Color(0xFF9E9E9E)
-        : color.withValues(alpha: filled ? 0.55 : (readOnly ? 0.45 : 0.85));
+    // Passado+post = sucesso (verde); passado vazio = cinza desabilitado.
+    // Past+post = success (green); past empty = disabled grey.
+    const pastSuccessInk = Color(0xFF1B5E20);
+    const pastSuccessFill = Color(0xFFC8E6C9);
+    const pastSuccessBorder = Color(0xFF66BB6A);
+    const pastEmptyInk = Color(0xFF9E9E9E);
+    const pastEmptyFill = Color(0xFFF5F5F5);
+    const pastEmptyBorder = Color(0xFFBDBDBD);
+    final Color ink;
+    final Color fill;
+    final Color border;
+    if (pastFilled) {
+      ink = pastSuccessInk;
+      fill = pastSuccessFill;
+      border = pastSuccessBorder;
+    } else if (readOnly) {
+      ink = pastEmptyInk;
+      fill = pastEmptyFill;
+      border = pastEmptyBorder;
+    } else {
+      ink = color;
+      fill = filled
+          ? color.withValues(alpha: 0.16)
+          : color.withValues(alpha: 0.05);
+      border = color.withValues(alpha: filled ? 0.55 : 0.85);
+    }
     return Material(
       color: fill,
       borderRadius: BorderRadius.circular(6),
