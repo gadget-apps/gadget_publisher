@@ -402,10 +402,13 @@ class SocialPost {
     if (status == PostStatus.aprovado || statusPublishQueued) {
       return '$code · Fila YT';
     }
+    if (gridPublishFailed) {
+      return '$code · Erro YT';
+    }
     if (status == PostStatus.publicado && wantsYoutube) {
       return note.contains('dryrun') ? '$code · YT dryRun' : '$code · Publicado YT';
     }
-    return '$code · ${status.labelPt}';
+    return '$code · ${queueStatusLabelPt}';
   }
 
   /// Caiu para Cursor por falta de saldo ImagineArt.
@@ -1169,6 +1172,13 @@ class SocialPost {
         blob.contains('graph') ||
         blob.contains('dryrun') ||
         blob.contains('worker');
+  }
+
+  /// Rótulo de status na fila/grade: Erro se publicação incompleta (mesmo legado “publicado”).
+  /// Queue/grid status label: Error if publish incomplete (even legacy “publicado”).
+  String get queueStatusLabelPt {
+    if (gridPublishFailed) return 'Erro';
+    return status.labelPt;
   }
 
   /// Grade: vermelho quando publicação falhou ou ficou incompleta (mesmo se status ainda for publicado legado).
