@@ -356,8 +356,8 @@ class CreativeBrief {
         sceneDirection: SceneDirection.defaultsFor(brand: brand, brief: next),
       );
     }
-    // Narração: falável + fecho de marca/site/bio.
-    // Narration: speakable + brand/site/bio sign-off.
+    // Narração: falável + fecho de marca/site/bio/contato.
+    // Narration: speakable + brand/site/bio/contact sign-off.
     if (next.narrationScript.trim().isNotEmpty ||
         next.audioPlan.needsNarration) {
       final spoken = SpokenNarration.ensureSigned(

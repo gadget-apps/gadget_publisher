@@ -53,6 +53,8 @@ void main() {
           endsWith('Gadget Apps.'),
           endsWith('Acesse nosso site.'),
           endsWith('O link está na bio.'),
+          endsWith('Links na nossa bio.'),
+          endsWith('Entre em contato.'),
         ),
       );
     });
@@ -68,6 +70,16 @@ void main() {
       expect(
         SpokenNarration.ensureSigned(withBio, PostBrand.angelsCare),
         withBio,
+      );
+      const withContact = 'Fale com a gente. Entre em contato.';
+      expect(
+        SpokenNarration.ensureSigned(withContact, PostBrand.diariaSegura),
+        withContact,
+      );
+      const withLinks = 'Mais dicas no perfil. Links na nossa bio.';
+      expect(
+        SpokenNarration.hasSignOff(withLinks, PostBrand.gadgetApps),
+        isTrue,
       );
     });
   });

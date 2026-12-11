@@ -113,7 +113,9 @@ void main() {
     expect(prompt, contains('short SFX only'));
     expect(prompt, contains('Image to Video'));
     expect(prompt, contains('Sound Effects'));
+    expect(prompt, contains('FIRST frame'));
     expect(prompt, contains('LAST frame'));
+    expect(prompt, contains('MOTION TEXT HOLD'));
     expect(prompt.toLowerCase(), isNot(contains('text fade')));
   });
 
@@ -142,7 +144,19 @@ void main() {
     expect(prompt, contains('SIMPLE LECTURE-FORMAT VIDEO'));
     expect(prompt, contains('blurred'));
     expect(prompt, contains('off-camera'));
+    expect(prompt, contains('FIRST frame'));
     expect(prompt, contains('LAST frame'));
+    expect(prompt, contains('MOTION TEXT HOLD'));
+    expect(
+      prompt,
+      anyOf(
+        contains('Acesse nosso site.'),
+        contains('O link está na bio.'),
+        contains('Links na nossa bio.'),
+        contains('Entre em contato.'),
+        contains("Angel's Care."),
+      ),
+    );
     expect(prompt.toLowerCase(), isNot(contains('text fade')));
   });
 
