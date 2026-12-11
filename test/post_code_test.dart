@@ -77,7 +77,7 @@ void main() {
       );
     });
 
-    test('controle interno: ocupado/pendente; falha/reprovado libera buraco', () {
+    test('controle interno: ocupado/pendente; próximo = maior+1', () {
       // AGC-001 publicado → próximo no dia 15 é 002.
       // AGC-001 published → next on day 15 is 002.
       expect(PostCode.nextSequence(const [1]), 2);
@@ -89,9 +89,9 @@ void main() {
         ),
         'AGC-20261215-002',
       );
-      // 002 liberado (falhou/removido) → reusa 002, não pula para 004.
-      // 002 freed (failed/removed) → reuse 002, do not jump to 004.
-      expect(PostCode.nextSequence(const [1, 3]), 2);
+      // GAT com 001 e 003 → próximo é 004 (segue do maior).
+      // GAT with 001 and 003 → next is 004 (continue from highest).
+      expect(PostCode.nextSequence(const [1, 3]), 4);
       expect(PostCode.statusCountsTowardSequence(PostStatus.publicado), isTrue);
       expect(PostCode.statusCountsTowardSequence(PostStatus.aprovado), isTrue);
       expect(PostCode.statusCountsTowardSequence(PostStatus.pendente), isTrue);
