@@ -415,6 +415,8 @@ class _HomePageState extends State<HomePage> {
                     subtitle: const Text(
                       'O worker publica em até ~5 min (ou no detalhe do post).',
                     ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/fila'),
                   ),
                 ),
               ],
