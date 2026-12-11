@@ -137,8 +137,8 @@ class _HomePageState extends State<HomePage> {
           final dayPosts = all.where(
             (p) =>
                 p.brand == brand &&
-                p.scheduleAt != null &&
-                _sameDay(p.scheduleAt!, dayDate) &&
+                p.calendarAt != null &&
+                _sameDay(p.calendarAt!, dayDate) &&
                 (p.status == PostStatus.aprovado ||
                     p.status == PostStatus.pendente ||
                     p.status == PostStatus.publicado ||
@@ -217,7 +217,9 @@ class _HomePageState extends State<HomePage> {
   List<SocialPost> _scheduledInWeek(List<SocialPost> all) {
     final end = _weekStart.add(const Duration(days: 7));
     return all.where((p) {
-      final at = p.scheduleAt;
+      // Agenda, slot da grade ou publishedAt — post publicado não some da data.
+      // Schedule, grid slot, or publishedAt — published posts stay on that day.
+      final at = p.calendarAt;
       if (at == null) return false;
       // Grade: ver agendado/publicado/baixado; geração vazia continua só em slot aberto.
       // Grid: show scheduled/published/downloaded; empty generation stays on open slots.
@@ -233,7 +235,7 @@ class _HomePageState extends State<HomePage> {
       }
       return !at.isBefore(_weekStart) && at.isBefore(end);
     }).toList()
-      ..sort((a, b) => a.scheduleAt!.compareTo(b.scheduleAt!));
+      ..sort((a, b) => a.calendarAt!.compareTo(b.calendarAt!));
   }
 
   int _actionNeededCount(List<SocialPost> all) {
@@ -715,7 +717,8 @@ class _MacroWeekGrid extends StatelessWidget {
                         .where(
                           (p) =>
                               p.brand == brand &&
-                              sameDay(p.scheduleAt!, day),
+                              p.calendarAt != null &&
+                              sameDay(p.calendarAt!, day),
                         )
                         .toList();
                     final daySlots = FixedWeeklyGrid.slotsFor(
@@ -874,7 +877,7 @@ class _DayBrandCell extends StatelessWidget {
               color: color,
               filled: true,
               title: 'YouTube',
-              subtitle: timeFmt.format(reels.scheduleAt!),
+              subtitle: timeFmt.format(reels.calendarAt!),
               footer: reels.youtubeGridFooter,
               onTap: () => onOpen(reels.id),
             ),
@@ -901,8 +904,8 @@ class _DayBrandCell extends StatelessWidget {
               color: color,
               filled: true,
               title: 'Threads',
-              subtitle: timeFmt.format(feed.scheduleAt!),
-              footer: feed.status.labelPt,
+              subtitle: timeFmt.format(feed.calendarAt!),
+              footer: '${feed.displayCode} · ${feed.status.labelPt}',
               onTap: () => onOpen(feed.id),
             ),
           );
@@ -928,7 +931,7 @@ class _DayBrandCell extends StatelessWidget {
               color: color,
               filled: true,
               title: post.format.label,
-              subtitle: timeFmt.format(post.scheduleAt!),
+              subtitle: timeFmt.format(post.calendarAt!),
               footer: '${post.displayCode} · ${post.status.labelPt}',
               onTap: () => onOpen(post.id),
             ),
@@ -963,7 +966,7 @@ class _DayBrandCell extends StatelessWidget {
           color: color,
           filled: true,
           title: p.format.label,
-          subtitle: timeFmt.format(p.scheduleAt!),
+          subtitle: timeFmt.format(p.calendarAt!),
           footer: '${p.displayCode} · ${p.status.labelPt}',
           onTap: () => onOpen(p.id),
         ),
