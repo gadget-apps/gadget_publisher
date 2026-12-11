@@ -444,6 +444,49 @@ abstract final class AngelsCareCaptionBank {
     return use[s.abs() % use.length].text;
   }
 
+  /// True se a legenda vende quadro físico na parede (contra o app).
+  /// True if the caption sells a physical wall board (against the app).
+  /// Metáfora OK quando o app claramente substitui o cartaz.
+  /// Metaphor OK when the app clearly replaces the chart.
+  static bool pushesWallBoard(String raw) {
+    final t = raw.toLowerCase();
+    final appReplaces = (t.contains('app') || t.contains('angel')) &&
+        (t.contains('substitui') ||
+            t.contains('automatiz') ||
+            t.contains('não no quadro') ||
+            t.contains('nao no quadro') ||
+            t.contains('não dependa') ||
+            t.contains('nao dependa'));
+    if (RegExp(
+      r'(usar|instalar|pendurar|fixar|coloque|colocar|monte|montar) (um )?quadro.{0,80}parede',
+    ).hasMatch(t)) {
+      return true;
+    }
+    if (RegExp(r'quadro.{0,40}(visível|bem visível).{0,20}parede')
+        .hasMatch(t)) {
+      return true;
+    }
+    if (RegExp(r'quadro de rotina.{0,40}parede').hasMatch(t)) return true;
+    if (t.contains('visível na parede') && !appReplaces) return true;
+    if (RegExp(r'escrev(a|am).{0,40}no (mesmo )?quadro').hasMatch(t)) {
+      return true;
+    }
+    if (RegExp(
+          r'duas colunas.{0,60}(família|familia).{0,40}(profissional|cuidador)',
+        ).hasMatch(t) &&
+        t.contains('quadro') &&
+        !appReplaces) {
+      return true;
+    }
+    if (t.contains('quadro de rotina') &&
+        !t.contains('app') &&
+        !t.contains('angel')) {
+      return true;
+    }
+    if (t.contains('quadro na parede') && !appReplaces) return true;
+    return false;
+  }
+
   /// Detecta o filler meta que NÃO é dica (só anuncia que “existe uma dica”).
   /// Detects meta filler that is NOT a tip (only announces that “a tip exists”).
   static bool isMetaFiller(String raw) {
@@ -500,7 +543,10 @@ abstract final class AngelsCareCaptionBank {
     PieceAudience? audience,
   }) {
     final c = candidate.trim();
-    if (c.length >= 280 && !isMetaFiller(c) && !looksLikeBankCaption(c)) {
+    if (c.length >= 280 &&
+        !isMetaFiller(c) &&
+        !looksLikeBankCaption(c) &&
+        !pushesWallBoard(c)) {
       return c;
     }
     throw StateError(

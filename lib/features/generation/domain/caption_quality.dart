@@ -1,6 +1,8 @@
 /// Regras puras de legenda (sem Firebase) — usadas na UI, serviço e testes.
 /// Pure caption rules (no Firebase) — used by UI, service and tests.
 
+import 'angels_care_caption_bank.dart';
+
 /// Placeholder oficial até o still gerar a legenda final.
 /// Official placeholder until the still produces the final caption.
 String captionPendingStillPlaceholder(String brandLabel) {
@@ -93,6 +95,12 @@ bool isAcceptableCloudFunctionCaption(
   if (isCaptionPlaceholder(cap)) return false;
   if (looksLikeCaptionInstruction(cap)) return false;
   if (looksLikeBrandMixedCaption(cap, brandLabel: brandLabel)) return false;
+  // AC: rejeita legenda que vende quadro/cartaz na parede.
+  // AC: reject captions that sell a wall chart.
+  if (brandLabel.toLowerCase().contains('angel') &&
+      AngelsCareCaptionBank.pushesWallBoard(cap)) {
+    return false;
+  }
   return true;
 }
 

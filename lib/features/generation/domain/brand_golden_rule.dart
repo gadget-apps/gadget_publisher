@@ -260,6 +260,13 @@ Obey BRAND IDENTITY + SCENE DIRECTION below (stated once) — do not reinvent id
           'Care recipient: clearly 80+ every post.',
           'Cast ceiling: at most 3 humans + Lino; never invent extras outside the audience cast.',
           'Bridge TOUCH: ZERO contact family↔professional; affection only with the 80+ recipient.',
+          // App = quadro automatizado — still/cena não vendem cartaz na parede.
+          // App = automated board — still/scene must not sell a wall chart.
+          'APP LOCK (HARD FAIL): for rotina/agenda/papéis família+cuidador, the hero tool is '
+              'the Angel\'s Care app (phone/tablet agenda UI). FORBIDDEN as the tip solution: '
+              'cork/magnetic wall board, fridge paper chart, printed two-column chore list sold '
+              'as “install on the wall”. Physical board may appear only as metaphor that the '
+              'APP replaces — never as the instruction to hang a chart.',
           if (mascotOn)
             'Lino ON: ~1.50 m (head at adult SHOULDER/chin — not mid-chest toddler, not adult giant), '
                 'fixed orange-hoodie wardrobe, grounded gesture — never flying.',
