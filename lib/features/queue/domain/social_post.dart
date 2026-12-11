@@ -88,7 +88,10 @@ enum PostChannel {
 enum PostOrigin {
   ia('ia'),
   upload('upload'),
-  iaMelhoria('ia_melhoria');
+  iaMelhoria('ia_melhoria'),
+  /// Clone de post existente (reusa mídia/legenda; novo ID).
+  /// Clone of an existing post (reuses media/caption; new ID).
+  repost('repost');
 
   const PostOrigin(this.id);
   final String id;
@@ -201,6 +204,7 @@ class SocialPost {
     this.fromWeeklyGrid = false,
     this.gridScheduleAt,
     this.postCode,
+    this.repostedFromId,
     this.publishDiagnostics,
   });
 
@@ -209,6 +213,10 @@ class SocialPost {
   /// Código operacional `MARCA-AAAAMMDD-NNN` (pode coincidir com [id]).
   /// Operational code `BRAND-YYYYMMDD-NNN` (may match [id]).
   final String? postCode;
+
+  /// ID/código do post original quando este é uma repostagem (clone).
+  /// Source post ID/code when this item is a repost clone.
+  final String? repostedFromId;
   final PostBrand brand;
   final PostFormat format;
   final List<PostChannel> channels;
@@ -1070,10 +1078,25 @@ class SocialPost {
           // Legacy grid posts: default briefing “Proposta automática”.
           '${d['briefing'] ?? ''}'.trim().startsWith('Proposta automática'),
       gridScheduleAt: (d['gridScheduleAt'] as Timestamp?)?.toDate(),
+      repostedFromId: () {
+        final raw = '${d['repostedFromId'] ?? ''}'.trim();
+        return raw.isEmpty ? null : raw;
+      }(),
       publishDiagnostics: d['publishDiagnostics'] is Map
           ? Map<String, dynamic>.from(d['publishDiagnostics'] as Map)
           : null,
     );
+  }
+
+  /// Pode entrar no picker de repostagem (tem mídia e status reutilizável).
+  /// Eligible for the repost picker (has media and a reusable status).
+  bool get canRepost {
+    final hasMedia = (mediaUrl ?? '').trim().isNotEmpty ||
+        (stillUrl ?? '').trim().isNotEmpty;
+    if (!hasMedia) return false;
+    return status == PostStatus.publicado ||
+        status == PostStatus.aprovado ||
+        status == PostStatus.usoExterno;
   }
 
   /// Falha na publicação Meta (status erro com nota/mensagem de publish).

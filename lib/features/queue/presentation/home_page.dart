@@ -61,8 +61,8 @@ class _HomePageState extends State<HomePage> {
       '${day.month.toString().padLeft(2, '0')}-'
       '${day.day.toString().padLeft(2, '0')}';
 
-  /// FAB / menu: Automatizado (grade) ou Avulso.
-  /// FAB / menu: Automated (grid) or one-off.
+  /// FAB / menu: Automatizado (grade), Avulso ou Repostagem.
+  /// FAB / menu: Automated (grid), one-off, or repost clone.
   Future<void> _openNewPostMenu(BuildContext context) async {
     final choice = await showModalBottomSheet<String>(
       context: context,
@@ -97,6 +97,14 @@ class _HomePageState extends State<HomePage> {
                   ),
                   onTap: () => Navigator.pop(ctx, 'avulso'),
                 ),
+                ListTile(
+                  leading: const Icon(Icons.replay, color: AppColors.primary),
+                  title: const Text('Repostagem'),
+                  subtitle: const Text(
+                    'Reutilizar still e legenda · novo ID',
+                  ),
+                  onTap: () => Navigator.pop(ctx, 'repost'),
+                ),
               ],
             ),
           ),
@@ -106,6 +114,10 @@ class _HomePageState extends State<HomePage> {
     if (!context.mounted || choice == null) return;
     if (choice == 'avulso') {
       context.push('/solicitar?mode=avulso');
+      return;
+    }
+    if (choice == 'repost') {
+      context.push('/repost');
       return;
     }
     await _pickAutomatedSlot(context);
@@ -332,7 +344,7 @@ class _HomePageState extends State<HomePage> {
             ListTile(
               leading: const Icon(Icons.add_circle_outline),
               title: const Text('Novo post'),
-              subtitle: const Text('Automatizado (grade) ou avulso'),
+              subtitle: const Text('Automatizado, avulso ou repostagem'),
               onTap: () {
                 Navigator.pop(context);
                 _openNewPostMenu(context);
@@ -381,7 +393,7 @@ class _HomePageState extends State<HomePage> {
               const TipBanner(
                 text:
                     'Clique no post-it da grade (ex.: Feed 04/12) = gerar aquele slot. '
-                    'Ou use Novo post → Automatizado / Avulso. '
+                    'Ou use Novo post → Automatizado / Avulso / Repostagem. '
                     'Fila no menu. Threads = espelho do Feed; YouTube = espelho do Reels.',
               ),
               const SizedBox(height: 10),
@@ -525,7 +537,7 @@ class _HomePageState extends State<HomePage> {
                 title: 'Como ler o panorama',
                 body:
                     'Clique no Feed/Reels do dia = gera aquele slot automatizado.\n'
-                    'FAB Novo post = Automatizado (próximo slot da grade) ou Avulso (livre).\n'
+                    'FAB Novo post = Automatizado (próximo slot da grade), Avulso (livre) ou Repostagem (clone).\n'
                     'Reels/YouTube=MOTION · Feed/Threads=STILL. Threads espelha o Feed; YouTube o Reels.\n'
                     'Post-it sólido = já existe (abre o post).\n'
                     'Cores: laranja AC · azul GAT · verde DS.\n'
