@@ -53,23 +53,43 @@ class PostCode {
   /// Status que ocupam número na sequência da marca.
   /// Statuses that occupy a number in the brand sequence.
   ///
-  /// Contam: aprovado / publicado / uso externo.
-  /// Não contam: reprovado (rascunho), excluído, e demais estados de fila.
-  /// Count: approved / published / external use.
-  /// Do not count: rejected (draft), deleted, and other queue states.
-  static bool statusCountsTowardSequence(PostStatus status) =>
-      status == PostStatus.aprovado ||
-      status == PostStatus.publicado ||
-      status == PostStatus.usoExterno;
-
-  /// Próximo NNN = 1 + max das sequências que contam (por marca).
-  /// Next NNN = 1 + max of counting sequences (per brand).
-  static int nextSequence(Iterable<int> occupiedSequences) {
-    var max = 0;
-    for (final s in occupiedSequences) {
-      if (s > max) max = s;
+  /// Ocupam: pendente/fila ativa + aprovado + publicado + uso externo + erro
+  /// de publish (ainda é o post do slot).
+  /// Liberam: reprovado (rascunho) e falha de geração (não teve sucesso).
+  /// Excluído some do Firestore → também libera.
+  /// Occupy: pending/active queue + approved + published + external + publish
+  /// error (still the slot’s post).
+  /// Free: rejected (draft) and generation failure (no success).
+  /// Deleted leaves Firestore → also frees.
+  static bool statusCountsTowardSequence(PostStatus status) {
+    switch (status) {
+      case PostStatus.rascunho:
+      case PostStatus.erroGeracao:
+        return false;
+      case PostStatus.gerando:
+      case PostStatus.revisaoPrompt:
+      case PostStatus.gerandoStill:
+      case PostStatus.aguardandoStillCursor:
+      case PostStatus.revisaoStill:
+      case PostStatus.aguardandoArteCursor:
+      case PostStatus.pendente:
+      case PostStatus.aprovado:
+      case PostStatus.publicado:
+      case PostStatus.usoExterno:
+      case PostStatus.erro:
+        return true;
     }
-    return max + 1;
+  }
+
+  /// Próximo NNN = menor inteiro ≥ 1 ainda livre (reusa buraco liberado).
+  /// Next NNN = smallest integer ≥ 1 still free (reuses freed gaps).
+  static int nextSequence(Iterable<int> occupiedSequences) {
+    final taken = occupiedSequences.where((s) => s >= 1).toSet();
+    var n = 1;
+    while (taken.contains(n)) {
+      n += 1;
+    }
+    return n;
   }
 
   static bool isValid(String raw) => pattern.hasMatch(raw.trim());
