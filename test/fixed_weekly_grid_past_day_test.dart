@@ -100,6 +100,14 @@ void main() {
         FixedWeeklyGrid.spotKind(slotPast: false, hasPost: true),
         GridSpotKind.brandActive,
       );
+      expect(
+        FixedWeeklyGrid.spotKind(
+          slotPast: true,
+          hasPost: true,
+          publishFailed: true,
+        ),
+        GridSpotKind.publishFailed,
+      );
     });
   });
 }

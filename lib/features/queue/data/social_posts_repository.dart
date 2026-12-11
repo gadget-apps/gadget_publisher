@@ -99,7 +99,12 @@ class SocialPostsRepository {
     }
     // ID do doc = código operacional (pastas, fila e URL usam o mesmo).
     // Doc ID = operational code (folders, queue and URL share it).
-    final code = await allocatePostCode(brand: brand);
+    // Dia do código = data de agendamento da grade (não o dia da geração).
+    // Code day = grid schedule date (not the generation day).
+    final code = await allocatePostCode(
+      brand: brand,
+      day: gridScheduleAt,
+    );
     final ref = _col.doc(code);
     final fromId = (repostedFromId ?? '').trim();
     await ref.set({
@@ -198,11 +203,15 @@ class SocialPostsRepository {
 
   /// Reserva o próximo `MARCA-AAAAMMDD-NNN` (transação no publisher_settings).
   /// Reserves the next `BRAND-YYYYMMDD-NNN` (transaction on publisher_settings).
+  ///
+  /// [day] = data do slot/agendamento (civil). Sem isso, usa hoje.
+  /// [day] = slot/schedule calendar date. Without it, uses today.
   Future<String> allocatePostCode({
     required PostBrand brand,
     DateTime? day,
   }) async {
-    final when = day ?? DateTime.now();
+    final raw = day ?? DateTime.now();
+    final when = DateTime(raw.year, raw.month, raw.day);
     final prefix = PostCode.dayPrefix(brand: brand, day: when);
     final counterRef =
         _db.collection('publisher_settings').doc('post_seq_$prefix');

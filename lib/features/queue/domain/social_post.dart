@@ -1170,4 +1170,32 @@ class SocialPost {
         blob.contains('dryrun') ||
         blob.contains('worker');
   }
+
+  /// Grade: vermelho quando publicação falhou ou ficou incompleta (mesmo se status ainda for publicado legado).
+  /// Grid: red when publish failed or incomplete (even if legacy status is still published).
+  bool get gridPublishFailed {
+    if (status == PostStatus.erro) return true;
+    final d = publishDiagnostics;
+    if (d != null && d.isNotEmpty) {
+      final outcome = '${d['outcome'] ?? ''}'.toLowerCase();
+      final reason = '${d['reasonCode'] ?? ''}'.toLowerCase();
+      if (outcome == 'error' || outcome == 'incomplete') return true;
+      if (reason == 'meta_partial' ||
+          reason.contains('incomplete') ||
+          reason.contains('failed') ||
+          reason.startsWith('graph_error')) {
+        return true;
+      }
+    }
+    final blob =
+        '${errorMessage ?? ''} ${publishNote ?? ''}'.toLowerCase();
+    if (blob.contains('instagram:') ||
+        blob.contains('unsupported get') ||
+        blob.contains('meta parcial') ||
+        blob.contains('publicação incompleta') ||
+        blob.contains('falha na')) {
+      return true;
+    }
+    return false;
+  }
 }
