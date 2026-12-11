@@ -283,12 +283,14 @@ abstract final class FixedWeeklyGrid {
     return at.isBefore(n);
   }
 
-  /// Visual/clique do spot: passado×post vs marca ativa/só leitura.
-  /// Spot look/tap: past×post vs brand active/read-only.
+  /// Visual/clique do spot: passado×post vs marca ativa/só leitura/erro.
+  /// Spot look/tap: past×post vs brand active/read-only/error.
   static GridSpotKind spotKind({
     required bool slotPast,
     required bool hasPost,
+    bool publishFailed = false,
   }) {
+    if (hasPost && publishFailed) return GridSpotKind.publishFailed;
     if (slotPast && hasPost) return GridSpotKind.pastWithPost;
     if (slotPast) return GridSpotKind.brandReadOnly;
     return GridSpotKind.brandActive;
@@ -353,4 +355,8 @@ enum GridSpotKind {
   /// Passado com post: fundo verde claro + texto verde escuro (sucesso); abre o post.
   /// Past with post: light green fill + dark green text (success); opens the post.
   pastWithPost,
+
+  /// Publicação com erro/incompleta: fundo vermelho claro + texto vermelho escuro.
+  /// Failed/incomplete publish: light red fill + dark red text.
+  publishFailed,
 }

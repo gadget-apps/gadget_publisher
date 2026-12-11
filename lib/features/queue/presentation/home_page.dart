@@ -836,8 +836,23 @@ class _DayBrandCell extends StatelessWidget {
         now: now,
       );
 
-  GridSpotKind _kind({required bool slotPast, required bool hasPost}) =>
-      FixedWeeklyGrid.spotKind(slotPast: slotPast, hasPost: hasPost);
+  GridSpotKind _kind({
+    required bool slotPast,
+    required bool hasPost,
+    bool publishFailed = false,
+  }) =>
+      FixedWeeklyGrid.spotKind(
+        slotPast: slotPast,
+        hasPost: hasPost,
+        publishFailed: publishFailed,
+      );
+
+  String _postFooter(SocialPost post) {
+    if (post.gridPublishFailed) {
+      return '${post.displayCode} · Erro';
+    }
+    return '${post.displayCode} · ${post.status.labelPt}';
+  }
 
   SocialPost? _metaPostFor(FixedEditorialSlot slot) {
     for (final p in dayPosts) {
@@ -887,10 +902,14 @@ class _DayBrandCell extends StatelessWidget {
       final past = _slotPast(slot);
       if (slot.youtubeMirror) {
         final reels = _reelsMirrorPost();
-        final kind = _kind(slotPast: past, hasPost: reels != null);
+        final kind = _kind(
+          slotPast: past,
+          hasPost: reels != null,
+          publishFailed: reels?.gridPublishFailed == true,
+        );
         if (reels != null) {
-          // Passado+post: cinza clicável; futuro: marca → detalhe.
-          // Past+post: grey tappable; future: brand → detail.
+          // Passado+post: verde/erro; futuro: marca → detalhe.
+          // Past+post: green/error; future: brand → detail.
           cards.add(
             _PostItCard(
               color: color,
@@ -898,7 +917,9 @@ class _DayBrandCell extends StatelessWidget {
               filled: true,
               title: 'YouTube',
               subtitle: timeFmt.format(reels.calendarAt!),
-              footer: reels.youtubeGridFooter,
+              footer: reels.gridPublishFailed
+                  ? _postFooter(reels)
+                  : reels.youtubeGridFooter,
               onTap: () => onOpen(reels.id),
             ),
           );
@@ -917,7 +938,11 @@ class _DayBrandCell extends StatelessWidget {
         }
       } else if (slot.threadsMirror) {
         final feed = _feedMirrorPost();
-        final kind = _kind(slotPast: past, hasPost: feed != null);
+        final kind = _kind(
+          slotPast: past,
+          hasPost: feed != null,
+          publishFailed: feed?.gridPublishFailed == true,
+        );
         if (feed != null) {
           cards.add(
             _PostItCard(
@@ -926,7 +951,7 @@ class _DayBrandCell extends StatelessWidget {
               filled: true,
               title: 'Threads',
               subtitle: timeFmt.format(feed.calendarAt!),
-              footer: '${feed.displayCode} · ${feed.status.labelPt}',
+              footer: _postFooter(feed),
               onTap: () => onOpen(feed.id),
             ),
           );
@@ -945,7 +970,11 @@ class _DayBrandCell extends StatelessWidget {
         }
       } else {
         final post = _metaPostFor(slot);
-        final kind = _kind(slotPast: past, hasPost: post != null);
+        final kind = _kind(
+          slotPast: past,
+          hasPost: post != null,
+          publishFailed: post?.gridPublishFailed == true,
+        );
         if (post != null) {
           cards.add(
             _PostItCard(
@@ -954,7 +983,7 @@ class _DayBrandCell extends StatelessWidget {
               filled: true,
               title: post.format.label,
               subtitle: timeFmt.format(post.calendarAt!),
-              footer: '${post.displayCode} · ${post.status.labelPt}',
+              footer: _postFooter(post),
               onTap: () => onOpen(post.id),
             ),
           );
@@ -987,11 +1016,15 @@ class _DayBrandCell extends StatelessWidget {
       cards.add(
         _PostItCard(
           color: color,
-          kind: _kind(slotPast: past, hasPost: true),
+          kind: _kind(
+            slotPast: past,
+            hasPost: true,
+            publishFailed: p.gridPublishFailed,
+          ),
           filled: true,
           title: p.format.label,
           subtitle: timeFmt.format(p.calendarAt!),
-          footer: '${p.displayCode} · ${p.status.labelPt}',
+          footer: _postFooter(p),
           onTap: () => onOpen(p.id),
         ),
       );
@@ -1038,19 +1071,27 @@ class _PostItCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pastFilled = kind == GridSpotKind.pastWithPost;
+    final publishFailed = kind == GridSpotKind.publishFailed;
     final readOnly = kind == GridSpotKind.brandReadOnly;
-    // Passado+post = sucesso (verde); passado vazio = cinza desabilitado.
-    // Past+post = success (green); past empty = disabled grey.
+    // Passado+post = verde; erro publicação = vermelho; passado vazio = cinza.
+    // Past+post = green; publish error = red; past empty = grey.
     const pastSuccessInk = Color(0xFF1B5E20);
     const pastSuccessFill = Color(0xFFC8E6C9);
     const pastSuccessBorder = Color(0xFF66BB6A);
+    const failInk = Color(0xFFB71C1C);
+    const failFill = Color(0xFFFFCDD2);
+    const failBorder = Color(0xFFE57373);
     const pastEmptyInk = Color(0xFF9E9E9E);
     const pastEmptyFill = Color(0xFFF5F5F5);
     const pastEmptyBorder = Color(0xFFBDBDBD);
     final Color ink;
     final Color fill;
     final Color border;
-    if (pastFilled) {
+    if (publishFailed) {
+      ink = failInk;
+      fill = failFill;
+      border = failBorder;
+    } else if (pastFilled) {
       ink = pastSuccessInk;
       fill = pastSuccessFill;
       border = pastSuccessBorder;
@@ -1078,7 +1119,7 @@ class _PostItCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(6),
             border: Border.all(
               color: border,
-              width: filled || pastFilled ? 1 : 1.4,
+              width: filled || pastFilled || publishFailed ? 1 : 1.4,
             ),
           ),
           child: Column(
