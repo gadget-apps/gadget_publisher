@@ -210,9 +210,9 @@ class SocialPostsRepository {
   /// Reserves `BRAND-YYYYMMDD-NNN`: day = schedule; NNN = brand internal control.
   ///
   /// Controle interno: varre posts reais. Ocupado = pendente/ativo/aprovado/
-  /// publicado. Livre = reprovado, falha de geração ou excluído → reusa NNN.
+  /// publicado. Falha/reprovado/excluído não ocupam. Próximo = maior+1.
   /// Internal control: scans real posts. Occupied = pending/active/approved/
-  /// published. Free = rejected, generation failure, or deleted → reuse NNN.
+  /// published. Fail/rejected/deleted do not occupy. Next = max+1.
   ///
   /// [day] = data do slot/agendamento (civil). Sem isso, usa hoje.
   /// [day] = slot/schedule calendar date. Without it, uses today.

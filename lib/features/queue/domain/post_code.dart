@@ -81,15 +81,14 @@ class PostCode {
     }
   }
 
-  /// Próximo NNN = menor inteiro ≥ 1 ainda livre (reusa buraco liberado).
-  /// Next NNN = smallest integer ≥ 1 still free (reuses freed gaps).
+  /// Próximo NNN = 1 + maior ocupado (sempre sobe; não reusa buraco).
+  /// Next NNN = 1 + highest occupied (always increases; does not reuse gaps).
   static int nextSequence(Iterable<int> occupiedSequences) {
-    final taken = occupiedSequences.where((s) => s >= 1).toSet();
-    var n = 1;
-    while (taken.contains(n)) {
-      n += 1;
+    var max = 0;
+    for (final s in occupiedSequences) {
+      if (s > max) max = s;
     }
-    return n;
+    return max + 1;
   }
 
   static bool isValid(String raw) => pattern.hasMatch(raw.trim());
