@@ -1734,7 +1734,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${post.brand.label} · ${post.format.label} · ${post.status.labelPt}',
+                            // Erro de publish já está na barra vermelha acima — não repete no título.
+                            // Publish error already sits in the red bar above — do not repeat in title.
+                            (post.status == PostStatus.erro ||
+                                    post.isPublishFailure)
+                                ? '${post.brand.label} · ${post.format.label}'
+                                : '${post.brand.label} · ${post.format.label} · ${post.status.labelPt}',
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                           Text(
@@ -1822,7 +1827,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 ),
                               ),
                           ],
-                          if ((post.publishNote ?? '').trim().isNotEmpty)
+                          // Nota/erro de publish só na barra vermelha do topo (sem duplicar aqui).
+                          // Publish note/error only in the top red bar (no duplicate here).
+                          if ((post.publishNote ?? '').trim().isNotEmpty &&
+                              post.status != PostStatus.erro &&
+                              !post.isPublishFailure)
                             Padding(
                               padding: const EdgeInsets.only(top: 8),
                               child: Text(
@@ -1841,14 +1850,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                   fontWeight: FontWeight.w600,
                                   height: 1.35,
                                 ),
-                              ),
-                            ),
-                          if (post.errorMessage != null)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: Text(
-                                post.errorMessage!,
-                                style: const TextStyle(color: AppColors.exception),
                               ),
                             ),
                           if (post.rejectReason != null)
