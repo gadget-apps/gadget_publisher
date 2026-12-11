@@ -205,12 +205,18 @@ class _HomePageState extends State<HomePage> {
     }
 
     final next = options.first;
-    context.push(
-      '/solicitar?brand=${next.slot.brand.id}'
-      '&format=${next.slot.format.id}'
-      '&day=${_dayKey(next.day)}'
-      '&time=${next.slot.timeLabel}',
+    // Uri.queryParameters codifica `:` do horário — evita perder time na URL.
+    // Uri.queryParameters encodes time `:` — avoids dropping time from the URL.
+    final q = Uri(
+      path: '/solicitar',
+      queryParameters: {
+        'brand': next.slot.brand.id,
+        'format': next.slot.format.id,
+        'day': _dayKey(next.day),
+        'time': next.slot.timeLabel,
+      },
     );
+    context.push(q.toString());
   }
 
   Color _brandColor(PostBrand brand) {
@@ -601,12 +607,18 @@ class _HomePageState extends State<HomePage> {
                       '${day.year.toString().padLeft(4, '0')}-'
                       '${day.month.toString().padLeft(2, '0')}-'
                       '${day.day.toString().padLeft(2, '0')}';
-                  context.push(
-                    '/solicitar?brand=${slot.brand.id}'
-                    '&format=${slot.format.id}'
-                    '&day=$dayKey'
-                    '&time=${slot.timeLabel}',
+                  // Sempre o dia do post-it (ex. 15/12 → day=2026-12-15).
+                  // Always the post-it day (e.g. 15/12 → day=2026-12-15).
+                  final q = Uri(
+                    path: '/solicitar',
+                    queryParameters: {
+                      'brand': slot.brand.id,
+                      'format': slot.format.id,
+                      'day': dayKey,
+                      'time': slot.timeLabel,
+                    },
                   );
+                  context.push(q.toString());
                 },
               ),
             ],

@@ -45,6 +45,32 @@ void main() {
       );
     });
 
+    test('resolveScheduleForPostCode usa dia do slot (15/12), não hoje', () {
+      expect(
+        FixedWeeklyGrid.resolveScheduleForPostCode(
+          dayKey: '2026-12-15',
+          timeLabel: '11:30',
+        ),
+        DateTime(2026, 12, 15, 11, 30),
+      );
+      // Sem horário ainda preserva o dia civil do agendamento.
+      // Without time still keeps the civil schedule day.
+      expect(
+        FixedWeeklyGrid.resolveScheduleForPostCode(
+          dayKey: '2026-12-15',
+          timeLabel: null,
+        ),
+        DateTime(2026, 12, 15, 12, 0),
+      );
+      expect(
+        FixedWeeklyGrid.resolveScheduleForPostCode(
+          dayKey: '2026-12-15',
+          timeLabel: '11-30',
+        ),
+        DateTime(2026, 12, 15, 11, 30),
+      );
+    });
+
     test('horário de hoje já passado bloqueia; futuro não', () {
       final afternoon = DateTime(2026, 12, 4, 17, 0);
       expect(

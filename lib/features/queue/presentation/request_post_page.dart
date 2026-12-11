@@ -328,12 +328,24 @@ class _RequestPostPageState extends State<RequestPostPage> {
       final gen = context.read<GenerationService>();
       late final String id;
 
-      final gridAt = _isAvulso
-          ? null
-          : FixedWeeklyGrid.tryParseGridScheduleAt(
-              dayKey: widget.suggestedDay,
-              timeLabel: widget.lockedTime,
-            );
+      // Grade: código/pasta = dia do slot (ex. 15/12 → AGC-20261215-NNN).
+      // Grid: code/folder = slot day (e.g. 15/12 → AGC-20261215-NNN).
+      final DateTime? gridAt;
+      if (_isAvulso) {
+        gridAt = null;
+      } else {
+        gridAt = FixedWeeklyGrid.resolveScheduleForPostCode(
+          dayKey: widget.suggestedDay,
+          timeLabel: widget.lockedTime,
+        );
+        if (gridAt == null) {
+          throw StateError(
+            'Slot da grade sem data de agendamento. '
+            'Volte ao panorama e clique no post-it do dia '
+            '(ex.: Feed 15/12) — a pasta usa essa data, não a de hoje.',
+          );
+        }
+      }
       if (_aiMode) {
         final note = _userNote.text.trim();
         final briefing = note.isEmpty
