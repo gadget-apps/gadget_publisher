@@ -331,13 +331,34 @@ abstract final class FixedWeeklyGrid {
   }) {
     final day = tryParseDayKey(dayKey);
     if (day == null) return null;
-    final parts = (timeLabel ?? '').trim().split(':');
+    final parts = (timeLabel ?? '').trim().split(RegExp(r'[:\-.]'));
     if (parts.length < 2) return null;
     final h = int.tryParse(parts[0]);
     final m = int.tryParse(parts[1]);
     if (h == null || m == null) return null;
     if (h < 0 || h > 23 || m < 0 || m > 59) return null;
     return DateTime(day.year, day.month, day.day, h, m);
+  }
+
+  /// Data civil do slot para código/pasta (nunca “hoje” se dayKey existir).
+  /// Civil slot date for code/folder (never “today” when dayKey exists).
+  ///
+  /// Sem horário válido, usa 12:00 no dia do slot — o AAAAMMDD do código
+  /// continua sendo o dia de agendamento (ex.: 15/12 → 20261215).
+  /// Without a valid time, uses 12:00 on the slot day — code YYYYMMDD stays
+  /// the schedule day (e.g. 15/12 → 20261215).
+  static DateTime? resolveScheduleForPostCode({
+    String? dayKey,
+    String? timeLabel,
+  }) {
+    final withTime = tryParseGridScheduleAt(
+      dayKey: dayKey,
+      timeLabel: timeLabel,
+    );
+    if (withTime != null) return withTime;
+    final day = tryParseDayKey(dayKey);
+    if (day == null) return null;
+    return DateTime(day.year, day.month, day.day, 12, 0);
   }
 }
 

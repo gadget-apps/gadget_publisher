@@ -99,8 +99,13 @@ class SocialPostsRepository {
     }
     // ID do doc = código operacional (pastas, fila e URL usam o mesmo).
     // Doc ID = operational code (folders, queue and URL share it).
-    // Dia do código = data de agendamento da grade (não o dia da geração).
-    // Code day = grid schedule date (not the generation day).
+    // Dia do código = data de agendamento da grade (nunca “hoje” na grade).
+    // Code day = grid schedule date (never “today” for grid posts).
+    if (fromWeeklyGrid && gridScheduleAt == null) {
+      throw ArgumentError(
+        'Post da grade exige data de agendamento (gridScheduleAt).',
+      );
+    }
     final code = await allocatePostCode(
       brand: brand,
       day: gridScheduleAt,

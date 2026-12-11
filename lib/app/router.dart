@@ -33,10 +33,11 @@ GoRouter createPublisherRouter() {
           initialFormatId: state.uri.queryParameters['format'],
           suggestedDay: state.uri.queryParameters['day'],
           lockedTime: state.uri.queryParameters['time'],
-          // mode=avulso = fora da grade engessada.
-          // mode=avulso = outside the locked weekly grid.
+          // mode=avulso = fora da grade. Dia na URL = slot da grade (não avulso).
+          // mode=avulso = off-grid. Day in URL = grid slot (not one-off).
           avulso: state.uri.queryParameters['mode'] == 'avulso' ||
-              (state.uri.queryParameters['format'] ?? '').isEmpty,
+              ((state.uri.queryParameters['format'] ?? '').isEmpty &&
+                  (state.uri.queryParameters['day'] ?? '').isEmpty),
         ),
       ),
       GoRoute(

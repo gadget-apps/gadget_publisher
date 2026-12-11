@@ -32,6 +32,14 @@ void main() {
       expect(
         PostCode.format(
           brand: PostBrand.angelsCare,
+          day: DateTime(2026, 12, 15),
+          sequence: 2,
+        ),
+        'AGC-20261215-002',
+      );
+      expect(
+        PostCode.format(
+          brand: PostBrand.angelsCare,
           day: DateTime(2026, 12, 1),
           sequence: 2,
         ),
