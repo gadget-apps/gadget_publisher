@@ -9,8 +9,8 @@ void main() {
         'blocked by your current safety settings for person/face generation. '
         'Support codes: 17301594"} [500]';
     final pt = motionErrorMessagePt(raw);
-    expect(pt, contains('bloqueou'));
-    expect(pt, contains('fallback'));
+    expect(pt, contains('MP4'));
+    expect(pt, contains('ffmpeg'));
     expect(pt, isNot(contains('"code":3')));
   });
 }
