@@ -88,6 +88,10 @@ class SocialPostsRepository {
     /// Locked weekly-grid slot (Feed/Reels already decided — no still↔motion convert).
     bool fromWeeklyGrid = false,
     DateTime? gridScheduleAt,
+    String? repostedFromId,
+    String? stillEngine,
+    String? generationProvider,
+    bool captionEdited = false,
   }) async {
     final user = _auth.currentUser;
     if (channels.isEmpty) {
@@ -97,6 +101,7 @@ class SocialPostsRepository {
     // Doc ID = operational code (folders, queue and URL share it).
     final code = await allocatePostCode(brand: brand);
     final ref = _col.doc(code);
+    final fromId = (repostedFromId ?? '').trim();
     await ref.set({
       'brand': brand.id,
       'format': format.id,
@@ -107,7 +112,7 @@ class SocialPostsRepository {
       'creativeBrief': creativeBrief.normalizedFor(brand).toMap(),
       'caption': caption,
       'captionSuggested': captionSuggested,
-      'captionEdited': false,
+      'captionEdited': captionEdited,
       'imagePrompt': imagePrompt,
       'imagineArtPlan': (imagineArtPlan ??
               const ImagineArtPlan(
@@ -120,9 +125,12 @@ class SocialPostsRepository {
       'textEngine': textEngine.id,
       'mediaUrl': mediaUrl,
       'stillUrl': stillUrl,
+      if (stillEngine != null) 'stillEngine': stillEngine,
+      if (generationProvider != null) 'generationProvider': generationProvider,
       'fromWeeklyGrid': fromWeeklyGrid,
       if (gridScheduleAt != null)
         'gridScheduleAt': Timestamp.fromDate(gridScheduleAt),
+      if (fromId.isNotEmpty) 'repostedFromId': fromId,
       'postCode': code,
       'improvementCount': 0,
       'createdByUid': user?.uid ?? 'private_owner',
@@ -137,6 +145,55 @@ class SocialPostsRepository {
       'approvedByUid': null,
     });
     return code;
+  }
+
+  /// Clona um post reutilizável em novo ID (reusa URLs; sem ImagineArt/Veo).
+  /// Clones a reusable post under a new ID (reuses URLs; no ImagineArt/Veo).
+  Future<String> cloneAsRepost(SocialPost source) async {
+    if (!source.canRepost) {
+      throw StateError(
+        '“${source.displayCode}” não pode ser repostado '
+        '(precisa de mídia e status publicado/aprovado/uso externo).',
+      );
+    }
+    if (source.channels.isEmpty) {
+      throw ArgumentError('Post origem sem canais.');
+    }
+    // Arte final pronta → pendente; motion só com still → revisão do still.
+    // Final art ready → pending; motion with still only → still review.
+    final PostStatus initialStatus;
+    if (source.hasPublishableFinalArt) {
+      initialStatus = PostStatus.pendente;
+    } else if (source.isMotionPiece &&
+        (source.stillUrl ?? '').trim().isNotEmpty) {
+      initialStatus = PostStatus.revisaoStill;
+    } else {
+      initialStatus = PostStatus.pendente;
+    }
+    return createRequest(
+      brand: source.brand,
+      format: source.format,
+      channels: List<PostChannel>.from(source.channels),
+      briefing: source.briefing.trim().isEmpty
+          ? 'Repost de ${source.displayCode}'
+          : source.briefing,
+      creativeBrief: source.creativeBrief,
+      origin: PostOrigin.repost,
+      initialStatus: initialStatus,
+      caption: source.caption,
+      captionSuggested: source.captionSuggested,
+      captionEdited: source.captionEdited,
+      imagePrompt: source.imagePrompt,
+      imagineArtPlan: source.imagineArtPlan,
+      artEngine: source.artEngine,
+      textEngine: source.textEngine,
+      mediaUrl: source.mediaUrl,
+      stillUrl: source.stillUrl,
+      stillEngine: source.stillEngine,
+      generationProvider: source.generationProvider,
+      fromWeeklyGrid: false,
+      repostedFromId: source.displayCode,
+    );
   }
 
   /// Reserva o próximo `MARCA-AAAAMMDD-NNN` (transação no publisher_settings).

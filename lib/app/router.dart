@@ -4,6 +4,7 @@ import '../features/queue/presentation/agenda_page.dart';
 import '../features/queue/presentation/home_page.dart';
 import '../features/queue/presentation/post_detail_page.dart';
 import '../features/queue/presentation/queue_page.dart';
+import '../features/queue/presentation/repost_picker_page.dart';
 import '../features/queue/presentation/request_post_page.dart';
 import '../features/settings/presentation/settings_page.dart';
 
@@ -37,6 +38,10 @@ GoRouter createPublisherRouter() {
           avulso: state.uri.queryParameters['mode'] == 'avulso' ||
               (state.uri.queryParameters['format'] ?? '').isEmpty,
         ),
+      ),
+      GoRoute(
+        path: '/repost',
+        builder: (_, __) => const RepostPickerPage(),
       ),
       GoRoute(
         path: '/post/:id',
