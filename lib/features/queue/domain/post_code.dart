@@ -38,13 +38,39 @@ class PostCode {
     return '$y$m$d';
   }
 
-  /// Prefixo de contador / pasta do dia: `GAT-20261210`.
-  /// Day counter / folder prefix: `GAT-20261210`.
+  /// Prefixo só da marca (sequência global, não por dia): `AGC`.
+  /// Brand-only prefix (global sequence, not per day): `AGC`.
+  static String brandSeqKey(PostBrand brand) => brand.code;
+
+  /// Prefixo legado por dia (não usar para sequência nova).
+  /// Legacy per-day prefix (do not use for new sequencing).
   static String dayPrefix({
     required PostBrand brand,
     required DateTime day,
   }) =>
       '${brand.code}-${dayStamp(day)}';
+
+  /// Status que ocupam número na sequência da marca.
+  /// Statuses that occupy a number in the brand sequence.
+  ///
+  /// Contam: aprovado / publicado / uso externo.
+  /// Não contam: reprovado (rascunho), excluído, e demais estados de fila.
+  /// Count: approved / published / external use.
+  /// Do not count: rejected (draft), deleted, and other queue states.
+  static bool statusCountsTowardSequence(PostStatus status) =>
+      status == PostStatus.aprovado ||
+      status == PostStatus.publicado ||
+      status == PostStatus.usoExterno;
+
+  /// Próximo NNN = 1 + max das sequências que contam (por marca).
+  /// Next NNN = 1 + max of counting sequences (per brand).
+  static int nextSequence(Iterable<int> occupiedSequences) {
+    var max = 0;
+    for (final s in occupiedSequences) {
+      if (s > max) max = s;
+    }
+    return max + 1;
+  }
 
   static bool isValid(String raw) => pattern.hasMatch(raw.trim());
 
