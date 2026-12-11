@@ -25,6 +25,8 @@ abstract final class MotionLectureStrategy {
       'SIMPLE LECTURE-FORMAT VIDEO (NON-NEGOTIABLE): brand visual identity leads '
       '(logo, palette, typography, official mascot if ON) as a clean presentation layer. '
       'Off-camera narrator only (human actors NEVER speak or lip-sync). '
+      'On-image tip/hook typography stays fully readable from FIRST to LAST frame '
+      '(entire clip — never fades or disappears mid-motion). '
       'Keep the foreground presentation simple — tip cards, logo, mascot presenter, '
       'sparse props — not a crowded drama scene. '
       'OPTIONAL contextual BACKGROUND plate: real-life soft motion matching the tip '

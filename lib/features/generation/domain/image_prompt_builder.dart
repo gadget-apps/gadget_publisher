@@ -76,13 +76,14 @@ class ImagePromptBuilder {
                 'Subtle object motion (float, shimmer, pulse, light travel). '
                 'FORBIDDEN: reframe, redesign, rewrite typography, move/fade/erase logo/text, '
                 'change layout. On-image PT-BR text and logo must stay identical, sharp and '
-                'readable in EVERY frame including the LAST frame. '
+                'readable from the FIRST frame through the LAST frame (full clip — no mid-video drop). '
                 'Keep composition pixel-locked except basic object motion.'
             : 'SIMPLE LECTURE-FORMAT MOTION/VIDEO (${durationSec}s): brand-led presentation '
                 '(logo, palette, tip typography, mascot if ON) sharp in the foreground; '
                 'optional contextual real background motion stays blurred/secondary. '
-                'On-image PT-BR text and logo stay identical, sharp and '
-                'readable through the LAST frame — never fade, rewrite, morph or erase text. '
+                'On-image PT-BR tip/hook text and logo stay identical, sharp and '
+                'readable from the FIRST frame through the LAST frame of the full clip — '
+                'never fade, rewrite, morph, crop out or erase text mid-motion. '
                 'Still describe the key visual frame.';
 
     final spoken = SpokenNarration.ensureSigned(brief.narrationScript, brand);
@@ -173,6 +174,14 @@ HARD FAIL: smiling group with no tip action / generic living-room pose unrelated
       'no illegible text, generic watermarks, or lorem ipsum. '
       '${BrandGoldenRule.plainLanguageStillLockEn}',
     );
+    if (brief.pieceKind == PieceKind.motionVideo) {
+      textOnArt.writeln(
+        'MOTION TEXT HOLD (NON-NEGOTIABLE — HARD FAIL): quoted on-image PT-BR copy '
+        'above MUST remain fully visible and sharp for the ENTIRE video duration '
+        '(first frame → last frame). HARD FAIL if tip/hook typography disappears, '
+        'blinks out, is covered, rewritten, or missing in any segment of the clip.',
+      );
+    }
 
     final avoid = brief.avoidNotes.trim().isEmpty
         ? 'Follow only the brand-kit prohibitions above.'

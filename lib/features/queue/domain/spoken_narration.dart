@@ -8,8 +8,8 @@ import 'social_post.dart';
 /// Blocks symbols (`+`, `#`, arrows, meta parentheses etc.) — TTS says
 /// "plus"/"PLIS" and internal notes must not go to audio.
 ///
-/// Sempre assina o fecho: marca, "acesse nosso site" ou "link está na bio".
-/// Always signs off: brand, "acesse nosso site" or "link está na bio".
+/// Sempre assina o fecho: marca, site, bio ou "entre em contato".
+/// Always signs off: brand, site, bio, or "entre em contato".
 class SpokenNarration {
   SpokenNarration._();
 
@@ -76,30 +76,43 @@ class SpokenNarration {
           'Gadget Apps.',
           'Acesse nosso site.',
           'O link está na bio.',
+          'Links na nossa bio.',
+          'Entre em contato.',
         ];
       case PostBrand.angelsCare:
         return const [
           "Angel's Care.",
           'Acesse nosso site.',
           'O link está na bio.',
+          'Links na nossa bio.',
+          'Entre em contato.',
         ];
       case PostBrand.diariaSegura:
         return const [
           'DiáriaSegura.',
           'Acesse nosso site.',
           'O link está na bio.',
+          'Links na nossa bio.',
+          'Entre em contato.',
         ];
     }
   }
 
-  /// Já tem fecho de marca ou CTA de site/bio no final.
-  /// Already has brand or site/bio CTA near the end.
+  /// Já tem fecho de marca ou CTA de site/bio/contato no final.
+  /// Already has brand or site/bio/contact CTA near the end.
   static bool hasSignOff(String raw, PostBrand brand) {
     final t = sanitize(raw).toLowerCase();
     if (t.isEmpty) return false;
-    final tail = t.length > 56 ? t.substring(t.length - 56) : t;
+    final tail = t.length > 72 ? t.substring(t.length - 72) : t;
     if (tail.contains('acesse nosso site')) return true;
-    if (tail.contains('link está na bio') || tail.contains('link na bio')) {
+    if (tail.contains('link está na bio') ||
+        tail.contains('link na bio') ||
+        tail.contains('links na nossa bio') ||
+        tail.contains('links na bio')) {
+      return true;
+    }
+    if (tail.contains('entre em contato') ||
+        tail.contains('entre em contacto')) {
       return true;
     }
     switch (brand) {
@@ -116,8 +129,8 @@ class SpokenNarration {
     }
   }
 
-  /// Limpa e garante fecho (marca / site / bio).
-  /// Cleans and ensures sign-off (brand / site / bio).
+  /// Limpa e garante fecho (marca / site / bio / contato).
+  /// Cleans and ensures sign-off (brand / site / bio / contact).
   static String ensureSigned(
     String raw,
     PostBrand brand, {
