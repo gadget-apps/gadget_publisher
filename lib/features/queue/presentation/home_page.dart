@@ -847,12 +847,8 @@ class _DayBrandCell extends StatelessWidget {
         publishFailed: publishFailed,
       );
 
-  String _postFooter(SocialPost post) {
-    if (post.gridPublishFailed) {
-      return '${post.displayCode} · Erro';
-    }
-    return '${post.displayCode} · ${post.status.labelPt}';
-  }
+  String _postFooter(SocialPost post) =>
+      '${post.displayCode} · ${post.queueStatusLabelPt}';
 
   SocialPost? _metaPostFor(FixedEditorialSlot slot) {
     for (final p in dayPosts) {

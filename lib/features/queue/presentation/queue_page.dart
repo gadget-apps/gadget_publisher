@@ -319,7 +319,7 @@ class _QueuePageState extends State<QueuePage> {
                           final canDelete = p.canDeletePermanently;
                           final summary = p.publishCardSummary;
                           final err = (p.errorMessage ?? '').trim();
-                          final foot = StringBuffer(p.status.labelPt);
+                          final foot = StringBuffer(p.queueStatusLabelPt);
                           if (p.scheduleAt != null) {
                             foot.write(
                               ' · agendado ${dateFmt.format(p.scheduleAt!)}',
