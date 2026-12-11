@@ -431,7 +431,7 @@ class _QueuePageState extends State<QueuePage> {
                                       if (!canDelete) {
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
-                                          const SnackBar(
+                                          SnackBar(
                                             content: Text(
                                               p.status == PostStatus.publicado
                                                   ? 'Este item está Publicado (sucesso) e fica no histórico.'
