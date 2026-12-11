@@ -206,8 +206,13 @@ class SocialPostsRepository {
     );
   }
 
-  /// Reserva o próximo `MARCA-AAAAMMDD-NNN` (transação no publisher_settings).
-  /// Reserves the next `BRAND-YYYYMMDD-NNN` (transaction on publisher_settings).
+  /// Reserva `MARCA-AAAAMMDD-NNN`: dia = agendamento; NNN = sequência da marca.
+  /// Reserves `BRAND-YYYYMMDD-NNN`: day = schedule; NNN = brand-wide sequence.
+  ///
+  /// Sequência é contínua na marca (AGC-001, AGC-002…), independente do dia.
+  /// Sequence is continuous per brand (AGC-001, AGC-002…), independent of day.
+  /// Rascunho/reprovado e docs excluídos não ocupam número.
+  /// Draft/rejected and deleted docs do not occupy a number.
   ///
   /// [day] = data do slot/agendamento (civil). Sem isso, usa hoje.
   /// [day] = slot/schedule calendar date. Without it, uses today.
@@ -217,27 +222,63 @@ class SocialPostsRepository {
   }) async {
     final raw = day ?? DateTime.now();
     final when = DateTime(raw.year, raw.month, raw.day);
-    final prefix = PostCode.dayPrefix(brand: brand, day: when);
-    final counterRef =
-        _db.collection('publisher_settings').doc('post_seq_$prefix');
-    final sequence = await _db.runTransaction<int>((tx) async {
+    final occupied = await _occupiedSequencesForBrand(brand);
+    final fromPosts = PostCode.nextSequence(occupied);
+
+    // Contador por marca (não por dia) — evita dois clientes pegarem o mesmo NNN.
+    // Per-brand counter (not per day) — avoids two clients taking the same NNN.
+    final counterRef = _db
+        .collection('publisher_settings')
+        .doc('post_seq_${PostCode.brandSeqKey(brand)}');
+    var sequence = await _db.runTransaction<int>((tx) async {
       final snap = await tx.get(counterRef);
-      final next = (snap.data()?['next'] as num?)?.toInt() ?? 1;
+      final stored = (snap.data()?['next'] as num?)?.toInt() ?? 1;
+      final next = stored > fromPosts ? stored : fromPosts;
       tx.set(
         counterRef,
         {
           'next': next + 1,
           'brand': brand.id,
           'brandCode': brand.code,
-          'day': PostCode.dayStamp(when),
-          'prefix': prefix,
+          'scheduleDay': PostCode.dayStamp(when),
           'updatedAt': FieldValue.serverTimestamp(),
         },
         SetOptions(merge: true),
       );
       return next;
     });
-    return PostCode.format(brand: brand, day: when, sequence: sequence);
+
+    var code = PostCode.format(brand: brand, day: when, sequence: sequence);
+    // Garante ID livre (legado por-dia pode ter deixado buracos/colisões).
+    // Ensures free ID (legacy per-day may have left holes/collisions).
+    while (true) {
+      final existing = await _col.doc(code).get();
+      if (!existing.exists) break;
+      sequence += 1;
+      code = PostCode.format(brand: brand, day: when, sequence: sequence);
+      await counterRef.set({
+        'next': sequence + 1,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    }
+    return code;
+  }
+
+  /// Sequências já ocupadas na marca (ignora rascunho/reprovado).
+  /// Sequences already occupied for the brand (skips draft/rejected).
+  Future<List<int>> _occupiedSequencesForBrand(PostBrand brand) async {
+    final snap = await _col.where('brand', isEqualTo: brand.id).limit(400).get();
+    final out = <int>[];
+    for (final doc in snap.docs) {
+      final data = doc.data();
+      final status = PostStatus.fromId('${data['status'] ?? ''}');
+      if (!PostCode.statusCountsTowardSequence(status)) continue;
+      final rawCode = '${data['postCode'] ?? ''}'.trim();
+      final parsed = PostCode.tryParse(rawCode.isNotEmpty ? rawCode : doc.id);
+      if (parsed == null || parsed.brand != brand) continue;
+      out.add(parsed.sequence);
+    }
+    return out;
   }
 
   Future<void> updateFields(String id, Map<String, dynamic> data) async {

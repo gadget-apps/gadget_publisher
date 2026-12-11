@@ -76,6 +76,36 @@ void main() {
         throwsArgumentError,
       );
     });
+
+    test('sequência da marca é contínua; dia só no carimbo', () {
+      // AGC-001 no dia 10 → próximo no dia 15 é AGC-20261215-002.
+      // AGC-001 on day 10 → next on day 15 is AGC-20261215-002.
+      expect(PostCode.nextSequence(const [1]), 2);
+      expect(
+        PostCode.format(
+          brand: PostBrand.angelsCare,
+          day: DateTime(2026, 12, 15),
+          sequence: PostCode.nextSequence(const [1]),
+        ),
+        'AGC-20261215-002',
+      );
+      expect(
+        PostCode.statusCountsTowardSequence(PostStatus.publicado),
+        isTrue,
+      );
+      expect(
+        PostCode.statusCountsTowardSequence(PostStatus.aprovado),
+        isTrue,
+      );
+      expect(
+        PostCode.statusCountsTowardSequence(PostStatus.rascunho),
+        isFalse,
+      );
+      expect(
+        PostCode.statusCountsTowardSequence(PostStatus.pendente),
+        isFalse,
+      );
+    });
   });
 
   group('PostCode.parse / isValid', () {
