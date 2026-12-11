@@ -206,13 +206,13 @@ class SocialPostsRepository {
     );
   }
 
-  /// Reserva `MARCA-AAAAMMDD-NNN`: dia = agendamento; NNN = sequência da marca.
-  /// Reserves `BRAND-YYYYMMDD-NNN`: day = schedule; NNN = brand-wide sequence.
+  /// Reserva `MARCA-AAAAMMDD-NNN`: dia = agendamento; NNN = controle interno da marca.
+  /// Reserves `BRAND-YYYYMMDD-NNN`: day = schedule; NNN = brand internal control.
   ///
-  /// Sequência é contínua na marca (AGC-001, AGC-002…), independente do dia.
-  /// Sequence is continuous per brand (AGC-001, AGC-002…), independent of day.
-  /// Rascunho/reprovado e docs excluídos não ocupam número.
-  /// Draft/rejected and deleted docs do not occupy a number.
+  /// Controle interno: varre posts reais. Ocupado = pendente/ativo/aprovado/
+  /// publicado. Livre = reprovado, falha de geração ou excluído → reusa NNN.
+  /// Internal control: scans real posts. Occupied = pending/active/approved/
+  /// published. Free = rejected, generation failure, or deleted → reuse NNN.
   ///
   /// [day] = data do slot/agendamento (civil). Sem isso, usa hoje.
   /// [day] = slot/schedule calendar date. Without it, uses today.
@@ -222,52 +222,74 @@ class SocialPostsRepository {
   }) async {
     final raw = day ?? DateTime.now();
     final when = DateTime(raw.year, raw.month, raw.day);
-    final occupied = await _occupiedSequencesForBrand(brand);
-    final fromPosts = PostCode.nextSequence(occupied);
-
-    // Contador por marca (não por dia) — evita dois clientes pegarem o mesmo NNN.
-    // Per-brand counter (not per day) — avoids two clients taking the same NNN.
     final counterRef = _db
         .collection('publisher_settings')
         .doc('post_seq_${PostCode.brandSeqKey(brand)}');
-    var sequence = await _db.runTransaction<int>((tx) async {
-      final snap = await tx.get(counterRef);
-      final stored = (snap.data()?['next'] as num?)?.toInt() ?? 1;
-      final next = stored > fromPosts ? stored : fromPosts;
-      tx.set(
-        counterRef,
-        {
-          'next': next + 1,
-          'brand': brand.id,
-          'brandCode': brand.code,
-          'scheduleDay': PostCode.dayStamp(when),
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
-      );
-      return next;
-    });
 
-    var code = PostCode.format(brand: brand, day: when, sequence: sequence);
-    // Garante ID livre (legado por-dia pode ter deixado buracos/colisões).
-    // Ensures free ID (legacy per-day may have left holes/collisions).
-    while (true) {
-      final existing = await _col.doc(code).get();
-      if (!existing.exists) break;
-      sequence += 1;
-      code = PostCode.format(brand: brand, day: when, sequence: sequence);
-      await counterRef.set({
-        'next': sequence + 1,
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+    // Até 12 tentativas se outro cliente pegar o mesmo NNN ao mesmo tempo.
+    // Up to 12 attempts if another client takes the same NNN at the same time.
+    for (var attempt = 0; attempt < 12; attempt++) {
+      final occupied = await _occupiedSequencesForBrand(brand);
+      var next = PostCode.nextSequence(occupied);
+      var code = PostCode.format(brand: brand, day: when, sequence: next);
+
+      // ID já existe: se status liberou (reprovado/falha), apaga e reusa;
+      // senão marca NNN ocupado e pega o próximo buraco.
+      // ID already exists: if status freed (rejected/fail), delete and reuse;
+      // else mark NNN occupied and take the next gap.
+      while (true) {
+        final existing = await _col.doc(code).get();
+        if (!existing.exists) break;
+        final data = existing.data() ?? {};
+        final status = PostStatus.fromId('${data['status'] ?? ''}');
+        if (!PostCode.statusCountsTowardSequence(status)) {
+          await _col.doc(code).delete();
+          break;
+        }
+        occupied.add(next);
+        next = PostCode.nextSequence(occupied);
+        code = PostCode.format(brand: brand, day: when, sequence: next);
+      }
+
+      final claimed = await _db.runTransaction<bool>((tx) async {
+        final snap = await tx.get(_col.doc(code));
+        if (snap.exists) {
+          final status = PostStatus.fromId('${snap.data()?['status'] ?? ''}');
+          if (PostCode.statusCountsTowardSequence(status)) {
+            return false;
+          }
+          tx.delete(_col.doc(code));
+        }
+        tx.set(
+          counterRef,
+          {
+            'next': next + 1,
+            'lastAllocated': code,
+            'brand': brand.id,
+            'brandCode': brand.code,
+            'scheduleDay': PostCode.dayStamp(when),
+            'source': 'occupied_scan',
+            'updatedAt': FieldValue.serverTimestamp(),
+          },
+          SetOptions(merge: true),
+        );
+        return true;
+      });
+
+      if (claimed) return code;
     }
-    return code;
+
+    throw StateError(
+      'Não foi possível reservar código de post para ${brand.code}. '
+      'Tente de novo.',
+    );
   }
 
-  /// Sequências já ocupadas na marca (ignora rascunho/reprovado).
-  /// Sequences already occupied for the brand (skips draft/rejected).
+  /// Sequências ocupadas na marca (pendente/ativo/sucesso — não liberados).
+  /// Occupied brand sequences (pending/active/success — not freed).
   Future<List<int>> _occupiedSequencesForBrand(PostBrand brand) async {
-    final snap = await _col.where('brand', isEqualTo: brand.id).limit(400).get();
+    final snap =
+        await _col.where('brand', isEqualTo: brand.id).limit(400).get();
     final out = <int>[];
     for (final doc in snap.docs) {
       final data = doc.data();

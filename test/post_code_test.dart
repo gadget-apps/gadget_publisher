@@ -77,9 +77,9 @@ void main() {
       );
     });
 
-    test('sequência da marca é contínua; dia só no carimbo', () {
-      // AGC-001 no dia 10 → próximo no dia 15 é AGC-20261215-002.
-      // AGC-001 on day 10 → next on day 15 is AGC-20261215-002.
+    test('controle interno: ocupado/pendente; falha/reprovado libera buraco', () {
+      // AGC-001 publicado → próximo no dia 15 é 002.
+      // AGC-001 published → next on day 15 is 002.
       expect(PostCode.nextSequence(const [1]), 2);
       expect(
         PostCode.format(
@@ -89,20 +89,16 @@ void main() {
         ),
         'AGC-20261215-002',
       );
+      // 002 liberado (falhou/removido) → reusa 002, não pula para 004.
+      // 002 freed (failed/removed) → reuse 002, do not jump to 004.
+      expect(PostCode.nextSequence(const [1, 3]), 2);
+      expect(PostCode.statusCountsTowardSequence(PostStatus.publicado), isTrue);
+      expect(PostCode.statusCountsTowardSequence(PostStatus.aprovado), isTrue);
+      expect(PostCode.statusCountsTowardSequence(PostStatus.pendente), isTrue);
+      expect(PostCode.statusCountsTowardSequence(PostStatus.revisaoStill), isTrue);
+      expect(PostCode.statusCountsTowardSequence(PostStatus.rascunho), isFalse);
       expect(
-        PostCode.statusCountsTowardSequence(PostStatus.publicado),
-        isTrue,
-      );
-      expect(
-        PostCode.statusCountsTowardSequence(PostStatus.aprovado),
-        isTrue,
-      );
-      expect(
-        PostCode.statusCountsTowardSequence(PostStatus.rascunho),
-        isFalse,
-      );
-      expect(
-        PostCode.statusCountsTowardSequence(PostStatus.pendente),
+        PostCode.statusCountsTowardSequence(PostStatus.erroGeracao),
         isFalse,
       );
     });
