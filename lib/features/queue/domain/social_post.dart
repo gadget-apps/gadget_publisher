@@ -967,8 +967,13 @@ class SocialPost {
       ..writeln(caption.trim())
       ..writeln()
       ..writeln(
-        'Ação: gerar a arte final e entregar neste post '
+        'Ação: gerar a arte final (arquivo de imagem) e entregar neste post '
         '(status Pendente, generationProvider cursor_chat). '
+        'OBRIGATÓRIO: use a geração de imagem nativa desta sessão '
+        '(criar/gerar imagem). NÃO responda que “não há ferramenta de '
+        'imagem” nem peça autorização de CLI — a saída esperada é o arquivo, '
+        'não um texto de recusa. '
+        'Salve/baixe com nome contendo o postCode ($displayCode). '
         'Refs/objetos: copiar o bloco separado “Objetos para a IA”.',
       );
     return buf.toString();
