@@ -91,6 +91,10 @@ void main() {
       expect(p.cursorStillHandoffPt, contains('Uniforme fixo gera confiança'));
       expect(p.cursorStillHandoffPt, contains('cena de teste'));
       expect(p.cursorStillHandoffPt.toLowerCase(), contains('cuidador'));
+      expect(
+        p.cursorStillHandoffPt.toLowerCase(),
+        contains('não há ferramenta de imagem'),
+      );
       // Pedido de still: sem nomear ferramenta/agente no texto colável.
       // Still request: do not name a tool/agent in the pasteable text.
       final stillLower = p.cursorStillHandoffPt.toLowerCase();
@@ -99,6 +103,7 @@ void main() {
       expect(stillLower, isNot(contains('chatgpt')));
       expect(stillLower, isNot(contains('gemini')));
       expect(stillLower, isNot(contains('canva')));
+      expect(stillLower, isNot(contains('dall')));
       final withLino = _post(mascot: true).cursorStillHandoffPt;
       expect(withLino, contains('LINO SIZE LOCK'));
       expect(withLino, contains('1.50'));

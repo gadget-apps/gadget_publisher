@@ -931,15 +931,19 @@ class SocialPost {
       ..writeln(stillHandoffPromptEn)
       ..writeln()
       ..writeln(
-        'Ação: gerar UMA imagem still fiel ao prompt/brief acima. '
-        'Linguagem na arte: simples (PT-BR do dia a dia) — '
-        'SEM jargão técnico, siglas de pipeline ou nomes de ferramenta/serviço. '
-        'Não cite motores, apps ou agentes no texto da imagem. '
+        'Ação: gerar UMA imagem still (arquivo JPG/PNG) fiel ao prompt/brief. '
+        'OBRIGATÓRIO: use a geração de imagem nativa desta sessão '
+        '(criar/gerar imagem). NÃO responda que “não há ferramenta de '
+        'imagem” nem peça autorização de CLI — a saída esperada é o arquivo '
+        'da still, não um texto de recusa. '
+        'Salve/baixe o arquivo com nome contendo o postCode ($displayCode). '
+        'Linguagem na arte: PT-BR simples do dia a dia — SEM jargão, siglas '
+        'de pipeline ou nomes de ferramenta/serviço no texto da imagem. '
         'A LEGENDA FINAL será gerada depois, quando o still for aprovado '
         '(não invente legenda agora). '
-        'Entregue o arquivo de imagem pronto para anexar no Publisher '
+        'Entregue o arquivo pronto para anexar no Publisher '
         '(Aguardando still → Revisar still → Aprovar). '
-        'Refs/objetos oficiais: use o kit baixado / bloco “Objetos para a IA”.',
+        'Refs/objetos oficiais: kit baixado / bloco “Objetos para a IA”.',
       );
     return buf.toString();
   }
