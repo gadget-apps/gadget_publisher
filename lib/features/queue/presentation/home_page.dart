@@ -836,17 +836,8 @@ class _DayBrandCell extends StatelessWidget {
         now: now,
       );
 
-  /// Dia civil já passou (grade cinza; conteúdo continua clicável).
-  /// Calendar day already passed (grey grid; content stays tappable).
-  bool get _dayPast {
-    final d = DateTime(day.year, day.month, day.day);
-    final t = DateTime(now.year, now.month, now.day);
-    return d.isBefore(t);
-  }
-
-  /// Cor do post-it: cinza se passado; marca se futuro/hoje.
-  /// Post-it color: grey if past; brand if future/today.
-  Color _ink({required bool past}) => past ? Colors.grey : color;
+  GridSpotKind _kind({required bool slotPast, required bool hasPost}) =>
+      FixedWeeklyGrid.spotKind(slotPast: slotPast, hasPost: hasPost);
 
   SocialPost? _metaPostFor(FixedEditorialSlot slot) {
     for (final p in dayPosts) {
@@ -893,87 +884,90 @@ class _DayBrandCell extends StatelessWidget {
 
     final cards = <Widget>[];
     for (final slot in daySlots) {
-      final past = _dayPast || _slotPast(slot);
+      final past = _slotPast(slot);
       if (slot.youtubeMirror) {
         final reels = _reelsMirrorPost();
+        final kind = _kind(slotPast: past, hasPost: reels != null);
         if (reels != null) {
-          // Passado: cinza, mas clicável para checar o conteúdo.
-          // Past: grey, but tappable to inspect content.
+          // Passado+post: cinza clicável; futuro: marca → detalhe.
+          // Past+post: grey tappable; future: brand → detail.
           cards.add(
             _PostItCard(
-              color: _ink(past: past),
+              color: color,
+              kind: kind,
               filled: true,
               title: 'YouTube',
               subtitle: timeFmt.format(reels.calendarAt!),
               footer: reels.youtubeGridFooter,
-              enabled: true,
               onTap: () => onOpen(reels.id),
             ),
           );
         } else {
           cards.add(
             _PostItCard(
-              color: _ink(past: past),
+              color: color,
+              kind: kind,
               filled: false,
               title: 'YouTube',
               subtitle: slot.timeLabel,
-              footer: past ? '' : 'segue Reels',
-              enabled: !past,
-              onTap: past ? null : () => onOpenSlot(slot),
+              footer: kind == GridSpotKind.brandActive ? 'segue Reels' : '',
+              onTap: () => onOpenSlot(slot),
             ),
           );
         }
       } else if (slot.threadsMirror) {
         final feed = _feedMirrorPost();
+        final kind = _kind(slotPast: past, hasPost: feed != null);
         if (feed != null) {
           cards.add(
             _PostItCard(
-              color: _ink(past: past),
+              color: color,
+              kind: kind,
               filled: true,
               title: 'Threads',
               subtitle: timeFmt.format(feed.calendarAt!),
               footer: '${feed.displayCode} · ${feed.status.labelPt}',
-              enabled: true,
               onTap: () => onOpen(feed.id),
             ),
           );
         } else {
           cards.add(
             _PostItCard(
-              color: _ink(past: past),
+              color: color,
+              kind: kind,
               filled: false,
               title: 'Threads',
               subtitle: slot.timeLabel,
-              footer: past ? '' : 'segue Feed',
-              enabled: !past,
-              onTap: past ? null : () => onOpenSlot(slot),
+              footer: kind == GridSpotKind.brandActive ? 'segue Feed' : '',
+              onTap: () => onOpenSlot(slot),
             ),
           );
         }
       } else {
         final post = _metaPostFor(slot);
+        final kind = _kind(slotPast: past, hasPost: post != null);
         if (post != null) {
           cards.add(
             _PostItCard(
-              color: _ink(past: past),
+              color: color,
+              kind: kind,
               filled: true,
               title: post.format.label,
               subtitle: timeFmt.format(post.calendarAt!),
               footer: '${post.displayCode} · ${post.status.labelPt}',
-              enabled: true,
               onTap: () => onOpen(post.id),
             ),
           );
         } else {
           cards.add(
             _PostItCard(
-              color: _ink(past: past),
+              color: color,
+              kind: kind,
               filled: false,
               title: slot.gridLabel,
               subtitle: slot.timeLabel,
-              footer: past ? '' : 'Gerar',
-              enabled: !past,
-              onTap: past ? null : () => onOpenSlot(slot),
+              footer: kind == GridSpotKind.brandActive ? 'Gerar' : '',
+              onTap: () => onOpenSlot(slot),
             ),
           );
         }
@@ -988,14 +982,16 @@ class _DayBrandCell extends StatelessWidget {
         .toSet();
     for (final p in dayPosts) {
       if (slottedFormats.contains(p.format)) continue;
+      final at = p.calendarAt;
+      final past = at != null && at.isBefore(now);
       cards.add(
         _PostItCard(
-          color: _ink(past: _dayPast),
+          color: color,
+          kind: _kind(slotPast: past, hasPost: true),
           filled: true,
           title: p.format.label,
           subtitle: timeFmt.format(p.calendarAt!),
           footer: '${p.displayCode} · ${p.status.labelPt}',
-          enabled: true,
           onTap: () => onOpen(p.id),
         ),
       );
@@ -1018,46 +1014,56 @@ class _DayBrandCell extends StatelessWidget {
   }
 }
 
-/// Post-it da grade: tipo + horário; vazio abre geração.
-/// Grid post-it: type + time; empty opens generation.
+/// Post-it da grade: tipo + horário; estilo por [GridSpotKind].
+/// Grid post-it: type + time; style from [GridSpotKind].
 class _PostItCard extends StatelessWidget {
   const _PostItCard({
     required this.color,
+    required this.kind,
     required this.filled,
     required this.title,
     required this.subtitle,
     required this.footer,
     this.onTap,
-    this.enabled = true,
   });
 
   final Color color;
+  final GridSpotKind kind;
   final bool filled;
   final String title;
   final String subtitle;
   final String footer;
   final VoidCallback? onTap;
-  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
-    final ink = enabled ? color : Colors.grey;
+    final pastFilled = kind == GridSpotKind.pastWithPost;
+    final readOnly = kind == GridSpotKind.brandReadOnly;
+    // Passado+post: fundo cinza claro + letras cinza escuro.
+    // Past+post: light grey fill + dark grey type.
+    final ink = pastFilled ? const Color(0xFF424242) : color;
+    final fill = pastFilled
+        ? const Color(0xFFE0E0E0)
+        : (filled
+            ? color.withValues(alpha: 0.16)
+            : color.withValues(alpha: 0.05));
+    final border = pastFilled
+        ? const Color(0xFF9E9E9E)
+        : color.withValues(alpha: filled ? 0.55 : (readOnly ? 0.45 : 0.85));
     return Material(
-      color: filled
-          ? ink.withValues(alpha: 0.16)
-          : ink.withValues(alpha: enabled ? 0.05 : 0.04),
+      color: fill,
       borderRadius: BorderRadius.circular(6),
       child: InkWell(
         borderRadius: BorderRadius.circular(6),
-        onTap: enabled ? onTap : null,
+        onTap: readOnly ? null : onTap,
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(6),
             border: Border.all(
-              color: ink.withValues(alpha: filled ? 0.55 : (enabled ? 0.85 : 0.4)),
-              width: filled ? 1 : 1.4,
+              color: border,
+              width: filled || pastFilled ? 1 : 1.4,
             ),
           ),
           child: Column(

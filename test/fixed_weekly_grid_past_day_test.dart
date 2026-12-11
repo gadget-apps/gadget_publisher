@@ -82,5 +82,24 @@ void main() {
         isFalse,
       );
     });
+
+    test('spotKind: passado/futuro × com/sem post', () {
+      expect(
+        FixedWeeklyGrid.spotKind(slotPast: true, hasPost: false),
+        GridSpotKind.brandReadOnly,
+      );
+      expect(
+        FixedWeeklyGrid.spotKind(slotPast: true, hasPost: true),
+        GridSpotKind.pastWithPost,
+      );
+      expect(
+        FixedWeeklyGrid.spotKind(slotPast: false, hasPost: false),
+        GridSpotKind.brandActive,
+      );
+      expect(
+        FixedWeeklyGrid.spotKind(slotPast: false, hasPost: true),
+        GridSpotKind.brandActive,
+      );
+    });
   });
 }

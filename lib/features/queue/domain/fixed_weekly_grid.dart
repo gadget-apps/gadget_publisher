@@ -283,6 +283,17 @@ abstract final class FixedWeeklyGrid {
     return at.isBefore(n);
   }
 
+  /// Visual/clique do spot: passado×post vs marca ativa/só leitura.
+  /// Spot look/tap: past×post vs brand active/read-only.
+  static GridSpotKind spotKind({
+    required bool slotPast,
+    required bool hasPost,
+  }) {
+    if (slotPast && hasPost) return GridSpotKind.pastWithPost;
+    if (slotPast) return GridSpotKind.brandReadOnly;
+    return GridSpotKind.brandActive;
+  }
+
   /// `yyyy-MM-dd` + `HH:mm` já passaram (ou só o dia, se o horário faltar).
   /// `yyyy-MM-dd` + `HH:mm` already passed (or day-only if time is missing).
   static bool isPastGridDayAndTime({
@@ -326,4 +337,20 @@ abstract final class FixedWeeklyGrid {
     if (h < 0 || h > 23 || m < 0 || m > 59) return null;
     return DateTime(day.year, day.month, day.day, h, m);
   }
+}
+
+/// Estilo do post-it na grade macro (passado / com post).
+/// Macro-grid post-it style (past / has post).
+enum GridSpotKind {
+  /// Agora/futuro: cor da marca; abre geração ou o post.
+  /// Now/future: brand color; opens generation or the post.
+  brandActive,
+
+  /// Passado sem post: cor da marca; somente leitura.
+  /// Past without post: brand color; read-only.
+  brandReadOnly,
+
+  /// Passado com post: fundo cinza claro + texto cinza escuro; abre o post.
+  /// Past with post: light grey fill + dark grey text; opens the post.
+  pastWithPost,
 }
