@@ -756,7 +756,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Pedido do still copiado — cole neste chat do Cursor.'),
+        content: Text(
+          'Pedido do still copiado — cole em qualquer agente '
+          '(Cursor, Claude, ChatGPT, Gemini ou Canva).',
+        ),
       ),
     );
   }
@@ -2144,7 +2147,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             ),
                             const SizedBox(height: 6),
                             const Text(
-                              '1) Copie o pedido, gere o still fora e anexe. '
+                              '1) Copie o pedido (prompt agnóstico — Cursor, Claude, '
+                              'ChatGPT, Gemini ou Canva), gere o still fora e anexe. '
                               'Depois: 2) legenda → 3) aprovar legenda e vídeo → 4) publicar.',
                               style: TextStyle(fontSize: 13, height: 1.35),
                             ),

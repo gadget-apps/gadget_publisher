@@ -89,6 +89,14 @@ void main() {
       expect(p.cursorStillHandoffPt, contains('gerar STILL'));
       expect(p.cursorStillHandoffPt, contains('promptprompt'));
       expect(p.cursorStillHandoffPt.toLowerCase(), contains('cuidador'));
+      // Pedido de still: sem nomear ferramenta/agente no texto colável.
+      // Still request: do not name a tool/agent in the pasteable text.
+      final stillLower = p.cursorStillHandoffPt.toLowerCase();
+      expect(stillLower, isNot(contains('imagineart')));
+      expect(stillLower, isNot(contains('neste chat cursor')));
+      expect(stillLower, isNot(contains('chatgpt')));
+      expect(stillLower, isNot(contains('gemini')));
+      expect(stillLower, isNot(contains('canva')));
       expect(p.cursorHandoffPt, contains('gerar arte'));
       expect(p.cursorHandoffPt, contains('Legenda:'));
     });
