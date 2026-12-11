@@ -854,6 +854,59 @@ class SocialPost {
     return buf.toString().trimRight();
   }
 
+  /// Prompt EN do still montado do brief (agnóstico a ferramenta).
+  /// Still EN prompt built from the brief (tool-agnostic).
+  String get stillHandoffPromptEn {
+    final hook = creativeBrief.hookOnArt.trim();
+    final support = creativeBrief.supportOnArt.trim();
+    var scene = creativeBrief.scene.trim();
+    final stored = imagePrompt.trim();
+    if (scene.length < 40 && stored.length >= 40) {
+      scene = stored;
+    }
+    final buf = StringBuffer();
+    if (hook.isNotEmpty) {
+      buf.writeln(
+        'CAPTION LOCK (NON-NEGOTIABLE — still must illustrate THIS caption):',
+      );
+      buf.writeln('"$hook"');
+      buf.writeln();
+    }
+    buf.writeln(
+      'SCENE / COMPOSITION (English instructions only — never paste '
+      'Portuguese prose outside the quotes above):',
+    );
+    if (scene.isNotEmpty) {
+      buf.writeln(scene);
+    } else if (stored.isNotEmpty) {
+      buf.writeln(stored);
+    }
+    if (hook.isNotEmpty) {
+      buf.writeln();
+      buf.writeln(
+        'LARGE PT-BR overlay EXACT: "$hook".'
+        '${support.isEmpty ? '' : ' Support: "$support".'}',
+      );
+    }
+    if (brand == PostBrand.angelsCare && creativeBrief.useAnjelino) {
+      final blob = buf.toString();
+      if (!blob.contains('LINO SIZE LOCK') &&
+          !blob.contains('1.50 m') &&
+          !blob.contains('1,50 m')) {
+        buf.writeln();
+        buf.writeln(BrandGoldenRule.linoSizeLockEn);
+        buf.writeln(
+          'Lino in orange AC hoodie, grounded (not flying). '
+          'Photoreal Brazilian humans + CGI Lino. '
+          'Transparent Angel\'s Care logo top-left. Cream/orange palette.',
+        );
+      }
+    }
+    final built = buf.toString().trim();
+    if (built.length >= 80) return built;
+    return stored;
+  }
+
   /// Pedido colável em qualquer agente de IA para gerar o still fora do app.
   /// Pasteable request for any AI agent to generate the still outside the app.
   ///
@@ -872,7 +925,7 @@ class SocialPost {
       ..writeln('brief: ${creativeBrief.summaryPt}')
       ..writeln()
       ..writeln('Prompt EN do still (a partir do brief):')
-      ..writeln(imagePrompt.trim())
+      ..writeln(stillHandoffPromptEn)
       ..writeln()
       ..writeln(
         'Ação: gerar UMA imagem still fiel ao prompt/brief acima. '
