@@ -376,23 +376,28 @@ class SocialPost {
   bool get allowsStillToMotionConvert =>
       !fromWeeklyGrid && isStaticPiece;
 
-  /// Rodapé do post-it YouTube na grade.
-  /// YouTube post-it footer on the grid.
+  /// Data na grade macro: agenda, slot da grade ou publicação (ID permanece).
+  /// Macro-grid date: schedule, grid slot, or publish time (ID stays visible).
+  DateTime? get calendarAt => scheduleAt ?? gridScheduleAt ?? publishedAt;
+
+  /// Rodapé do post-it YouTube na grade (sempre com código do post).
+  /// YouTube post-it footer on the grid (always with post code).
   String get youtubeGridFooter {
+    final code = displayCode;
     if ((youtubeVideoId ?? '').trim().isNotEmpty || youtubePublishedAt != null) {
-      return 'Publicado YT';
+      return '$code · Publicado YT';
     }
     final note = (youtubePublishNote ?? '').toLowerCase();
     if (note.contains('falha') || note.contains('erro') || note.contains('fail')) {
-      return 'Erro YT';
+      return '$code · Erro YT';
     }
     if (status == PostStatus.aprovado || statusPublishQueued) {
-      return 'Fila YT';
+      return '$code · Fila YT';
     }
     if (status == PostStatus.publicado && wantsYoutube) {
-      return note.contains('dryrun') ? 'YT dryRun' : 'Publicado YT';
+      return note.contains('dryrun') ? '$code · YT dryRun' : '$code · Publicado YT';
     }
-    return status.labelPt;
+    return '$code · ${status.labelPt}';
   }
 
   /// Caiu para Cursor por falta de saldo ImagineArt.
