@@ -107,8 +107,13 @@ void main() {
       final withLino = _post(mascot: true).cursorStillHandoffPt;
       expect(withLino, contains('LINO SIZE LOCK'));
       expect(withLino, contains('1.50'));
-      expect(p.cursorHandoffPt, contains('gerar arte'));
+      expect(p.cursorHandoffPt, contains('gerar a arte final'));
       expect(p.cursorHandoffPt, contains('Legenda:'));
+      expect(
+        p.cursorHandoffPt.toLowerCase(),
+        contains('não há ferramenta de imagem'),
+      );
+      expect(p.cursorHandoffPt.toLowerCase(), isNot(contains('chatgpt')));
     });
   });
 
