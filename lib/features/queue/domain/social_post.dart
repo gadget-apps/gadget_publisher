@@ -854,8 +854,13 @@ class SocialPost {
     return buf.toString().trimRight();
   }
 
-  /// Pedido colável no chat Cursor para gerar o still fora do app.
-  /// Pasteable Cursor-chat request to generate the still outside the app.
+  /// Pedido colável em qualquer agente de IA para gerar o still fora do app.
+  /// Pasteable request for any AI agent to generate the still outside the app.
+  ///
+  /// Não nomeia ferramenta (Cursor/Claude/ChatGPT/Gemini/Canva) — o prompt
+  /// deve rodar igual em qualquer agente.
+  /// Does not name a tool (Cursor/Claude/ChatGPT/Gemini/Canva) — the prompt
+  /// must run the same in any agent.
   String get cursorStillHandoffPt {
     final buf = StringBuffer()
       ..writeln('Gadget Publisher — gerar STILL (fora do app)')
@@ -870,14 +875,15 @@ class SocialPost {
       ..writeln(imagePrompt.trim())
       ..writeln()
       ..writeln(
-        'Ação: gerar UMA imagem still fiel ao prompt/brief. '
+        'Ação: gerar UMA imagem still fiel ao prompt/brief acima. '
         'Linguagem na arte: simples (PT-BR do dia a dia) — '
-        'SEM jargão técnico, siglas de pipeline ou nomes de ferramenta. '
+        'SEM jargão técnico, siglas de pipeline ou nomes de ferramenta/serviço. '
+        'Não cite motores, apps ou agentes no texto da imagem. '
         'A LEGENDA FINAL será gerada depois, quando o still for aprovado '
-        '(não invente legenda agora). Não gaste ImagineArt. '
-        'Grave o arquivo e informe o caminho neste chat Cursor — '
-        'anexa no post (Aguardando still → Revisar still → Aprovar). '
-        'Refs/objetos: bloco “Objetos para a IA”.',
+        '(não invente legenda agora). '
+        'Entregue o arquivo de imagem pronto para anexar no Publisher '
+        '(Aguardando still → Revisar still → Aprovar). '
+        'Refs/objetos oficiais: use o kit baixado / bloco “Objetos para a IA”.',
       );
     return buf.toString();
   }
