@@ -2148,9 +2148,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             ),
                             const SizedBox(height: 6),
                             const Text(
-                              '1) Copie o pedido (prompt agnóstico — Cursor, Claude, '
-                              'ChatGPT, Gemini ou Canva), gere o still fora e anexe. '
-                              'Depois: 2) legenda → 3) aprovar legenda e vídeo → 4) publicar.',
+                              '1) Copie o pedido, gere o still fora (Cursor, Claude, '
+                              'ChatGPT, Gemini ou Canva) e anexe. No ChatGPT use '
+                              '“criar imagem” / Generate image — não aceite '
+                              '“não há ferramenta de imagem”. '
+                              'Depois: 2) legenda → 3) aprovar → 4) publicar.',
                               style: TextStyle(fontSize: 13, height: 1.35),
                             ),
                             const SizedBox(height: 12),
