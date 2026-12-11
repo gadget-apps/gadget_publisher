@@ -400,7 +400,8 @@ class CreativeDirector {
           narration: acTip?.narration ??
               (acFamilyOnly
                   ? 'Família: horário fixo para remédio, refeição e descanso '
-                      'não é rigidez — é segurança emocional. Escreva no quadro quem faz o quê.'
+                      'não é rigidez — é segurança emocional. No Angel\'s Care '
+                      'a agenda do app é o quadro automatizado: quem faz o quê fica claro.'
                   : 'Cuidador profissional: antes de molhar o cabelo ou transferir, '
                       'diga o que vem. Técnica e respeito andam juntos no plantão.'),
           avoid:

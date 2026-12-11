@@ -49,11 +49,11 @@ abstract final class AngelsCareCaptionBank {
           'Quando o dia tem âncoras claras, a pessoa cuidada se orienta melhor no tempo. '
           'Quem divide o cuidado erra menos, esquece menos e discute menos “já tomou?” '
           'no meio da pressa.\n\n'
-          'Escreva a rotina em um lugar visível (quadro simples na cozinha ou no quarto): '
-          'horário, o que fazer, e quem é responsável. Atualize junto com quem ajuda — '
-          'o combinado precisa ser o mesmo para todo mundo.\n\n'
+          'Não dependa de quadro na parede: o Angel\'s Care é essa rotina visível, '
+          'só que automatizada — agenda compartilhada no app, com horário, o que fazer '
+          'e quem é responsável. Família e quem ajuda atualizam o mesmo lugar digital.\n\n'
           'Organização não tira carinho: ela protege o carinho de virar caos.\n\n'
-          'Na Angel\'s Care, família e cuidador alinham a rotina com clareza, para o cuidado '
+          'Na Angel\'s Care, família e cuidador alinham a rotina no app, para o cuidado '
           'ser contínuo, previsível e humano.\n\n'
           'Angel\'s Care — cuidado com presença e organização.\n\n'
           '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #RotinaDeCuidado',
@@ -207,15 +207,16 @@ abstract final class AngelsCareCaptionBank {
     AngelsCareCaptionEntry(
       id: 'AC-B02',
       lens: AngelsCareTipLens.both,
-      text: 'Família e profissional: um quadro. Duas assinaturas. Rotina compartilhada.\n\n'
-          'Escrevam juntos horário, o quê e quem é responsável. Atualizem no mesmo lugar '
-          'visível — cozinha ou quarto. O combinado precisa ser único.\n\n'
+      text: 'Família e profissional: uma agenda. Dois papéis. Rotina compartilhada no app.\n\n'
+          'O Angel\'s Care substitui o quadro na parede: horário, o quê e quem é '
+          'responsável ficam na mesma agenda automatizada. Os dois atualizam o '
+          'mesmo lugar — sem cartaz esquecido na cozinha.\n\n'
           'Quando só a família sabe ou só o profissional improvisa, o assistido 80+ '
-          'paga a conta da bagunça. Organização protege o carinho.\n\n'
-          'Revisem o quadro na troca de plantão ou no fim de semana. Poucas linhas, '
-          'muito alinhamento.\n\n'
-          'Na Angel\'s Care, família e cuidador alinham a rotina para o cuidado ser '
-          'contínuo, previsível e humano.\n\n'
+          'paga a conta da bagunça. Organização no app protege o carinho.\n\n'
+          'Revisem a agenda na troca de plantão ou no fim de semana. Poucas linhas, '
+          'muito alinhamento — com método digital, não improvisado.\n\n'
+          'Na Angel\'s Care, família e cuidador alinham a rotina no app para o cuidado '
+          'ser contínuo, previsível e humano.\n\n'
           'Angel\'s Care — rotina compartilhada.\n\n'
           '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #RotinaDeCuidado',
     ),
