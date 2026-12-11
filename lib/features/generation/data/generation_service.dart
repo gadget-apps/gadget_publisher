@@ -1319,6 +1319,32 @@ class GenerationService {
         )
         .plan;
 
+    // Animação simples: nunca ImagineArt I2V nem Veo (person/face).
+    // Simple animation: never ImagineArt I2V nor Veo (person/face).
+    // CF generatePublisherVeoMotion → ffmpeg Ken Burns + SFX → MP4.
+    if (brief.motionStyle == MotionStyle.simpleFromStill &&
+        engine != ArtEngine.cursor) {
+      await _posts.updateFields(post.id, {
+        'status': PostStatus.gerando.id,
+        'caption': cap,
+        'captionSuggested': cap,
+        'captionEdited': edited,
+        'imagePrompt': prompt,
+        'artEngine': 'ffmpeg_still_motion',
+        'generationProvider': 'motion_auto_ffmpeg',
+        'mediaUrl': null,
+        'errorMessage': null,
+        'motionErrorCode': null,
+        'videoDurationSeconds': brief.videoDuration.seconds,
+        'motionStyle': brief.motionStyle.id,
+        'engineFallbackNotePt':
+            'Animação simples: MP4 do still via ffmpeg (Ken Burns + SFX), sem Veo.',
+        'imagineArtPlan': plan.toMap(),
+      });
+      await generateVeoMotion(postId: post.id);
+      return;
+    }
+
     // Cursor: libera pedido para o chat gerar e entregar a arte no post.
     // Cursor: releases the request for chat to generate and deliver art to the post.
     if (engine == ArtEngine.cursor) {
