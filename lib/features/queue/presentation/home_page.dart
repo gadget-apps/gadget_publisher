@@ -824,6 +824,18 @@ class _DayBrandCell extends StatelessWidget {
         now: now,
       );
 
+  /// Dia civil já passou (grade cinza; conteúdo continua clicável).
+  /// Calendar day already passed (grey grid; content stays tappable).
+  bool get _dayPast {
+    final d = DateTime(day.year, day.month, day.day);
+    final t = DateTime(now.year, now.month, now.day);
+    return d.isBefore(t);
+  }
+
+  /// Cor do post-it: cinza se passado; marca se futuro/hoje.
+  /// Post-it color: grey if past; brand if future/today.
+  Color _ink({required bool past}) => past ? Colors.grey : color;
+
   SocialPost? _metaPostFor(FixedEditorialSlot slot) {
     for (final p in dayPosts) {
       if (p.format == slot.format) return p;
@@ -869,24 +881,27 @@ class _DayBrandCell extends StatelessWidget {
 
     final cards = <Widget>[];
     for (final slot in daySlots) {
+      final past = _dayPast || _slotPast(slot);
       if (slot.youtubeMirror) {
         final reels = _reelsMirrorPost();
         if (reels != null) {
+          // Passado: cinza, mas clicável para checar o conteúdo.
+          // Past: grey, but tappable to inspect content.
           cards.add(
             _PostItCard(
-              color: color,
+              color: _ink(past: past),
               filled: true,
               title: 'YouTube',
               subtitle: timeFmt.format(reels.calendarAt!),
               footer: reels.youtubeGridFooter,
+              enabled: true,
               onTap: () => onOpen(reels.id),
             ),
           );
         } else {
-          final past = _slotPast(slot);
           cards.add(
             _PostItCard(
-              color: past ? Colors.grey : color,
+              color: _ink(past: past),
               filled: false,
               title: 'YouTube',
               subtitle: slot.timeLabel,
@@ -901,19 +916,19 @@ class _DayBrandCell extends StatelessWidget {
         if (feed != null) {
           cards.add(
             _PostItCard(
-              color: color,
+              color: _ink(past: past),
               filled: true,
               title: 'Threads',
               subtitle: timeFmt.format(feed.calendarAt!),
               footer: '${feed.displayCode} · ${feed.status.labelPt}',
+              enabled: true,
               onTap: () => onOpen(feed.id),
             ),
           );
         } else {
-          final past = _slotPast(slot);
           cards.add(
             _PostItCard(
-              color: past ? Colors.grey : color,
+              color: _ink(past: past),
               filled: false,
               title: 'Threads',
               subtitle: slot.timeLabel,
@@ -928,19 +943,19 @@ class _DayBrandCell extends StatelessWidget {
         if (post != null) {
           cards.add(
             _PostItCard(
-              color: color,
+              color: _ink(past: past),
               filled: true,
               title: post.format.label,
               subtitle: timeFmt.format(post.calendarAt!),
               footer: '${post.displayCode} · ${post.status.labelPt}',
+              enabled: true,
               onTap: () => onOpen(post.id),
             ),
           );
         } else {
-          final past = _slotPast(slot);
           cards.add(
             _PostItCard(
-              color: past ? Colors.grey : color,
+              color: _ink(past: past),
               filled: false,
               title: slot.gridLabel,
               subtitle: slot.timeLabel,
@@ -963,11 +978,12 @@ class _DayBrandCell extends StatelessWidget {
       if (slottedFormats.contains(p.format)) continue;
       cards.add(
         _PostItCard(
-          color: color,
+          color: _ink(past: _dayPast),
           filled: true,
           title: p.format.label,
           subtitle: timeFmt.format(p.calendarAt!),
           footer: '${p.displayCode} · ${p.status.labelPt}',
+          enabled: true,
           onTap: () => onOpen(p.id),
         ),
       );
