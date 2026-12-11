@@ -906,7 +906,11 @@ class GenerationService {
         'Tom Angel\'s Care (${acLensLabel}; público ${brief.audience.label}): '
             'abertura com a dica concreta do still; 2–3 parágrafos; ponte da marca; '
             'fecho + hashtags #AngelsCare #CuidadoComCarinho #CuidadoIdoso. '
-            'PROIBIDO meta “uma dica simples…” sem a dica. Legenda LONGA.',
+            'PROIBIDO meta “uma dica simples…” sem a dica. Legenda LONGA. '
+            'APP LOCK (HARD FAIL): se a dica for rotina/quadro/assinaturas/papéis '
+            'família+cuidador, a solução é o APP Angel\'s Care (agenda automatizada). '
+            'NUNCA recomendar instalar/usar quadro na parede, cartaz, colunas no papel. '
+            'Mesmo se o still mostrar quadro físico, a legenda vende o app que substitui o cartaz.',
       PostBrand.gadgetApps =>
         'Tom Gadget Apps B2B sóbrio; legenda LONGA completa; hashtags da marca.',
       PostBrand.diariaSegura =>
@@ -928,6 +932,10 @@ class GenerationService {
         'STRICT RETRY: previous attempt failed topic lock — quote on-image text first, '
             'then expand ONLY that tip.',
       'GOLDEN RULE: never mix Angel\'s Care, Gadget Apps, DiáriaSegura.',
+      if (post.brand == PostBrand.angelsCare)
+        'APP LOCK: Angel\'s Care app = automated shared routine board. '
+            'FORBIDDEN as the tip: wall chart, cork board, fridge paper, '
+            '"instalar quadro na parede", "duas colunas no papel".',
       'Brand: ${post.brand.id} (${post.brand.label})',
       'Format: ${post.format.id}',
       'Operator briefing: ${post.briefing}',
@@ -981,6 +989,12 @@ class GenerationService {
     if (post.brand == PostBrand.angelsCare &&
         AngelsCareCaptionBank.isMetaFiller(caption)) {
       throw StateError('Legenda meta/curta demais — regenerar pelo still/prompt.');
+    }
+    if (post.brand == PostBrand.angelsCare &&
+        AngelsCareCaptionBank.pushesWallBoard(caption)) {
+      throw StateError(
+        'Legenda empurra quadro na parede — use o app Angel\'s Care.',
+      );
     }
     if (post.brand == PostBrand.angelsCare &&
         AngelsCareCaptionBank.looksLikeBankCaption(caption)) {
@@ -1174,14 +1188,16 @@ class GenerationService {
     required VideoDurationPreset videoDuration,
     required MotionStyle motionStyle,
   }) async {
-    // Animação simples NÃO apaga narração/música do brief — só completa SFX se
-    // o áudio estava "nenhum".
-    // Simple animation does NOT wipe brief narration/music — only fills SFX when
-    // audio was "none".
+    // Animação simples NÃO apaga narração — completa narração+SFX se áudio era "nenhum".
+    // Simple animation does NOT wipe narration — fills narration+SFX when audio was "none".
     final keepAudio = post.creativeBrief.audioPlan;
+    final hasSpoken = post.creativeBrief.narrationScript.trim().length >= 12 ||
+        post.creativeBrief.hookOnArt.trim().length >= 8;
     final simpleAudio = keepAudio == AudioPlan.none
-        ? AudioPlan.musicOnly
-        : keepAudio;
+        ? (hasSpoken ? AudioPlan.musicAndNarration : AudioPlan.musicOnly)
+        : (keepAudio == AudioPlan.musicOnly && hasSpoken
+            ? AudioPlan.musicAndNarration
+            : keepAudio);
     var brief = post.creativeBrief.copyWith(
       pieceKind: PieceKind.motionVideo,
       videoDuration: videoDuration,

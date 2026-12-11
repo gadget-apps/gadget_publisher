@@ -78,18 +78,22 @@ abstract final class AngelsCareTipStrategy {
       id: 'ac_fam_rotina',
       lens: AngelsCareTipLens.family,
       audience: PieceAudience.family,
-      hookOnArt: 'Rotina visível acalma a casa.',
-      supportOnArt: 'Horário e responsável, escrito e combinado.',
+      hookOnArt: 'Rotina no app. Casa mais calma.',
+      supportOnArt: 'Horário e responsável, na mesma agenda.',
       objective:
           'Ensinar a FAMÍLIA a fixar âncoras do dia (remédio, refeição, descanso) '
-          'em um quadro visível, alinhado com quem divide o cuidado.',
+          'na agenda do Angel\'s Care — o app é o quadro de rotina automatizado, '
+          'não um cartaz na parede.',
       narration:
           'Família: horário fixo para remédio, refeição e descanso não é rigidez — '
-          'é segurança emocional. Escreva no quadro quem faz o quê.',
-      captionSeedHint: 'dica para a família organizar a rotina em casa',
+          'é segurança emocional. Marque no Angel\'s Care quem faz o quê.',
+      captionSeedHint:
+          'dica: organizar rotina no app Angel\'s Care (substitui quadro na parede)',
       sceneContextEn:
-          'LOCATION: kitchen wall / fridge side with a visible routine board (NOT living-room sofa). '
-          'Family pointing/writing who does what; Lino (if ON) points at the board — board is hero prop.',
+          'LOCATION: kitchen / dining table with a PHONE or tablet showing Angel\'s Care '
+          'shared agenda UI (NOT a cork wall board as the hero tip). '
+          'Family updating who does what on the app; Lino (if ON) points at the phone — '
+          'APP is the hero prop. HARD FAIL: tip that tells people to use a wall chart.',
     ),
     AngelsCareTipTheme(
       id: 'ac_fam_queda',
@@ -215,29 +219,38 @@ abstract final class AngelsCareTipStrategy {
       narration:
           'Família e cuidador: alinhem o que já funciona em casa — horários, '
           'preferências e o que evita irritação. O combinado precisa ser o mesmo.',
-      captionSeedHint: 'dica de alinhamento família e cuidador profissional',
+      captionSeedHint:
+          'dica de alinhamento família+cuidador na agenda do app Angel\'s Care',
       sceneContextEn:
-          'LOCATION: dining table with a shared printed list (NOT armchair hug scene). '
-          'Family and caregiver review the SAME list (visible gap, no touch); 80+ nearby; '
-          'Lino (if ON) points at the list — alignment meeting.',
+          'LOCATION: dining table with PHONE/tablet showing Angel\'s Care shared agenda '
+          '(NOT a printed paper list, NOT cork wall board, NOT armchair hug). '
+          'Family and caregiver review the SAME app screen (visible gap, no touch); 80+ nearby; '
+          'Lino (if ON) points at the phone — app alignment meeting.',
     ),
     AngelsCareTipTheme(
       id: 'ac_both_quadro',
       lens: AngelsCareTipLens.both,
       audience: PieceAudience.mixedCare,
-      hookOnArt: 'Um quadro. Duas assinaturas.',
-      supportOnArt: 'Rotina compartilhada, cuidado contínuo.',
+      hookOnArt: 'Uma agenda. Dois papéis.',
+      supportOnArt: 'Rotina no app, cuidado contínuo.',
       objective:
-          'Propor que FAMÍLIA e PROFISSIONAL atualizem juntos um quadro de rotina '
-          'visível — responsabilidade clara para cada um.',
+          'Propor que FAMÍLIA e PROFISSIONAL atualizem juntos a agenda do '
+          'Angel\'s Care — o app é o quadro de rotina automatizado (não parede). '
+          'Responsabilidade clara para cada um no mesmo lugar digital.',
       narration:
-          'Família e profissional: escrevam a rotina no mesmo quadro — '
-          'horário, o quê e quem é responsável. Atualizem juntos.',
-      captionSeedHint: 'dica de rotina compartilhada família e profissional',
+          'Família e profissional: uma agenda só no Angel\'s Care. '
+          'Horário, o quê e quem é responsável ficam no app, não no quadro da parede. '
+          'Atualizem juntos.',
+      captionSeedHint:
+          'dica: rotina compartilhada no app Angel\'s Care '
+          '(app = quadro automatizado; NUNCA recomendar quadro na parede)',
       sceneContextEn:
-          'LOCATION: hallway cork/magnetic board by the kitchen door. '
-          'Family AND caregiver update the board (two pens, space between adults); '
-          'Lino (if ON) points at two name slots — board is hero, not sofa portrait.',
+          'LOCATION: dining table / kitchen counter with PHONE or tablet showing '
+          'Angel\'s Care shared agenda (two roles visible). '
+          'Family AND caregiver update the SAME app (space between adults, no touch); '
+          'Lino (if ON) points at the screen — APP is hero. '
+          'HARD FAIL: cork/magnetic wall board as the tip solution; '
+          'caption/scene that tells people to hang a routine chart on the wall.',
     ),
     // Passagem de plantão: 2 CUIDADORES (quem sai → quem entra). Não é cena família+cuidador.
     // Shift handoff: 2 CAREGIVERS (outgoing → incoming). Not a family+caregiver scene.

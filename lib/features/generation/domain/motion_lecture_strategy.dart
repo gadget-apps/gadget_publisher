@@ -76,7 +76,7 @@ abstract final class MotionLectureStrategy {
         t.contains('horário') ||
         t.contains('anote')) {
       return 'apresentação simples sobre organização/rotina '
-          '(quadro/lista/tip card na identidade da marca)';
+          '(agenda do app / tip card na identidade da marca — não cartaz na parede)';
     }
     if (t.contains('queda') ||
         t.contains('caminh') ||
@@ -138,8 +138,8 @@ abstract final class MotionLectureStrategy {
         t.contains('quadro') ||
         t.contains('horário') ||
         t.contains('anote')) {
-      return 'vídeo real desfocado de mãos organizando / quadro de rotina '
-          'atrás da apresentação (bokeh suave)';
+      return 'vídeo real desfocado de mãos no celular/tablet com agenda de cuidado '
+          'atrás da apresentação (bokeh suave — app, não quadro na parede)';
     }
     if (t.contains('uniforme') || t.contains('scrub') || t.contains('plantão')) {
       return 'vídeo real desfocado de ambiente de cuidado domiciliar calmo '

@@ -66,6 +66,12 @@ class ImagePromptBuilder {
     final profile = BrandVisualProfile.forBrand(brand);
     final aspect =
         format == PostFormat.feed ? '1:1 (1080x1080)' : '9:16 (1080x1920)';
+    // Margem segura: tipografia/logo longe das bordas (evita corte no motion).
+    // Safe margin: typography/logo away from edges (avoids crop in motion).
+    const safeZone =
+        'SAFE ZONE: keep all PT-BR tip text, logo and key faces inside the '
+        'central 84% of the frame (≈8% clear margin on every edge). '
+        'Never place overlay text flush to the crop edge.';
     final durationSec = brief.videoDuration.seconds;
     final simple = brief.motionStyle == MotionStyle.simpleFromStill &&
         brief.pieceKind == PieceKind.motionVideo;
@@ -97,20 +103,48 @@ class ImagePromptBuilder {
         : '';
 
     final audioLines = <String>[];
+    // Motion (incluindo animação simples do still) sempre leva narração no pipeline.
+    // Motion (including simple still animation) always carries narration in the pipeline.
+    final motionNeedsVoice = brief.pieceKind == PieceKind.motionVideo &&
+        spoken.trim().length >= 12;
     if (simple) {
-      audioLines.add(
-        'AUDIO: short SFX only (${durationSec}s) — mood: '
-        '${brief.musicMood.trim().isEmpty ? 'quick digital chime / soft whoosh' : brief.musicMood.trim()}. '
-        'No narration. No full music bed.',
-      );
+      if (motionNeedsVoice) {
+        audioLines.add(
+          'AUDIO: off-camera Brazilian Portuguese NARRATOR + short SFX bed '
+          '(${durationSec}s). Script (keep exact wording): "$spoken". '
+          'SFX mood: ${brief.musicMood.trim().isEmpty ? 'quick digital whoosh' : brief.musicMood.trim()}. '
+          'Actors on screen stay silent (no lip-sync).',
+        );
+        audioLines.add(
+          BrandVoiceProfile.imagineArtTtsCommandEn(
+            brand: brand,
+            voiceCast: brief.voiceCast,
+            officialMascotOn: brief.useAnjelino,
+            narrationScript: spoken,
+          ),
+        );
+      } else {
+        audioLines.add(
+          'AUDIO: short SFX only (${durationSec}s) — mood: '
+          '${brief.musicMood.trim().isEmpty ? 'quick digital chime / soft whoosh' : brief.musicMood.trim()}. '
+          'No full music bed.',
+        );
+      }
     } else {
       switch (brief.audioPlan) {
         case AudioPlan.none:
-          audioLines.add('AUDIO: none (silent piece).');
+          audioLines.add(
+            motionNeedsVoice
+                ? 'AUDIO: off-camera Brazilian Portuguese NARRATOR. Script: "$spoken".'
+                : 'AUDIO: none (silent piece).',
+          );
         case AudioPlan.musicOnly:
           audioLines.add(
-            'AUDIO: background music — mood: ${brief.musicMood.trim()}. No narration. '
-            '(Track is post-production; the art should “breathe” as if music were present.)',
+            motionNeedsVoice
+                ? 'AUDIO: soft bed (${brief.musicMood.trim()}) + off-camera Brazilian Portuguese NARRATOR '
+                    '(keep exact wording): "$spoken".'
+                : 'AUDIO: background music — mood: ${brief.musicMood.trim()}. No narration. '
+                    '(Track is post-production; the art should “breathe” as if music were present.)',
           );
         case AudioPlan.narrationOnly:
           audioLines.add(
@@ -126,7 +160,7 @@ class ImagePromptBuilder {
             'Music under the voice; actors on screen stay silent (no lip-sync); no visual clutter.',
           );
       }
-      if (brief.audioPlan.needsNarration) {
+      if (brief.audioPlan.needsNarration || motionNeedsVoice) {
         audioLines.add(
           BrandVoiceProfile.imagineArtTtsCommandEn(
             brand: brand,
@@ -222,6 +256,7 @@ LANGUAGE RULE: Instructions in English for every art engine (ImagineArt, Cursor,
 Quoted on-image copy and narration stay in Brazilian Portuguese exactly — do not translate those quotes.
 
 TASK: create social marketing creative for ${brand.label}, format ${format.label} ($aspect).
+$safeZone
 $pieceLine
 ${lectureLock.isEmpty ? '' : '\n$lectureLock\n'}
 $captionBlock

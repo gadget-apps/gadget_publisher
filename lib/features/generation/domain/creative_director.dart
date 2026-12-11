@@ -390,11 +390,11 @@ class CreativeDirector {
                   'com o gancho EXATO — não só cena institucional. Sem papéis fora do cast.',
           hook: acTip?.hookOnArt ??
               (acFamilyOnly
-                  ? 'Rotina visível acalma a casa.'
+                  ? 'Rotina no app. Casa mais calma.'
                   : 'Nomeie o próximo passo no plantão.'),
           support: acTip?.supportOnArt ??
               (acFamilyOnly
-                  ? 'Horário e responsável, escrito e combinado.'
+                  ? 'Horário e responsável, na mesma agenda.'
                   : 'Técnica e voz calma: menos resistência.'),
           music: 'piano suave acolhedor, sem letra, ritmo calmo de depoimento',
           narration: acTip?.narration ??
