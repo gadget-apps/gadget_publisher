@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../generation/domain/brand_golden_rule.dart';
 import '../../generation/domain/brand_voice_profile.dart';
 import '../../generation/domain/imagineart_catalog.dart';
+import '../../generation/domain/text_only_motion_prompt.dart';
 import 'art_engine.dart';
 import 'creative_brief.dart';
 import 'post_code.dart';
@@ -918,8 +919,22 @@ class SocialPost {
   /// Does not name a tool (Cursor/Claude/ChatGPT/Gemini/Canva) — the prompt
   /// must run the same in any agent.
   String get cursorStillHandoffPt {
+    final motion = isMotionPiece;
+    final motionPrompt = motion && creativeBrief.hookOnArt.trim().isNotEmpty
+        ? TextOnlyMotionPrompt.motionFromStillEn(
+            brand: brand,
+            hook: creativeBrief.hookOnArt,
+            support: creativeBrief.supportOnArt,
+            durationSec: creativeBrief.videoDuration.seconds,
+            baseScenePrompt: stillHandoffPromptEn,
+          )
+        : '';
     final buf = StringBuffer()
-      ..writeln('Gadget Publisher — gerar STILL (fora do app)')
+      ..writeln(
+        motion
+            ? 'Gadget Publisher — gerar STILL + MOTION tipografia (fora do app)'
+            : 'Gadget Publisher — gerar STILL (fora do app)',
+      )
       ..writeln('postId: $displayCode')
       ..writeln('postCode: $displayCode')
       ..writeln('marca: ${brand.label}')
@@ -927,11 +942,12 @@ class SocialPost {
       ..writeln('canais: ${channels.map((c) => c.label).join(', ')}')
       ..writeln('brief: ${creativeBrief.summaryPt}')
       ..writeln()
+      ..writeln('=== STILL (imagem JPG/PNG) ===')
       ..writeln('Prompt EN do still (a partir do brief):')
       ..writeln(stillHandoffPromptEn)
       ..writeln()
       ..writeln(
-        'Ação: gerar UMA imagem still (arquivo JPG/PNG) fiel ao prompt/brief. '
+        'Ação STILL: gerar UMA imagem still (arquivo JPG/PNG) fiel ao prompt/brief. '
         'OBRIGATÓRIO: use a geração de imagem nativa desta sessão '
         '(criar/gerar imagem). NÃO responda que “não há ferramenta de '
         'imagem” nem peça autorização de CLI — a saída esperada é o arquivo '
@@ -939,12 +955,26 @@ class SocialPost {
         'Salve/baixe o arquivo com nome contendo o postCode ($displayCode). '
         'Linguagem na arte: PT-BR simples do dia a dia — SEM jargão, siglas '
         'de pipeline ou nomes de ferramenta/serviço no texto da imagem. '
+        'SEM idade numérica no texto da arte (80+, “mais de 80 anos”). '
         'A LEGENDA FINAL será gerada depois, quando o still for aprovado '
         '(não invente legenda agora). '
         'Entregue o arquivo pronto para anexar no Publisher '
         '(Aguardando still → Revisar still → Aprovar). '
         'Refs/objetos oficiais: kit baixado / bloco “Objetos para a IA”.',
       );
+    if (motionPrompt.isNotEmpty) {
+      buf
+        ..writeln()
+        ..writeln('=== MOTION (vídeo — só tipografia) ===')
+        ..writeln(motionPrompt)
+        ..writeln()
+        ..writeln(
+          'Ação MOTION: a partir do still aprovado, animar APENAS o texto '
+          '(1 entra → 2 no lugar da 1 → as duas no lugar da 2), centralizado, '
+          'cores da marca. Cena/logo/pessoas congelados. Mudo. '
+          'O Publisher também pode gerar este MP4 via IA externa após anexar o still.',
+        );
+    }
     return buf.toString();
   }
 
