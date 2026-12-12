@@ -212,15 +212,9 @@ class CreativeDirector {
           ? VideoDurationPreset
               .values[roll.nextInt(VideoDurationPreset.values.length)]
           : VideoDurationPreset.s5;
-      if (!motion) {
-        audio = AudioPlan.none;
-      } else {
-        // Palestra: sempre narrador (± cama); sem musicOnly.
-        // Lecture: always narrator (± bed); no musicOnly.
-        audio = MotionLectureStrategy.audioForMotionSlot(roll.nextInt(3));
-      }
-      // Sem avatar falante — só narrador; atores mudos.
-      // No talking avatar — narrator only; silent actors.
+      // Vídeo de plataforma = still estático mudo; legenda social separada.
+      // Platform video = silent static still; social caption separate.
+      audio = AudioPlan.none;
       useTalkingAvatar = false;
       voiceCast = VoiceCast.suggest(
         brand: brand,
@@ -229,33 +223,33 @@ class CreativeDirector {
         duration: duration,
       );
       motionStyle = motion
-          ? MotionLectureStrategy.motionStyleForLectureSlot(roll.nextInt(5))
-          : MotionStyle.fullScene;
+          ? MotionStyle.simpleFromStill
+          : MotionStyle.simpleFromStill;
     }
 
     final anjelino = brand == PostBrand.angelsCare && useOfficialMascot;
     final gatMascot = brand == PostBrand.gadgetApps && useOfficialMascot;
     final dsMascot = brand == PostBrand.diariaSegura && useOfficialMascot;
 
-    // AC: dica estável (grade) — sem sorteio a cada proposta.
-    // AC: stable tip (grid) — no re-roll on every proposal.
+    // AC: cada nova proposta sorteia dica/ângulo (não trava no mesmo pedido do dia).
+    // AC: each new proposal rolls tip/angle (does not lock to the same day request).
     final AngelsCareTipTheme? acTip;
     if (brand == PostBrand.angelsCare) {
-      if (weekly?.acTip != null) {
-        acTip = weekly!.acTip;
-      } else {
-        final stableSeed = Object.hash(
-          userNote.trim(),
-          format.id,
-          DateTime.now().weekday,
-          DateTime.now().day,
-        );
-        acTip = AngelsCareTipStrategy.pick(
-          slotIndex: math.Random(stableSeed).nextInt(3),
-          weekSalt: DateTime.now().weekday,
-          seed: stableSeed,
-        );
-      }
+      final roll = random ?? math.Random();
+      final freshSeed = Object.hash(
+        userNote.trim(),
+        format.id,
+        DateTime.now().microsecondsSinceEpoch,
+        roll.nextInt(1 << 30),
+      );
+      final lens = weekly?.acTip?.lens;
+      acTip = AngelsCareTipStrategy.pick(
+        slotIndex: weekly?.slotIndex ?? roll.nextInt(3),
+        weekSalt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+        seed: freshSeed,
+        forceLens: lens,
+        excludeId: weekly?.acTip?.id,
+      );
     } else {
       acTip = null;
     }
