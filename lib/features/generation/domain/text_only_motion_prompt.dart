@@ -1,0 +1,151 @@
+import '../../queue/domain/social_post.dart';
+
+/// Animação só tipografia: frase1→frase2→ambas, centralizada; cores por marca.
+/// Typography-only animation: phrase1→phrase2→both, centered; brand colors.
+class TextOnlyMotionPrompt {
+  const TextOnlyMotionPrompt._();
+
+  /// Cor da frase 1 (gancho) por marca.
+  /// Phrase 1 (hook) color by brand.
+  static String phrase1Hex(PostBrand brand) {
+    switch (brand) {
+      case PostBrand.angelsCare:
+        return '#E67E22'; // laranja AC
+      case PostBrand.gadgetApps:
+        return '#E67E22'; // primary GAT
+      case PostBrand.diariaSegura:
+        return '#1B6CA8'; // blue DS
+    }
+  }
+
+  /// Cor da frase 2 (suporte) por marca.
+  /// Phrase 2 (support) color by brand.
+  static String phrase2Hex(PostBrand brand) {
+    switch (brand) {
+      case PostBrand.angelsCare:
+        return '#7A3E1D'; // marrom AC
+      case PostBrand.gadgetApps:
+        return '#AA6523'; // copper GAT
+      case PostBrand.diariaSegura:
+        return '#1A334C'; // navy DS
+    }
+  }
+
+  static String phrase1LabelEn(PostBrand brand) {
+    switch (brand) {
+      case PostBrand.angelsCare:
+        return 'orange';
+      case PostBrand.gadgetApps:
+        return 'GAT primary orange';
+      case PostBrand.diariaSegura:
+        return 'DiáriaSegura blue';
+    }
+  }
+
+  static String phrase2LabelEn(PostBrand brand) {
+    switch (brand) {
+      case PostBrand.angelsCare:
+        return 'brown';
+      case PostBrand.gadgetApps:
+        return 'GAT copper';
+      case PostBrand.diariaSegura:
+        return 'DiáriaSegura navy';
+    }
+  }
+
+  /// Tipografia no still = estado final (“fecha”), centralizado.
+  /// Still typography = final hold (“fecha”), centered.
+  static String stillTypographyLockEn({
+    required PostBrand brand,
+    required String hook,
+    required String support,
+  }) {
+    final h = hook.trim();
+    final s = support.trim();
+    if (h.isEmpty) return '';
+    final c1 = phrase1Hex(brand);
+    final c2 = phrase2Hex(brand);
+    final l1 = phrase1LabelEn(brand);
+    final l2 = phrase2LabelEn(brand);
+    final supportLine = s.isEmpty
+        ? ''
+        : 'Phrase 2 (support) exact PT-BR in $l2 $c2, '
+            'directly under phrase 1, same centered stack: "$s".';
+    return '''
+TEXT-ONLY TIP LOCK (STILL — FINAL HOLD "fecha" — NON-NEGOTIABLE — ${brand.label}):
+Centered, organized tip stack in the middle text band (safe margins).
+Clean sans-serif. Brand colors ONLY ($l1 $c1 / $l2 $c2) — never borrow another brand palette.
+Prefer a soft rounded cream/white pill behind the lower line when both are shown
+(organized card), never a random opaque blotch covering faces/logo.
+Phrase 1 (hook) exact PT-BR in $l1 $c1: "$h"
+$supportLine
+This still is the FINAL HOLD: both phrases visible together when support exists,
+centered as one tidy block — end state of motion ("as duas no lugar da 2").
+Props stay blank — tip is overlay type, never handwriting on objects.
+'''.trim();
+  }
+
+  /// Prompt I2V/Veo: 1 entra → 2 no lugar da 1 → ambas no lugar da 2.
+  /// I2V/Veo prompt: 1 enters → 2 replaces 1 → both where 2 was.
+  static String motionFromStillEn({
+    required PostBrand brand,
+    required String hook,
+    required String support,
+    required int durationSec,
+    String baseScenePrompt = '',
+  }) {
+    final h = hook.trim();
+    final s = support.trim();
+    final d = durationSec <= 0 ? 15 : durationSec;
+    final t1 = (d / 3).toStringAsFixed(1);
+    final t2 = ((2 * d) / 3).toStringAsFixed(1);
+    final c1 = phrase1Hex(brand);
+    final c2 = phrase2Hex(brand);
+    final l1 = phrase1LabelEn(brand);
+    final l2 = phrase2LabelEn(brand);
+
+    final ctx = baseScenePrompt.trim();
+    final ctxClip = ctx.isEmpty
+        ? ''
+        : '\nSTILL CONTEXT (identity only — do not re-stage):\n'
+            '${ctx.length > 900 ? ctx.substring(0, 900) : ctx}';
+
+    if (s.isEmpty) {
+      return '''
+TEXT-ONLY MOTION FROM APPROVED STILL (${d}s) — EXTERNAL AI I2V/Veo — ${brand.label}:
+Locked keyframe = approved still. People, props, logo, lighting, camera FROZEN.
+Animate ONLY centered tip typography. No Ken Burns / pan / zoom / scene motion.
+Silent — no music, narration, or SFX.
+Brand colors ONLY: phrase 1 = $l1 $c1.
+
+Phrase 1 ($l1 $c1), exact PT-BR: "$h"
+
+CHOREOGRAPHY (centered, organized):
+1) 0→~${t1}s: phrase 1 ENTERS centered.
+2) ~${t1}s→${d}s HOLD ("fecha"): phrase 1 stays centered.
+$ctxClip
+'''.trim();
+    }
+
+    return '''
+TEXT-ONLY MOTION FROM APPROVED STILL (${d}s) — EXTERNAL AI I2V/Veo — ${brand.label}:
+Locked keyframe = approved still. People, props, logo, lighting, camera FROZEN.
+Animate ONLY the tip typography. No Ken Burns, no pan/zoom, no body/face motion, no stickers.
+Always CENTERED and organized (one tidy vertical stack in the middle text band).
+Silent clip — no music, no narration, no SFX.
+Brand colors ONLY (never AC brown-on-GAT, never DS blue-on-GAT, etc.):
+- Phrase 1 — $l1 $c1: "$h"
+- Phrase 2 — $l2 $c2: "$s"
+
+CHOREOGRAPHY (NON-NEGOTIABLE order):
+1) Phrase 1 ENTERS centered (alone).
+2) Phrase 2 ENTERS in the SAME place as phrase 1 (phrase 1 leaves; phrase 2 replaces it, centered).
+3) BOTH ENTER together in the place where phrase 2 was (stacked, centered — final HOLD "fecha").
+Rough timing: beat1 0→~${t1}s | beat2 ~${t1}s→~${t2}s | beat3+hold ~${t2}s→${d}s.
+
+HARD FAIL: corner drift, messy layout, wrong brand colors, rewritten tip,
+moving people/scene, audio of any kind.
+$ctxClip
+'''.trim();
+  }
+}

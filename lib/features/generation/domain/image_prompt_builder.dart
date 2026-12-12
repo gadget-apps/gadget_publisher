@@ -8,6 +8,7 @@ import 'caption_lock.dart';
 import 'imagineart_catalog.dart';
 import 'imagineart_router.dart';
 import 'motion_lecture_strategy.dart';
+import 'text_only_motion_prompt.dart';
 
 /// Pacote texto + plano + brief já normalizado pelo motor.
 /// Text pack + plan + brief already normalized by the engine.
@@ -16,11 +17,16 @@ class PromptBuildResult {
     required this.prompt,
     required this.plan,
     required this.brief,
+    this.motionPrompt = '',
   });
 
-  /// Prompt técnico EN — contrato único para ImagineArt, Cursor e demais motores.
-  /// Technical EN prompt — single contract for ImagineArt, Cursor and other engines.
+  /// Prompt técnico EN do still — contrato para ImagineArt/Cursor.
+  /// Technical EN still prompt — contract for ImagineArt/Cursor.
   final String prompt;
+
+  /// Prompt I2V/Veo: animação só tipografia (laranja/marrom + coreografia).
+  /// I2V/Veo prompt: typography-only animation (orange/brown + choreography).
+  final String motionPrompt;
   final ImagineArtPlan plan;
   final CreativeBrief brief;
 }
@@ -78,12 +84,13 @@ class ImagePromptBuilder {
     final pieceLine = brief.pieceKind == PieceKind.staticImage
         ? 'STATIC PIECE (single final frame for Feed/static Stories). No video frames.'
         : simple
-            ? 'SIMPLE STILL ANIMATION (${durationSec}s): animate the APPROVED still only. '
-                'Subtle object motion (float, shimmer, pulse, light travel). '
-                'FORBIDDEN: reframe, redesign, rewrite typography, move/fade/erase logo/text, '
-                'change layout. On-image PT-BR text and logo must stay identical, sharp and '
-                'readable from the FIRST frame through the LAST frame (full clip — no mid-video drop). '
-                'Keep composition pixel-locked except basic object motion.'
+            ? 'STILL KEYFRAME FOR TEXT-ONLY MOTION (${durationSec}s later via external I2V/Veo): '
+                'deliver ONE still that matches the FINAL HOLD ("fecha") — both tip lines visible '
+                'centered (${TextOnlyMotionPrompt.phrase1LabelEn(brand)} '
+                '${TextOnlyMotionPrompt.phrase1Hex(brand)} + '
+                '${TextOnlyMotionPrompt.phrase2LabelEn(brand)} '
+                '${TextOnlyMotionPrompt.phrase2Hex(brand)}), organized stack. '
+                'Do NOT animate here — motion is a separate external request.'
             : 'SIMPLE LECTURE-FORMAT MOTION/VIDEO (${durationSec}s): brand-led presentation '
                 '(logo, palette, tip typography, mascot if ON) sharp in the foreground; '
                 'optional contextual real background motion stays blurred/secondary. '
@@ -103,33 +110,13 @@ class ImagePromptBuilder {
         : '';
 
     final audioLines = <String>[];
-    // Motion (incluindo animação simples do still) sempre leva narração no pipeline.
-    // Motion (including simple still animation) always carries narration in the pipeline.
     final motionNeedsVoice = brief.pieceKind == PieceKind.motionVideo &&
+        !simple &&
         spoken.trim().length >= 12;
     if (simple) {
-      if (motionNeedsVoice) {
-        audioLines.add(
-          'AUDIO: off-camera Brazilian Portuguese NARRATOR + short SFX bed '
-          '(${durationSec}s). Script (keep exact wording): "$spoken". '
-          'SFX mood: ${brief.musicMood.trim().isEmpty ? 'quick digital whoosh' : brief.musicMood.trim()}. '
-          'Actors on screen stay silent (no lip-sync).',
-        );
-        audioLines.add(
-          BrandVoiceProfile.imagineArtTtsCommandEn(
-            brand: brand,
-            voiceCast: brief.voiceCast,
-            officialMascotOn: brief.useAnjelino,
-            narrationScript: spoken,
-          ),
-        );
-      } else {
-        audioLines.add(
-          'AUDIO: short SFX only (${durationSec}s) — mood: '
-          '${brief.musicMood.trim().isEmpty ? 'quick digital chime / soft whoosh' : brief.musicMood.trim()}. '
-          'No full music bed.',
-        );
-      }
+      // Animação só tipografia: still + motion externos mudos.
+      // Typography-only animation: silent still + external motion.
+      audioLines.add('AUDIO: none (silent still keyframe).');
     } else {
       switch (brief.audioPlan) {
         case AudioPlan.none:
@@ -180,10 +167,8 @@ class ImagePromptBuilder {
         ? ''
         : '''
 ${brand == PostBrand.angelsCare ? "ANGEL'S CARE TIP TYPOGRAPHY LOCK (NON-NEGOTIABLE — HARD FAIL):" : 'ON-IMAGE COPY LOCK (NON-NEGOTIABLE — HARD FAIL):'}
-The still MUST display this exact Brazilian Portuguese tip as LARGE, sharp, readable sans-serif overlay typography (top band / text zone — high contrast). Quote:
-"$hook"
-${support.isEmpty ? '' : 'Optional support line (smaller, same zone): "$support"'}
-HARD FAIL if: lifestyle scene only with NO readable tip; tip missing/cropped/blurry; tip replaced by a vague slogan; tip only as tiny scribble on a notepad/phone/prop; fake handwriting, lorem ipsum, or illegible marks pretending to be the tip.
+${TextOnlyMotionPrompt.stillTypographyLockEn(brand: brand, hook: hook, support: support)}
+HARD FAIL if: lifestyle scene only with NO readable tip; tip missing/cropped/blurry; tip replaced by a vague slogan; tip only as tiny scribble on a notepad/phone/prop; fake handwriting, lorem ipsum, or illegible marks pretending to be the tip; white caption boxes behind tip text.
 Props (notebook, phone, clipboard) stay blank/closed — they do NOT carry the tip. The tip is overlay type, not writing on objects.
 ${brand == PostBrand.angelsCare ? '''TIP SCENE CONTEXT LOCK (NON-NEGOTIABLE):
 People (and Lino if ON) must be ACTING this tip — visible cause/effect matching the objective — not a random brand portrait.
@@ -197,23 +182,27 @@ HARD FAIL: smiling group with no tip action / generic living-room pose unrelated
       ..writeln(
         'ON-IMAGE TEXT (must remain Brazilian Portuguese exactly as quoted; clear hierarchy):',
       )
-      ..writeln('1. Hook (large overlay typography — REQUIRED): "$hook"');
+      ..writeln(
+        '1. Hook (large, ${TextOnlyMotionPrompt.phrase1LabelEn(brand)} '
+        '${TextOnlyMotionPrompt.phrase1Hex(brand)}, '
+        'centered — REQUIRED): "$hook"',
+      );
     if (support.isNotEmpty) {
       textOnArt.writeln(
-        '2. Support (medium overlay — same text zone): "$support"',
+        '2. Support (medium, ${TextOnlyMotionPrompt.phrase2LabelEn(brand)} '
+        '${TextOnlyMotionPrompt.phrase2Hex(brand)}, '
+        'same centered stack): "$support"',
       );
     }
     textOnArt.writeln(
-      'Clean sans-serif overlay; high contrast; never hand-written on props. '
-      'no illegible text, generic watermarks, or lorem ipsum. '
+      'Clean sans-serif overlay; high contrast; NEVER white box/plate behind letters; '
+      'never hand-written on props; no illegible text, generic watermarks, or lorem ipsum. '
       '${BrandGoldenRule.plainLanguageStillLockEn}',
     );
-    if (brief.pieceKind == PieceKind.motionVideo) {
+    if (simple) {
       textOnArt.writeln(
-        'MOTION TEXT HOLD (NON-NEGOTIABLE — HARD FAIL): quoted on-image PT-BR copy '
-        'above MUST remain fully visible and sharp for the ENTIRE video duration '
-        '(first frame → last frame). HARD FAIL if tip/hook typography disappears, '
-        'blinks out, is covered, rewritten, or missing in any segment of the clip.',
+        'NOTE: this still is the FINAL HOLD ("fecha") for a separate TEXT-ONLY motion '
+        'request (external I2V/Veo). Do not animate in the still itself.',
       );
     }
 
@@ -285,7 +274,22 @@ NEGATIVES (${brand.label} only):
 $negatives
 '''.trim();
 
-    return PromptBuildResult(prompt: prompt, plan: plan, brief: brief);
+    final motionPrompt = simple && hook.isNotEmpty
+        ? TextOnlyMotionPrompt.motionFromStillEn(
+            brand: brand,
+            hook: hook,
+            support: support,
+            durationSec: durationSec,
+            baseScenePrompt: prompt,
+          )
+        : '';
+
+    return PromptBuildResult(
+      prompt: prompt,
+      motionPrompt: motionPrompt,
+      plan: plan,
+      brief: brief,
+    );
   }
 
   String build({
