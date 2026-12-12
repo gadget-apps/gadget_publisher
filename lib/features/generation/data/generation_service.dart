@@ -1720,8 +1720,8 @@ class GenerationService {
         imagePrompt: imagePrompt,
       );
 
-  /// Anexa MP4/WebM/MOV já gerado fora → pendente (VALIDAR MOTION).
-  /// Attaches an externally generated MP4/WebM/MOV → pending (VALIDATE MOTION).
+  /// Anexa MP4/WebM/MOV já gerado/validado na IA externa → pendente (publicar).
+  /// Attaches MP4/WebM/MOV already made/validated on external AI → pending (publish).
   Future<void> attachMotionBytes({
     required SocialPost post,
     required Uint8List bytes,

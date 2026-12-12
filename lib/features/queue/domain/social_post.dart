@@ -463,10 +463,10 @@ class SocialPost {
 
   /// Regra de produto: STILL (config) → aprovar still → agenda/publica.
   /// Product rule: STILL (config) → approve still → schedule/publish.
-  /// Regra de produto: MOTION (config) → still é intermediário; validar motion
-  /// antes de agenda/publicar.
-  /// Product rule: MOTION (config) → still is intermediate; validate motion
-  /// before schedule/publish.
+  /// Regra de produto: MOTION (config) → still intermediário; com MP4 pronto
+  /// sobe e posta (sem etapa “validar motion”).
+  /// Product rule: MOTION (config) → intermediate still; with MP4 ready
+  /// upload and post (no “validate motion” step).
   bool get isMotionPiece =>
       creativeBrief.pieceKind == PieceKind.motionVideo ||
       format == PostFormat.reels;
@@ -487,8 +487,8 @@ class SocialPost {
   /// Optional: STILL piece may become motion (then video validation is required).
   bool get canAnimateStillSimple => canApproveStillAsFinal;
 
-  /// MOTION: still ok → gerar/validar cena final (ImagineArt | Cursor).
-  /// MOTION: still ok → generate/validate final scene (ImagineArt | Cursor).
+  /// MOTION: still ok → gerar cena final (IA externa | anexo).
+  /// MOTION: still ok → generate final scene (external AI | attach).
   bool get canConfirmArt {
     if (!isMotionPiece) return false;
     if (imagePrompt.trim().isEmpty) return false;
@@ -969,10 +969,11 @@ class SocialPost {
         ..writeln(motionPrompt)
         ..writeln()
         ..writeln(
-          'Ação MOTION: a partir do still aprovado, animar APENAS o texto '
+          'Ação MOTION: a partir do still, animar APENAS o texto '
           '(1 entra → 2 no lugar da 1 → as duas no lugar da 2), centralizado, '
           'cores da marca. Cena/logo/pessoas congelados. Mudo. '
-          'O Publisher também pode gerar este MP4 via IA externa após anexar o still.',
+          'Valide o MP4 nesta IA externa; no Publisher só anexe o arquivo e publique '
+          '(sem etapa de validar motion no app).',
         );
     }
     return buf.toString();

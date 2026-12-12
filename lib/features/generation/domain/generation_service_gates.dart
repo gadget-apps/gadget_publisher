@@ -152,10 +152,11 @@ Map<String, dynamic> attachMotionSuccessFields({
   return {
     'status': PostStatus.pendente.id,
     'mediaUrl': mediaUrl,
-    'generationProvider': 'motion→attached',
+    'generationProvider': 'motion→external_attach',
     'artEngine': 'cursor', // ArtEngine.cursor.id
     'errorMessage': null,
-    'engineFallbackNotePt': null,
+    'engineFallbackNotePt':
+        'Motion anexado da IA externa — validação fora do Publisher.',
   };
 }
 
