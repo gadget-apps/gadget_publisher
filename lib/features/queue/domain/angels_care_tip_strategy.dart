@@ -315,8 +315,16 @@ abstract final class AngelsCareTipStrategy {
       final filtered = pool.where((t) => t.id != excludeId).toList();
       if (filtered.isNotEmpty) pool = filtered;
     }
+    // Sem lente forçada e pool único: permite qualquer tema da marca (mais variedade).
+    // Without forced lens and a tiny pool: allow any brand theme (more variety).
+    if (forceLens == null && pool.length <= 1) {
+      pool = List<AngelsCareTipTheme>.from(themes);
+      if (excludeId != null && pool.length > 1) {
+        pool = pool.where((t) => t.id != excludeId).toList();
+      }
+    }
     if (pool.isEmpty) return themes.first;
-    final pickSeed = seed ?? (weekSalt * 31 + i);
+    final pickSeed = seed ?? (weekSalt * 31 + i + DateTime.now().millisecond);
     return pool[pickSeed.abs() % pool.length];
   }
 

@@ -166,96 +166,77 @@ class CreativeDirector {
     final VoiceCast voiceCast;
     final MotionStyle motionStyle;
 
+    // Cada pedido novo: entropy fresca (não reusa o mesmo mix do slot/dia).
+    // Every new request: fresh entropy (does not reuse the same slot/day mix).
+    final roll = random ??
+        math.Random(
+          Object.hash(
+            brand.id,
+            format.id,
+            userNote.trim(),
+            DateTime.now().microsecondsSinceEpoch,
+          ),
+        );
     if (weekly != null) {
-      // Grade: distribuição uniforme na semana (avatar / áudio / narrativa).
-      // Grid: uniform weekly distribution (avatar / audio / narration).
+      // Grade: mantém se o slot é motion; o resto sorteia de novo a cada pedido.
+      // Grid: keep whether the slot is motion; everything else re-rolls each request.
       motion = weekly.motion;
-      useOfficialMascot = weekly.useOfficialMascot;
-      useTalkingAvatar = weekly.useTalkingAvatar;
-      audio = weekly.audioPlan;
-      duration = weekly.duration;
-      audience = weekly.audience;
-      voiceCast = weekly.voiceCast;
-      motionStyle = weekly.motionStyle;
       notes.add(
-        'Mix uniforme da semana (slot ${weekly.slotIndex + 1}/${weekly.slotCount}): '
-        'avatar/áudio/narrativa equilibrados entre os posts Meta.',
+        'Pedido novo no slot ${weekly.slotIndex + 1}/${weekly.slotCount}: '
+        'dica/cena/mascote/duração sorteados de novo.',
       );
     } else {
-      // Avulso: variação por semente (~30s) — sem grade semanal.
-      // One-off: seed variation (~30s) — no weekly grid.
-      final roll = random ??
-          math.Random(
-            Object.hash(
-              brand.id,
-              format.id,
-              userNote.trim(),
-              DateTime.now().millisecondsSinceEpoch ~/ 30000,
-            ),
-          );
       motion = format == PostFormat.reels ||
           (format == PostFormat.feed && roll.nextInt(100) < 45) ||
           (format == PostFormat.stories && roll.nextInt(100) < 20);
-      final audiences = PieceAudience.forBrand(brand);
-      audience = audiences[roll.nextInt(audiences.length)];
-      // Avulso motion: mascote didático ~2/3; still mantém ~50%.
-      // One-off motion: didactic mascot ~2/3; still keeps ~50%.
-      useOfficialMascot = !CreativeBrief.officialMascotAllowed(brand)
-          ? false
-          : motion
-              ? MotionLectureStrategy.preferMascotForMotionSlot(
-                  brand: brand,
-                  slotIndex: roll.nextInt(3),
-                )
-              : roll.nextBool();
-      duration = motion
-          ? VideoDurationPreset
-              .values[roll.nextInt(VideoDurationPreset.values.length)]
-          : VideoDurationPreset.s5;
-      if (!motion) {
-        audio = AudioPlan.none;
-      } else {
-        // Palestra: sempre narrador (± cama); sem musicOnly.
-        // Lecture: always narrator (± bed); no musicOnly.
-        audio = MotionLectureStrategy.audioForMotionSlot(roll.nextInt(3));
-      }
-      // Sem avatar falante — só narrador; atores mudos.
-      // No talking avatar — narrator only; silent actors.
-      useTalkingAvatar = false;
-      voiceCast = VoiceCast.suggest(
-        brand: brand,
-        officialMascotOn: useOfficialMascot,
-        audioPlan: audio,
-        duration: duration,
-      );
-      motionStyle = motion
-          ? MotionLectureStrategy.motionStyleForLectureSlot(roll.nextInt(5))
-          : MotionStyle.fullScene;
     }
+    final audiences = PieceAudience.forBrand(brand);
+    audience = audiences[roll.nextInt(audiences.length)];
+    useOfficialMascot = !CreativeBrief.officialMascotAllowed(brand)
+        ? false
+        : motion
+            ? MotionLectureStrategy.preferMascotForMotionSlot(
+                brand: brand,
+                slotIndex: roll.nextInt(3),
+              )
+            : roll.nextBool();
+    duration = motion
+        ? VideoDurationPreset
+            .values[roll.nextInt(VideoDurationPreset.values.length)]
+        : VideoDurationPreset.s5;
+    // Envelope de vídeo: cama instrumental no CF; brief sem narração.
+    // Video envelope: instrumental bed in CF; brief without narration.
+    audio = AudioPlan.none;
+    useTalkingAvatar = false;
+    voiceCast = VoiceCast.suggest(
+      brand: brand,
+      officialMascotOn: useOfficialMascot,
+      audioPlan: audio,
+      duration: duration,
+    );
+    motionStyle = MotionStyle.simpleFromStill;
 
     final anjelino = brand == PostBrand.angelsCare && useOfficialMascot;
     final gatMascot = brand == PostBrand.gadgetApps && useOfficialMascot;
     final dsMascot = brand == PostBrand.diariaSegura && useOfficialMascot;
 
-    // AC: dica estável (grade) — sem sorteio a cada proposta.
-    // AC: stable tip (grid) — no re-roll on every proposal.
+    // AC: cada nova proposta sorteia dica/ângulo (não trava no mesmo pedido do dia).
+    // AC: each new proposal rolls tip/angle (does not lock to the same day request).
     final AngelsCareTipTheme? acTip;
     if (brand == PostBrand.angelsCare) {
-      if (weekly?.acTip != null) {
-        acTip = weekly!.acTip;
-      } else {
-        final stableSeed = Object.hash(
-          userNote.trim(),
-          format.id,
-          DateTime.now().weekday,
-          DateTime.now().day,
-        );
-        acTip = AngelsCareTipStrategy.pick(
-          slotIndex: math.Random(stableSeed).nextInt(3),
-          weekSalt: DateTime.now().weekday,
-          seed: stableSeed,
-        );
-      }
+      final freshSeed = Object.hash(
+        userNote.trim(),
+        format.id,
+        DateTime.now().microsecondsSinceEpoch,
+        roll.nextInt(1 << 30),
+      );
+      // Sem forceLens: qualquer dica da marca, diferente a cada pedido.
+      // No forceLens: any brand tip, different every request.
+      acTip = AngelsCareTipStrategy.pick(
+        slotIndex: roll.nextInt(3),
+        weekSalt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+        seed: freshSeed,
+      );
     } else {
       acTip = null;
     }

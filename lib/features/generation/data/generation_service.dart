@@ -945,8 +945,11 @@ class GenerationService {
       'STILL REQUEST PROMPT (EN/PT — obey this subject):\n'
           '${stillRequest.isEmpty ? '(empty)' : stillRequest}',
       tone,
+      'FRESH CAPTION #${variationSalt ?? DateTime.now().microsecondsSinceEpoch}: '
+          'NEW opening, NEW paragraphs, NEW angle — do not recycle prior caption wording. '
+          'Still obey APP LOCK (app not wall board) when tip is rotina/agenda.',
       if (variationSalt != null)
-        'VARIATION #$variationSalt: same subject as the still/request; different wording only.',
+        'VARIATION #$variationSalt: same tip subject; different wording only.',
       if ((previousCaption ?? '').trim().length > 40)
         'Previous caption to avoid copying verbatim '
             '(keep SAME subject):\n${previousCaption!.trim().substring(0, previousCaption.trim().length > 400 ? 400 : previousCaption.trim().length)}',
@@ -1188,32 +1191,18 @@ class GenerationService {
     required VideoDurationPreset videoDuration,
     required MotionStyle motionStyle,
   }) async {
-    // Animação simples NÃO apaga narração — completa narração+SFX se áudio era "nenhum".
-    // Simple animation does NOT wipe narration — fills narration+SFX when audio was "none".
-    final keepAudio = post.creativeBrief.audioPlan;
-    final hasSpoken = post.creativeBrief.narrationScript.trim().length >= 12 ||
-        post.creativeBrief.hookOnArt.trim().length >= 8;
-    final simpleAudio = keepAudio == AudioPlan.none
-        ? (hasSpoken ? AudioPlan.musicAndNarration : AudioPlan.musicOnly)
-        : (keepAudio == AudioPlan.musicOnly && hasSpoken
-            ? AudioPlan.musicAndNarration
-            : keepAudio);
+    // Premissa: vídeo de plataforma = still estático mudo (sem narração/SFX).
+    // Premise: platform video = silent static still (no narration/SFX).
     var brief = post.creativeBrief.copyWith(
       pieceKind: PieceKind.motionVideo,
       videoDuration: videoDuration,
-      motionStyle: motionStyle,
-      audioPlan: motionStyle == MotionStyle.simpleFromStill
-          ? simpleAudio
-          : keepAudio,
-      musicMood: motionStyle == MotionStyle.simpleFromStill &&
-              post.creativeBrief.musicMood.trim().isEmpty &&
-              simpleAudio.needsMusic
-          ? 'SFX curto, digital, sem letra, fade rápido'
-          : post.creativeBrief.musicMood,
-      useTalkingAvatar: motionStyle == MotionStyle.simpleFromStill
-          ? false
-          : post.creativeBrief.useTalkingAvatar,
+      motionStyle: MotionStyle.simpleFromStill,
+      audioPlan: AudioPlan.none,
+      musicMood: '',
+      narrationScript: '',
+      useTalkingAvatar: false,
     );
+    void motionStyle;
     final decision = const ImagineArtRouter().decideAndNormalize(
       brand: post.brand,
       format: post.format,
@@ -1354,7 +1343,7 @@ class GenerationService {
         'videoDurationSeconds': brief.videoDuration.seconds,
         'motionStyle': brief.motionStyle.id,
         'engineFallbackNotePt':
-            'Animação simples: MP4 do still via ffmpeg (Ken Burns + SFX), sem Veo.',
+            'Escopo A: MP4 mudo congelado do still (sem efeito/áudio).',
         'imagineArtPlan': plan.toMap(),
       });
       await generateVeoMotion(postId: post.id);
