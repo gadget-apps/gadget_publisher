@@ -1617,6 +1617,56 @@ class GenerationService {
     });
   }
 
+  /// Motion mudo no Publisher (Veo T2V pelo prompt) — sem anexar MP4.
+  /// Silent motion in Publisher (Veo T2V from prompt) — no MP4 attach.
+  Future<void> generateSilentMotionInPublisher({
+    required SocialPost post,
+  }) async {
+    if (!post.canGenerateSilentMotionInPublisher) {
+      throw StateError(
+        'Libere o pedido de motion (Aprovar texto) antes de gerar no Publisher.',
+      );
+    }
+    final brief = post.creativeBrief.copyWith(
+      audioPlan: AudioPlan.none,
+      musicMood: '',
+      narrationScript: '',
+      useTalkingAvatar: false,
+      motionStyle: MotionStyle.simpleFromStill,
+    );
+    final motionPrompt = TextOnlyMotionPrompt.motionDirectEn(
+      brand: post.brand,
+      hook: brief.hookOnArt,
+      support: brief.supportOnArt,
+      durationSec: brief.videoDuration.seconds <= 0
+          ? 15
+          : brief.videoDuration.seconds,
+      sceneEn: brief.scene,
+      objectiveEn: brief.objective,
+    );
+    final prompt = motionPrompt.trim().length >= 80
+        ? motionPrompt.trim()
+        : post.imagePrompt.trim();
+    await _posts.updateFields(post.id, {
+      'status': PostStatus.gerando.id,
+      'imagePrompt': prompt,
+      'motionPrompt': motionPrompt,
+      'creativeBrief': brief.toMap(),
+      'artEngine': 'vertex_veo',
+      'generationProvider': 'vertex_veo_silent_t2v',
+      'mediaUrl': null,
+      'errorMessage': null,
+      'motionErrorCode': null,
+      'videoDurationSeconds': brief.videoDuration.seconds <= 0
+          ? 15
+          : brief.videoDuration.seconds,
+      'motionStyle': MotionStyle.simpleFromStill.id,
+      'engineFallbackNotePt':
+          'Motion mudo no Publisher (Veo T2V) — sem anexo externo.',
+    });
+    await generateVeoMotion(postId: post.id);
+  }
+
   /// Gera motion automático (Veo → ffmpeg). Sempre deve devolver MP4.
   /// Generates automatic motion (Veo → ffmpeg). Must always return an MP4.
   Future<void> generateVeoMotion({required String postId}) async {

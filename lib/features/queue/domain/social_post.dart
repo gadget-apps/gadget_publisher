@@ -513,6 +513,15 @@ class SocialPost {
     return status == PostStatus.pendente && needsMotionFromStill;
   }
 
+  /// MOTION: gerar mudo no Publisher (Veo T2V) sem anexar arquivo.
+  /// MOTION: generate silent in Publisher (Veo T2V) without attaching a file.
+  bool get canGenerateSilentMotionInPublisher {
+    if (!canAttachMotion) return false;
+    if (status == PostStatus.gerando) return false;
+    return imagePrompt.trim().length >= 80 ||
+        creativeBrief.hookOnArt.trim().length >= 8;
+  }
+
   /// MOTION pendente com MP4: trocar o vídeo anexado.
   /// MOTION pending with MP4: replace the attached video.
   bool get canReplaceAttachedMotion =>
