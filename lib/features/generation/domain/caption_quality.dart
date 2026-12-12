@@ -123,11 +123,9 @@ String motionCaptionCtaLabelPt({
   required bool captionPlaceholder,
   required bool isRetry,
 }) {
-  if (isRetry) return '3) Salvar legenda e anexar vídeo de novo';
-  if (captionPlaceholder) {
-    return '3) Salvar legenda e anexar vídeo (IA externa)';
-  }
-  return '3) Salvar legenda e anexar vídeo (IA externa)';
+  if (isRetry) return 'Anexar vídeo de novo (IA externa)';
+  if (captionPlaceholder) return 'Anexar vídeo (IA externa)';
+  return 'Anexar vídeo (IA externa)';
 }
 
 /// CTA derivado direto da legenda + status (amarrado à UI).

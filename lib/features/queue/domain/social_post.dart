@@ -448,9 +448,10 @@ class SocialPost {
   bool get canConfirmStill =>
       status == PostStatus.revisaoPrompt && imagePrompt.trim().isNotEmpty;
 
-  /// Aguardando still gerado fora do app (anexar no Publisher).
-  /// Waiting for still generated outside the app (attach in Publisher).
+  /// Aguardando still gerado fora (só peça STILL).
+  /// Waiting for externally generated still (STILL pieces only).
   bool get canAttachCursorStill =>
+      isStaticPiece &&
       status == PostStatus.aguardandoStillCursor &&
       imagePrompt.trim().isNotEmpty;
 
@@ -461,12 +462,10 @@ class SocialPost {
           status == PostStatus.erroGeracao) &&
       (stillUrl ?? '').trim().isNotEmpty;
 
-  /// Regra de produto: STILL (config) → aprovar still → agenda/publica.
-  /// Product rule: STILL (config) → approve still → schedule/publish.
-  /// Regra de produto: MOTION (config) → still intermediário; com MP4 pronto
-  /// sobe e posta (sem etapa “validar motion”).
-  /// Product rule: MOTION (config) → intermediate still; with MP4 ready
-  /// upload and post (no “validate motion” step).
+  /// STILL: prompt → still externo → anexa → publica (ou still existente → anexa → publica).
+  /// STILL: prompt → external still → attach → publish (or existing still → attach → publish).
+  /// MOTION: prompt → motion externo → anexa → publica (sem still intermediário).
+  /// MOTION: prompt → external motion → attach → publish (no intermediate still).
   bool get isMotionPiece =>
       creativeBrief.pieceKind == PieceKind.motionVideo ||
       format == PostFormat.reels;
@@ -487,42 +486,30 @@ class SocialPost {
   /// Optional: STILL piece may become motion (then video validation is required).
   bool get canAnimateStillSimple => canApproveStillAsFinal;
 
-  /// MOTION: still ok → gerar cena final (IA externa | anexo).
-  /// MOTION: still ok → generate final scene (external AI | attach).
-  bool get canConfirmArt {
-    if (!isMotionPiece) return false;
-    if (imagePrompt.trim().isEmpty) return false;
-    if (motionKeyframeUrl.isEmpty) return false;
-    if (status == PostStatus.revisaoStill ||
-        status == PostStatus.erroGeracao) {
-      return true;
-    }
-    // Upload antigo: pendente com still e sem MP4 — ainda precisa do motion.
-    // Legacy upload: pending with still and no MP4 — still needs motion.
-    return status == PostStatus.pendente && needsMotionFromStill;
-  }
+  /// Legado: motion com still intermediário (não é o fluxo padrão).
+  /// Legacy: motion with intermediate still (not the default flow).
+  bool get canConfirmArt => false;
 
-  /// Aguardando a arte gerada no chat Cursor.
-  /// Waiting for art generated in the Cursor chat.
+  /// Aguardando arte Cursor (legacy) — motion usa [canAttachMotion].
+  /// Waiting for Cursor art (legacy) — motion uses [canAttachMotion].
   bool get canAttachCursorArt =>
       status == PostStatus.aguardandoArteCursor &&
       artEngine == ArtEngine.cursor &&
-      imagePrompt.trim().isNotEmpty;
+      imagePrompt.trim().isNotEmpty &&
+      !isMotionPiece;
 
-  /// MOTION: anexar MP4 já gerado fora (espelho do Anexar still).
-  /// MOTION: attach an already-generated MP4 (mirrors Attach still).
+  /// MOTION: anexar MP4 externo (sem still). Espelho do Anexar still.
+  /// MOTION: attach external MP4 (no still). Mirrors Attach still.
   bool get canAttachMotion {
     if (!isMotionPiece) return false;
-    if (motionKeyframeUrl.isEmpty) return false;
     if (hasPublishableFinalArt) return false;
-    if (status == PostStatus.revisaoStill ||
+    if (status == PostStatus.aguardandoArteCursor ||
         status == PostStatus.erroGeracao ||
-        status == PostStatus.gerando ||
-        status == PostStatus.aguardandoArteCursor) {
+        status == PostStatus.gerando) {
       return true;
     }
-    // Upload legado: pendente com still e sem MP4.
-    // Legacy upload: pending with still and no MP4.
+    // Legado: ainda tinha still e faltava MP4.
+    // Legacy: still was present and MP4 was missing.
     return status == PostStatus.pendente && needsMotionFromStill;
   }
 
@@ -919,22 +906,8 @@ class SocialPost {
   /// Does not name a tool (Cursor/Claude/ChatGPT/Gemini/Canva) — the prompt
   /// must run the same in any agent.
   String get cursorStillHandoffPt {
-    final motion = isMotionPiece;
-    final motionPrompt = motion && creativeBrief.hookOnArt.trim().isNotEmpty
-        ? TextOnlyMotionPrompt.motionFromStillEn(
-            brand: brand,
-            hook: creativeBrief.hookOnArt,
-            support: creativeBrief.supportOnArt,
-            durationSec: creativeBrief.videoDuration.seconds,
-            baseScenePrompt: stillHandoffPromptEn,
-          )
-        : '';
     final buf = StringBuffer()
-      ..writeln(
-        motion
-            ? 'Gadget Publisher — gerar STILL + MOTION tipografia (fora do app)'
-            : 'Gadget Publisher — gerar STILL (fora do app)',
-      )
+      ..writeln('Gadget Publisher — gerar STILL (fora do app)')
       ..writeln('postId: $displayCode')
       ..writeln('postCode: $displayCode')
       ..writeln('marca: ${brand.label}')
@@ -942,7 +915,19 @@ class SocialPost {
       ..writeln('canais: ${channels.map((c) => c.label).join(', ')}')
       ..writeln('brief: ${creativeBrief.summaryPt}')
       ..writeln()
-      ..writeln('=== STILL (imagem JPG/PNG) ===')
+      ..writeln('=== STILL (imagem JPG/PNG) ===');
+    // AC sem Lino: estilo Gemini da série CGI (só vale no Gemini Apps com @).
+    // AC without Lino: Gemini CGI series style (only applies in Gemini Apps via @).
+    if (brand == PostBrand.angelsCare && !creativeBrief.useAnjelino) {
+      buf
+        ..writeln(
+          'GEMINI STYLE (obrigatório se gerar no Gemini Apps): '
+          '@angelscare '
+          '(estilo já na Library; use @nome no prompt — não basta colar o link).',
+        )
+        ..writeln();
+    }
+    buf
       ..writeln('Prompt EN do still (a partir do brief):')
       ..writeln(stillHandoffPromptEn)
       ..writeln()
@@ -953,31 +938,59 @@ class SocialPost {
         'imagem” nem peça autorização de CLI — a saída esperada é o arquivo '
         'da still, não um texto de recusa. '
         'Salve/baixe o arquivo com nome contendo o postCode ($displayCode). '
-        'Linguagem na arte: PT-BR simples do dia a dia — SEM jargão, siglas '
-        'de pipeline ou nomes de ferramenta/serviço no texto da imagem. '
-        'SEM idade numérica no texto da arte (80+, “mais de 80 anos”). '
-        'A LEGENDA FINAL será gerada depois, quando o still for aprovado '
-        '(não invente legenda agora). '
-        'Entregue o arquivo pronto para anexar no Publisher '
-        '(Aguardando still → Revisar still → Aprovar). '
+        'Linguagem na arte: PT-BR simples do dia a dia — SEM jargão. '
+        'SEM idade numérica no texto da arte. '
+        'Valide fora; no Publisher anexe e publique. '
         'Refs/objetos oficiais: kit baixado / bloco “Objetos para a IA”.',
       );
-    if (motionPrompt.isNotEmpty) {
-      buf
-        ..writeln()
-        ..writeln('=== MOTION (vídeo — só tipografia) ===')
-        ..writeln(motionPrompt)
-        ..writeln()
-        ..writeln(
-          'Ação MOTION: a partir do still, animar APENAS o texto '
-          '(1 entra → 2 no lugar da 1 → as duas no lugar da 2), centralizado, '
-          'cores da marca. Cena/logo/pessoas congelados. Mudo. '
-          'Valide o MP4 nesta IA externa; no Publisher só anexe o arquivo e publique '
-          '(sem etapa de validar motion no app).',
-        );
-    }
     return buf.toString();
   }
+
+  /// Pedido colável: MOTION completo (sem still intermediário).
+  /// Pasteable request: full MOTION (no intermediate still).
+  String get cursorMotionHandoffPt {
+    final storedMotion = (() {
+      // Prefer stored motionPrompt if present on Firestore via imagePrompt rebuild.
+      // Prefer stored motionPrompt if present on Firestore via imagePrompt rebuild.
+      return imagePrompt.trim();
+    })();
+    final built = creativeBrief.hookOnArt.trim().isEmpty
+        ? storedMotion
+        : TextOnlyMotionPrompt.motionDirectEn(
+            brand: brand,
+            hook: creativeBrief.hookOnArt,
+            support: creativeBrief.supportOnArt,
+            durationSec: creativeBrief.videoDuration.seconds,
+            sceneEn: creativeBrief.scene,
+            objectiveEn: creativeBrief.objective,
+          );
+    final promptBody =
+        built.trim().length >= 80 ? built.trim() : storedMotion;
+    final buf = StringBuffer()
+      ..writeln('Gadget Publisher — gerar MOTION (fora do app)')
+      ..writeln('postId: $displayCode')
+      ..writeln('postCode: $displayCode')
+      ..writeln('marca: ${brand.label}')
+      ..writeln('formato: ${format.label}')
+      ..writeln('canais: ${channels.map((c) => c.label).join(', ')}')
+      ..writeln('brief: ${creativeBrief.summaryPt}')
+      ..writeln()
+      ..writeln('=== MOTION (vídeo MP4 — tipografia animada) ===')
+      ..writeln(promptBody)
+      ..writeln()
+      ..writeln(
+        'Ação MOTION: gerar o vídeo completo (${creativeBrief.videoDuration.seconds}s). '
+        'Animar APENAS tipografia (1 entra → 2 no lugar da 1 → as duas no lugar da 2), '
+        'centralizado, cores da marca. Sem still separado. '
+        'Valide o MP4 nesta IA; no Publisher anexe e publique.',
+      );
+    return buf.toString();
+  }
+
+  /// Handoff da etapa Arte: still ou motion conforme o tipo da peça.
+  /// Art-stage handoff: still or motion according to piece kind.
+  String get cursorArtHandoffPt =>
+      isMotionPiece ? cursorMotionHandoffPt : cursorStillHandoffPt;
 
   /// Pedido colável no chat Cursor para gerar e entregar a arte neste post.
   /// Pasteable Cursor-chat request to generate and deliver art for this post.
