@@ -84,8 +84,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
     _reject = TextEditingController();
   }
 
-  /// Fluxo: still → legenda → APROVAR legenda → motion. Sem auto-disparo.
-  /// Flow: still → caption → APPROVE caption → motion. No auto-fire.
+  /// Fluxo motion: still externo → legenda → anexar MP4 externo → publicar.
+  /// Motion flow: external still → caption → attach external MP4 → publish.
 
   /// Se há still e a legenda ainda é placeholder, gera agora (still + prompt).
   /// If still exists and caption is still placeholder, generate now (still + prompt).
@@ -419,8 +419,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
         success: false,
         title: 'Peça é MOTION',
         body:
-            'Na configuração este post é motion. O still é só intermediário — '
-            'gere e valide o vídeo antes de agenda/publicar.',
+            'Neste post o still é só referência. Anexe o MP4 gerado na IA '
+            'externa e publique — sem etapa de validar motion no Publisher.',
         primaryLabel: 'Entendi',
       );
       return;
@@ -914,7 +914,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Vídeo anexado — valide e aprove.')),
+        const SnackBar(content: Text('Vídeo anexado — pronto para publicar.')),
       );
     } catch (e) {
       if (mounted) {
@@ -1006,18 +1006,17 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
-  /// Só a legenda — still permanece; operador também pode editar à mão.
-  /// Caption only — still stays; operator may also edit by hand.
-  /// Salva a legenda e dispara o motion (passo 3 do fluxo).
-  /// Saves the caption and starts motion (flow step 3).
+  /// Salva a legenda; motion vem da IA externa (anexar MP4) — igual still.
+  /// Saves caption; motion comes from external AI (attach MP4) — same as still.
   Future<void> _approveCaptionAndGenerateMotion(SocialPost post) async {
     var cap = _caption.text.trim();
     final placeholder = isCaptionPlaceholder(cap);
-    setState(() => _error = null);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
       if (placeholder) {
-        // Tenta legenda rápido; se falhar, segue o motion mesmo assim.
-        // Try a quick caption; if it fails, continue motion anyway.
         try {
           cap = await context
               .read<GenerationService>()
@@ -1039,10 +1038,24 @@ class _PostDetailPageState extends State<PostDetailPage> {
             );
       }
       if (!mounted) return;
-      _autoMotionStartedForPostId = null;
-      await _generateMotionFromStill(post, silentStart: true);
+      // Não dispara I2V interno — operador anexa o vídeo já validado fora.
+      // Do not fire internal I2V — operator attaches the already-validated video.
+      _autoMotionStartedForPostId = post.id;
+      _autoVeoStartedForPostId = post.id;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Legenda salva. Anexe o MP4 gerado na IA externa para publicar.',
+          ),
+        ),
+      );
+      if (post.canAttachMotion) {
+        await _attachMotionFromApp(post);
+      }
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -1290,8 +1303,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                   post.status == PostStatus.rascunho ||
                   post.status == PostStatus.erroGeracao ||
                   post.status == PostStatus.gerando;
-              // Um só player quando VALIDAR MOTION já cobre a prévia.
-              // Single player when VALIDAR MOTION already covers the preview.
+              // Um só player quando a prévia do motion já está no bloco de publicar.
+              // Single player when motion preview is already in the publish block.
               final showValidateMotion =
                   post.canApprove && post.isMotionPiece;
               final isPlaceholderText = isCaptionPlaceholder(_caption.text);
@@ -1540,27 +1553,25 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               ),
                             ),
                           ],
-                          if (!_busy &&
-                              post.status != PostStatus.gerando) ...[
+                          if (post.canAttachMotion && !_busy) ...[
                             const SizedBox(height: 12),
                             FilledButton.icon(
-                              onPressed: () => _approveCaptionAndGenerateMotion(
-                                post,
-                              ),
-                              icon: const Icon(Icons.animation),
-                              label: Text(
-                                post.status == PostStatus.erroGeracao
-                                    ? 'Gerar motion de novo'
-                                    : 'Gerar motion a partir do still',
+                              onPressed: () => _attachMotionFromApp(post),
+                              icon: const Icon(Icons.upload_file),
+                              label: const Text(
+                                'Anexar vídeo (IA externa)',
                               ),
                             ),
                           ],
-                          if (post.canAttachMotion) ...[
+                          if (!_busy &&
+                              post.status != PostStatus.gerando) ...[
                             const SizedBox(height: 8),
                             OutlinedButton.icon(
-                              onPressed: () => _attachMotionFromApp(post),
-                              icon: const Icon(Icons.upload_file),
-                              label: const Text('Anexar vídeo (opcional)'),
+                              onPressed: () => _generateMotionFromStill(post),
+                              icon: const Icon(Icons.animation),
+                              label: const Text(
+                                'Gerar na IA do Publisher (opcional)',
+                              ),
                             ),
                           ],
                         ],
@@ -2361,12 +2372,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 ],
                                 if (post.canAttachMotion) ...[
                                   const SizedBox(height: 8),
-                                  OutlinedButton.icon(
+                                  FilledButton.icon(
                                     onPressed: () =>
                                         _attachMotionFromApp(post),
                                     icon: const Icon(Icons.upload_file),
                                     label: const Text(
-                                      'Anexar vídeo (opcional)',
+                                      'Anexar vídeo (IA externa)',
                                     ),
                                   ),
                                 ],
@@ -2414,10 +2425,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             ],
                             if (post.canAttachMotion) ...[
                               const SizedBox(height: 8),
-                              OutlinedButton.icon(
+                              FilledButton.icon(
                                 onPressed: () => _attachMotionFromApp(post),
                                 icon: const Icon(Icons.upload_file),
-                                label: const Text('Anexar vídeo (opcional)'),
+                                label: const Text('Anexar vídeo (IA externa)'),
                               ),
                             ],
                           ],
@@ -2432,10 +2443,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       !(post.canConfirmArt && post.isMotionPiece) &&
                       post.status != PostStatus.aguardandoArteCursor &&
                       post.status != PostStatus.gerando) ...[
-                    OutlinedButton.icon(
+                    FilledButton.icon(
                       onPressed: () => _attachMotionFromApp(post),
                       icon: const Icon(Icons.upload_file),
-                      label: const Text('Anexar vídeo (opcional)'),
+                      label: const Text('Anexar vídeo (IA externa)'),
                     ),
                     const SizedBox(height: 16),
                   ],
@@ -2456,10 +2467,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE3F2FD),
+                          color: const Color(0xFFE8F5E9),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: const Color(0xFF1565C0),
+                            color: AppColors.primary,
                             width: 2,
                           ),
                         ),
@@ -2467,18 +2478,17 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             const Text(
-                              'VALIDAR MOTION (obrigatório)',
+                              'Vídeo pronto — publicar',
                               style: TextStyle(
                                 fontWeight: FontWeight.w900,
                                 fontSize: 16,
-                                color: Color(0xFF0D47A1),
+                                color: Color(0xFF1B5E20),
                               ),
                             ),
                             const SizedBox(height: 6),
                             const Text(
-                              'Assista o vídeo abaixo (retorno ImagineArt/Cursor). '
-                              'Só depois escolha: publicar agora, agendar ou '
-                              'só baixar para outros canais.',
+                              'Sem validação obrigatória. Publique agora, '
+                              'agende ou baixe para outros canais.',
                               style: TextStyle(fontSize: 13, height: 1.4),
                             ),
                             if ((post.mediaUrl ?? '').trim().isNotEmpty) ...[
@@ -2495,7 +2505,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
                                       color: _shouldPreviewAsVideo(post)
-                                          ? const Color(0xFF1565C0)
+                                          ? AppColors.primary
                                           : const Color(0xFFF57C00),
                                     ),
                                   ),
@@ -2506,10 +2516,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                             url: post.mediaUrl!,
                                           )
                                         : Image.network(
-                                            // Prefere still (já exibido no fluxo) se a
-                                            // “arte final” ainda for imagem.
-                                            // Prefer still (already in flow) if “final”
-                                            // art is still an image.
                                             ((post.stillUrl ?? '')
                                                         .trim()
                                                         .isNotEmpty
@@ -2523,9 +2529,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                               child: Padding(
                                                 padding: EdgeInsets.all(12),
                                                 child: Text(
-                                                  'Motion ainda não é vídeo. '
-                                                  'Regenere a cena final '
-                                                  '(Image-to-Video) ou anexe MP4.',
+                                                  'Ainda não é vídeo. '
+                                                  'Gere de novo ou anexe MP4.',
                                                   textAlign: TextAlign.center,
                                                   style: TextStyle(
                                                     color: Color(0xFFE65100),
@@ -2542,9 +2547,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               if (!_shouldPreviewAsVideo(post)) ...[
                                 const SizedBox(height: 8),
                                 const Text(
-                                  'Ainda é imagem/still — o motion (MP4) não '
-                                  'foi gerado. Use “Gerar cena final” de novo '
-                                  'ou anexe um vídeo.',
+                                  'Ainda é imagem/still — falta o MP4. '
+                                  'Gere o motion ou anexe um vídeo.',
                                   style: TextStyle(
                                     fontSize: 13,
                                     height: 1.35,
@@ -2557,8 +2561,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               const Padding(
                                 padding: EdgeInsets.only(top: 8),
                                 child: Text(
-                                  'Sem mediaUrl — a ImagineArt ainda não '
-                                  'devolveu o motion.',
+                                  'Sem mediaUrl — o motion ainda não chegou.',
                                   style: TextStyle(
                                     color: AppColors.exception,
                                     fontWeight: FontWeight.w700,
@@ -2572,9 +2575,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ],
                     FilledButton.icon(
                       onPressed: _busy ? null : () => _approve(post),
-                      icon: const Icon(Icons.check_circle_outline),
-                      label: const Text(
-                        '4) Aprovar postagem (publicar / agendar / baixar)',
+                      icon: const Icon(Icons.publish_outlined),
+                      label: Text(
+                        post.isMotionPiece
+                            ? 'Publicar / agendar / baixar'
+                            : '4) Aprovar postagem (publicar / agendar / baixar)',
                       ),
                     ),
                     const SizedBox(height: 8),

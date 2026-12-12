@@ -49,9 +49,9 @@ enum PostFlowStep {
       case PostFlowStep.texto:
         return 'Revise o texto e aprove para liberar a arte.';
       case PostFlowStep.arte:
-        return 'Still → legenda do still → gerar vídeo.';
+        return 'Still externo → legenda → anexar MP4 externo.';
       case PostFlowStep.publicar:
-        return 'Só aprovar a postagem.';
+        return 'Vídeo anexado: publicar, agendar ou baixar.';
     }
   }
 }

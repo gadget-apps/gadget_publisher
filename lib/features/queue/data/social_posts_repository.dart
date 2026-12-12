@@ -343,8 +343,8 @@ class SocialPostsRepository {
     });
   }
 
-  /// Bloqueia aprovar motion com o still no lugar do vídeo.
-  /// Blocks approving motion when the still stands in for the video.
+  /// Bloqueia publicar motion com o still no lugar do vídeo.
+  /// Blocks publishing motion when the still stands in for the video.
   Future<void> _assertPublishableFinalArt(String id) async {
     final post = await getById(id);
     if (post == null) {
@@ -352,8 +352,8 @@ class SocialPostsRepository {
     }
     if (!post.hasPublishableFinalArt) {
       throw StateError(
-        'Config MOTION: ainda não há vídeo validado (só o still). '
-        'Gere e valide a cena final antes de agenda/publicar.',
+        'Config MOTION: ainda não há MP4 (só o still). '
+        'Gere ou anexe o vídeo antes de publicar/agendar.',
       );
     }
   }
