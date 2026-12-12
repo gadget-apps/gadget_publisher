@@ -148,4 +148,58 @@ moving people/scene, audio of any kind.
 $ctxClip
 '''.trim();
   }
+
+  /// Motion direto (sem still): cena + tipografia animada no mesmo pedido.
+  /// Direct motion (no still): scene + animated typography in one request.
+  static String motionDirectEn({
+    required PostBrand brand,
+    required String hook,
+    required String support,
+    required int durationSec,
+    String sceneEn = '',
+    String objectiveEn = '',
+  }) {
+    final h = hook.trim();
+    final s = support.trim();
+    final d = durationSec <= 0 ? 15 : durationSec;
+    final t1 = (d / 3).toStringAsFixed(1);
+    final t2 = ((2 * d) / 3).toStringAsFixed(1);
+    final c1 = phrase1Hex(brand);
+    final c2 = phrase2Hex(brand);
+    final l1 = phrase1LabelEn(brand);
+    final l2 = phrase2LabelEn(brand);
+    final scene = sceneEn.trim();
+    final objective = objectiveEn.trim();
+
+    final choreo = s.isEmpty
+        ? '''
+CHOREOGRAPHY (centered, organized):
+1) Phrase 1 ENTERS centered alone.
+2) HOLD ("fecha") until ${d}s.'''
+        : '''
+CHOREOGRAPHY (NON-NEGOTIABLE):
+1) Phrase 1 ENTERS centered (alone) — $l1 $c1: "$h"
+2) Phrase 2 ENTERS in the SAME place (phrase 1 leaves) — $l2 $c2: "$s"
+3) BOTH ENTER together where phrase 2 was — HOLD "fecha".
+Timing ~ ${t1}s / ${t2}s / ${d}s.''';
+
+    return '''
+EXTERNAL MOTION VIDEO (${d}s) — ${brand.label} — NO SEPARATE STILL:
+Generate the COMPLETE silent MP4 in one step (not a still then animate).
+Scene holds: people/props/logo/camera stay stable; ONLY tip typography animates.
+Centered organized tip stack. Brand colors ONLY ($l1 $c1 / $l2 $c2).
+No Ken Burns, no pan/zoom, no white messy boxes covering faces, no audio.
+
+${objective.isEmpty ? '' : 'OBJECTIVE: $objective\n'}
+${scene.isEmpty ? '' : 'SCENE / COMPOSITION:\n$scene\n'}
+Exact PT-BR tip lines (do not translate):
+- Phrase 1 — $l1 $c1: "$h"
+${s.isEmpty ? '' : '- Phrase 2 — $l2 $c2: "$s"'}
+
+$choreo
+
+HARD FAIL: numeric age in on-screen text; wrong brand palette; rewritten tip;
+scene reframe; audio of any kind.
+'''.trim();
+  }
 }

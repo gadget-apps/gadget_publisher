@@ -301,11 +301,11 @@ class GenerationService {
     if (post.status != PostStatus.revisaoPrompt &&
         post.status != PostStatus.erroGeracao) {
       throw StateError(
-        'Libere o still só após revisar o prompt (status: ${post.status.id}).',
+        'Libere a arte só após revisar o prompt (status: ${post.status.id}).',
       );
     }
-    // Still sai do brief: remove CAPTION LOCK antigo (legenda final só depois).
-    // Still comes from the brief: strip old CAPTION LOCK (final caption comes later).
+    // Arte sai do brief: remove CAPTION LOCK antigo (legenda final depois).
+    // Art comes from the brief: strip old CAPTION LOCK (final caption later).
     final rebuilt = _promptBuilder.buildWithPlan(
       brand: post.brand,
       format: post.format,
@@ -324,28 +324,41 @@ class GenerationService {
         'Prompt curto demais. Detalhe cena, paleta, texto na arte e proibições.',
       );
     }
-    // Still antigo sai do Storage ao liberar novo handoff.
-    // Old still leaves Storage when releasing a new handoff.
+    final motion = post.isMotionPiece;
+    final motionPrompt = rebuilt.motionPrompt.trim().isNotEmpty
+        ? rebuilt.motionPrompt.trim()
+        : (motion ? prompt : '');
+    // Arte antiga sai do Storage ao liberar novo handoff.
+    // Old art leaves Storage when releasing a new handoff.
     await _media.deleteOwnedUrl(post.stillUrl);
+    await _media.deleteOwnedUrl(post.mediaUrl);
     await _posts.updateFields(post.id, {
-      'status': PostStatus.aguardandoStillCursor.id,
+      'status': motion
+          ? PostStatus.aguardandoArteCursor.id
+          : PostStatus.aguardandoStillCursor.id,
       'caption': captionPendingStillPlaceholder(post.brand.label),
       'captionSuggested': captionPendingStillPlaceholder(post.brand.label),
       'captionEdited': false,
       'imagePrompt': prompt,
+      if (motionPrompt.isNotEmpty) 'motionPrompt': motionPrompt,
       'imagineArtPlan': rebuilt.plan.toMap(),
       'stillUrl': null,
       'stillEngine': null,
-      'generationProvider': 'still→from_brief',
+      'mediaUrl': null,
+      'artEngine': ArtEngine.cursor.id,
+      'generationProvider':
+          motion ? 'motion→external_handoff' : 'still→from_brief',
       'errorMessage': null,
-      'lastTextNotesPt':
-          'Still liberado a partir do brief/prompt. '
-          'Legenda final será gerada ao anexar o still.',
-      // Pasta única do post: pegue tudo daqui para a IA gerar o still.
-      // Single post folder: take everything from here for the AI to make the still.
+      'lastTextNotesPt': motion
+          ? 'Motion liberado a partir do brief/prompt (sem still). '
+              'Valide o MP4 na IA externa, anexe e publique.'
+          : 'Still liberado a partir do brief/prompt. '
+              'Valide fora, anexe e publique.',
       'packageFolderHint': post.stillKitFolderWindows,
     });
-    await _tryPrepareStillKitForPostId(post.id);
+    if (!motion) {
+      await _tryPrepareStillKitForPostId(post.id);
+    }
   }
 
   /// Hint Envio_IA\{postId} — o kit em si baixa em Downloads (ZIP).
@@ -1748,10 +1761,41 @@ class GenerationService {
         SocialPost.looksLikeVideoUrl(previous)) {
       await _media.deleteOwnedUrl(previous);
     }
-    await _posts.updateFields(
-      post.id,
-      attachMotionSuccessFields(mediaUrl: url),
-    );
+    final fields = attachMotionSuccessFields(mediaUrl: url);
+    // Sem still: se a legenda ainda é placeholder, usa gancho do brief.
+    // No still: if caption is still a placeholder, use brief hook.
+    final cap = (post.caption).trim();
+    if (isCaptionPlaceholder(cap) || cap.length < 40) {
+      final hook = post.creativeBrief.hookOnArt.trim();
+      final support = post.creativeBrief.supportOnArt.trim();
+      final seed = [
+        if (hook.isNotEmpty) hook,
+        if (support.isNotEmpty) support,
+        'Angel\'s Care — cuidado com presença.',
+        '',
+        '#AngelsCare #CuidadoComCarinho',
+      ].join('\n');
+      if (post.brand == PostBrand.angelsCare) {
+        try {
+          final bank = AngelsCareCaptionBank.pickAligned(
+            brief: post.creativeBrief,
+            seed: DateTime.now().millisecondsSinceEpoch,
+          );
+          fields['caption'] = bank;
+          fields['captionSuggested'] = bank;
+          fields['captionEdited'] = false;
+        } catch (_) {
+          fields['caption'] = seed;
+          fields['captionSuggested'] = seed;
+          fields['captionEdited'] = false;
+        }
+      } else {
+        fields['caption'] = seed;
+        fields['captionSuggested'] = seed;
+        fields['captionEdited'] = false;
+      }
+    }
+    await _posts.updateFields(post.id, fields);
   }
 
   /// Volta o item Cursor (still ou arte) para revisão da proposta.

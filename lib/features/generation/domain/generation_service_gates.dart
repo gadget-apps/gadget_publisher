@@ -7,10 +7,13 @@ import '../../queue/domain/social_post.dart';
 /// Pode anexar/trocar still Cursor?
 /// May attach/replace Cursor still?
 String? gateDeliverCursorStill(SocialPost post) {
+  if (post.isMotionPiece) {
+    return 'Peça MOTION: anexe o MP4 (sem still intermediário).';
+  }
   final mayAttach = post.status == PostStatus.aguardandoStillCursor;
   final mayReplace = post.canReplaceAttachedStill;
   if (!mayAttach && !mayReplace) {
-    return 'Anexe ou troque still só em “Aguardando still Cursor” '
+    return 'Anexe ou troque still só em “Aguardando still” '
         'ou na revisão do still.';
   }
   return null;
@@ -46,8 +49,8 @@ String? gateRegenerateCaptionFromStill(SocialPost post) {
 /// May attach/replace motion?
 String? gateAttachMotion(SocialPost post) {
   if (!post.canAttachMotion && !post.canReplaceAttachedMotion) {
-    return 'Anexe ou troque o vídeo só enquanto o motion está pendente '
-        '(após o still) ou em revisão com MP4.';
+    return 'Anexe ou troque o vídeo só após liberar o pedido de motion '
+        '(sem still) ou para substituir o MP4 em pendente.';
   }
   return null;
 }
@@ -100,6 +103,11 @@ String? gateGoToWizardStep({
 /// Status alvo ao voltar wizard para Arte.
 /// Target status when wizard returns to Art.
 PostStatus wizardArteStatusFor(SocialPost post) {
+  if (post.isMotionPiece) {
+    return post.hasPublishableFinalArt
+        ? PostStatus.pendente
+        : PostStatus.aguardandoArteCursor;
+  }
   final hasStill = post.motionKeyframeUrl.isNotEmpty;
   return hasStill
       ? PostStatus.revisaoStill

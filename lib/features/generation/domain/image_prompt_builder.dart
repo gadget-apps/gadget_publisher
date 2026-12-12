@@ -84,13 +84,14 @@ class ImagePromptBuilder {
     final pieceLine = brief.pieceKind == PieceKind.staticImage
         ? 'STATIC PIECE (single final frame for Feed/static Stories). No video frames.'
         : simple
-            ? 'STILL KEYFRAME FOR TEXT-ONLY MOTION (${durationSec}s later via external I2V/Veo): '
-                'deliver ONE still that matches the FINAL HOLD ("fecha") — both tip lines visible '
-                'centered (${TextOnlyMotionPrompt.phrase1LabelEn(brand)} '
-                '${TextOnlyMotionPrompt.phrase1Hex(brand)} + '
+            ? 'EXTERNAL MOTION VIDEO (${durationSec}s) — generate COMPLETE silent MP4 '
+                '(no separate still). Animate ONLY tip typography: phrase1 enters → '
+                'phrase2 replaces it → both hold ("fecha"), centered, brand colors '
+                '(${TextOnlyMotionPrompt.phrase1LabelEn(brand)} '
+                '${TextOnlyMotionPrompt.phrase1Hex(brand)} / '
                 '${TextOnlyMotionPrompt.phrase2LabelEn(brand)} '
-                '${TextOnlyMotionPrompt.phrase2Hex(brand)}), organized stack. '
-                'Do NOT animate here — motion is a separate external request.'
+                '${TextOnlyMotionPrompt.phrase2Hex(brand)}). '
+                'Scene/logo/people stay stable.'
             : 'SIMPLE LECTURE-FORMAT MOTION/VIDEO (${durationSec}s): brand-led presentation '
                 '(logo, palette, tip typography, mascot if ON) sharp in the foreground; '
                 'optional contextual real background motion stays blurred/secondary. '
@@ -114,9 +115,9 @@ class ImagePromptBuilder {
         !simple &&
         spoken.trim().length >= 12;
     if (simple) {
-      // Animação só tipografia: still + motion externos mudos.
-      // Typography-only animation: silent still + external motion.
-      audioLines.add('AUDIO: none (silent still keyframe).');
+      // Motion externo mudo (tipografia only).
+      // Silent external motion (typography only).
+      audioLines.add('AUDIO: none (silent motion).');
     } else {
       switch (brief.audioPlan) {
         case AudioPlan.none:
@@ -201,8 +202,8 @@ HARD FAIL: smiling group with no tip action / generic living-room pose unrelated
     );
     if (simple) {
       textOnArt.writeln(
-        'NOTE: this still is the FINAL HOLD ("fecha") for a separate TEXT-ONLY motion '
-        'request (external I2V/Veo). Do not animate in the still itself.',
+        'NOTE: deliver a COMPLETE motion video with the tipography choreography '
+        '(1 → 2 → both). Do NOT produce a separate still first.',
       );
     }
 
@@ -275,17 +276,24 @@ $negatives
 '''.trim();
 
     final motionPrompt = simple && hook.isNotEmpty
-        ? TextOnlyMotionPrompt.motionFromStillEn(
+        ? TextOnlyMotionPrompt.motionDirectEn(
             brand: brand,
             hook: hook,
             support: support,
             durationSec: durationSec,
-            baseScenePrompt: prompt,
+            sceneEn: brief.scene,
+            objectiveEn: brief.objective,
           )
         : '';
 
+    // Motion: o prompt técnico EN = pedido de vídeo completo (sem still).
+    // Motion: technical EN prompt = full video request (no still).
+    final effectivePrompt = (simple && motionPrompt.length >= 80)
+        ? '$motionPrompt\n\n---\nBRAND / SCENE DETAIL:\n$prompt'
+        : prompt;
+
     return PromptBuildResult(
-      prompt: prompt,
+      prompt: effectivePrompt,
       motionPrompt: motionPrompt,
       plan: plan,
       brief: brief,

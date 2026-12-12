@@ -752,13 +752,13 @@ class _PostDetailPageState extends State<PostDetailPage> {
   }
 
   Future<void> _copyCursorStillHandoff(SocialPost post) async {
-    await Clipboard.setData(ClipboardData(text: post.cursorStillHandoffPt));
+    await Clipboard.setData(ClipboardData(text: post.cursorArtHandoffPt));
     if (!mounted) return;
+    final kind = post.isMotionPiece ? 'motion' : 'still';
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'Pedido do still copiado — cole em qualquer agente '
-          '(Cursor, Claude, ChatGPT, Gemini ou Canva).',
+          'Pedido do $kind copiado — cole na IA externa e anexe o arquivo.',
         ),
       ),
     );
@@ -2147,7 +2147,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  if (post.canAttachCursorStill) ...[
+                  if (post.canAttachCursorStill ||
+                      (post.isMotionPiece && post.canAttachMotion)) ...[
                     Card(
                       color: AppColors.surface,
                       shape: RoundedRectangleBorder(
@@ -2162,21 +2163,25 @@ class _PostDetailPageState extends State<PostDetailPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const Text(
-                              'Etapa Arte — pedido do still',
-                              style: TextStyle(
+                            Text(
+                              post.isMotionPiece
+                                  ? 'Etapa Arte — pedido do motion'
+                                  : 'Etapa Arte — pedido do still',
+                              style: const TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16,
                               ),
                             ),
                             const SizedBox(height: 6),
-                            const Text(
-                              '1) Copie o pedido, gere o still fora (Cursor, Claude, '
-                              'ChatGPT, Gemini ou Canva) e anexe. No ChatGPT use '
-                              '“criar imagem” / Generate image — não aceite '
-                              '“não há ferramenta de imagem”. '
-                              'Depois: 2) legenda → 3) aprovar → 4) publicar.',
-                              style: TextStyle(fontSize: 13, height: 1.35),
+                            Text(
+                              post.isMotionPiece
+                                  ? '1) Copie o pedido, gere o MP4 na IA externa '
+                                      '(valide lá) e anexe aqui. Sem still. '
+                                      '2) Publique / agende / baixe.'
+                                  : '1) Copie o pedido, gere o still na IA externa '
+                                      '(valide lá) e anexe. '
+                                      '2) Legenda → 3) publicar.',
+                              style: const TextStyle(fontSize: 13, height: 1.35),
                             ),
                             const SizedBox(height: 12),
                             Container(
@@ -2189,7 +2194,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               ),
                               child: SingleChildScrollView(
                                 child: SelectableText(
-                                  post.cursorStillHandoffPt,
+                                  post.cursorArtHandoffPt,
                                   style: const TextStyle(
                                     fontSize: 12,
                                     height: 1.4,
@@ -2206,26 +2211,34 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               icon: const Icon(Icons.copy_all),
                               label: const Text('Copiar pedido completo'),
                             ),
-                            const SizedBox(height: 8),
-                            OutlinedButton.icon(
-                              onPressed: _busy
-                                  ? null
-                                  : () => _downloadStillKitToDownloads(post),
-                              icon: const Icon(Icons.download_outlined),
-                              label: const Text(
-                                'Baixar kit (Downloads)',
+                            if (post.isStaticPiece) ...[
+                              const SizedBox(height: 8),
+                              OutlinedButton.icon(
+                                onPressed: _busy
+                                    ? null
+                                    : () => _downloadStillKitToDownloads(post),
+                                icon: const Icon(Icons.download_outlined),
+                                label: const Text(
+                                  'Baixar kit (Downloads)',
+                                ),
                               ),
-                            ),
+                            ],
                             const SizedBox(height: 12),
                             FilledButton.icon(
                               onPressed: _busy
                                   ? null
-                                  : () => _attachStillFromApp(post),
+                                  : () => post.isMotionPiece
+                                      ? _attachMotionFromApp(post)
+                                      : _attachStillFromApp(post),
                               icon: const Icon(Icons.upload_file),
                               style: FilledButton.styleFrom(
                                 backgroundColor: AppColors.success,
                               ),
-                              label: const Text('Anexar still'),
+                              label: Text(
+                                post.isMotionPiece
+                                    ? 'Anexar motion (MP4)'
+                                    : 'Anexar still',
+                              ),
                             ),
                             const SizedBox(height: 8),
                             TextButton(
