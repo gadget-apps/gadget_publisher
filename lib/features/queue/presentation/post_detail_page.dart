@@ -287,91 +287,45 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
-  /// Gera o MP4 a partir do still — cadeia ImagineArt→Veo sem modal de falha.
-  /// Generates MP4 from the still — ImagineArt→Veo chain without failure modal.
+  /// Gera motion mudo no Publisher (Veo T2V) — sem anexar MP4.
+  /// Generates silent motion in Publisher (Veo T2V) — no MP4 attach.
   Future<void> _generateMotionFromStill(
     SocialPost post, {
     bool silentStart = true,
     bool statusRetried = false,
   }) async {
+    // Parâmetros legados mantidos por callers antigos.
+    // Legacy params kept for older callers.
+    assert(() {
+      silentStart;
+      statusRetried;
+      return true;
+    }());
     setState(() {
       _busy = true;
       _error = null;
-      _engineOverride = ArtEngine.imagineArt;
       _motionStyle = MotionStyle.simpleFromStill;
     });
     try {
-      var prompt = _imagePrompt.text.trim().length >= 80
-          ? _imagePrompt.text.trim()
-          : post.imagePrompt.trim();
-      // Upload Reels às vezes chega com prompt curto — completa para I2V.
-      // Reels upload sometimes arrives with a short prompt — pad it for I2V.
-      if (prompt.length < 80) {
-        prompt =
-            '${prompt.isEmpty ? post.briefing.trim() : prompt} '
-            'Subtle natural motion from the approved still keyframe. '
-            'Keep composition, typography and logo locked identical through the LAST frame. '
-            'Never fade, rewrite, morph or erase on-image text. No reframe. '
-            'Brand: ${post.brand.label}. Format: ${post.format.label}.';
-      }
-      await context.read<GenerationService>().confirmArtGeneration(
+      await context.read<GenerationService>().generateSilentMotionInPublisher(
             post: post,
-            caption: _caption.text.trim().isNotEmpty
-                ? _caption.text
-                : post.caption,
-            imagePrompt: prompt,
-            artEngine: ArtEngine.imagineArt,
-            videoDuration: _videoDuration,
-            motionStyle: MotionStyle.simpleFromStill,
           );
-      // Sem modal: o vídeo aparece na área quando a cadeia terminar.
-      // No modal: video appears in the area when the chain finishes.
-    } on ArtEngineFallbackException catch (e) {
-      // Cadeia esgotada → Cursor; sem popup — operador anexa se precisar.
-      // Chain exhausted → Cursor; no popup — operator attaches if needed.
       if (!mounted) return;
-      setState(() => _engineOverride = e.toEngine);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Motion mudo gerado no Publisher — revise e publique.'),
+        ),
+      );
     } catch (e) {
       if (!mounted) return;
-      final blob = '$e';
-      // Status antigo: relê e passa o bastão de novo (1×).
-      // Stale status: re-read and pass the baton again (once).
-      final staleStatus = !statusRetried &&
-          (blob.contains('aguardando_still') ||
-              blob.contains('revisar o still'));
-      if (staleStatus) {
-        final fresh =
-            await context.read<SocialPostsRepository>().getById(post.id);
-        if (!mounted) return;
-        if (fresh != null &&
-            (fresh.status == PostStatus.revisaoStill ||
-                fresh.needsMotionFromStill)) {
-          await _generateMotionFromStill(
-            fresh,
-            silentStart: true,
-            statusRetried: true,
-          );
-          return;
-        }
-      }
-      // Marca erro no post — evita loop infinito de auto-retry em revisaoStill.
-      // Mark post as error — avoids infinite auto-retry loop on revisaoStill.
+      final human = motionErrorMessagePt(e);
+      setState(() => _error = human);
       try {
-        final human = motionErrorMessagePt(e);
         await context.read<SocialPostsRepository>().updateFields(post.id, {
           'status': PostStatus.erroGeracao.id,
-          'errorMessage': human.startsWith('Motion')
-              ? human
-              : 'Motion automático falhou: $human',
-          if ('$e'.toLowerCase().contains('person/face') ||
-              '$e'.toLowerCase().contains('17301594') ||
-              '$e'.toLowerCase().contains('safety'))
-            'motionErrorCode': 'veo_safety_person_face',
+          'errorMessage': 'Motion mudo no Publisher falhou: $human',
         });
-        if (mounted) setState(() => _error = human);
       } catch (_) {}
-      // Mantém o id: não re-dispara auto até o operador pedir “de novo”.
-      // Keep the id: do not re-fire auto until the operator asks “again”.
       _autoMotionStartedForPostId = post.id;
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -1559,18 +1513,18 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               onPressed: () => _attachMotionFromApp(post),
                               icon: const Icon(Icons.upload_file),
                               label: const Text(
-                                'Anexar vídeo (IA externa)',
+                                'Anexar MP4 (IA externa)',
                               ),
                             ),
                           ],
-                          if (!_busy &&
-                              post.status != PostStatus.gerando) ...[
+                          if (post.canGenerateSilentMotionInPublisher &&
+                              !_busy) ...[
                             const SizedBox(height: 8),
                             OutlinedButton.icon(
                               onPressed: () => _generateMotionFromStill(post),
                               icon: const Icon(Icons.animation),
                               label: const Text(
-                                'Gerar na IA do Publisher (opcional)',
+                                'Gerar no Publisher (mudo)',
                               ),
                             ),
                           ],
@@ -2175,9 +2129,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             const SizedBox(height: 6),
                             Text(
                               post.isMotionPiece
-                                  ? '1) Copie o pedido, gere o MP4 na IA externa '
-                                      '(valide lá) e anexe aqui. Sem still. '
-                                      '2) Publique / agende / baixe.'
+                                  ? 'Opções: anexar MP4 da IA externa '
+                                      'OU gerar motion mudo no Publisher. '
+                                      'Sem still. Depois publique / agende / baixe.'
                                   : '1) Copie o pedido, gere o still na IA externa '
                                       '(valide lá) e anexe. '
                                       '2) Legenda → 3) publicar.',
@@ -2236,10 +2190,22 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               ),
                               label: Text(
                                 post.isMotionPiece
-                                    ? 'Anexar motion (MP4)'
+                                    ? 'Anexar MP4 (IA externa)'
                                     : 'Anexar still',
                               ),
                             ),
+                            if (post.canGenerateSilentMotionInPublisher) ...[
+                              const SizedBox(height: 8),
+                              OutlinedButton.icon(
+                                onPressed: _busy
+                                    ? null
+                                    : () => _generateMotionFromStill(post),
+                                icon: const Icon(Icons.animation),
+                                label: const Text(
+                                  'Gerar no Publisher (mudo)',
+                                ),
+                              ),
+                            ],
                             const SizedBox(height: 8),
                             TextButton(
                               onPressed: _busy
@@ -2433,7 +2399,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     ? null
                                     : () => _generateMotionFromStill(post),
                                 icon: const Icon(Icons.refresh),
-                                label: const Text('Retomar geração do vídeo'),
+                                label: const Text(
+                                  'Gerar no Publisher (mudo) de novo',
+                                ),
                               ),
                             ],
                             if (post.canAttachMotion) ...[
@@ -2441,7 +2409,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               FilledButton.icon(
                                 onPressed: () => _attachMotionFromApp(post),
                                 icon: const Icon(Icons.upload_file),
-                                label: const Text('Anexar vídeo (IA externa)'),
+                                label: const Text('Anexar MP4 (IA externa)'),
                               ),
                             ],
                           ],
@@ -2459,7 +2427,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     FilledButton.icon(
                       onPressed: () => _attachMotionFromApp(post),
                       icon: const Icon(Icons.upload_file),
-                      label: const Text('Anexar vídeo (IA externa)'),
+                      label: const Text('Anexar MP4 (IA externa)'),
                     ),
                     const SizedBox(height: 16),
                   ],
