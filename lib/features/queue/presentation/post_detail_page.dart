@@ -63,7 +63,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
   VideoDurationPreset _videoDuration = VideoDurationPreset.s5;
   /// Estilo de motion na confirmação da cena final.
   /// Motion style when confirming the final scene.
-  MotionStyle _motionStyle = MotionStyle.fullScene;
+  MotionStyle _motionStyle = MotionStyle.simpleFromStill;
   String? _motionOptionsBoundKey;
   /// Bytes do still recém-anexado (preview imediato sem CORS).
   /// Bytes of the just-attached still (instant preview without CORS).
@@ -1080,9 +1080,21 @@ class _PostDetailPageState extends State<PostDetailPage> {
         final looksLikeDump = low.contains('afirmar a gadget') ||
             low.contains('tom b2b') ||
             low.contains('sem hype vazio');
+        // Não “recupera” a mesma legenda anterior (parece que regenerar não muda).
+        // Do not “recover” the same previous caption (looks like regen does nothing).
+        final prevCap = post.caption.trim().toLowerCase();
+        final sameAsPrev = recovered.toLowerCase() == prevCap ||
+            (prevCap.length >= 40 &&
+                recovered.toLowerCase().startsWith(
+                      prevCap.substring(
+                        0,
+                        prevCap.length > 80 ? 80 : prevCap.length,
+                      ),
+                    ));
         if (recovered.length >= 80 &&
             !isCaptionPlaceholder(recovered) &&
-            !looksLikeDump) {
+            !looksLikeDump &&
+            !sameAsPrev) {
           _boundEditorsKey = null;
           setState(() {
             _caption.text = recovered;

@@ -722,17 +722,53 @@ class GenerationService {
     if (prev.length > 40) {
       payload['previousCaption'] = prev;
     }
-    final result = await callable.call(payload);
-    final data = result.data;
-    var cap = '';
-    if (data is Map) {
-      cap = '${data['caption'] ?? ''}'.trim();
+    Future<String> callOnce(Map<String, dynamic> body) async {
+      final result = await callable.call(body);
+      final data = result.data;
+      var cap = '';
+      if (data is Map) {
+        cap = '${data['caption'] ?? ''}'.trim();
+      }
+      // Fallback: re-lê Firestore se a CF antiga não devolver `caption`.
+      // Fallback: re-read Firestore if an old CF does not return `caption`.
+      if (cap.length < 40) {
+        final refreshed = await _posts.getById(post.id);
+        cap = (refreshed?.caption ?? '').trim();
+      }
+      return cap;
     }
-    // Fallback: re-lê Firestore se a CF antiga não devolver `caption`.
-    // Fallback: re-read Firestore if an old CF does not return `caption`.
-    if (cap.length < 40) {
-      final refreshed = await _posts.getById(post.id);
-      cap = (refreshed?.caption ?? '').trim();
+
+    bool usable(String c) =>
+        c.length >= 80 &&
+        !isCaptionPlaceholder(c) &&
+        !looksLikeCaptionInstruction(c);
+
+    bool tooSimilar(String a, String b) {
+      final x = a.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+      final y = b.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+      if (x.isEmpty || y.isEmpty) return false;
+      if (x == y) return true;
+      final n = [120, x.length, y.length].reduce((a, b) => a < b ? a : b);
+      return n >= 40 && x.substring(0, n) == y.substring(0, n);
+    }
+
+    final prev = (previousCaption ?? '').trim();
+    var cap = await callOnce(payload);
+    // Regen: se veio igual/quase igual, força 2ª chamada com salt novo.
+    // Regen: if same/near-same, force 2nd call with a new salt.
+    if (prev.length > 40 && tooSimilar(cap, prev)) {
+      final retryBody = Map<String, dynamic>.from(payload)
+        ..['variationSalt'] = DateTime.now().microsecondsSinceEpoch
+        ..['previousCaption'] = prev;
+      try {
+        final retry = await callOnce(retryBody);
+        if (usable(retry) && !tooSimilar(retry, prev)) {
+          return retry;
+        }
+      } catch (_) {}
+      throw StateError(
+        'CF devolveu a mesma legenda de novo. Tente outra vez.',
+      );
     }
     // Aceita legenda pronta da CF. Só rejeita lixo óbvio (placeholder/dump).
     // Accept ready CF caption. Only reject obvious junk (placeholder/dump).
@@ -740,6 +776,31 @@ class GenerationService {
       cap,
       brandLabel: post.brand.label,
     )) {
+      // AC quadro/parede: 1 retentativa com salt; se ainda falhar, entrega para editar.
+      // AC wall/board: 1 salted retry; if still bad, hand off for manual edit.
+      final wall =
+          post.brand == PostBrand.angelsCare &&
+          AngelsCareCaptionBank.pushesWallBoard(cap);
+      if (wall || usable(cap)) {
+        final retryBody = Map<String, dynamic>.from(payload)
+          ..['variationSalt'] = DateTime.now().millisecondsSinceEpoch
+          ..['previousCaption'] = cap;
+        try {
+          final retry = await callOnce(retryBody);
+          if (isAcceptableCloudFunctionCaption(
+            retry,
+            brandLabel: post.brand.label,
+          )) {
+            return retry;
+          }
+          if (usable(retry) && !tooSimilar(retry, prev.isEmpty ? cap : prev)) {
+            return retry;
+          }
+        } catch (_) {
+          // segue para throw
+          // fall through to throw
+        }
+      }
       throw StateError(
         'CF devolveu legenda inválida pelo still '
         '(${cap.length} chars).',
@@ -1303,8 +1364,11 @@ class GenerationService {
 
     // Persiste duração/estilo e usa o plano reconstruído para validar crédito.
     // Persist duration/style and use the rebuilt plan to validate credit spend.
-    final resolvedDuration =
-        videoDuration ?? post.creativeBrief.videoDuration;
+    // AGC: envelope travado 15s (texto 1→2→ambas), independente do UI.
+    // AGC: locked 15s envelope (text 1→2→both), independent of UI.
+    final resolvedDuration = post.brand == PostBrand.angelsCare
+        ? VideoDurationPreset.s15
+        : (videoDuration ?? post.creativeBrief.videoDuration);
     // Upload/Reels com JPEG: anima o frame (simples), não recria cena.
     // Upload/Reels with JPEG: animate the frame (simple), do not rebuild scene.
     final resolvedStyle = motionStyle ??
