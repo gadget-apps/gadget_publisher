@@ -484,6 +484,22 @@ abstract final class AngelsCareCaptionBank {
       return true;
     }
     if (t.contains('quadro na parede') && !appReplaces) return true;
+    // Anotar remédio/ocorrência no papel = falha (existe o app).
+    // Note meds/occurrences on paper = fail (the app exists).
+    if (RegExp(
+          r'anotar (os |o )?(hor[aá]rio|rem[eé]dio|ocorr|apetite|humor)',
+        ).hasMatch(t) ||
+        RegExp(r'anote (os |o )?(hor[aá]rio|rem[eé]dio|ocorr)').hasMatch(t) ||
+        RegExp(
+          r'escrev(a|am|er).{0,40}(no |em )?(papel|caderno|bloco|agenda de papel)',
+        ).hasMatch(t) ||
+        (RegExp(
+              r'(anotar|anote|registre|escreva).{0,60}(rem[eé]dio|ocorr[eê]ncia|apetite|humor|plant[aã]o)',
+            ).hasMatch(t) &&
+            !t.contains('app') &&
+            !t.contains('angel'))) {
+      return true;
+    }
     return false;
   }
 
