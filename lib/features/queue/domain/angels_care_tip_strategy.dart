@@ -118,14 +118,14 @@ abstract final class AngelsCareTipStrategy {
       lens: AngelsCareTipLens.family,
       audience: PieceAudience.family,
       hookOnArt: 'Quando repetir a história, escute de novo.',
-      supportOnArt: 'Validar o sentimento vale mais que corrigir o detalhe.',
+      supportOnArt: 'Ouvir com carinho importa mais que corrigir.',
       objective:
           'Orientar a FAMÍLIA a escutar com paciência quando a pessoa 80+ '
           'repete a mesma história — vínculo antes de correção.',
       narration:
           'Família: corrigir cada detalhe vira briga. Escutar de novo, '
           'com calma, protege o vínculo que o remédio não reconstrói.',
-      captionSeedHint: 'dica para a família praticar escuta ativa',
+      captionSeedHint: 'dica para a família escutar com paciência',
       sceneContextEn:
           'LOCATION: bedroom edge / bedside chairs (close two-shot). '
           '80+ speaking; family listening with open posture (no correcting finger); '
@@ -137,15 +137,16 @@ abstract final class AngelsCareTipStrategy {
       id: 'ac_pro_comunicar',
       lens: AngelsCareTipLens.caregiver,
       audience: PieceAudience.caregiver,
-      hookOnArt: 'Nomeie o próximo passo no plantão.',
-      supportOnArt: 'Técnica e voz calma: menos resistência.',
+      hookOnArt: 'Antes de agir, diga o que vem.',
+      supportOnArt: 'Uma frase calma reduz o medo.',
       objective:
-          'Treinar o CUIDADOR PROFISSIONAL a anunciar cada manobra '
+          'Treinar o CUIDADOR PROFISSIONAL a avisar cada cuidado '
           '(banho, transferência, troca) em voz baixa, uma frase por vez.',
       narration:
           'Cuidador profissional: antes de molhar o cabelo ou transferir, '
-          'diga o que vem. Técnica e respeito andam juntos no plantão.',
-      captionSeedHint: 'dica para o cuidador profissional comunicar a manobra',
+          'diga o que vem. Falar com calma ajuda a pessoa a aceitar o cuidado.',
+      captionSeedHint:
+          'dica simples: antes de cuidar, diga o que vai fazer',
       sceneContextEn:
           'LOCATION: beside the bed / transfer belt moment (care action, not sofa portrait). '
           'Caregiver in scrub announcing the next step to 80+ before acting; '
@@ -155,33 +156,34 @@ abstract final class AngelsCareTipStrategy {
       id: 'ac_pro_registro',
       lens: AngelsCareTipLens.caregiver,
       audience: PieceAudience.caregiver,
-      hookOnArt: 'O que funcionou, anote e passe.',
-      supportOnArt: 'Plantão alinhado = família confiante.',
+      hookOnArt: 'Registre no app o que aconteceu.',
+      supportOnArt: 'O próximo cuidador precisa saber.',
       objective:
-          'Orientar o CUIDADOR PROFISSIONAL a registrar o que funcionou '
-          '(hidratação, humor, recusa) e entregar à família / próximo plantão.',
+          'Orientar o CUIDADOR PROFISSIONAL a registrar no app Angel\'s Care '
+          'o que aconteceu (água, humor, recusa) e passar para quem entra.',
       narration:
-          'Cuidador profissional: anote o que deu certo no turno e compartilhe. '
-          'Informação clara é continuidade do cuidado — não burocracia vazia.',
-      captionSeedHint: 'dica para o cuidador registrar e passar o plantão',
+          'Cuidador profissional: registre no app o que deu certo no turno. '
+          'Quem chega lê no mesmo lugar — sem caderno solto.',
+      captionSeedHint:
+          'dica: registrar o plantão no app Angel\'s Care',
       sceneContextEn:
           'LOCATION: small entry table / kitchen counter at shift end (NOT sofa portrait). '
-          'ONE caregiver writing a clear handoff note; Lino (if ON) with blank closed notebook — '
-          'focus is the note, not a living-room group.',
+          'ONE caregiver updating Angel\'s Care on a phone (APP is the hero); '
+          'Lino (if ON) points at the phone — HARD FAIL: paper notebook as the tip.',
     ),
     AngelsCareTipTheme(
       id: 'ac_pro_uniforme',
       lens: AngelsCareTipLens.caregiver,
       audience: PieceAudience.caregiver,
-      hookOnArt: 'Uniforme fixo gera confiança.',
-      supportOnArt: 'Mesmo scrub/polo — presença profissional.',
+      hookOnArt: 'O mesmo uniforme gera confiança.',
+      supportOnArt: 'Quem cuida fica fácil de reconhecer.',
       objective:
           'Reforçar para o CUIDADOR PROFISSIONAL que o uniforme estável '
-          '(scrub/polo claro) sinaliza método e segurança para a família e o assistido.',
+          '(scrub/polo claro) ajuda a pessoa 80+ e a família a reconhecer quem cuida.',
       narration:
           'Cuidador profissional: o mesmo uniforme de trabalho em todo plantão '
           'ajuda a pessoa 80+ a reconhecer quem cuida — e a família a confiar.',
-      captionSeedHint: 'dica para o cuidador sobre presença e uniforme',
+      captionSeedHint: 'dica simples sobre uniforme do cuidador',
       sceneContextEn:
           'LOCATION: assisting 80+ standing near a walker in the corridor (action shot). '
           'Caregiver in consistent light scrub/polo; uniform is the proof of method; '
@@ -192,14 +194,14 @@ abstract final class AngelsCareTipStrategy {
       lens: AngelsCareTipLens.caregiver,
       audience: PieceAudience.caregiver,
       hookOnArt: 'Ofereça água em goles — não espere pedir.',
-      supportOnArt: 'Protocolo gentil no decorrer do turno.',
+      supportOnArt: 'Pouca sede não quer dizer que não precisa.',
       objective:
-          'Dar ao CUIDADOR PROFISSIONAL um protocolo simples de hidratação '
-          'ao longo do plantão (intervalos, postura, registro).',
+          'Dar ao CUIDADOR PROFISSIONAL um jeito simples de oferecer água '
+          'ao longo do plantão (ao acordar, após remédio, à tarde).',
       narration:
           'Cuidador profissional: muita gente 80+ sente menos sede. '
           'Ofereça goles pequenos em intervalos — ao acordar, após remédio, à tarde.',
-      captionSeedHint: 'dica técnica de hidratação para o cuidador',
+      captionSeedHint: 'dica simples de água para o cuidador',
       sceneContextEn:
           'LOCATION: bedside table / morning light by the bed. '
           'Caregiver offering a small glass of water to 80+ (sip); '
