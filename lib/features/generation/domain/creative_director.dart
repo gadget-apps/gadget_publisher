@@ -220,23 +220,21 @@ class CreativeDirector {
     final gatMascot = brand == PostBrand.gadgetApps && useOfficialMascot;
     final dsMascot = brand == PostBrand.diariaSegura && useOfficialMascot;
 
+    // Entropy do pedido: tip + câmera/fundo/props/trilha mudam juntos.
+    // Request entropy: tip + camera/background/props/bed change together.
+    final varietySalt = Object.hash(
+      userNote.trim(),
+      format.id,
+      DateTime.now().microsecondsSinceEpoch,
+      roll.nextInt(1 << 30),
+    );
     // AC: cada nova proposta sorteia dica/ângulo (não trava no mesmo pedido do dia).
     // AC: each new proposal rolls tip/angle (does not lock to the same day request).
     final AngelsCareTipTheme? acTip;
     if (brand == PostBrand.angelsCare) {
-      final freshSeed = Object.hash(
-        userNote.trim(),
-        format.id,
-        DateTime.now().microsecondsSinceEpoch,
-        roll.nextInt(1 << 30),
-      );
-      // Sem forceLens: qualquer dica da marca, diferente a cada pedido.
-      // No forceLens: any brand tip, different every request.
-      acTip = AngelsCareTipStrategy.pick(
-        slotIndex: roll.nextInt(3),
-        weekSalt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-        seed: freshSeed,
-      );
+      // Sem forceLens: banco inteiro — conceito novo a cada post.
+      // No forceLens: full bank — new concept every post.
+      acTip = AngelsCareTipStrategy.pick(seed: varietySalt);
     } else {
       acTip = null;
     }
@@ -377,7 +375,7 @@ class CreativeDirector {
               (acFamilyOnly
                   ? 'Horário e responsável, na mesma agenda.'
                   : 'Técnica e voz calma: menos resistência.'),
-          music: 'piano suave acolhedor, sem letra, ritmo calmo de depoimento',
+          music: _acMusicMood(varietySalt),
           narration: acTip?.narration ??
               (acFamilyOnly
                   ? 'Família: horário fixo para remédio, refeição e descanso '
@@ -488,7 +486,9 @@ class CreativeDirector {
       scene: lectureScene,
       hookOnArt: seed.hook,
       supportOnArt: seed.support,
-      musicMood: motion && audio.needsMusic ? seed.music : '',
+      // Cama no CF mesmo com audioPlan.none — mood varia por pedido.
+      // CF bed even with audioPlan.none — mood varies per request.
+      musicMood: motion ? seed.music : '',
       // Narração também alimenta a legenda local quando a CF não roda.
       // Narration also feeds the local caption when the CF does not run.
       narrationScript: SpokenNarration.ensureSigned(seed.narration, brand),
@@ -502,7 +502,22 @@ class CreativeDirector {
       sceneDirection: SceneDirection.defaultsFor(
         brand: brand,
         brief: seeded,
+        varietySalt: varietySalt,
       ),
     );
+  }
+
+  /// Mood de cama AC diferente a cada pedido (sem letra).
+  /// AC bed mood different every request (no lyrics).
+  static String _acMusicMood(int salt) {
+    const moods = <String>[
+      'piano suave acolhedor, sem letra, ritmo calmo',
+      'violão nylon suave, sem letra, pad quente',
+      'cordas leves e pad, sem letra, respiração lenta',
+      'celesta e pad, sem letra, delicadeza',
+      'ukulele suave e pad, sem letra, acolhimento',
+      'pads quentes e sino suave, sem letra',
+    ];
+    return moods[salt.abs() % moods.length];
   }
 }

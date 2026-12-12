@@ -97,10 +97,22 @@ class SceneDirection {
 
   /// Defaults por marca / Lino / estático vs motion (itens validados 1–11).
   /// Defaults by brand / Lino / static vs motion (validated items 1–11).
+  ///
+  /// [varietySalt]: a cada post novo muda câmera/fundo/props/trilha.
+  /// [varietySalt]: each new post changes camera/background/props/bed.
   factory SceneDirection.defaultsFor({
     required PostBrand brand,
     required CreativeBrief brief,
+    int? varietySalt,
   }) {
+    final salt = (varietySalt ??
+            Object.hash(
+              brief.objective,
+              brief.hookOnArt,
+              brief.scene,
+              DateTime.now().microsecondsSinceEpoch,
+            ))
+        .abs();
     final simple = brief.motionStyle == MotionStyle.simpleFromStill &&
         brief.pieceKind == PieceKind.motionVideo;
     final motion = brief.pieceKind == PieceKind.motionVideo && !simple;
@@ -110,13 +122,30 @@ class SceneDirection {
     final withDsMascot =
         brand == PostBrand.diariaSegura && brief.useAnjelino;
     final needsMusic = brief.audioPlan.needsMusic && !simple;
+    final acBg = brand == PostBrand.angelsCare
+        ? _acBackgroundFromScene(brief.scene, salt)
+        : '';
+    final acProps = brand == PostBrand.angelsCare
+        ? _acPropsForBackground(acBg, salt)
+        : const <String>[];
+    final camDist = _pickConst(
+      const ['medium_shot', 'medium_wide', 'close_two_shot', 'wide_establishing'],
+      salt,
+      0,
+    );
+    final camAngle = _pickConst(
+      const ['eye_level', 'slight_high_angle', 'slight_low_angle'],
+      salt,
+      1,
+    );
+    final musicPack = _pickMusicPack(brand, salt);
 
     // Animação simples: composição travada; só micro-movimento de objetos + SFX.
     // Simple animation: locked composition; object micro-motion only + SFX.
     if (simple) {
       return SceneDirection(
-        cameraDistance: 'medium_shot',
-        cameraAngle: 'eye_level',
+        cameraDistance: camDist,
+        cameraAngle: camAngle,
         cameraMotion: 'static_locked',
         cameraOrbit: 'no_orbit',
         framingType: 'task_led',
@@ -132,25 +161,50 @@ class SceneDirection {
             ? 'cool_clean_daylight'
             : brand == PostBrand.gadgetApps
                 ? 'neutral_studio_even'
-                : 'soft_window_daylight',
+                : _pickConst(
+                    const [
+                      'soft_window_daylight',
+                      'warm_afternoon_side',
+                      'soft_morning_glow',
+                    ],
+                    salt,
+                    2,
+                  ),
         backgroundType: brand == PostBrand.angelsCare
-            ? 'brazilian_living_room'
+            ? acBg
             : brand == PostBrand.gadgetApps
-                ? 'clean_tech_workspace'
-                : 'simple_home_interior_bluegray',
-        requiredProps: const [],
+                ? _pickConst(
+                    const [
+                      'clean_tech_workspace',
+                      'neutral_dark_studio',
+                      'minimal_desk_overhead',
+                    ],
+                    salt,
+                    3,
+                  )
+                : _pickConst(
+                    const [
+                      'simple_home_interior_bluegray',
+                      'kitchen_counter_bluegray',
+                      'laundry_nook_bluegray',
+                    ],
+                    salt,
+                    3,
+                  ),
+        requiredProps: acProps,
         environmentDensity: 'sparse_clean',
         motionPace: 'subtle_object_float',
         logoZone: 'logo_top_left',
         textZone: 'text_top_band',
         peopleZone: 'people_center',
-        musicRole: 'short_sfx',
-        musicInstruments: const ['digital_chime', 'soft_whoosh'],
-        musicTempoBpm: 0,
+        musicRole: 'supportive_bed',
+        musicInstruments: musicPack.$1,
+        musicTempoBpm: musicPack.$2,
         musicDynamics: 'low',
         musicNotes:
-            'Short SFX only (${brief.videoDuration.seconds}s clip); no full music bed; no narration; '
-            'fade in/out fast. Keep logo and on-image text perfectly still.',
+            'Instrumental bed only (${brief.videoDuration.seconds}s); no narration; '
+            'fade in/out. Concept salt=$salt — different room/camera/bed each post. '
+            'Keep logo and on-image text perfectly still.',
       );
     }
 
@@ -218,8 +272,8 @@ class SceneDirection {
           secondary = 'caregiver_elderly_focus_only';
         }
         return SceneDirection(
-          cameraDistance: withLino ? 'medium_wide' : 'medium_shot',
-          cameraAngle: 'eye_level',
+          cameraDistance: withLino ? 'medium_wide' : camDist,
+          cameraAngle: camAngle,
           cameraMotion: motion
               ? (withLino ? 'gentle_arc' : 'slow_push_in')
               : 'static_locked',
@@ -288,15 +342,22 @@ class SceneDirection {
           // Ponte: familiar↔profissional sem toque. Família só: afeto com assistido ok.
           // Bridge: family↔professional no touch. Family-only: affection with recipient OK.
           secondaryInteraction: secondary,
-          lighting: 'soft_window_daylight',
+          lighting: _pickConst(
+            const [
+              'soft_window_daylight',
+              'warm_afternoon_side',
+              'soft_morning_glow',
+            ],
+            salt,
+            2,
+          ),
+          // Fundo/props seguem a dica — não travar sempre na sala com poltrona.
+          // Background/props follow the tip — never lock every post to armchair living room.
           backgroundType: lectureMotion
               ? 'brand_presentation_over_soft_real_bokeh'
-              : 'brazilian_living_room',
+              : acBg,
           requiredProps: [
-            'sofa_or_armchair',
-            'window_with_sheer_curtain',
-            'eyeglasses',
-            'water_glass',
+            ...acProps,
             if (lectureMotion) 'tip_visual_prop_or_checklist',
           ],
           environmentDensity:
@@ -312,9 +373,8 @@ class SceneDirection {
               ? 'presenter_foreground_support_mid'
               : 'people_midground_same_plane_as_adults',
           musicRole: needsMusic ? 'supportive_bed' : 'none',
-          musicInstruments:
-              needsMusic ? const ['soft_piano', 'soft_pads'] : const [],
-          musicTempoBpm: needsMusic ? 70 : 0,
+          musicInstruments: needsMusic ? musicPack.$1 : const [],
+          musicTempoBpm: needsMusic ? musicPack.$2 : 0,
           musicDynamics: 'low',
           musicNotes: needsMusic
               ? 'Instrumental only; fade in/out soft; duck under narration if any.'
@@ -487,6 +547,121 @@ class SceneDirection {
               : '',
         );
     }
+  }
+
+  /// Escolhe item estável a partir do salt (lane evita colisão entre campos).
+  /// Picks a stable item from salt (lane avoids collisions across fields).
+  static String _pickConst(List<String> options, int salt, int lane) {
+    if (options.isEmpty) return '';
+    return options[(salt + lane * 17).abs() % options.length];
+  }
+
+  /// Fundo AC pela LOCATION da dica; senão roda cômodos diferentes da sala default.
+  /// AC background from tip LOCATION; else rolls rooms other than default living room.
+  static String _acBackgroundFromScene(String scene, int salt) {
+    final s = scene.toLowerCase();
+    if (s.contains('bathroom') ||
+        s.contains('washbasin') ||
+        s.contains('banho')) {
+      return 'brazilian_bathroom_doorway';
+    }
+    if (s.contains('kitchen') ||
+        s.contains('dining') ||
+        s.contains('tablet') ||
+        s.contains('phone') ||
+        s.contains('agenda')) {
+      return 'brazilian_kitchen_table_with_phone';
+    }
+    if (s.contains('hallway') ||
+        s.contains('night') ||
+        s.contains('slipper') ||
+        s.contains('queda')) {
+      return 'brazilian_night_hallway';
+    }
+    if (s.contains('bedroom') || s.contains('bedside') || s.contains('escuta')) {
+      return 'brazilian_bedroom_edge';
+    }
+    if (s.contains('handoff') ||
+        s.contains('entry') ||
+        s.contains('bags') ||
+        s.contains('keys') ||
+        s.contains('plantão')) {
+      return 'brazilian_entry_handoff';
+    }
+    if (s.contains('water') || s.contains('hydrat') || s.contains('copo')) {
+      return 'brazilian_kitchen_hydration_nook';
+    }
+    const rooms = <String>[
+      'brazilian_kitchen_table',
+      'brazilian_bedroom_edge',
+      'brazilian_sunroom_window',
+      'brazilian_dining_nook',
+      'brazilian_entry_handoff',
+      'brazilian_bathroom_doorway',
+      'brazilian_living_room_variant',
+    ];
+    return rooms[salt % rooms.length];
+  }
+
+  /// Props alinhados ao fundo — evita sempre sofá/poltrona.
+  /// Props aligned to background — avoids always sofa/armchair.
+  static List<String> _acPropsForBackground(String bg, int salt) {
+    switch (bg) {
+      case 'brazilian_bathroom_doorway':
+        return const ['washbasin', 'towel', 'doorway_frame'];
+      case 'brazilian_kitchen_table_with_phone':
+      case 'brazilian_kitchen_table':
+        return const ['dining_table', 'phone_or_tablet_app_ui', 'mug'];
+      case 'brazilian_night_hallway':
+        return const ['night_light', 'firm_slippers', 'cleared_floor'];
+      case 'brazilian_bedroom_edge':
+        return const ['bedside_chairs', 'soft_lamp', 'blanket'];
+      case 'brazilian_entry_handoff':
+        return const ['side_table', 'keys_or_bag', 'doorway'];
+      case 'brazilian_kitchen_hydration_nook':
+        return const ['water_glass', 'countertop', 'pitcher'];
+      case 'brazilian_sunroom_window':
+        return const ['window_with_sheer_curtain', 'plant', 'reading_chair'];
+      case 'brazilian_dining_nook':
+        return const ['dining_nook_table', 'napkin', 'eyeglasses'];
+      default:
+        const variants = <List<String>>[
+          ['window_with_sheer_curtain', 'side_table', 'eyeglasses'],
+          ['reading_chair', 'plant', 'water_glass'],
+          ['sofa_or_armchair', 'window_with_sheer_curtain', 'mug'],
+        ];
+        return variants[salt % variants.length];
+    }
+  }
+
+  /// Trilha instrumental diferente por salt (sem letra).
+  /// Different instrumental bed by salt (no lyrics).
+  static (List<String>, int) _pickMusicPack(PostBrand brand, int salt) {
+    if (brand == PostBrand.gadgetApps) {
+      const packs = <(List<String>, int)>[
+        (['soft_synths', 'light_pulse'], 88),
+        (['clean_plucks', 'soft_pads'], 92),
+        (['warm_pads', 'subtle_click'], 84),
+      ];
+      return packs[salt % packs.length];
+    }
+    if (brand == PostBrand.diariaSegura) {
+      const packs = <(List<String>, int)>[
+        (['clean_plucks'], 92),
+        (['soft_ukulele', 'soft_pads'], 96),
+        (['light_mallet', 'soft_pads'], 90),
+      ];
+      return packs[salt % packs.length];
+    }
+    const packs = <(List<String>, int)>[
+      (['soft_piano', 'soft_pads'], 70),
+      (['nylon_guitar', 'soft_pads'], 74),
+      (['warm_strings', 'soft_pads'], 68),
+      (['celesta', 'soft_pads'], 72),
+      (['soft_ukulele', 'soft_pads'], 76),
+      (['warm_pads', 'gentle_bell'], 66),
+    ];
+    return packs[salt % packs.length];
   }
 
   Map<String, dynamic> toMap() => {
