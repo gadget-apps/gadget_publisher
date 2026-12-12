@@ -369,11 +369,11 @@ class CreativeDirector {
           hook: acTip?.hookOnArt ??
               (acFamilyOnly
                   ? 'Rotina no app. Casa mais calma.'
-                  : 'Nomeie o próximo passo no plantão.'),
+                  : 'Antes de agir, diga o que vem.'),
           support: acTip?.supportOnArt ??
               (acFamilyOnly
                   ? 'Horário e responsável, na mesma agenda.'
-                  : 'Técnica e voz calma: menos resistência.'),
+                  : 'Uma frase calma reduz o medo.'),
           // Tema sonoro AC fixo (WAV no CF); cast/cena mudam pela dica.
           // Fixed AC sonic theme (WAV in CF); cast/scene change by tip.
           music: 'tema Angel\'s Care tech instrumental, sem letra',
