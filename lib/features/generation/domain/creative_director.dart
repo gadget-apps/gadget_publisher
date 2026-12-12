@@ -200,12 +200,11 @@ class CreativeDirector {
                 slotIndex: roll.nextInt(3),
               )
             : roll.nextBool();
-    duration = motion
-        ? VideoDurationPreset
-            .values[roll.nextInt(VideoDurationPreset.values.length)]
-        : VideoDurationPreset.s5;
-    // Envelope de vídeo: cama instrumental no CF; brief sem narração.
-    // Video envelope: instrumental bed in CF; brief without narration.
+    // Envelope travado: motion sempre 15s; tema tech da marca no CF.
+    // Locked envelope: motion always 15s; brand tech theme in CF.
+    duration = motion ? VideoDurationPreset.s15 : VideoDurationPreset.s5;
+    // Envelope de vídeo: tema sonoro no CF; brief sem narração.
+    // Video envelope: sonic theme in CF; brief without narration.
     audio = AudioPlan.none;
     useTalkingAvatar = false;
     voiceCast = VoiceCast.suggest(
@@ -375,7 +374,9 @@ class CreativeDirector {
               (acFamilyOnly
                   ? 'Horário e responsável, na mesma agenda.'
                   : 'Técnica e voz calma: menos resistência.'),
-          music: _acMusicMood(varietySalt),
+          // Tema sonoro AC fixo (WAV no CF); cast/cena mudam pela dica.
+          // Fixed AC sonic theme (WAV in CF); cast/scene change by tip.
+          music: 'tema Angel\'s Care tech instrumental, sem letra',
           narration: acTip?.narration ??
               (acFamilyOnly
                   ? 'Família: horário fixo para remédio, refeição e descanso '
@@ -417,7 +418,9 @@ class CreativeDirector {
           // On-art hook = short; official caption = bank GAT-01…08.
           hook: 'Método. Entrega.',
           support: 'Análise → proposta → desenvolvimento → implantação.',
-          music: 'eletrônico leve corporativo, sem letra',
+          // Tema sonoro GAT fixo (WAV no CF); cena muda pelo briefing.
+          // Fixed GAT sonic theme (WAV in CF); scene changes by briefing.
+          music: 'tema Gadget Apps tech instrumental, sem letra',
           // Só frases faláveis — sem +, parênteses de meta nem ids de banco.
           // Spoken sentences only — no +, meta parentheses or bank ids.
           narration:
@@ -507,17 +510,4 @@ class CreativeDirector {
     );
   }
 
-  /// Mood de cama AC diferente a cada pedido (sem letra).
-  /// AC bed mood different every request (no lyrics).
-  static String _acMusicMood(int salt) {
-    const moods = <String>[
-      'piano suave acolhedor, sem letra, ritmo calmo',
-      'violão nylon suave, sem letra, pad quente',
-      'cordas leves e pad, sem letra, respiração lenta',
-      'celesta e pad, sem letra, delicadeza',
-      'ukulele suave e pad, sem letra, acolhimento',
-      'pads quentes e sino suave, sem letra',
-    ];
-    return moods[salt.abs() % moods.length];
-  }
 }
