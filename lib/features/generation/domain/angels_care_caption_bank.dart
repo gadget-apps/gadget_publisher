@@ -31,7 +31,7 @@ abstract final class AngelsCareCaptionBank {
       lens: AngelsCareTipLens.family,
       text: 'Família: em casa, antes do banho ou da troca, avise com carinho '
           'o que vem a seguir — uma frase calma por vez.\n\n'
-          'Para muita gente 80+, o susto não vem do cuidado em si: vem da mão que '
+          'O susto muitas vezes não vem do cuidado em si: vem da mão que '
           'chega sem aviso. Dizer “agora vou molhar o cabelo” ou '
           '“agora vamos trocar” devolve previsibilidade e dignidade a quem você ama.\n\n'
           'Fale baixo, espere um segundo, e só então ajude. Essa pausa reduz resistência '
@@ -118,7 +118,7 @@ abstract final class AngelsCareCaptionBank {
           'nomeie o próximo passo em voz baixa — uma frase por vez.\n\n'
           'Técnica sem aviso vira susto. Dizer “agora vou apoiar suas costas” ou '
           '“agora vou molhar o cabelo” reduz resistência e protege a dignidade '
-          'de quem tem 80+.\n\n'
+          'de quem é cuidado.\n\n'
           'Espere um segundo depois da frase. Só então execute a manobra. '
           'Essa pausa é protocolo de respeito — não demora a mais.\n\n'
           'Na Angel\'s Care, o profissional chega com método; a família chega com história. '
@@ -146,7 +146,7 @@ abstract final class AngelsCareCaptionBank {
       lens: AngelsCareTipLens.caregiver,
       text: 'Cuidador profissional: ofereça água em goles pequenos ao longo do plantão — '
           'não espere a pessoa pedir.\n\n'
-          'Muita gente 80+ sente menos sede. Protocolo gentil: ao acordar, após remédio, '
+          'Muita gente sente menos sede do que precisa. Ofereça com carinho: ao acordar, após remédio, '
           'no meio da tarde. Copo à vista, postura sentada, tronco ereto.\n\n'
           'Se engolir for difícil, ajuste o ritmo. Anote o que funcionou e compartilhe '
           'com a família e o próximo profissional.\n\n'
@@ -175,7 +175,7 @@ abstract final class AngelsCareCaptionBank {
       lens: AngelsCareTipLens.caregiver,
       text: 'Cuidador profissional: uniforme estável (scrub ou polo claro) em todo plantão '
           'sinaliza método e segurança.\n\n'
-          'Quem tem 80+ reconhece melhor quem cuida quando a presença visual é a mesma. '
+          'Quem é cuidado reconhece melhor quem ajuda quando a presença visual é a mesma. '
           'A família também confia mais em quem chega com postura profissional clara.\n\n'
           'Evite jeans ou roupa de casa no turno. O uniforme não é formalidade vazia — '
           'é parte do protocolo de cuidado.\n\n'
@@ -211,7 +211,7 @@ abstract final class AngelsCareCaptionBank {
           'O Angel\'s Care substitui o quadro na parede: horário, o quê e quem é '
           'responsável ficam na mesma agenda automatizada. Os dois atualizam o '
           'mesmo lugar — sem cartaz esquecido na cozinha.\n\n'
-          'Quando só a família sabe ou só o profissional improvisa, o assistido 80+ '
+          'Quando só a família sabe ou só o profissional improvisa, quem é cuidado '
           'paga a conta da bagunça. Organização no app protege o carinho.\n\n'
           'Revisem a agenda na troca de plantão ou no fim de semana. Poucas linhas, '
           'muito alinhamento — com método digital, não improvisado.\n\n'
@@ -444,6 +444,20 @@ abstract final class AngelsCareCaptionBank {
     return use[s.abs() % use.length].text;
   }
 
+  /// True se a legenda cita idade numérica / faixa etária (proibido no post).
+  /// True if the caption cites numeric age / age band (forbidden in posts).
+  static bool mentionsAge(String raw) {
+    final t = raw.toLowerCase();
+    if (RegExp(r'\b\d{1,3}\s*\+\b').hasMatch(t)) return true; // 80+
+    if (RegExp(r'\b\d{1,3}\s*anos\b').hasMatch(t)) return true;
+    if (RegExp(r'mais de\s*\d{1,3}').hasMatch(t)) return true;
+    if (t.contains('oitenta')) return true;
+    if (RegExp(r'quem tem\s+\d').hasMatch(t)) return true;
+    if (RegExp(r'gente\s+\d{1,3}\s*\+').hasMatch(t)) return true;
+    if (RegExp(r'assistido\s+\d').hasMatch(t)) return true;
+    return false;
+  }
+
   /// True se a legenda vende quadro físico na parede (contra o app).
   /// True if the caption sells a physical wall board (against the app).
   /// Metáfora OK quando o app claramente substitui o cartaz.
@@ -567,7 +581,8 @@ abstract final class AngelsCareCaptionBank {
     if (c.length >= 280 &&
         !isMetaFiller(c) &&
         !looksLikeBankCaption(c) &&
-        !pushesWallBoard(c)) {
+        !pushesWallBoard(c) &&
+        !mentionsAge(c)) {
       return c;
     }
     throw StateError(
@@ -581,5 +596,6 @@ abstract final class AngelsCareCaptionBank {
       '2) 2–3 parágrafos de contexto, como fazer e benefício; '
       '3) ponte com Angel\'s Care; '
       '4) fecho + hashtags. '
-      'PROIBIDO meta “uma dica simples pode…” e legendas curtas de 2 linhas.';
+      'PROIBIDO meta “uma dica simples pode…”; legendas curtas de 2 linhas; '
+      'e citar idade (80+, “mais de 80 anos”, faixa etária numérica).';
 }

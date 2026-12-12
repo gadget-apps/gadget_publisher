@@ -27,6 +27,7 @@ import '../domain/imagineart_catalog.dart';
 import '../domain/imagineart_credit.dart';
 import '../domain/imagineart_router.dart';
 import '../domain/media_upload_rules.dart';
+import '../domain/text_only_motion_prompt.dart';
 import 'media_upload_service.dart';
 
 /// ImagineArt sem saldo → UI mostra aviso e o fluxo já está no Cursor.
@@ -118,6 +119,8 @@ class GenerationService {
       'imagineArtPlan': pack.imagineArtPlan.toMap(),
       'creativeBrief': pack.brief.toMap(),
       'textEngine': textEngine.id,
+      if (pack.motionPrompt.trim().isNotEmpty)
+        'motionPrompt': pack.motionPrompt,
     });
 
     try {
@@ -273,6 +276,8 @@ class GenerationService {
       'captionSuggested': caption,
       'captionEdited': false,
       'imagePrompt': promptWithLock,
+      if (built.motionPrompt.trim().isNotEmpty)
+        'motionPrompt': built.motionPrompt,
       'imagineArtPlan': built.plan.toMap(),
       'creativeBrief': built.brief.toMap(),
       'textEngine': TextEngine.gemini.id,
@@ -781,7 +786,10 @@ class GenerationService {
       final wall =
           post.brand == PostBrand.angelsCare &&
           AngelsCareCaptionBank.pushesWallBoard(cap);
-      if (wall || usable(cap)) {
+      final age =
+          post.brand == PostBrand.angelsCare &&
+          AngelsCareCaptionBank.mentionsAge(cap);
+      if (wall || age || usable(cap)) {
         final retryBody = Map<String, dynamic>.from(payload)
           ..['variationSalt'] = DateTime.now().millisecondsSinceEpoch
           ..['previousCaption'] = cap;
@@ -1058,6 +1066,12 @@ class GenerationService {
         AngelsCareCaptionBank.pushesWallBoard(caption)) {
       throw StateError(
         'Legenda empurra quadro na parede — use o app Angel\'s Care.',
+      );
+    }
+    if (post.brand == PostBrand.angelsCare &&
+        AngelsCareCaptionBank.mentionsAge(caption)) {
+      throw StateError(
+        'Legenda cita idade — não mencione anos/80+ no post.',
       );
     }
     if (post.brand == PostBrand.angelsCare &&
@@ -1388,28 +1402,57 @@ class GenerationService {
         )
         .plan;
 
-    // Animação simples: nunca ImagineArt I2V nem Veo (person/face).
-    // Simple animation: never ImagineArt I2V nor Veo (person/face).
-    // CF generatePublisherVeoMotion → ffmpeg Ken Burns + SFX → MP4.
+    // Animação simples = tipografia via IA externa (I2V → Veo fallback).
+    // Simple animation = typography via external AI (I2V → Veo fallback).
     if (brief.motionStyle == MotionStyle.simpleFromStill &&
         engine != ArtEngine.cursor) {
+      final motionPrompt = TextOnlyMotionPrompt.motionFromStillEn(
+        brand: post.brand,
+        hook: brief.hookOnArt,
+        support: brief.supportOnArt,
+        durationSec: brief.videoDuration.seconds,
+        baseScenePrompt: prompt,
+      );
       await _posts.updateFields(post.id, {
         'status': PostStatus.gerando.id,
         'caption': cap,
         'captionSuggested': cap,
         'captionEdited': edited,
         'imagePrompt': prompt,
-        'artEngine': 'ffmpeg_still_motion',
-        'generationProvider': 'motion_auto_ffmpeg',
+        'motionPrompt': motionPrompt,
+        'artEngine': ArtEngine.imagineArt.id,
+        'generationProvider': 'imagineart_text_motion',
         'mediaUrl': null,
         'errorMessage': null,
         'motionErrorCode': null,
         'videoDurationSeconds': brief.videoDuration.seconds,
         'motionStyle': brief.motionStyle.id,
         'engineFallbackNotePt':
-            'Escopo A: MP4 mudo congelado do still (sem efeito/áudio).',
+            'Motion tipografia (1→2→ambas) via IA externa; Veo se I2V falhar.',
         'imagineArtPlan': plan.toMap(),
+        'creativeBrief': brief
+            .copyWith(
+              audioPlan: AudioPlan.none,
+              musicMood: '',
+              narrationScript: '',
+              useTalkingAvatar: false,
+            )
+            .toMap(),
       });
+      try {
+        final callable = _functions.httpsCallable(
+          'generatePublisherImagineArt',
+          options: HttpsCallableOptions(timeout: const Duration(seconds: 540)),
+        );
+        final res = await callable.call(<String, dynamic>{'postId': post.id});
+        final data = res.data;
+        if (data is Map && data['ok'] == true) {
+          return;
+        }
+      } catch (_) {
+        // Cai no Veo abaixo.
+        // Falls through to Veo below.
+      }
       await generateVeoMotion(postId: post.id);
       return;
     }
@@ -1963,18 +2006,19 @@ class GenerationService {
   }) {
     final caption = _captionFor(brand, format, briefing, creativeBrief);
     if (allowIncomplete && !creativeBrief.isCompleteFor(brand)) {
-      return _GenPack(
-        caption: caption,
-        imagePrompt:
-            'Upload com brief incompleto. Marca ${brand.label}, formato ${format.label}. '
-            'Briefing: ${briefing.isEmpty ? "—" : briefing}',
-        imagineArtPlan: const ImagineArtPlan(
-          steps: [],
-          summaryPt: 'Upload manual — sem pipeline ImagineArt.',
-          creditWarningPt: 'Sem gasto ImagineArt neste item.',
-        ),
-        brief: creativeBrief.normalizedFor(brand),
-      );
+    return _GenPack(
+      caption: caption,
+      imagePrompt:
+          'Upload com brief incompleto. Marca ${brand.label}, formato ${format.label}. '
+          'Briefing: ${briefing.isEmpty ? "—" : briefing}',
+      motionPrompt: '',
+      imagineArtPlan: const ImagineArtPlan(
+        steps: [],
+        summaryPt: 'Upload manual — sem pipeline ImagineArt.',
+        creditWarningPt: 'Sem gasto ImagineArt neste item.',
+      ),
+      brief: creativeBrief.normalizedFor(brand),
+    );
     }
     final built = _promptBuilder.buildWithPlan(
       brand: brand,
@@ -1985,6 +2029,7 @@ class GenerationService {
     return _GenPack(
       caption: caption,
       imagePrompt: built.prompt,
+      motionPrompt: built.motionPrompt,
       imagineArtPlan: built.plan,
       brief: built.brief,
     );
@@ -2038,10 +2083,12 @@ class _GenPack {
     required this.imagePrompt,
     required this.imagineArtPlan,
     required this.brief,
+    this.motionPrompt = '',
   });
 
   final String caption;
   final String imagePrompt;
+  final String motionPrompt;
   final ImagineArtPlan imagineArtPlan;
   final CreativeBrief brief;
 }
