@@ -486,18 +486,23 @@ abstract final class AngelsCareCaptionBank {
     if (t.contains('quadro na parede') && !appReplaces) return true;
     // Anotar remédio/ocorrência no papel = falha (existe o app).
     // Note meds/occurrences on paper = fail (the app exists).
-    if (RegExp(
-          r'anotar (os |o )?(hor[aá]rio|rem[eé]dio|ocorr|apetite|humor)',
+    final mentionsApp = t.contains('app') || t.contains('angel');
+    final noteMeds = RegExp(
+          r'anotar.{0,50}(hor[aá]rios?|rem[eé]dios?|medicamentos?|ocorr|apetite|humor|descanso)',
         ).hasMatch(t) ||
-        RegExp(r'anote (os |o )?(hor[aá]rio|rem[eé]dio|ocorr)').hasMatch(t) ||
         RegExp(
-          r'escrev(a|am|er).{0,40}(no |em )?(papel|caderno|bloco|agenda de papel)',
-        ).hasMatch(t) ||
-        (RegExp(
-              r'(anotar|anote|registre|escreva).{0,60}(rem[eé]dio|ocorr[eê]ncia|apetite|humor|plant[aã]o)',
-            ).hasMatch(t) &&
-            !t.contains('app') &&
-            !t.contains('angel'))) {
+          r'anote.{0,50}(hor[aá]rios?|rem[eé]dios?|medicamentos?|ocorr)',
+        ).hasMatch(t);
+    if (noteMeds && !mentionsApp) return true;
+    if (RegExp(
+      r'escrev(a|am|er).{0,40}(no |em )?(papel|caderno|bloco|agenda de papel)',
+    ).hasMatch(t)) {
+      return true;
+    }
+    if (RegExp(
+          r'(anotar|anote|registre|escreva).{0,80}(rem[eé]dios?|medicamentos?|ocorr[eê]ncia|apetite|humor|plant[aã]o|hor[aá]rios?)',
+        ).hasMatch(t) &&
+        !mentionsApp) {
       return true;
     }
     return false;
