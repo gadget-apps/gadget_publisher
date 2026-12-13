@@ -154,6 +154,26 @@ $ctxClip
 '''.trim();
   }
 
+  /// Aspecto EN obrigatório por formato (Feed 1:1 / Reels-Stories 9:16).
+  /// Mandatory EN aspect by format (Feed 1:1 / Reels-Stories 9:16).
+  static String aspectLockEn(PostFormat format) {
+    switch (format) {
+      case PostFormat.feed:
+        return '''
+ASPECT RATIO (NON-NEGOTIABLE):
+Output MUST be SQUARE 1:1 — exactly 1080×1080.
+FORBIDDEN: 16:9 landscape, 9:16 portrait, letterbox/pillarbox bars, cropped square from widescreen.
+Compose the full scene inside the 1:1 frame from the first frame.''';
+      case PostFormat.reels:
+      case PostFormat.stories:
+        return '''
+ASPECT RATIO (NON-NEGOTIABLE):
+Output MUST be VERTICAL 9:16 — exactly 1080×1920.
+FORBIDDEN: 16:9 landscape, 1:1 square, letterbox bars.
+Compose the full scene inside the 9:16 frame from the first frame.''';
+    }
+  }
+
   /// Motion direto (sem still): cena + tipografia animada no mesmo pedido.
   /// Direct motion (no still): scene + animated typography in one request.
   static String motionDirectEn({
@@ -161,6 +181,7 @@ $ctxClip
     required String hook,
     required String support,
     required int durationSec,
+    PostFormat format = PostFormat.feed,
     String sceneEn = '',
     String objectiveEn = '',
   }) {
@@ -175,6 +196,7 @@ $ctxClip
     final l2 = phrase2LabelEn(brand);
     final scene = sceneEn.trim();
     final objective = objectiveEn.trim();
+    final aspect = aspectLockEn(format);
 
     final choreo = s.isEmpty
         ? '''
@@ -192,9 +214,13 @@ Timing ~ ${t1}s / ${t2}s / ${d}s.''';
 
     return '''
 TASK FOR EXTERNAL AI: GENERATE A COMPLETE MOTION VIDEO (MP4).
-Do NOT generate a still/JPG/PNG. Output must be a SILENT MP4 (no audio input to the model).
+Do NOT generate a still/JPG/PNG.
+Output MUST be a SILENT MP4 — zero audio track, no music, no SFX, no narration in the file.
+Do NOT invent background music. Theme music is added later by the Publisher (not by you).
 
-EXTERNAL MOTION VIDEO (${d}s) — ${brand.label} — NO SEPARATE STILL:
+$aspect
+
+EXTERNAL MOTION VIDEO (${d}s) — ${brand.label} — format ${format.label} — NO SEPARATE STILL:
 Generate the COMPLETE silent MP4 in one step (not a still then animate).
 Scene holds: people/props/logo/camera stay stable; ONLY tip typography animates.
 Centered organized tip stack. Brand colors ONLY ($l1 $c1 / $l2 $c2).
@@ -210,8 +236,8 @@ $choreo
 
 $audio
 
-HARD FAIL: delivering a still image; numeric age in on-screen text; wrong brand palette;
-rewritten tip; scene reframe; inventing music inside the AI clip (silent output only).
+HARD FAIL: still image; wrong aspect (e.g. 16:9 when Feed needs 1:1); any audio/music/SFX in the file;
+numeric age on-screen; wrong brand palette; rewritten tip; scene reframe.
 '''.trim();
   }
 }

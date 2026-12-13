@@ -335,6 +335,7 @@ class GenerationService {
               hook: post.creativeBrief.hookOnArt,
               support: post.creativeBrief.supportOnArt,
               durationSec: post.creativeBrief.videoDuration.seconds,
+              format: post.format,
               sceneEn: post.creativeBrief.scene,
               objectiveEn: post.creativeBrief.objective,
             );
@@ -1670,6 +1671,7 @@ class GenerationService {
       durationSec: brief.videoDuration.seconds <= 0
           ? 15
           : brief.videoDuration.seconds,
+      format: post.format,
       sceneEn: brief.scene,
       objectiveEn: brief.objective,
     );

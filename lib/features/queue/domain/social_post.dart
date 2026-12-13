@@ -961,6 +961,7 @@ class SocialPost {
       hook: creativeBrief.hookOnArt,
       support: creativeBrief.supportOnArt,
       durationSec: creativeBrief.videoDuration.seconds,
+      format: format,
       sceneEn: creativeBrief.scene,
       objectiveEn: creativeBrief.objective,
     );
@@ -978,6 +979,11 @@ class SocialPost {
       ..writeln('postCode: $displayCode')
       ..writeln('marca: ${brand.label}')
       ..writeln('formato: ${format.label}')
+      ..writeln(
+        format == PostFormat.feed
+            ? 'aspecto: 1:1 (1080×1080) — PROIBIDO 16:9'
+            : 'aspecto: 9:16 (1080×1920) — PROIBIDO 16:9',
+      )
       ..writeln('canais: ${channels.map((c) => c.label).join(', ')}')
       ..writeln('brief: ${creativeBrief.summaryPt}')
       ..writeln()
@@ -986,21 +992,24 @@ class SocialPost {
       )
       ..writeln(promptBody)
       ..writeln()
-      ..writeln('=== TEMA (kit — mix DEPOIS; não anexar na IA de vídeo) ===')
+      ..writeln('=== ÁUDIO / TEMA ===')
+      ..writeln(
+        'NA IA: vídeo 100% MUDO (sem música, sem SFX, sem narração no arquivo).',
+      )
+      ..writeln(
+        'NO PUBLISHER (depois): ao anexar o MP4, o tema entra sozinho com fade.',
+      )
       ..writeln(PostsThemeAudio.kitFileName)
       ..writeln(PostsThemeAudio.windowsPath)
-      ..writeln(
-        'A IA de vídeo muitas vezes rejeita entrada de áudio. '
-        'Gere o MP4 MUDO; o tema entra no mix pós-geração (kit).',
-      )
       ..writeln()
       ..writeln(
-        'Ação OBRIGATÓRIA na IA externa: GERAR o vídeo MP4 completo '
-        '(${creativeBrief.videoDuration.seconds}s), MUDO (sem áudio na entrada). '
-        'NÃO gere still/JPG/PNG. '
+        'Ação OBRIGATÓRIA na IA externa: GERAR o vídeo MP4 '
+        '(${creativeBrief.videoDuration.seconds}s) no aspecto acima, '
+        'TOTALMENTE MUDO. '
+        'NÃO gere still/JPG/PNG. NÃO invente fundo sonoro. '
         'Tipografia: 1 entra → 2 no lugar da 1 → as duas no lugar da 2, '
         'centralizado, cores da marca. '
-        'Valide o MP4 na IA externa; no Publisher anexe e publique.',
+        'Valide formato + silêncio; no Publisher anexe (aí entra a música).',
       );
     return buf.toString();
   }
