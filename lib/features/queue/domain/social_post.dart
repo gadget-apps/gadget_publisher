@@ -973,7 +973,10 @@ class SocialPost {
         built.trim().length >= 80 ? built.trim() : stored;
     final buf = StringBuffer()
       ..writeln(
-        'Gadget Publisher — PEDIDO PARA IA EXTERNA: GERAR MOTION (MP4)',
+        'Gadget Publisher — SÓ VÍDEO MP4 (NÃO IMAGEM ESTÁTICA)',
+      )
+      ..writeln(
+        'Se a IA entregar JPG/PNG/still: REJEITE e peça de novo o MP4.',
       )
       ..writeln('postId: $displayCode')
       ..writeln('postCode: $displayCode')
@@ -988,7 +991,7 @@ class SocialPost {
       ..writeln('brief: ${creativeBrief.summaryPt}')
       ..writeln()
       ..writeln(
-        '=== COPIE ABAIXO NA IA EXTERNA E PEÇA O MP4 (NÃO STILL) ===',
+        '=== COPIE ABAIXO: GERAR ARQUIVO .MP4 (tipografia animada) ===',
       )
       ..writeln(promptBody)
       ..writeln()
@@ -1003,13 +1006,12 @@ class SocialPost {
       ..writeln(PostsThemeAudio.windowsPath)
       ..writeln()
       ..writeln(
-        'Ação OBRIGATÓRIA na IA externa: GERAR o vídeo MP4 '
+        'Ação OBRIGATÓRIA na IA externa: GERAR arquivo .MP4 '
         '(${creativeBrief.videoDuration.seconds}s) no aspecto acima, '
-        'TOTALMENTE MUDO. '
-        'NÃO gere still/JPG/PNG. NÃO invente fundo sonoro. '
-        'Tipografia: 1 entra → 2 no lugar da 1 → as duas no lugar da 2, '
-        'centralizado, cores da marca. '
-        'Valide formato + silêncio; no Publisher anexe (aí entra a música).',
+        'TOTALMENTE MUDO, com tipografia EM MOVIMENTO '
+        '(1 → 2 → as duas). '
+        'Cartaz/foto estática = FALHA. NÃO invente fundo sonoro. '
+        'No Publisher anexe o MP4 (aí entra a música).',
       );
     return buf.toString();
   }

@@ -213,15 +213,20 @@ Timing ~ ${t1}s / ${t2}s / ${d}s.''';
     final audio = PostsThemeAudio.promptLockEn();
 
     return '''
-TASK FOR EXTERNAL AI: GENERATE A COMPLETE MOTION VIDEO (MP4).
-Do NOT generate a still/JPG/PNG.
-Output MUST be a SILENT MP4 — zero audio track, no music, no SFX, no narration in the file.
+VIDEO ONLY — REJECT ANY STILL IMAGE.
+If your tool offers "image" vs "video", choose VIDEO / MP4.
+A single JPG/PNG/WebP frame is a HARD FAIL even if the scene looks perfect.
+
+TASK FOR EXTERNAL AI: GENERATE A COMPLETE MOTION VIDEO FILE (.mp4).
+Do NOT generate a still. Do NOT stop after one frame.
+Output MUST be a SILENT MP4 (${d}s) — zero audio track, no music, no SFX, no narration.
 Do NOT invent background music. Theme music is added later by the Publisher (not by you).
 
 $aspect
 
 EXTERNAL MOTION VIDEO (${d}s) — ${brand.label} — format ${format.label} — NO SEPARATE STILL:
 Generate the COMPLETE silent MP4 in one step (not a still then animate).
+The tip typography MUST MOVE over time (phrase 1 → phrase 2 → both). A frozen poster is FAIL.
 Scene holds: people/props/logo/camera stay stable; ONLY tip typography animates.
 Centered organized tip stack. Brand colors ONLY ($l1 $c1 / $l2 $c2).
 No Ken Burns, no pan/zoom, no white messy boxes covering faces.
@@ -236,7 +241,8 @@ $choreo
 
 $audio
 
-HARD FAIL: still image; wrong aspect (e.g. 16:9 when Feed needs 1:1); any audio/music/SFX in the file;
+HARD FAIL: still/JPG/PNG; frozen poster with no tip animation; wrong aspect
+(e.g. 16:9 when Feed needs 1:1); any audio/music/SFX in the file;
 numeric age on-screen; wrong brand palette; rewritten tip; scene reframe.
 '''.trim();
   }
