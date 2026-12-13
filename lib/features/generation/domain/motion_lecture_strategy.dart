@@ -182,15 +182,13 @@ abstract final class MotionLectureStrategy {
     final action = visualActionFromNarrationPt(narrationOrTip);
     final bg = backgroundPlateFromNarrationPt(narrationOrTip);
     return '$statementEn '
-        'PRESENTATION LOCK: foreground must read as "$action" '
-        'using the brand kit look (colors, logo treatment, series style). '
-        'BACKGROUND PLATE (optional, secondary): "$bg". '
-        'If a moving real background is used, keep it blurred/out-of-focus, '
-        'soft contrast, and quieter than logo/tip text/mascot. '
+        'STRUCTURED MOTION LOCK: dense lived world ≥70% of frame; tip/presentation '
+        'in the lower third (≤25% height); small logo with margin. '
+        'PRESENTATION: "$action" using brand kit look (colors, logo, series style). '
+        'REQUIRED dense plate: "$bg" — never empty void / full-frame abstract bokeh. '
         'Humans are SILENT (no mouth animation for dialogue). '
-        '${mascotOn ? 'Mascot is the lecture presenter (simple didactic gesture). ' : ''}'
-        'Prefer sparse foreground cast: mascot and/or tip graphics — '
-        'do not fill the frame with competing actor drama.';
+        '${mascotOn ? 'Mascot presents FROM INSIDE the scene (not a floating sticker). ' : ''}'
+        'FORBIDDEN kids-poster: corner logo + hero cutout + tip on empty wallpaper.';
   }
 
   /// Overlay PT para embutir na `scene` do brief (motion).
@@ -203,13 +201,13 @@ abstract final class MotionLectureStrategy {
     final action = visualActionFromNarrationPt(narrationOrTip);
     final bg = backgroundPlateFromNarrationPt(narrationOrTip);
     final mascotLabel = CreativeBrief.officialMascotLabelPt(brand);
-    return 'FORMATO PALESTRA SIMPLES (motion): identidade visual da marca em 1º plano; '
-        'só NARRADOR em off — atores NÃO falam / sem lip-sync. '
-        'Apresentação: $action. '
-        'Fundo opcional (secundário): $bg. '
-        'Fundo em movimento real só se ficar desfocado e NÃO chamar mais atenção '
-        'que logo/tipografia/apresentador. '
-        '${mascotOn ? '$mascotLabel como apresentador didático simples. ' : ''}'
-        'Evitar novela coral — priorize clareza da marca.';
+    return 'FORMATO MOTION ESTRUTURADO: cena elaborada em 1º plano (≥70% quadro); '
+        'tipografia/apresentação no terço inferior; só NARRADOR em off — '
+        'atores NÃO falam / sem lip-sync. '
+        'Ação visual: $action. '
+        'Placa de fundo VIVIDA (obrigatória, densa): $bg — nunca void/bokeh vazio. '
+        'Câmera estável em movimento contínuo sob a tipografia. '
+        '${mascotOn ? '$mascotLabel participa DENTRO da cena (não sticker). ' : ''}'
+        'Proibido cartaz infantil (logo canto + herói colado + tip no vazio).';
   }
 }

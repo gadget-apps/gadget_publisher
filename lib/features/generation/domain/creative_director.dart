@@ -321,7 +321,9 @@ class CreativeDirector {
                       'sempre na identidade Angel\'s Care — sem tom de medo.')
               : userNote.trim(),
           scene: anjelino
-              ? 'ESTILO: Lino (mascote 3D oficial, OPCIONAL nesta peça) interagindo com pessoas '
+              ? 'ESTRUTURA DA PEÇA (obrigatória): 1) casa/ação de cuidado densa (≥70% quadro); '
+                  '2) tipografia da dica no terço inferior (≤25% altura); 3) logo pequeno. '
+                  'ESTILO: Lino (mascote 3D oficial, OPCIONAL nesta peça) interagindo com pessoas '
                   'FOTOREALISTAS brasileiras de casting comercial pele clara/média '
                   '(sem etnia minoritária/Afro default) — '
                   'NÃO desenhar humanos estilo cartoon/CGI 3D estilizado. '
@@ -353,7 +355,9 @@ class CreativeDirector {
                   'HARD FAIL: reciclar o template “sala + poltrona + grupo sorrindo + Lino apontando” '
                   'quando a dica pede outro cômodo/ação. '
                   'Sem jogador/celebridade/hospital. Sem auréola/halo extra na cabeça do Lino.'
-              : 'ESTILO: mundo 3D CGI estilizado acolhedor — padrão obrigatório da série sem Lino '
+              : 'ESTRUTURA DA PEÇA (obrigatória): 1) casa/ação de cuidado densa (≥70% quadro); '
+                  '2) tipografia da dica no terço inferior; 3) logo pequeno. '
+                  'ESTILO: mundo 3D CGI estilizado acolhedor — padrão obrigatório da série sem Lino '
                   '(NÃO fotoreal; humanos + ambiente no mesmo render CGI). '
                   'Gemini Apps: @angelscare. '
                   'Sem Lino — mascote opcional, OFF nesta peça. '
@@ -402,19 +406,29 @@ class CreativeDirector {
                   'tom B2B sóbrio, sem hype vazio.'
               : userNote.trim(),
           scene: gatMascot
-              ? 'ESTILO: mascote oficial GAT v3 (corpo branco simples arredondado, viseira preta '
-                  'com dois olhos laranja, foguete oficial GAT no peito, bandeja hover '
-                  'com aro laranja — Style Reference) como herói visual '
-                  '(~45–55% altura — MESMA proporção em todos os posts GAT), guiando o método. '
-                  'Humanos se houver: B2B fotorealistas BR pele clara/média '
-                  '(blazer/polo sóbrio — mesmo wardrobe na série; sem etnia minoritária/Afro default). '
-                  'AMBIENTE: workspace técnico limpo ou fundo neutro/escuro. '
-                  'Logo/wordmark GAT transparente com margem; paleta #E67E22 / #2C3E50 / #F4F4F4. '
-                  'Sem Lino/AC, sem azul DS, sem cena de cuidado. Sem auréola extra na cabeça. '
-                  'Série visual: não redesenhar nem redimensionar o mascote entre posts.'
-              : 'AMBIENTE FIXO: workspace técnico limpo ou fundo neutro/escuro. PAPÉIS: só B2B (preferir sem pessoas). '
-                  'Foguete metálico cobre/laranja + wordmark; paleta #E67E22 / #2C3E50 / #F4F4F4; um foco; '
-                  'série visual GAT consistente; sem Lino, sem azul DS, sem cena de cuidado.',
+              ? 'ESTRUTURA DA PEÇA (obrigatória): 1) mundo de entrega B2B denso (≥70% do quadro); '
+                  '2) tipografia do método no terço inferior (≤25% altura); 3) logo pequeno com margem. '
+                  'CENA ELABORADA (não fundo vazio): war-room / mesa de produto BR ao entardecer — '
+                  'mesa de vidro com dois monitores (wireframe + kanban), proposta impressa, post-its, '
+                  'notebook aberto, cabo USB, luminária cobre-laranja; cidade só no vidro da janela '
+                  '(bokeh de fundo, NÃO o prato inteiro). '
+                  'ESTILO: mascote oficial GAT v3 (corpo branco arredondado, viseira preta com dois olhos '
+                  'laranja, foguete oficial no peito, bandeja hover com aro laranja — Style Reference) '
+                  'DENTRO da cena (~45–55% altura), na beira da mesa, apontando o monitor principal '
+                  'como quem revisa entrega — NUNCA sticker flutuando em wallpaper. '
+                  'Humanos opcionais: B2B fotorealistas BR pele clara/média (blazer/polo sóbrio de série). '
+                  'NARRATIVA VISUAL DO MÉTODO: ambiente mostra análise→proposta→dev→implantação '
+                  '(telas, papéis, board) — não só texto na arte. '
+                  'Paleta #E67E22 / #AA6523 / #2C3E50 / #F4F4F4. Sem Lino/AC, sem azul DS. '
+                  'HARD FAIL: void escuro + logo canto + mascote colado + tip.'
+              : 'ESTRUTURA DA PEÇA (obrigatória): 1) workspace/entrega denso (≥70% quadro); '
+                  '2) tipografia do método no terço inferior; 3) foguete/wordmark como marca, não herói solto. '
+                  'CENA ELABORADA: war-room técnico limpo — monitores com fluxo de entrega, '
+                  'rascunhos de proposta, board de implantação, luz prática quente; '
+                  'foguete metálico cobre/laranja integrado à mesa/ambient (reflexo, escala real), '
+                  'não ícone flutuando no vazio. Paleta #E67E22 / #2C3E50 / #F4F4F4. '
+                  'Sem pessoas ou no máximo 1 profissional B2B sóbrio. Sem Lino, sem azul DS. '
+                  'HARD FAIL: fundo neutro vazio + wordmark + tip sem cena.',
           // Gancho na arte = curto; legenda oficial = banco GAT-01…08.
           // On-art hook = short; official caption = bank GAT-01…08.
           hook: 'Método. Entrega.',
@@ -432,7 +446,8 @@ class CreativeDirector {
           avoid:
               'Sem hype vazio; sem stock de aperto de mão; sem Lino/Anjelino; sem neon/roxo genérico; '
               'sem redesenhar o mascote oficial; sem legenda infantil ou slogan empilhado; '
-              'legenda deve seguir o banco oficial GAT-01…08.',
+              'sem cartaz infantil (void + logo canto + mascote sticker); '
+              'sem fundo bokeh vazio; legenda deve seguir o banco oficial GAT-01…08.',
         ),
       PostBrand.diariaSegura => (
           // Linha editorial DS: curiosidades sobre limpeza doméstica (canais prontos pré go-live).
@@ -442,21 +457,22 @@ class CreativeDirector {
                   'em tom prático e azul DiáriaSegura — sem drama.'
               : userNote.trim(),
           scene: dsMascot
-              ? 'ESTILO: mascote oficial DiáriaSegura (OPCIONAL nesta peça) na cena com a diarista — '
-                  'usar Style Reference do kit quando existir em Marcas\\diaria_segura. '
-                  'AMBIENTE FIXO: casa/bairro BR ilustrado azul–cinza (#1B6CA8 / #EEF2F6 / #1A334C). '
-                  'PAPÉIS: diarista/casa + mascote DS. DIARISTA: avental ou top sólido prático + calça de trabalho '
-                  '(mesmo guarda-roupa familiar em todos os posts DS). '
-                  'Logo DiáriaSegura transparente (casa/escudo + check; Diária navy / Segura sky); '
-                  'curiosidade de limpeza; série visual consistente; '
-                  'sem Lino/AC, sem foguete GAT.'
-              : 'AMBIENTE FIXO: casa/bairro BR ilustrado azul–cinza (#1B6CA8 / #EEF2F6 / #1A334C). '
-                  'PAPÉIS: diarista/casa. DIARISTA: avental ou top sólido prático + calça de trabalho '
-                  '(mesmo guarda-roupa familiar em todos os posts DS). '
-                  'Sem mascote DS nesta peça (opcional OFF). '
-                  'Logo DiáriaSegura transparente (casa/escudo + check; Diária navy / Segura sky); '
-                  'curiosidade de limpeza; série visual consistente; '
-                  'sem Lino, sem creme AC, sem foguete GAT.',
+              ? 'ESTRUTURA DA PEÇA (obrigatória): 1) cena doméstica vivida (≥70% quadro); '
+                  '2) tipografia da curiosidade no terço inferior; 3) logo pequeno com margem. '
+                  'CENA ELABORADA: limiar cozinha/sala de apartamento BR — bancada com pano, '
+                  'balde, produto de limpeza, luz de janela; bairro azul–cinza suave lá fora. '
+                  'Diarista em avental/top sólido + calça de trabalho (guarda-roupa de série) '
+                  'em AÇÃO de limpeza (não pose). Mascote oficial DS (Style Reference do kit) '
+                  'participa no chão/bancada, escala coerente — NUNCA sticker no void azul. '
+                  'Paleta #1B6CA8 / #EEF2F6 / #1A334C. Sem Lino/AC, sem foguete GAT. '
+                  'HARD FAIL: fundo azul vazio + logo + mascote colado.'
+              : 'ESTRUTURA DA PEÇA (obrigatória): 1) casa/bairro vividos (≥70% quadro); '
+                  '2) tipografia da curiosidade no terço inferior; 3) logo pequeno. '
+                  'CENA ELABORADA: cômodo BR concreto (cozinha, banheiro ou sala) com props '
+                  'de limpeza visíveis e diarista em ação prática; ilustração azul–cinza '
+                  'do mundo DS (#1B6CA8 / #EEF2F6 / #1A334C). Sem mascote DS (OFF). '
+                  'Logo DiáriaSegura transparente com margem. Sem Lino, sem creme AC, sem foguete GAT. '
+                  'HARD FAIL: void azul + tip sem ação de limpeza.',
           hook: 'Curiosidade de limpeza.',
           support: 'Um detalhe prático que muda a rotina da casa — e da diarista.',
           music: 'instrumento leve, sem letra, energia prática',
@@ -464,6 +480,7 @@ class CreativeDirector {
               'Uma curiosidade simples sobre limpeza doméstica pode facilitar o dia a dia na casa.',
           avoid:
               'Sem Lino/Anjelino; sem laranja AC; sem misturar identidade GAT; '
+              'sem cartaz infantil / void azul com sticker; '
               'sem virar só venda do app sem curiosidade útil; '
               'legenda deve seguir o banco oficial DS-01…08.',
         ),
