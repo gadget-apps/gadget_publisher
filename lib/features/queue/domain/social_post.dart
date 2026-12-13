@@ -964,17 +964,12 @@ class SocialPost {
       sceneEn: creativeBrief.scene,
       objectiveEn: creativeBrief.objective,
     );
-    // Prefere prompt gravado se já pede MOTION direto; senão reconstrói.
-    // Prefer stored prompt if it already asks for direct MOTION; else rebuild.
-    final u = stored.toUpperCase();
-    final looksLikeMotion = u.contains('TASK FOR EXTERNAL AI') ||
-        u.contains('GENERATE A COMPLETE MOTION') ||
-        u.contains('EXTERNAL MOTION') ||
-        u.contains('TEXT-ONLY MOTION') ||
-        u.contains('COMPLETE SILENT MP4');
-    final promptBody = looksLikeMotion
-        ? stored
-        : (built.trim().length >= 80 ? built.trim() : stored);
+    // Sempre o template atual (pedido mudo + tema no anexar) — evita prompt
+    // antigo gravado pedindo áudio na IA.
+    // Always the current template (silent request + theme on attach) — avoids
+    // an old stored prompt asking the AI for audio.
+    final promptBody =
+        built.trim().length >= 80 ? built.trim() : stored;
     final buf = StringBuffer()
       ..writeln(
         'Gadget Publisher — PEDIDO PARA IA EXTERNA: GERAR MOTION (MP4)',
