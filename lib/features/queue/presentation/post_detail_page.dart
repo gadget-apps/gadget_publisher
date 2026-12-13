@@ -1679,9 +1679,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                           Text(
-                            'IA texto: ${post.textEngine.label} · arte: ${post.artEngine.label}',
-                          ),
-                          Text(
                             'Canais: ${post.channels.map((c) => c.label).join(', ')}',
                           ),
                           if (post.wantsYoutube) ...[
@@ -1695,74 +1692,16 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               style: const TextStyle(height: 1.35),
                             ),
                           ],
-                          Text(
-                            'Origem: ${post.origin.id} · melhorias ${post.improvementCount}/${SocialPost.maxImprovements}',
-                          ),
                           const SizedBox(height: 8),
                           Text(
-                            'Brief criativo: ${post.creativeBrief.summaryPt}',
+                            'Brief: ${post.creativeBrief.summaryPt}',
                             style: const TextStyle(height: 1.35),
                           ),
-                          if (post.creativeBrief.objective.trim().isNotEmpty)
-                            Text(
-                              'Objetivo: ${post.creativeBrief.objective}',
-                              style: const TextStyle(height: 1.35),
-                            ),
                           if (post.creativeBrief.hookOnArt.trim().isNotEmpty)
                             Text(
-                              'Gancho na arte: ${post.creativeBrief.hookOnArt}',
+                              'Gancho: ${post.creativeBrief.hookOnArt}',
                               style: const TextStyle(height: 1.35),
                             ),
-                          if (post.imagineArtPlan.steps.isNotEmpty) ...[
-                            const SizedBox(height: 10),
-                            Text(
-                              'ImagineArt (${post.imagineArtPlan.confidence.labelPt}): '
-                              '${post.imagineArtPlan.summaryPt}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                height: 1.35,
-                              ),
-                            ),
-                            Text(
-                              post.imagineArtPlan.toolsLine,
-                              style: const TextStyle(height: 1.35),
-                            ),
-                            Text(
-                              post.imagineArtPlan.creditWarningPt,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                height: 1.35,
-                              ),
-                            ),
-                            for (final r in post.imagineArtPlan.rationalePt)
-                              Text(
-                                '· $r',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  height: 1.35,
-                                ),
-                              ),
-                            for (var i = 0;
-                                i < post.imagineArtPlan.steps.length;
-                                i++)
-                              Text(
-                                '${i + 1}. ${post.imagineArtPlan.steps[i].capability.productName} — '
-                                '${post.imagineArtPlan.steps[i].reasonPt}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  height: 1.35,
-                                ),
-                              ),
-                            if (post.imagineArtPlan.blockersPt.isNotEmpty)
-                              Text(
-                                'Bloqueios:\n${post.imagineArtPlan.blockersPt.map((e) => '• $e').join('\n')}',
-                                style: const TextStyle(
-                                  color: AppColors.exception,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.35,
-                                ),
-                              ),
-                          ],
                           // Nota/erro de publish só na barra vermelha do topo (sem duplicar aqui).
                           // Publish note/error only in the top red bar (no duplicate here).
                           if ((post.publishNote ?? '').trim().isNotEmpty &&
@@ -1847,57 +1786,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           : null,
                     ),
                     const SizedBox(height: 12),
-                  ],
-                  if (reviewingPrompt || post.imagePrompt.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    // Fora da etapa Texto o prompt fica recolhido — a legenda
-                    // não some atrás do bloco EN.
-                    // Outside Text step the prompt is collapsed — caption
-                    // does not hide behind the EN block.
-                    if (reviewingPrompt)
-                      TextField(
-                        controller: _imagePrompt,
-                        maxLines: 8,
-                        decoration: InputDecoration(
-                          labelText: post.isMotionPiece
-                              ? 'Prompt MOTION (EN) — pedir MP4 à IA externa'
-                              : 'Prompt STILL (EN) — pedir imagem à IA externa',
-                          alignLabelWithHint: true,
-                          helperText: post.isMotionPiece
-                              ? 'Deve pedir vídeo MP4 completo (sem still). '
-                                  'Na Arte: copiar pedido e gerar fora.'
-                              : 'Na etapa Arte o pedido completo fica acima, '
-                                  'pronto para copiar.',
-                        ),
-                        enableInteractiveSelection: true,
-                      )
-                    else
-                      ExpansionTile(
-                        initiallyExpanded: post.isMotionPiece &&
-                            post.status == PostStatus.aguardandoArteCursor,
-                        tilePadding: EdgeInsets.zero,
-                        title: Text(
-                          post.isMotionPiece
-                              ? 'Prompt MOTION (EN)'
-                              : 'Prompt técnico (EN) — opcional',
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        children: [
-                          TextField(
-                            controller: _imagePrompt,
-                            maxLines: 8,
-                            decoration: InputDecoration(
-                              labelText: post.isMotionPiece
-                                  ? 'Pedido de MP4 para IA externa'
-                                  : 'Prompt técnico (EN)',
-                              alignLabelWithHint: true,
-                            ),
-                            readOnly: !(waitingCursor ||
-                                post.status == PostStatus.erroGeracao),
-                            enableInteractiveSelection: true,
-                          ),
-                        ],
-                      ),
                   ],
                   if (_error != null) ...[
                     const SizedBox(height: 12),
@@ -2411,108 +2299,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       label: const Text('Programar / publicar / baixar'),
                     ),
                     const SizedBox(height: 8),
-                  ],
-                  if (post.canRejectAndRemount) ...[
-                    Text(
-                      'Reprovar → nova proposta',
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Descarta still/arte e remonta a proposta. '
-                      'Se só a legenda estiver ruim, prefira editar ou '
-                      '“Gerar outra legenda”.',
-                      style: TextStyle(fontSize: 12, height: 1.35),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final c in RejectReasonCategory.values)
-                          ChoiceChip(
-                            label: Text(c.labelPt),
-                            selected: _rejectCategory == c,
-                            onSelected: _busy
-                                ? null
-                                : (v) => setState(
-                                      () => _rejectCategory = v ? c : null,
-                                    ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _reject,
-                      decoration: const InputDecoration(
-                        labelText: 'Detalhe (opcional)',
-                        helperText:
-                            'Vai para a próxima IA de texto — quanto mais claro, melhor.',
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    OutlinedButton(
-                      onPressed: _busy ? null : () => _doReject(post),
-                      child: const Text('Reprovar e nova proposta'),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  if (post.canImprove) ...[
-                    TextField(
-                      controller: _improve,
-                      maxLines: 2,
-                      decoration: const InputDecoration(
-                        labelText: 'Pedido de melhoria à IA',
-                        alignLabelWithHint: true,
-                        helperText:
-                            'Remonta proposta (novo prompt + ângulo). '
-                            'Still/arte atuais são descartados.',
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: _busy ? null : () => _doImprove(post),
-                      icon: const Icon(Icons.tune),
-                      label: const Text('Solicitar melhoria (nova proposta)'),
-                    ),
-                  ] else if (post.improvementCount >= SocialPost.maxImprovements)
-                    Text(
-                      'Teto de ${SocialPost.maxImprovements} melhorias atingido. '
-                      'Edite a legenda à mão, gere outra, ou faça nova solicitação.',
-                    ),
-                  if ((post.status == PostStatus.erroGeracao ||
-                          (post.errorMessage ?? '')
-                              .toLowerCase()
-                              .contains('rotacionar')) &&
-                      !post.canConfirmArt &&
-                      !post.canApproveStillAsFinal) ...[
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: _busy
-                          ? null
-                          : () async {
-                              setState(() {
-                                _busy = true;
-                                _error = null;
-                              });
-                              try {
-                                _boundEditorsKey = null;
-                                await context
-                                    .read<GenerationService>()
-                                    .retryGeneration(post);
-                              } catch (e) {
-                                if (mounted) {
-                                  setState(() => _error = e.toString());
-                                }
-                              } finally {
-                                if (mounted) {
-                                  setState(() => _busy = false);
-                                }
-                              }
-                            },
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Gerar texto de novo'),
-                    ),
                   ],
                     ],
                   ),

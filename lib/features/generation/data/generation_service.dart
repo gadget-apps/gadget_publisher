@@ -802,7 +802,6 @@ class GenerationService {
       return n >= 40 && x.substring(0, n) == y.substring(0, n);
     }
 
-    final prev = (previousCaption ?? '').trim();
     var cap = await callOnce(payload);
     // Regen: se veio igual/quase igual, força 2ª chamada com salt novo.
     // Regen: if same/near-same, force 2nd call with a new salt.
