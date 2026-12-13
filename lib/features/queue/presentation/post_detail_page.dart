@@ -2157,19 +2157,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  // Anexar vídeo também fora dos cards (ex.: needsMotionFromStill).
-                  // Attach video also outside the cards (e.g. needsMotionFromStill).
-                  if (post.canAttachMotion &&
-                      !(post.canConfirmArt && post.isMotionPiece) &&
-                      post.status != PostStatus.aguardandoArteCursor &&
-                      post.status != PostStatus.gerando) ...[
-                    FilledButton.icon(
-                      onPressed: () => _attachMotionFromApp(post),
-                      icon: const Icon(Icons.upload_file),
-                      label: const Text('Anexar MP4 (tema entra sozinho)'),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
                   if (post.canReplaceAttachedMotion) ...[
                     Align(
                       alignment: Alignment.centerLeft,
