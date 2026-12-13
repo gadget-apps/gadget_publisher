@@ -4,17 +4,15 @@ import '../../queue/domain/social_post.dart';
 /// Gates puros das rotinas do GenerationService (sem Firebase).
 /// Pure gates for GenerationService routines (no Firebase).
 
-/// Pode anexar/trocar still Cursor?
-/// May attach/replace Cursor still?
+/// Pode anexar/trocar still validado fora?
+/// May attach/replace externally validated still?
 String? gateDeliverCursorStill(SocialPost post) {
   if (post.isMotionPiece) {
     return 'Peça MOTION: anexe o MP4 (sem still intermediário).';
   }
-  final mayAttach = post.status == PostStatus.aguardandoStillCursor;
-  final mayReplace = post.canReplaceAttachedStill;
-  if (!mayAttach && !mayReplace) {
-    return 'Anexe ou troque still só em “Aguardando still” '
-        'ou na revisão do still.';
+  if (!post.canAttachCursorStill && !post.canReplaceAttachedStill) {
+    return 'Anexe ou troque o still com o prompt pronto '
+        '(antes de programar) ou para substituir o arquivo.';
   }
   return null;
 }
@@ -49,8 +47,8 @@ String? gateRegenerateCaptionFromStill(SocialPost post) {
 /// May attach/replace motion?
 String? gateAttachMotion(SocialPost post) {
   if (!post.canAttachMotion && !post.canReplaceAttachedMotion) {
-    return 'Anexe ou troque o vídeo só após liberar o pedido de motion '
-        '(sem still) ou para substituir o MP4 em pendente.';
+    return 'Anexe ou troque o MP4 com o prompt de motion pronto '
+        'ou para substituir o vídeo em pendente.';
   }
   return null;
 }

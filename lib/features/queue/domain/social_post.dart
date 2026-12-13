@@ -439,36 +439,40 @@ class SocialPost {
           status == PostStatus.revisaoStill ||
           status == PostStatus.revisaoPrompt);
 
-  /// Pode reprovar e remontar a proposta (still/arte descartados).
-  /// May reject and rebuild the proposal (still/art discarded).
-  bool get canRejectAndRemount =>
-      status == PostStatus.pendente ||
-      status == PostStatus.revisaoStill ||
-      status == PostStatus.erroGeracao;
+  /// Reprovar/remontar fora do fluxo mínimo (só prompt + anexar + programar).
+  /// Reject/rebuild outside the minimal flow (prompt + attach + schedule only).
+  bool get canRejectAndRemount => false;
 
-  /// Pode aprovar o texto e liberar o still fora do app (Cursor chat).
-  /// May approve text and release the still outside the app (Cursor chat).
-  bool get canConfirmStill =>
-      status == PostStatus.revisaoPrompt && imagePrompt.trim().isNotEmpty;
+  /// Sem “Aprovar texto”: prompt pronto → copiar → anexar arte validada.
+  /// No “Approve text”: prompt ready → copy → attach validated art.
+  bool get canConfirmStill => false;
 
-  /// Aguardando still gerado fora (só peça STILL).
-  /// Waiting for externally generated still (STILL pieces only).
-  bool get canAttachCursorStill =>
-      isStaticPiece &&
-      status == PostStatus.aguardandoStillCursor &&
-      imagePrompt.trim().isNotEmpty;
+  /// STILL: anexar imagem validada fora (prompt já gerado).
+  /// STILL: attach externally validated image (prompt already generated).
+  bool get canAttachCursorStill {
+    if (!isStaticPiece) return false;
+    if (imagePrompt.trim().isEmpty) return false;
+    if (hasPublishableFinalArt) return false;
+    return status == PostStatus.revisaoPrompt ||
+        status == PostStatus.aguardandoStillCursor ||
+        status == PostStatus.erroGeracao ||
+        status == PostStatus.gerando ||
+        status == PostStatus.rascunho;
+  }
 
-  /// Still já anexado em revisão — pode trocar o arquivo sem aprovar o errado.
-  /// Still already attached in review — may replace the file without approving the wrong one.
+  /// Still já anexado — pode trocar o arquivo antes de programar.
+  /// Still already attached — may replace the file before scheduling.
   bool get canReplaceAttachedStill =>
+      isStaticPiece &&
       (status == PostStatus.revisaoStill ||
-          status == PostStatus.erroGeracao) &&
+          status == PostStatus.erroGeracao ||
+          status == PostStatus.pendente) &&
       (stillUrl ?? '').trim().isNotEmpty;
 
-  /// STILL: prompt → still externo → anexa → publica (ou still existente → anexa → publica).
-  /// STILL: prompt → external still → attach → publish (or existing still → attach → publish).
-  /// MOTION: prompt → motion externo → anexa → publica (sem still intermediário).
-  /// MOTION: prompt → external motion → attach → publish (no intermediate still).
+  /// STILL: prompt → anexa still validado → programa.
+  /// STILL: prompt → attach validated still → schedule.
+  /// MOTION: prompt → anexa MP4 validado → programa.
+  /// MOTION: prompt → attach validated MP4 → schedule.
   bool get isMotionPiece =>
       creativeBrief.pieceKind == PieceKind.motionVideo ||
       format == PostFormat.reels;
@@ -477,13 +481,9 @@ class SocialPost {
   /// Piece without motion (Feed/Stories / static brief).
   bool get isStaticPiece => !isMotionPiece;
 
-  /// STILL: aprovar still+legenda → pendente (publicar/agendar é outro passo).
-  /// STILL: approve still+caption → pending (publish/schedule is a later step).
-  bool get canApproveStillAsFinal =>
-      isStaticPiece &&
-      (status == PostStatus.revisaoStill ||
-          status == PostStatus.erroGeracao) &&
-      (stillUrl ?? '').trim().isNotEmpty;
+  /// Sem “Aprovar still”: anexar já deixa o post programável.
+  /// No “Approve still”: attach already makes the post schedulable.
+  bool get canApproveStillAsFinal => false;
 
   /// Still→motion na app desligado (só IA externa).
   /// In-app still→motion off (external AI only).
@@ -495,20 +495,20 @@ class SocialPost {
 
   /// Aguardando arte Cursor (legacy) — motion usa [canAttachMotion].
   /// Waiting for Cursor art (legacy) — motion uses [canAttachMotion].
-  bool get canAttachCursorArt =>
-      status == PostStatus.aguardandoArteCursor &&
-      artEngine == ArtEngine.cursor &&
-      imagePrompt.trim().isNotEmpty &&
-      !isMotionPiece;
+  bool get canAttachCursorArt => false;
 
-  /// MOTION: anexar MP4 externo (sem still). Espelho do Anexar still.
-  /// MOTION: attach external MP4 (no still). Mirrors Attach still.
+  /// MOTION: anexar MP4 validado fora (prompt já gerado).
+  /// MOTION: attach externally validated MP4 (prompt already generated).
   bool get canAttachMotion {
     if (!isMotionPiece) return false;
     if (hasPublishableFinalArt) return false;
-    if (status == PostStatus.aguardandoArteCursor ||
+    if (status == PostStatus.revisaoPrompt ||
+        status == PostStatus.revisaoStill ||
+        status == PostStatus.aguardandoStillCursor ||
+        status == PostStatus.aguardandoArteCursor ||
         status == PostStatus.erroGeracao ||
-        status == PostStatus.gerando) {
+        status == PostStatus.gerando ||
+        status == PostStatus.rascunho) {
       return true;
     }
     // Legado: ainda tinha still e faltava MP4.
@@ -1084,12 +1084,18 @@ class SocialPost {
     return looksLikeVideoUrl(media);
   }
 
-  /// Pendente + arte publicada correta (still se STILL; motion se MOTION).
-  /// Pending + correct publishable art (still if STILL; motion if MOTION).
-  bool get canApprove =>
-      status == PostStatus.pendente &&
-      mediaUrl != null &&
-      hasPublishableFinalArt;
+  /// Arte anexada → programar / publicar (sem aprovação intermediária).
+  /// Art attached → schedule / publish (no intermediate approval).
+  bool get canApprove {
+    if (status != PostStatus.pendente &&
+        !(isStaticPiece && status == PostStatus.revisaoStill)) {
+      return false;
+    }
+    if (isStaticPiece) {
+      return (mediaUrl ?? stillUrl ?? '').trim().isNotEmpty;
+    }
+    return mediaUrl != null && hasPublishableFinalArt;
+  }
 
   /// MOTION pendente/aprovado sem MP4 (still ou JPEG “final”) — reabrir.
   /// MOTION pending/approved without MP4 (still or JPEG “final”) — reopen.

@@ -141,9 +141,8 @@ class GenerationService {
         'captionSuggested': captionPendingStillPlaceholder(brand.label),
         'captionEdited': false,
         'lastTextNotesPt': brief.pieceKind == PieceKind.motionVideo
-            ? 'Revise o prompt MOTION (pedir MP4 à IA externa). '
-                'Anexe o vídeo validado fora e publique.'
-            : 'Revise o prompt do still. A legenda final será gerada ao anexar o still.',
+            ? 'Copie o prompt MOTION, gere o MP4 fora, anexe e programe.'
+            : 'Copie o prompt do still, gere fora, anexe e programe.',
       });
     } catch (e) {
       // Pack local já veio do ImagePromptBuilder (kit + brief) — abre revisão
@@ -163,8 +162,8 @@ class GenerationService {
           'textEngine': TextEngine.gemini.id,
           'errorMessage': null,
           'lastTextNotesPt':
-              'Proposta do kit local (CF remota falhou: $e). '
-              'Revise o prompt; legenda final ao anexar o still.',
+              'Prompt do kit local (CF remota falhou: $e). '
+              'Copie, gere fora, anexe e programe.',
           'packageFolderHint':
               'G:\\Meu Drive\\GadgetApps\\Marketing\\Posts Redes Sociais\\Envio_IA\\$id',
         });
@@ -403,8 +402,8 @@ class GenerationService {
     return folder;
   }
 
-  /// Anexa o still gerado fora do app e abre a revisão (ou troca o arquivo).
-  /// Attaches the still generated outside the app and opens review (or replaces the file).
+  /// Anexa still já validado fora → pendente (pronto para programar).
+  /// Attaches externally validated still → pending (ready to schedule).
   Future<void> deliverCursorStill({
     required SocialPost post,
     required String stillUrl,
@@ -418,16 +417,14 @@ class GenerationService {
     if (previous.isNotEmpty && previous != url) {
       await _media.deleteOwnedUrl(previous);
     }
-    // 1) Grava o still sem abrir revisaoStill — evita disparar motion cedo.
-    // 1) Save still without opening revisaoStill — avoids early motion.
     await _posts.updateFields(post.id, {
       'stillUrl': url,
+      'mediaUrl': url,
       'stillEngine': 'cursor_chat',
       'generationProvider': 'still→attached',
+      'artEngine': ArtEngine.cursor.id,
       'errorMessage': null,
     });
-    // 2) Legenda = still + prompt da solicitação; só depois abre a revisão.
-    // 2) Caption = still + request prompt; only then open review.
     final refreshed = await _posts.getById(post.id);
     if (refreshed == null) return;
     String? cap;
@@ -441,18 +438,19 @@ class GenerationService {
       captionFail = '$e';
     }
     await _posts.updateFields(post.id, {
-      'status': PostStatus.revisaoStill.id,
+      'status': PostStatus.pendente.id,
+      'stillUrl': url,
+      'mediaUrl': url,
       if (cap != null) ...{
         'caption': cap,
         'captionSuggested': cap,
         'captionEdited': false,
         'lastTextNotesPt':
-            'Still ok. Legenda gerada do prompt da arte — aprove a legenda '
-            'antes de gerar o vídeo / publicar.',
+            'Still anexado (já validado fora). Programe ou publique.',
       } else ...{
         'lastTextNotesPt':
-            'Still ok. Legenda automática falhou — gere ou edite à mão '
-            'antes do vídeo. ($captionFail)',
+            'Still anexado. Legenda automática falhou — edite à mão '
+            'e programe. ($captionFail)',
       },
     });
   }

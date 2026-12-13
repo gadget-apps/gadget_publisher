@@ -343,17 +343,32 @@ class SocialPostsRepository {
     });
   }
 
-  /// Bloqueia publicar motion com o still no lugar do vídeo.
-  /// Blocks publishing motion when the still stands in for the video.
+  /// Garante arte final: STILL com imagem; MOTION com MP4.
+  /// Ensures final art: STILL with image; MOTION with MP4.
   Future<void> _assertPublishableFinalArt(String id) async {
     final post = await getById(id);
     if (post == null) {
       throw StateError('Post $id não encontrado.');
     }
+    if (post.isStaticPiece) {
+      final art = (post.mediaUrl ?? post.stillUrl ?? '').trim();
+      if (art.isEmpty) {
+        throw StateError('Anexe o still antes de programar/publicar.');
+      }
+      // Legado revisaoStill: só stillUrl — espelha em mediaUrl.
+      // Legacy revisaoStill: stillUrl only — mirror into mediaUrl.
+      if ((post.mediaUrl ?? '').trim().isEmpty) {
+        await updateFields(id, {
+          'mediaUrl': art,
+          'stillUrl': art,
+          'status': PostStatus.pendente.id,
+        });
+      }
+      return;
+    }
     if (!post.hasPublishableFinalArt) {
       throw StateError(
-        'Config MOTION: ainda não há MP4 (só o still). '
-        'Gere ou anexe o vídeo antes de publicar/agendar.',
+        'Anexe o MP4 validado fora antes de programar/publicar.',
       );
     }
   }
