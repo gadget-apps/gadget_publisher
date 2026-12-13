@@ -190,34 +190,68 @@ Compose the FULL scene inside the 9:16 frame from frame 1 to the last frame.''';
   static String freeAiCompatibleLockEn() {
     return '''
 ANY FREE AI WELCOME (tool-agnostic):
-This brief must run on ANY free AI chat/image/video tool (ChatGPT free, Gemini free,
-Copilot, Claude free, Grok free, Leonardo free tier, etc.).
-Do NOT require a paid named engine (Veo/Kling/Runway/Sora). Use whatever video or
-motion capability THIS free session actually has.
-Deliver ONE silent .mp4 that matches the locks below.
-If the free tool can generate video natively, prefer that.
-If it can only animate/composite, still deliver continuous motion (no freeze, no
-stutter tip swaps, no empty logo+mascot wallpaper). Never stop at a JPG/PNG still.''';
+Run on ANY free AI (ChatGPT free, Gemini free, Copilot, Claude free, Grok free, etc.).
+No paid engine required. Deliver ONE silent .mp4 that passes every lock below.
+Quality bar is NON-NEGOTIABLE on free tools — a childish sticker-poster is REJECT.''';
   }
 
-  /// Direção cinematográfica (evita cartaz amador / motion travado).
-  /// Cinematic direction (avoids amateur poster / stuttering motion).
+  /// Ban do cartaz infantil (logo canto + mascote no vazio + tip).
+  /// Kids-poster ban (corner logo + mascot on void + tip).
+  static String kidPosterBanEn() {
+    return '''
+KIDS-POSTER BAN (INSTANT REJECT — #1 failure to avoid):
+FORBIDDEN = dark/empty bokeh wallpaper + corner rocket/wordmark + centered floating
+mascot/hero cutout + tip text. That kindergarten collage is NEVER OK for AGC, GAT, or DS.
+Also FORBIDDEN: PowerPoint energy; Canva sticker stack; slideshow tip swaps on a frozen
+plate; one PNG exported as "video"; stuttering freeze between tip beats.''';
+  }
+
+  /// Mundo mínimo obrigatório por marca (motion).
+  /// Minimum required world per brand (motion).
+  static String brandMotionWorldEn(PostBrand brand) {
+    switch (brand) {
+      case PostBrand.gadgetApps:
+        return '''
+GAT WORLD (REQUIRED — fill the frame):
+Real tech delivery scene: Brazilian B2B workspace / war-room / product desk with
+monitors, sketches, cables, warm practical light — OR a rich volumetric tech stage
+with architecture, reflections, light shafts, and depth fog.
+Hero (mascot OR rocket mark) lives INSIDE that world (guiding / interacting), not
+pasted on empty wallpaper. Show METHOD as visual story (analysis → proposal → build →
+ship) through environment and motion, not only as on-screen words.
+Logo: small, tidy, safe margin — never the main subject.''';
+      case PostBrand.angelsCare:
+        return '''
+AGC WORLD (REQUIRED — fill the frame):
+Warm Brazilian home care scene (living room / soft residential room, window daylight,
+cream/orange palette). Real caregiving moment with cast matching the tip — people and
+space fill the frame; tip overlays the living scene.
+If Lino is ON he participates in the room (grounded, correct scale); if OFF keep
+stylized 3D CGI home world. Logo small with safe margin — never the hero.''';
+      case PostBrand.diariaSegura:
+        return '''
+DS WORLD (REQUIRED — fill the frame):
+Brazilian home / soft neighborhood cleaning world in DiáriaSegura blue–gray.
+Show a useful cleaning curiosity as a lived scene (room, tools, diarista action) —
+not a mascot sticker on empty blue void. Logo small with safe margin.''';
+    }
+  }
+
+  /// Direção cinematográfica (anti-cartaz infantil / motion travado).
+  /// Cinematic direction (anti kids-poster / stuttering motion).
   static String cinematicLockEn({required int durationSec}) {
     final d = durationSec <= 0 ? 15 : durationSec;
     return '''
-CINEMATIC LOOK (goal for every free AI — ${d}s social spot):
-Aim for a finished brand commercial feel, not a flat sticker on empty bokeh.
-- World: rich environment around the hero (stage/atmosphere, light shafts, depth) —
-  never only corner logo + centered mascot/hero + tip on a blank void.
-- Depth: foreground / mid / background; soft bokeh only in the deep BG.
-- Light: motivated cinematic lighting (rim + soft key) — avoid flat PowerPoint fill.
-- Camera: ONE continuous, STABLE move for the WHOLE ${d}s
-  (slow push-in OR gentle orbit OR subtle parallax). Smooth — no shake, no freeze.
-  Motion visible every second; tip swaps must not stutter the plate.
-- Subject life: hero/mascot/people keep micro-motion; plate never looks paused.
-- Typography: premium ease-in/out on the living plate; sharp, centered, readable.
-FORBIDDEN: frozen still exported as "video"; stuttering slideshow; empty void
-logo+text only; fake play-button poster; shaky zoompan; messy white boxes.''';
+CINEMATIC BAR (${d}s — adult brand commercial, not a child craft project):
+- Frame density: ≥70% of the frame is ENVIRONMENT + action; tip ≤ ~25% height.
+- Depth: clear FG / mid / BG; volumetric light; grounded shadows/reflections.
+- Camera: ONE continuous stable move for the WHOLE ${d}s (slow push-in OR gentle
+  orbit OR parallax dolly). Motion visible every second — never freeze the world
+  while tip text changes.
+- Subject life: continuous micro-motion (breath, hover, gesture, light play).
+- Type: premium ease-in/out, sharp, centered, brand colors only; never cover faces.
+FORBIDDEN: empty void; corner-logo+hero sticker; shaky zoompan; messy white boxes;
+fake play-button poster; tip that replaces the whole frame.''';
   }
 
   /// Motion direto (sem still): cena + tipografia animada no mesmo pedido.
@@ -244,6 +278,8 @@ logo+text only; fake play-button poster; shaky zoompan; messy white boxes.''';
     final objective = objectiveEn.trim();
     final aspect = aspectLockEn(format);
     final freeAi = freeAiCompatibleLockEn();
+    final kidBan = kidPosterBanEn();
+    final world = brandMotionWorldEn(brand);
     final cinematic = cinematicLockEn(durationSec: d);
     final formatAspectPt = format == PostFormat.feed
         ? 'Feed = 1:1 (1080×1080)'
@@ -265,31 +301,36 @@ During EVERY beat the plate + camera KEEP MOVING — tip swaps must NOT
 freeze or stutter the world underneath.''';
 
     final audio = PostsThemeAudio.promptLockEn();
+    final sceneBlock = scene.isEmpty
+        ? 'SCENE / COMPOSITION:\nFollow BRAND WORLD above — invent a dense lived scene, never empty void.\n'
+        : 'SCENE / COMPOSITION:\n$scene\n';
 
     return '''
-UNIVERSAL FREE-AI BRIEF — output ONE silent .mp4 (not a still).
-Works on any free AI. Prefer video tools when the free session has them;
-otherwise animate continuously to the same quality bar.
-Do NOT stop at JPG/PNG/WebP.
+UNIVERSAL FREE-AI BRIEF — ONE silent cinematic .mp4 for ${brand.label}.
+Adult brand commercial. NOT a kids sticker poster. NOT a still.
 
-TASK: GENERATE A COMPLETE MOTION VIDEO FILE (.mp4) for ${brand.label}.
+TASK: GENERATE A COMPLETE MOTION VIDEO FILE (.mp4).
 Output MUST be a SILENT MP4 (${d}s) — zero audio track, no music, no SFX, no narration.
 Do NOT invent background music. Theme music is added later by the Publisher (not by you).
 
-POST FORMAT LOCK: this piece is ${brand.label} · ${format.label} → $formatAspectPt
+POST FORMAT LOCK: ${brand.label} · ${format.label} → $formatAspectPt
 $aspect
 
 $freeAi
 
+$kidBan
+
+$world
+
 $cinematic
 
-EXTERNAL MOTION (${d}s) — ${brand.label} — ${format.label} — brand kit colors only:
-Tip typography MUST MOVE over time (phrase 1 → phrase 2 → both) on a living plate.
+EXTERNAL MOTION (${d}s) — ${brand.label} — ${format.label}:
+Tip typography MUST MOVE (phrase 1 → phrase 2 → both) over a DENSE living world.
 Brand colors ONLY ($l1 $c1 / $l2 $c2). Tip centered/organized; never cover faces/logo
-with opaque blotches. Keep THIS brand identity (do not borrow another brand palette/mascot).
+with opaque blotches. Keep THIS brand only (no cross-brand palette/mascot).
 
 ${objective.isEmpty ? '' : 'OBJECTIVE: $objective\n'}
-${scene.isEmpty ? '' : 'SCENE / COMPOSITION:\n$scene\n'}
+$sceneBlock
 Exact PT-BR tip lines (do not translate):
 - Phrase 1 — $l1 $c1: "$h"
 ${s.isEmpty ? '' : '- Phrase 2 — $l2 $c2: "$s"'}
@@ -298,9 +339,10 @@ $choreo
 
 $audio
 
-HARD FAIL: still/JPG/PNG only; wrong aspect for THIS post (Feed=1:1; Reels/Stories=9:16 —
-never 16:9); stuttering freeze between tips; empty logo+hero void; any audio/music/SFX;
-numeric age on-screen; wrong brand palette/mascot; rewritten tip; shaky zoompan.
+HARD FAIL: kids-poster (void+corner logo+hero sticker+tip); still/JPG/PNG only;
+wrong aspect (Feed=1:1; Reels/Stories=9:16 — never 16:9); stuttering tip swaps;
+any audio/music/SFX; numeric age on-screen; wrong brand palette/mascot; rewritten tip;
+shaky zoompan; tip taller than ~25% of frame; empty bokeh wallpaper.
 '''.trim();
   }
 }
