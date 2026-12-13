@@ -93,12 +93,13 @@ Future<Uint8List> buildStillKitZipBytes({
 }) async {
   final load = loadAsset ?? rootBundle.load;
   final archive = Archive();
-  // Pasta raiz no ZIP = código do post (igual ao nome do .zip / Envio_IA).
-  // ZIP root folder = post code (same as .zip name / Envio_IA).
-  final root = post.displayCode.trim().isEmpty ? post.id : post.displayCode.trim();
+  // Arquivos na raiz do ZIP — o .zip já se chama código do post;
+  // pasta interna duplicava Downloads\CODIGO\CODIGO\...
+  // Files at ZIP root — the .zip is already named with the post code;
+  // an inner folder duplicated Downloads\CODE\CODE\...
   final pedido = utf8.encode(post.cursorStillHandoffPt);
   archive.addFile(
-    ArchiveFile('$root/pedido_still.txt', pedido.length, pedido),
+    ArchiveFile('pedido_still.txt', pedido.length, pedido),
   );
 
   final entries = stillKitAssetEntries(
@@ -110,7 +111,7 @@ Future<Uint8List> buildStillKitZipBytes({
       final data = await load(e.assetPath);
       final bytes = data.buffer.asUint8List();
       archive.addFile(
-        ArchiveFile('$root/${e.zipName}', bytes.length, bytes),
+        ArchiveFile(e.zipName, bytes.length, bytes),
       );
     } catch (_) {
       // Asset ausente no bundle — kit segue com o que existir.
@@ -133,11 +134,11 @@ Future<Uint8List> buildMotionKitZipBytes({
 }) async {
   final load = loadAsset ?? rootBundle.load;
   final archive = Archive();
-  final root =
-      post.displayCode.trim().isEmpty ? post.id : post.displayCode.trim();
+  // Raiz do ZIP = arquivos soltos (evita pasta/código dentro de pasta/código).
+  // ZIP root = loose files (avoids code-folder inside code-folder).
   final pedido = utf8.encode(post.cursorMotionHandoffPt);
   archive.addFile(
-    ArchiveFile('$root/pedido_motion.txt', pedido.length, pedido),
+    ArchiveFile('pedido_motion.txt', pedido.length, pedido),
   );
 
   final entries = stillKitAssetEntries(
@@ -149,7 +150,7 @@ Future<Uint8List> buildMotionKitZipBytes({
       final data = await load(e.assetPath);
       final bytes = data.buffer.asUint8List();
       archive.addFile(
-        ArchiveFile('$root/${e.zipName}', bytes.length, bytes),
+        ArchiveFile(e.zipName, bytes.length, bytes),
       );
     } catch (_) {
       // Asset ausente no bundle — kit segue com o que existir.
@@ -162,7 +163,7 @@ Future<Uint8List> buildMotionKitZipBytes({
     final bytes = theme.buffer.asUint8List();
     archive.addFile(
       ArchiveFile(
-        '$root/${PostsThemeAudio.kitFileName}',
+        PostsThemeAudio.kitFileName,
         bytes.length,
         bytes,
       ),

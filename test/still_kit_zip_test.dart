@@ -110,13 +110,14 @@ void main() {
       final archive = ZipDecoder().decodeBytes(bytes);
       final names = archive.map((f) => f.name).toSet();
       expect(names, containsAll([
-        'kitZip1/pedido_still.txt',
-        'kitZip1/logo.png',
-        'kitZip1/lino_mascote.png',
+        'pedido_still.txt',
+        'logo.png',
+        'lino_mascote.png',
       ]));
       expect(names, isNot(contains('LEIA-ME.txt')));
+      expect(names.any((n) => n.contains('/')), isFalse);
 
-      final pedido = archive.findFile('kitZip1/pedido_still.txt')!;
+      final pedido = archive.findFile('pedido_still.txt')!;
       final pedidoText = utf8.decode(pedido.content as List<int>);
       expect(pedidoText, contains(post.id));
     });
@@ -134,9 +135,9 @@ void main() {
       );
       final archive = ZipDecoder().decodeBytes(bytes);
       final names = archive.map((f) => f.name).toSet();
-      expect(names, contains('kitZip1/pedido_still.txt'));
-      expect(names, contains('kitZip1/logo.png'));
-      expect(names, isNot(contains('kitZip1/icone.png')));
+      expect(names, contains('pedido_still.txt'));
+      expect(names, contains('logo.png'));
+      expect(names, isNot(contains('icone.png')));
     });
   });
 
@@ -183,10 +184,11 @@ void main() {
       );
       final archive = ZipDecoder().decodeBytes(bytes);
       final names = archive.map((f) => f.name).toSet();
-      expect(names, contains('kitMotion1/pedido_motion.txt'));
-      expect(names, contains('kitMotion1/logo.png'));
-      expect(names, contains('kitMotion1/gadget_apps_posts_theme.wav'));
-      final pedido = archive.findFile('kitMotion1/pedido_motion.txt')!;
+      expect(names, contains('pedido_motion.txt'));
+      expect(names, contains('logo.png'));
+      expect(names, contains('gadget_apps_posts_theme.wav'));
+      expect(names.any((n) => n.contains('/')), isFalse);
+      final pedido = archive.findFile('pedido_motion.txt')!;
       final pedidoText = utf8.decode(pedido.content as List<int>);
       expect(pedidoText, contains('gadget_apps_posts_theme.wav'));
       expect(pedidoText.toLowerCase(), contains('mudo'));
