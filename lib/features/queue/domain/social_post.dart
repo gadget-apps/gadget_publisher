@@ -971,27 +971,27 @@ class SocialPost {
     // an old stored prompt asking the AI for audio.
     final promptBody =
         built.trim().length >= 80 ? built.trim() : stored;
+    final aspectPt = format == PostFormat.feed
+        ? 'aspecto OBRIGATÓRIO deste post: Feed → 1:1 (1080×1080) — PROIBIDO 16:9 e 9:16'
+        : 'aspecto OBRIGATÓRIO deste post: ${format.label} → 9:16 (1080×1920) — PROIBIDO 16:9 e 1:1';
     final buf = StringBuffer()
       ..writeln(
-        'Gadget Publisher — SÓ VÍDEO MP4 (NÃO IMAGEM ESTÁTICA)',
+        'Gadget Publisher — SÓ VÍDEO MP4 CINEMATOGRÁFICO (NÃO IMAGEM ESTÁTICA)',
       )
       ..writeln(
-        'Se a IA entregar JPG/PNG/still: REJEITE e peça de novo o MP4.',
+        'Se a IA entregar JPG/PNG/still OU 16:9: REJEITE e peça de novo o MP4 '
+        'no aspecto deste post.',
       )
       ..writeln('postId: $displayCode')
       ..writeln('postCode: $displayCode')
       ..writeln('marca: ${brand.label}')
       ..writeln('formato: ${format.label}')
-      ..writeln(
-        format == PostFormat.feed
-            ? 'aspecto: 1:1 (1080×1080) — PROIBIDO 16:9'
-            : 'aspecto: 9:16 (1080×1920) — PROIBIDO 16:9',
-      )
+      ..writeln(aspectPt)
       ..writeln('canais: ${channels.map((c) => c.label).join(', ')}')
       ..writeln('brief: ${creativeBrief.summaryPt}')
       ..writeln()
       ..writeln(
-        '=== COPIE ABAIXO: GERAR ARQUIVO .MP4 (tipografia animada) ===',
+        '=== COPIE ABAIXO: GERAR MP4 CINEMATOGRÁFICO (não cartaz) ===',
       )
       ..writeln(promptBody)
       ..writeln()
@@ -1007,11 +1007,13 @@ class SocialPost {
       ..writeln()
       ..writeln(
         'Ação OBRIGATÓRIA na IA externa: GERAR arquivo .MP4 '
-        '(${creativeBrief.videoDuration.seconds}s) no aspecto acima, '
-        'TOTALMENTE MUDO, com tipografia EM MOVIMENTO '
+        '(${creativeBrief.videoDuration.seconds}s) no aspecto DESTE post '
+        '(${format == PostFormat.feed ? 'Feed 1:1' : '${format.label} 9:16'}), '
+        'TOTALMENTE MUDO, com plate CINEMATOGRÁFICO '
+        '(luz/profundidade/câmera estável em movimento) + tipografia EM MOVIMENTO '
         '(1 → 2 → as duas). '
-        'Cartaz/foto estática = FALHA. NÃO invente fundo sonoro. '
-        'No Publisher anexe o MP4 (aí entra a música).',
+        'Cartaz amador / foto estática / formato errado = FALHA. '
+        'NÃO invente fundo sonoro. No Publisher anexe o MP4 (aí entra a música).',
       );
     return buf.toString();
   }
