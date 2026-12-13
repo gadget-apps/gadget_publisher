@@ -139,4 +139,57 @@ void main() {
       expect(names, isNot(contains('kitZip1/icone.png')));
     });
   });
+
+  group('buildMotionKitZipBytes', () {
+    test('ZIP motion traz pedido, refs e tema', () async {
+      final post = SocialPost(
+        id: 'kitMotion1',
+        brand: PostBrand.angelsCare,
+        format: PostFormat.reels,
+        channels: const [PostChannel.instagram],
+        status: PostStatus.revisaoPrompt,
+        origin: PostOrigin.ia,
+        caption: 'Legenda motion kit com corpo suficiente para o teste.',
+        captionSuggested: 'Legenda motion kit com corpo suficiente para o teste.',
+        captionEdited: false,
+        mediaUrl: null,
+        briefing: 'Brief motion kit',
+        creativeBrief: CreativeBrief(
+          pieceKind: PieceKind.motionVideo,
+          useAnjelino: false,
+          audioPlan: AudioPlan.none,
+          audience: PieceAudience.caregiver,
+          objective: 'objetivo de teste suficientemente claro para o brief',
+          scene: 'cena de teste com fundo, logo e hierarquia de texto definidos',
+          hookOnArt: 'Hook motion',
+          supportOnArt: 'Apoio',
+        ),
+        imagePrompt: 'prompt' * 20,
+        imagineArtPlan: const ImagineArtPlan(
+          steps: [],
+          summaryPt: '',
+          creditWarningPt: '',
+        ),
+        artEngine: ArtEngine.cursor,
+        textEngine: TextEngine.gemini,
+        improvementCount: 0,
+        createdByUid: 't',
+        createdByEmail: 't@t',
+        createdAt: DateTime(2026, 3, 9),
+      );
+      final bytes = await buildMotionKitZipBytes(
+        post: post,
+        loadAsset: _fakeLoad,
+      );
+      final archive = ZipDecoder().decodeBytes(bytes);
+      final names = archive.map((f) => f.name).toSet();
+      expect(names, contains('kitMotion1/pedido_motion.txt'));
+      expect(names, contains('kitMotion1/logo.png'));
+      expect(names, contains('kitMotion1/gadget_apps_posts_theme.wav'));
+      final pedido = archive.findFile('kitMotion1/pedido_motion.txt')!;
+      final pedidoText = utf8.decode(pedido.content as List<int>);
+      expect(pedidoText, contains('gadget_apps_posts_theme.wav'));
+      expect(pedidoText, contains('Gadget Apps Posts Theme'));
+    });
+  });
 }

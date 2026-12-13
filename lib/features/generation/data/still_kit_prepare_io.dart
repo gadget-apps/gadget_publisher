@@ -7,8 +7,15 @@ import '../../queue/domain/social_post.dart';
 Future<String> prepareStillKitFolder(SocialPost post) async {
   final folder = post.stillKitFolderWindows;
   final script = r'c:\GadgetApps\Publisher_web\scripts\prepare-post-package.ps1';
-  final promptFile = File('${Directory.systemTemp.path}\\publisher_still_${post.id}.txt');
-  await promptFile.writeAsString(post.cursorStillHandoffPt, flush: true);
+  final isMotion = post.isMotionPiece;
+  final promptFile = File(
+    '${Directory.systemTemp.path}\\publisher_'
+    '${isMotion ? 'motion' : 'still'}_${post.id}.txt',
+  );
+  await promptFile.writeAsString(
+    isMotion ? post.cursorMotionHandoffPt : post.cursorStillHandoffPt,
+    flush: true,
+  );
   final args = <String>[
     '-ExecutionPolicy',
     'Bypass',
@@ -19,6 +26,7 @@ Future<String> prepareStillKitFolder(SocialPost post) async {
     '-Brand',
     post.brand.id,
     if (post.creativeBrief.useAnjelino) '-WithMascot',
+    if (isMotion) '-Motion',
     '-PromptFile',
     promptFile.path,
   ];

@@ -115,9 +115,12 @@ class ImagePromptBuilder {
         !simple &&
         spoken.trim().length >= 12;
     if (simple) {
-      // Motion externo mudo (tipografia only).
-      // Silent external motion (typography only).
-      audioLines.add('AUDIO: none (silent motion).');
+      // Motion externo: tipografia + tema oficial no kit.
+      // External motion: typography + official theme bed in the kit.
+      audioLines.add(
+        'AUDIO: official Gadget Apps Posts Theme bed only '
+        '(gadget_apps_posts_theme.wav from motion kit).',
+      );
     } else {
       switch (brief.audioPlan) {
         case AudioPlan.none:
