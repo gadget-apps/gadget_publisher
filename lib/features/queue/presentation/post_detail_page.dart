@@ -2060,16 +2060,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       ],
                     ),
                   ],
-                  if (post.canConfirmStill) ...[
-                    FilledButton.icon(
-                      onPressed: _busy || _imagePrompt.text.trim().length < 80
-                          ? null
-                          : () => _confirmStill(post),
-                      icon: const Icon(Icons.check),
-                      label: const Text('Aprovar texto'),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
                   if (post.canAttachCursorStill ||
                       (post.isMotionPiece && post.canAttachMotion)) ...[
                     Card(
@@ -2167,68 +2157,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  if (post.canApproveStillAsFinal) ...[
-                    // Sem card verde de instrução — só ações.
-                    // No green instruction card — actions only.
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                            FilledButton.icon(
-                              onPressed: _busy
-                                  ? null
-                                  : () => _approveStillAsFinal(post),
-                              icon: const Icon(Icons.check_circle_outline),
-                              label: const Text(
-                                '3) Aprovar still e legenda (sem publicar)',
-                              ),
-                            ),
-                            // Trocar still fica só no Passo 3 (DidacticHelp).
-                            // Replace still lives only in Step 3 (DidacticHelp).
-                            // Grade automática: formato já decidido (Feed/Reels).
-                            // Automatic grid: format already decided (Feed/Reels).
-                            if (post.allowsStillToMotionConvert) ...[
-                              const SizedBox(height: 12),
-                              Text(
-                                'Opcional — converter para motion',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.grey.shade800,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              SegmentedButton<VideoDurationPreset>(
-                                showSelectedIcon: false,
-                                segments: [
-                                  for (final d in VideoDurationPreset.values)
-                                    ButtonSegment(
-                                      value: d,
-                                      label: Text(d.id),
-                                    ),
-                                ],
-                                selected: {_videoDuration},
-                                onSelectionChanged: (s) {
-                                  if (s.isEmpty) return;
-                                  setState(() => _videoDuration = s.first);
-                                },
-                              ),
-                              const SizedBox(height: 8),
-                              OutlinedButton.icon(
-                                onPressed: _busy
-                                    ? null
-                                    : () => _animateStillSimple(post),
-                                icon: const Icon(Icons.animation),
-                                label: Text(
-                                  'Converter para motion · ${_videoDuration.id}',
-                                ),
-                              ),
-                            ],
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  // Card azul só enquanto gera ou falhou — o start é na legenda.
-                  // Blue card only while generating or failed — start is on caption.
+                  // Card azul só enquanto aguarda MP4 (legado).
+                  // Blue card only while waiting for MP4 (legacy).
                   if (post.canConfirmArt &&
                       post.isMotionPiece &&
                       (post.status == PostStatus.erroGeracao ||
