@@ -976,14 +976,14 @@ class SocialPost {
         : 'aspecto OBRIGATÓRIO deste post: ${format.label} → 9:16 (1080×1920) — PROIBIDO 16:9 e 1:1';
     final buf = StringBuffer()
       ..writeln(
-        'Gadget Publisher — MP4 POR MOTOR DE VÍDEO NATIVO (Veo/Kling/Runway/etc.)',
+        'Gadget Publisher — pedido UNIVERSAL (qualquer IA free) · ${brand.label}',
       )
       ..writeln(
-        'REJEITE: JPG/PNG; 16:9; collage de mascote+logo; slideshow; '
-        'MP4 montado no código/ChatGPT a partir de stills (fica pobre e trava).',
+        'Válido para Angel\'s Care, Gadget Apps e DiáriaSegura — este post é '
+        '${brand.label} (não misture marca).',
       )
       ..writeln(
-        'Se a IA disser que “não tem gerador de vídeo e vai montar com PNG”: PARE.',
+        'REJEITE: só JPG/PNG; aspecto errado; motion travando entre frases.',
       )
       ..writeln('postId: $displayCode')
       ..writeln('postCode: $displayCode')
@@ -994,7 +994,7 @@ class SocialPost {
       ..writeln('brief: ${creativeBrief.summaryPt}')
       ..writeln()
       ..writeln(
-        '=== COPIE ABAIXO: GERAR MP4 CINEMATOGRÁFICO NATIVO ===',
+        '=== COPIE ABAIXO NA IA FREE QUE QUISER (ChatGPT/Gemini/Copilot/etc.) ===',
       )
       ..writeln(promptBody)
       ..writeln()
@@ -1009,12 +1009,12 @@ class SocialPost {
       ..writeln(PostsThemeAudio.windowsPath)
       ..writeln()
       ..writeln(
-        'Ação OBRIGATÓRIA: usar motor de VÍDEO generativo (cada frame sintetizado). '
-        'MP4 ${creativeBrief.videoDuration.seconds}s no aspecto DESTE post '
+        'Ação: na IA free disponível, gerar MP4 '
+        '${creativeBrief.videoDuration.seconds}s no aspecto DESTE post '
         '(${format == PostFormat.feed ? 'Feed 1:1' : '${format.label} 9:16'}), '
-        'MUDO, mundo cinematográfico em movimento contínuo (sem travar) + tipografia '
-        '1 → 2 → as duas. '
-        'Collage/PNG/slideshow/formato errado = FALHA. '
+        'MUDO, look cinematográfico com movimento contínuo + tipografia '
+        '1 → 2 → as duas, só identidade ${brand.label}. '
+        'Still / formato errado / travamento = FALHA. '
         'NÃO invente áudio. No Publisher anexe o MP4 (aí entra a música).',
       );
     return buf.toString();
