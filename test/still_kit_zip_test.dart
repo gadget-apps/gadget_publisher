@@ -189,7 +189,7 @@ void main() {
       final pedido = archive.findFile('kitMotion1/pedido_motion.txt')!;
       final pedidoText = utf8.decode(pedido.content as List<int>);
       expect(pedidoText, contains('gadget_apps_posts_theme.wav'));
-      expect(pedidoText, contains('Gadget Apps Posts Theme'));
+      expect(pedidoText.toLowerCase(), contains('mudo'));
     });
   });
 }

@@ -991,18 +991,18 @@ class SocialPost {
       )
       ..writeln(promptBody)
       ..writeln()
-      ..writeln('=== ÁUDIO OBRIGATÓRIO (kit motion) ===')
+      ..writeln('=== TEMA (kit — mix DEPOIS; não anexar na IA de vídeo) ===')
       ..writeln(PostsThemeAudio.kitFileName)
       ..writeln(PostsThemeAudio.windowsPath)
       ..writeln(
-        'Anexe esse WAV no pedido da IA e use como única trilha de fundo '
-        '(GAT / AGC / DS).',
+        'A IA de vídeo muitas vezes rejeita entrada de áudio. '
+        'Gere o MP4 MUDO; o tema entra no mix pós-geração (kit).',
       )
       ..writeln()
       ..writeln(
         'Ação OBRIGATÓRIA na IA externa: GERAR o vídeo MP4 completo '
-        '(${creativeBrief.videoDuration.seconds}s) COM o tema oficial. '
-        'NÃO gere still/JPG/PNG. NÃO entregue mudo. '
+        '(${creativeBrief.videoDuration.seconds}s), MUDO (sem áudio na entrada). '
+        'NÃO gere still/JPG/PNG. '
         'Tipografia: 1 entra → 2 no lugar da 1 → as duas no lugar da 2, '
         'centralizado, cores da marca. '
         'Valide o MP4 na IA externa; no Publisher anexe e publique.',

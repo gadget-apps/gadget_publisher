@@ -149,7 +149,7 @@ Rough timing: beat1 0→~${t1}s | beat2 ~${t1}s→~${t2}s | beat3+hold ~${t2}s�
 $audio
 
 HARD FAIL: corner drift, messy layout, wrong brand colors, rewritten tip,
-moving people/scene, silent clip, or any music other than the official theme bed.
+moving people/scene, or inventing music inside the AI clip (silent output only).
 $ctxClip
 '''.trim();
   }
@@ -192,10 +192,10 @@ Timing ~ ${t1}s / ${t2}s / ${d}s.''';
 
     return '''
 TASK FOR EXTERNAL AI: GENERATE A COMPLETE MOTION VIDEO (MP4).
-Do NOT generate a still/JPG/PNG. Output must be a video file with the official theme bed.
+Do NOT generate a still/JPG/PNG. Output must be a SILENT MP4 (no audio input to the model).
 
 EXTERNAL MOTION VIDEO (${d}s) — ${brand.label} — NO SEPARATE STILL:
-Generate the COMPLETE MP4 in one step (not a still then animate).
+Generate the COMPLETE silent MP4 in one step (not a still then animate).
 Scene holds: people/props/logo/camera stay stable; ONLY tip typography animates.
 Centered organized tip stack. Brand colors ONLY ($l1 $c1 / $l2 $c2).
 No Ken Burns, no pan/zoom, no white messy boxes covering faces.
@@ -211,7 +211,7 @@ $choreo
 $audio
 
 HARD FAIL: delivering a still image; numeric age in on-screen text; wrong brand palette;
-rewritten tip; scene reframe; silent clip; any music other than the official theme bed.
+rewritten tip; scene reframe; inventing music inside the AI clip (silent output only).
 '''.trim();
   }
 }
