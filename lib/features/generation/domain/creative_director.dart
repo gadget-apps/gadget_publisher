@@ -355,6 +355,7 @@ class CreativeDirector {
                   'Sem jogador/celebridade/hospital. Sem auréola/halo extra na cabeça do Lino.'
               : 'ESTILO: mundo 3D CGI estilizado acolhedor — padrão obrigatório da série sem Lino '
                   '(NÃO fotoreal; humanos + ambiente no mesmo render CGI). '
+                  'Gemini Apps: @angelscare. '
                   'Sem Lino — mascote opcional, OFF nesta peça. '
                   'AMBIENTE: casa BR creme #FFF8F5 / #FFEEE0 — cômodo/ângulo definidos pelo '
                   'CONTEXTO DA DICA (não repetir sempre a mesma sala). '

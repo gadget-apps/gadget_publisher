@@ -84,8 +84,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
     _reject = TextEditingController();
   }
 
-  /// Fluxo motion: still externo → legenda → anexar MP4 externo → publicar.
-  /// Motion flow: external still → caption → attach external MP4 → publish.
+  /// STILL: prompt → still externo → anexa → publica (ou still existente).
+  /// STILL: prompt → external still → attach → publish (or existing still).
+  /// MOTION: prompt → MP4 externo → anexa → publica (ou motion existente).
+  /// MOTION: prompt → external MP4 → attach → publish (or existing motion).
 
   /// Se há still e a legenda ainda é placeholder, gera agora (still + prompt).
   /// If still exists and caption is still placeholder, generate now (still + prompt).
@@ -128,45 +130,13 @@ class _PostDetailPageState extends State<PostDetailPage> {
     });
   }
 
-  /// Retoma Veo só se já estava gerando de verdade — nunca em erro (pisca a tela).
-  /// Resumes Veo only if truly generating — never on error (screen blinks).
+  /// Auto-Veo desligado — motion só IA externa + anexar MP4.
+  /// Auto-Veo off — motion only via external AI + attach MP4.
   void _maybeAutoResumeVeo(SocialPost post) {
-    if (_busy) return;
-    if (_autoVeoStartedForPostId == post.id) return;
-    if (!post.isMotionPiece || post.motionKeyframeUrl.isEmpty) return;
-    // erroGeracao: operador usa o botão — auto aqui = loop de busy/setState.
-    // erroGeracao: operator uses the button — auto here = busy/setState loop.
-    if (post.status == PostStatus.erroGeracao) return;
-    final media = (post.mediaUrl ?? '').trim();
-    if (media.isNotEmpty && SocialPost.looksLikeVideoUrl(media)) return;
-    final provider = (post.generationProvider ?? '').toLowerCase();
-    final pendingAuto = post.status == PostStatus.gerando &&
-        (provider.contains('vertex_veo') ||
-            provider.contains('veo') ||
-            provider.contains('motion_auto') ||
-            provider.contains('ffmpeg'));
-    if (!pendingAuto) return;
-    _autoVeoStartedForPostId = post.id;
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
-      setState(() {
-        _busy = true;
-        _error = null;
-      });
-      try {
-        await context.read<GenerationService>().maybeAutoResumeVeoMotion(post);
-      } on ArtEngineFallbackException catch (e) {
-        if (!mounted) return;
-        setState(() => _engineOverride = e.toEngine);
-      } catch (e) {
-        if (!mounted) return;
-        // Mantém o id — 1 tentativa por abertura do post (sem piscar).
-        // Keep the id — 1 attempt per post open (no blink).
-        setState(() => _error = e.toString());
-      } finally {
-        if (mounted) setState(() => _busy = false);
-      }
-    });
+    assert(() {
+      post;
+      return true;
+    }());
   }
 
   @override
@@ -1899,28 +1869,38 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       TextField(
                         controller: _imagePrompt,
                         maxLines: 8,
-                        decoration: const InputDecoration(
-                          labelText: 'Prompt técnico (EN)',
+                        decoration: InputDecoration(
+                          labelText: post.isMotionPiece
+                              ? 'Prompt MOTION (EN) — pedir MP4 à IA externa'
+                              : 'Prompt STILL (EN) — pedir imagem à IA externa',
                           alignLabelWithHint: true,
-                          helperText:
-                              'Na etapa Arte o pedido completo fica acima, pronto para copiar.',
+                          helperText: post.isMotionPiece
+                              ? 'Deve pedir vídeo MP4 completo (sem still). '
+                                  'Na Arte: copiar pedido e gerar fora.'
+                              : 'Na etapa Arte o pedido completo fica acima, '
+                                  'pronto para copiar.',
                         ),
                         enableInteractiveSelection: true,
                       )
                     else
                       ExpansionTile(
-                        initiallyExpanded: false,
+                        initiallyExpanded: post.isMotionPiece &&
+                            post.status == PostStatus.aguardandoArteCursor,
                         tilePadding: EdgeInsets.zero,
-                        title: const Text(
-                          'Prompt técnico (EN) — opcional',
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                        title: Text(
+                          post.isMotionPiece
+                              ? 'Prompt MOTION (EN)'
+                              : 'Prompt técnico (EN) — opcional',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                         children: [
                           TextField(
                             controller: _imagePrompt,
                             maxLines: 8,
-                            decoration: const InputDecoration(
-                              labelText: 'Prompt técnico (EN)',
+                            decoration: InputDecoration(
+                              labelText: post.isMotionPiece
+                                  ? 'Pedido de MP4 para IA externa'
+                                  : 'Prompt técnico (EN)',
                               alignLabelWithHint: true,
                             ),
                             readOnly: !(waitingCursor ||

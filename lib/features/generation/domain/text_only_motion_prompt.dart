@@ -184,6 +184,9 @@ CHOREOGRAPHY (NON-NEGOTIABLE):
 Timing ~ ${t1}s / ${t2}s / ${d}s.''';
 
     return '''
+TASK FOR EXTERNAL AI: GENERATE A COMPLETE MOTION VIDEO (MP4).
+Do NOT generate a still/JPG/PNG. Output must be a silent video file.
+
 EXTERNAL MOTION VIDEO (${d}s) — ${brand.label} — NO SEPARATE STILL:
 Generate the COMPLETE silent MP4 in one step (not a still then animate).
 Scene holds: people/props/logo/camera stay stable; ONLY tip typography animates.
@@ -198,8 +201,8 @@ ${s.isEmpty ? '' : '- Phrase 2 — $l2 $c2: "$s"'}
 
 $choreo
 
-HARD FAIL: numeric age in on-screen text; wrong brand palette; rewritten tip;
-scene reframe; audio of any kind.
+HARD FAIL: delivering a still image; numeric age in on-screen text; wrong brand palette;
+rewritten tip; scene reframe; audio of any kind.
 '''.trim();
   }
 }

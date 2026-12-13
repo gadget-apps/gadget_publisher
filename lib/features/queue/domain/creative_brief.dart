@@ -40,8 +40,10 @@ enum VideoDurationPreset {
 /// Estilo de motion: cena completa vs animação leve a partir do still.
 /// Motion style: full scene vs light animation from the still.
 enum MotionStyle {
-  fullScene('full_scene', 'Motion completo'),
-  simpleFromStill('simple_from_still', 'Animação simples (still)');
+  /// Legado — tratado como vídeo estático (sem cena animada).
+  /// Legacy — treated as static video (no animated scene).
+  fullScene('full_scene', 'Vídeo estático (legado)'),
+  simpleFromStill('simple_from_still', 'Vídeo estático (still)');
 
   const MotionStyle(this.id, this.label);
   final String id;
@@ -49,7 +51,7 @@ enum MotionStyle {
 
   static MotionStyle fromId(String raw) => MotionStyle.values.firstWhere(
         (m) => m.id == raw,
-        orElse: () => MotionStyle.fullScene,
+        orElse: () => MotionStyle.simpleFromStill,
       );
 }
 
@@ -186,7 +188,7 @@ class CreativeBrief {
     this.avoidNotes = '',
     this.sceneDirection = const SceneDirection(),
     this.videoDuration = VideoDurationPreset.s5,
-    this.motionStyle = MotionStyle.fullScene,
+    this.motionStyle = MotionStyle.simpleFromStill,
   });
 
   final PieceKind pieceKind;
@@ -252,13 +254,12 @@ class CreativeBrief {
   }) {
     final motion = format == PostFormat.reels;
     final audience = PieceAudience.forBrand(brand).first;
-    final audio = motion ? AudioPlan.musicOnly : AudioPlan.none;
     return CreativeBrief(
       pieceKind: motion ? PieceKind.motionVideo : PieceKind.staticImage,
       // Mascote opcional: operador liga quando a peça pedir.
       // Mascot optional: operator turns it on when the piece needs it.
       useAnjelino: false,
-      audioPlan: audio,
+      audioPlan: AudioPlan.none,
       audience: audience,
       objective: '',
       scene: '',
@@ -267,30 +268,27 @@ class CreativeBrief {
       voiceCast: VoiceCast.suggest(
         brand: brand,
         officialMascotOn: false,
-        audioPlan: audio,
+        audioPlan: AudioPlan.none,
         duration: VideoDurationPreset.s5,
       ),
-      musicMood: motion ? 'instrumento leve, sem letra, ritmo calmo' : '',
+      musicMood: '',
       videoDuration: VideoDurationPreset.s5,
-      motionStyle: MotionStyle.fullScene,
+      motionStyle: MotionStyle.simpleFromStill,
     );
   }
 
-  /// Brief para animar um still estático (I2V leve; mantém áudio do brief).
-  /// Brief to animate a static still (light I2V; keeps brief audio).
+  /// Brief para envelope de vídeo estático mudo (plataformas que exigem MP4).
+  /// Brief for silent static video envelope (platforms that require MP4).
   CreativeBrief asSimpleStillAnimation({
     VideoDurationPreset duration = VideoDurationPreset.s5,
   }) {
-    final keepAudio =
-        audioPlan == AudioPlan.none ? AudioPlan.musicOnly : audioPlan;
     return copyWith(
       pieceKind: PieceKind.motionVideo,
       motionStyle: MotionStyle.simpleFromStill,
       videoDuration: duration,
-      audioPlan: keepAudio,
-      musicMood: musicMood.trim().isEmpty && keepAudio.needsMusic
-          ? 'SFX curto, digital, sem letra, fade rápido'
-          : musicMood,
+      audioPlan: AudioPlan.none,
+      musicMood: '',
+      narrationScript: '',
       useTalkingAvatar: false,
     );
   }
