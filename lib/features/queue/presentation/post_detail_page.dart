@@ -1483,7 +1483,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               onPressed: () => _attachMotionFromApp(post),
                               icon: const Icon(Icons.upload_file),
                               label: const Text(
-                                'Anexar MP4 (tema entra sozinho)',
+                                '3 · Subir MP4 mudo + colocar música',
                               ),
                             ),
                           ],
@@ -1966,8 +1966,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           children: [
                             Text(
                               post.isMotionPiece
-                                  ? 'Prompt MOTION + anexar MP4'
-                                  : 'Prompt STILL + anexar imagem',
+                                  ? 'Motion: 3 passos'
+                                  : 'Still: 3 passos',
                               style: const TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16,
@@ -1976,11 +1976,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             const SizedBox(height: 6),
                             Text(
                               post.isMotionPiece
-                                  ? 'Copie o prompt, gere o MP4 fora (já validado) '
-                                      'e anexe aqui para programar.'
-                                  : 'Copie o prompt, gere o still fora (já validado) '
-                                      'e anexe aqui para programar.',
-                              style: const TextStyle(fontSize: 13, height: 1.35),
+                                  ? '1) Copie o pedido e gere o vídeo MUDO na IA.\n'
+                                      '2) (Opcional) Baixe o kit se precisar dos arquivos.\n'
+                                      '3) Anexe o MP4 mudo — o Publisher coloca a música '
+                                      'de fundo (tema) com fade.'
+                                  : '1) Copie o pedido e gere a imagem na IA.\n'
+                                      '2) (Opcional) Baixe o kit com logo/refs.\n'
+                                      '3) Anexe o still já validado para programar.',
+                              style: const TextStyle(fontSize: 13, height: 1.4),
                             ),
                             const SizedBox(height: 12),
                             Container(
@@ -2008,9 +2011,24 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                   ? null
                                   : () => _copyCursorStillHandoff(post),
                               icon: const Icon(Icons.copy_all),
-                              label: const Text('Copiar pedido completo'),
+                              label: Text(
+                                post.isMotionPiece
+                                    ? '1 · Copiar pedido (colar na IA)'
+                                    : '1 · Copiar pedido (colar na IA)',
+                              ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 4),
+                            Text(
+                              post.isMotionPiece
+                                  ? 'Só copia o texto. Não sobe vídeo nem música.'
+                                  : 'Só copia o texto. Não sobe imagem.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                height: 1.3,
+                                color: Colors.grey.shade700,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
                             OutlinedButton.icon(
                               onPressed: _busy
                                   ? null
@@ -2018,8 +2036,21 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               icon: const Icon(Icons.download_outlined),
                               label: Text(
                                 post.isMotionPiece
-                                    ? 'Baixar kit motion (tema incluso)'
-                                    : 'Baixar kit (Downloads)',
+                                    ? '2 · Baixar kit (ZIP opcional)'
+                                    : '2 · Baixar kit (ZIP opcional)',
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              post.isMotionPiece
+                                  ? 'ZIP com pedido, logo e o arquivo do tema. '
+                                      'Use se a IA pedir anexos — a música no post '
+                                      'não vem daqui.'
+                                  : 'ZIP com pedido e logo/refs da marca.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                height: 1.3,
+                                color: Colors.grey.shade700,
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -2035,8 +2066,21 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               ),
                               label: Text(
                                 post.isMotionPiece
-                                    ? 'Anexar MP4 (tema entra sozinho)'
-                                    : 'Anexar still já validado',
+                                    ? '3 · Subir MP4 mudo + colocar música'
+                                    : '3 · Subir still já validado',
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              post.isMotionPiece
+                                  ? 'Escolha o vídeo mudo já validado. '
+                                      'Aqui o Publisher aplica o tema (fundo musical) '
+                                      'com fade e deixa pronto para programar.'
+                                  : 'Escolha a imagem já validada para programar.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                height: 1.3,
+                                color: Colors.grey.shade700,
                               ),
                             ),
                           ],
@@ -2105,7 +2149,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                         _attachMotionFromApp(post),
                                     icon: const Icon(Icons.upload_file),
                                     label: const Text(
-                                      'Anexar MP4 (tema entra sozinho)',
+                                      '3 · Subir MP4 mudo + colocar música',
                                     ),
                                   ),
                                 ],
@@ -2148,7 +2192,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     ? null
                                     : () => _attachMotionFromApp(post),
                                 icon: const Icon(Icons.upload_file),
-                                label: const Text('Anexar MP4 (tema entra sozinho)'),
+                                label: const Text('3 · Subir MP4 mudo + colocar música'),
                               ),
                             ],
                           ],
