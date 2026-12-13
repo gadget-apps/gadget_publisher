@@ -2,11 +2,12 @@
 # Builds the still kit in Envio_IA\{PostId}\ (one folder = everything for the AI).
 # PostId = código operacional MARCA-AAAAMMDD-NNN (ex.: GAT-20261210-001).
 # PostId = operational code BRAND-YYYYMMDD-NNN (e.g. GAT-20261210-001).
-# Uso: .\prepare-post-package.ps1 -PostId <id> -Brand angels_care|gadget_apps|diaria_segura [-WithMascot] [-PromptFile path]
+# Uso: .\prepare-post-package.ps1 -PostId <id> -Brand angels_care|gadget_apps|diaria_segura [-WithMascot] [-Motion] [-PromptFile path]
 param(
   [Parameter(Mandatory = $true)][string]$PostId,
   [Parameter(Mandatory = $true)][ValidateSet('angels_care', 'gadget_apps', 'diaria_segura')][string]$Brand,
   [switch]$WithMascot,
+  [switch]$Motion,
   [string]$PromptFile = ''
 )
 
@@ -86,8 +87,19 @@ switch ($Brand) {
 }
 
 if ($PromptFile -and (Test-Path -LiteralPath $PromptFile)) {
-  Copy-Item -LiteralPath $PromptFile -Destination (Join-Path $pkg 'pedido_still.txt') -Force
-  Write-Output 'OK pedido_still.txt'
+  $pedidoName = if ($Motion) { 'pedido_motion.txt' } else { 'pedido_still.txt' }
+  Copy-Item -LiteralPath $PromptFile -Destination (Join-Path $pkg $pedidoName) -Force
+  Write-Output "OK $pedidoName"
+}
+
+# Tema musical único (GAT/AGC/DS) — obrigatório no kit motion.
+# Single theme bed (GAT/AGC/DS) — required in the motion kit.
+if ($Motion) {
+  $themeSrc = 'D:\GadgetApps\Marketing\Materiais em comum\Gadget Apps Posts Theme.wav'
+  if (-not (Test-Path -LiteralPath $themeSrc)) {
+    $themeSrc = 'C:\GadgetApps\Marketing\Materiais em comum\Gadget Apps Posts Theme.wav'
+  }
+  Copy-Ref $themeSrc 'gadget_apps_posts_theme.wav'
 }
 
 Write-Output "PACOTE=$pkg"

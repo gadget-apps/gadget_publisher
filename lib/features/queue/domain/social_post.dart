@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../generation/domain/brand_golden_rule.dart';
 import '../../generation/domain/brand_voice_profile.dart';
 import '../../generation/domain/imagineart_catalog.dart';
+import '../../generation/domain/posts_theme_audio.dart';
 import '../../generation/domain/text_only_motion_prompt.dart';
 import 'art_engine.dart';
 import 'creative_brief.dart';
@@ -994,10 +995,18 @@ class SocialPost {
       )
       ..writeln(promptBody)
       ..writeln()
+      ..writeln('=== ÁUDIO OBRIGATÓRIO (kit motion) ===')
+      ..writeln(PostsThemeAudio.kitFileName)
+      ..writeln(PostsThemeAudio.windowsPath)
+      ..writeln(
+        'Anexe esse WAV no pedido da IA e use como única trilha de fundo '
+        '(GAT / AGC / DS).',
+      )
+      ..writeln()
       ..writeln(
         'Ação OBRIGATÓRIA na IA externa: GERAR o vídeo MP4 completo '
-        '(${creativeBrief.videoDuration.seconds}s), mudo. '
-        'NÃO gere still/JPG/PNG. '
+        '(${creativeBrief.videoDuration.seconds}s) COM o tema oficial. '
+        'NÃO gere still/JPG/PNG. NÃO entregue mudo. '
         'Tipografia: 1 entra → 2 no lugar da 1 → as duas no lugar da 2, '
         'centralizado, cores da marca. '
         'Valide o MP4 na IA externa; no Publisher anexe e publique.',

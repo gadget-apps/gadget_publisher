@@ -5,6 +5,7 @@ import 'package:archive/archive.dart';
 import 'package:flutter/services.dart';
 
 import '../../queue/domain/social_post.dart';
+import 'posts_theme_audio.dart';
 
 /// Arquivo a incluir no ZIP do kit de still.
 /// File to include in the still kit ZIP.
@@ -122,6 +123,72 @@ Future<Uint8List> buildStillKitZipBytes({
     throw StateError('Não montou o ZIP do kit do still.');
   }
   return Uint8List.fromList(encoded);
+}
+
+/// ZIP do kit motion: pedido + refs da marca + tema musical oficial.
+/// Motion kit ZIP: prompt + brand refs + official theme bed.
+Future<Uint8List> buildMotionKitZipBytes({
+  required SocialPost post,
+  Future<ByteData> Function(String assetPath)? loadAsset,
+}) async {
+  final load = loadAsset ?? rootBundle.load;
+  final archive = Archive();
+  final root =
+      post.displayCode.trim().isEmpty ? post.id : post.displayCode.trim();
+  final pedido = utf8.encode(post.cursorMotionHandoffPt);
+  archive.addFile(
+    ArchiveFile('$root/pedido_motion.txt', pedido.length, pedido),
+  );
+
+  final entries = stillKitAssetEntries(
+    brand: post.brand,
+    withMascot: post.creativeBrief.useAnjelino,
+  );
+  for (final e in entries) {
+    try {
+      final data = await load(e.assetPath);
+      final bytes = data.buffer.asUint8List();
+      archive.addFile(
+        ArchiveFile('$root/${e.zipName}', bytes.length, bytes),
+      );
+    } catch (_) {
+      // Asset ausente no bundle — kit segue com o que existir.
+      // Missing asset in bundle — kit continues with what exists.
+    }
+  }
+
+  try {
+    final theme = await load(PostsThemeAudio.assetPath);
+    final bytes = theme.buffer.asUint8List();
+    archive.addFile(
+      ArchiveFile(
+        '$root/${PostsThemeAudio.kitFileName}',
+        bytes.length,
+        bytes,
+      ),
+    );
+  } catch (_) {
+    // Tema ausente no bundle — prompt ainda aponta o path no disco.
+    // Theme missing in bundle — prompt still points to the on-disk path.
+  }
+
+  final encoded = ZipEncoder().encode(archive);
+  if (encoded.isEmpty) {
+    throw StateError('Não montou o ZIP do kit do motion.');
+  }
+  return Uint8List.fromList(encoded);
+}
+
+/// ZIP still ou motion conforme o tipo da peça.
+/// Still or motion ZIP according to piece kind.
+Future<Uint8List> buildArtKitZipBytes({
+  required SocialPost post,
+  Future<ByteData> Function(String assetPath)? loadAsset,
+}) {
+  if (post.isMotionPiece) {
+    return buildMotionKitZipBytes(post: post, loadAsset: loadAsset);
+  }
+  return buildStillKitZipBytes(post: post, loadAsset: loadAsset);
 }
 
 /// Nome do ZIP = código do post (ao extrair vira a mesma pasta Envio_IA).

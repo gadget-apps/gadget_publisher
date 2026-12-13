@@ -1,4 +1,5 @@
 import '../../queue/domain/social_post.dart';
+import 'posts_theme_audio.dart';
 
 /// Animação só tipografia: frase1→frase2→ambas, centralizada; cores por marca.
 /// Typography-only animation: phrase1→phrase2→both, centered; brand colors.
@@ -110,12 +111,13 @@ Props stay blank — tip is overlay type, never handwriting on objects.
         : '\nSTILL CONTEXT (identity only — do not re-stage):\n'
             '${ctx.length > 900 ? ctx.substring(0, 900) : ctx}';
 
+    final audio = PostsThemeAudio.promptLockEn();
+
     if (s.isEmpty) {
       return '''
 TEXT-ONLY MOTION FROM APPROVED STILL (${d}s) — EXTERNAL AI I2V/Veo — ${brand.label}:
 Locked keyframe = approved still. People, props, logo, lighting, camera FROZEN.
 Animate ONLY centered tip typography. No Ken Burns / pan / zoom / scene motion.
-Silent — no music, narration, or SFX.
 Brand colors ONLY: phrase 1 = $l1 $c1.
 
 Phrase 1 ($l1 $c1), exact PT-BR: "$h"
@@ -123,6 +125,8 @@ Phrase 1 ($l1 $c1), exact PT-BR: "$h"
 CHOREOGRAPHY (centered, organized):
 1) 0→~${t1}s: phrase 1 ENTERS centered.
 2) ~${t1}s→${d}s HOLD ("fecha"): phrase 1 stays centered.
+
+$audio
 $ctxClip
 '''.trim();
     }
@@ -132,7 +136,6 @@ TEXT-ONLY MOTION FROM APPROVED STILL (${d}s) — EXTERNAL AI I2V/Veo — ${brand
 Locked keyframe = approved still. People, props, logo, lighting, camera FROZEN.
 Animate ONLY the tip typography. No Ken Burns, no pan/zoom, no body/face motion, no stickers.
 Always CENTERED and organized (one tidy vertical stack in the middle text band).
-Silent clip — no music, no narration, no SFX.
 Brand colors ONLY (never AC brown-on-GAT, never DS blue-on-GAT, etc.):
 - Phrase 1 — $l1 $c1: "$h"
 - Phrase 2 — $l2 $c2: "$s"
@@ -143,8 +146,10 @@ CHOREOGRAPHY (NON-NEGOTIABLE order):
 3) BOTH ENTER together in the place where phrase 2 was (stacked, centered — final HOLD "fecha").
 Rough timing: beat1 0→~${t1}s | beat2 ~${t1}s→~${t2}s | beat3+hold ~${t2}s→${d}s.
 
+$audio
+
 HARD FAIL: corner drift, messy layout, wrong brand colors, rewritten tip,
-moving people/scene, audio of any kind.
+moving people/scene, silent clip, or any music other than the official theme bed.
 $ctxClip
 '''.trim();
   }
@@ -183,15 +188,17 @@ CHOREOGRAPHY (NON-NEGOTIABLE):
 3) BOTH ENTER together where phrase 2 was — HOLD "fecha".
 Timing ~ ${t1}s / ${t2}s / ${d}s.''';
 
+    final audio = PostsThemeAudio.promptLockEn();
+
     return '''
 TASK FOR EXTERNAL AI: GENERATE A COMPLETE MOTION VIDEO (MP4).
-Do NOT generate a still/JPG/PNG. Output must be a silent video file.
+Do NOT generate a still/JPG/PNG. Output must be a video file with the official theme bed.
 
 EXTERNAL MOTION VIDEO (${d}s) — ${brand.label} — NO SEPARATE STILL:
-Generate the COMPLETE silent MP4 in one step (not a still then animate).
+Generate the COMPLETE MP4 in one step (not a still then animate).
 Scene holds: people/props/logo/camera stay stable; ONLY tip typography animates.
 Centered organized tip stack. Brand colors ONLY ($l1 $c1 / $l2 $c2).
-No Ken Burns, no pan/zoom, no white messy boxes covering faces, no audio.
+No Ken Burns, no pan/zoom, no white messy boxes covering faces.
 
 ${objective.isEmpty ? '' : 'OBJECTIVE: $objective\n'}
 ${scene.isEmpty ? '' : 'SCENE / COMPOSITION:\n$scene\n'}
@@ -201,8 +208,10 @@ ${s.isEmpty ? '' : '- Phrase 2 — $l2 $c2: "$s"'}
 
 $choreo
 
+$audio
+
 HARD FAIL: delivering a still image; numeric age in on-screen text; wrong brand palette;
-rewritten tip; scene reframe; audio of any kind.
+rewritten tip; scene reframe; silent clip; any music other than the official theme bed.
 '''.trim();
   }
 }

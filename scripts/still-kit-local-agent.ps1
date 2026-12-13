@@ -112,17 +112,22 @@ while ($true) {
     $postId = [string]$data.postId
     $brand = [string]$data.brand
     $withMascot = [bool]$data.withMascot
+    $motion = $false
+    if ($null -ne $data.PSObject.Properties['motion']) {
+      $motion = [bool]$data.motion
+    }
     $prompt = [string]$data.prompt
     if ([string]::IsNullOrWhiteSpace($postId) -or [string]::IsNullOrWhiteSpace($brand)) {
       Write-HttpJson $stream 400 @{ ok = $false; error = 'postId e brand obrigatórios' }
       continue
     }
-    $promptFile = Join-Path $env:TEMP "publisher_still_$postId.txt"
+    $promptFile = Join-Path $env:TEMP ("publisher_{0}_{1}.txt" -f ($(if ($motion) { 'motion' } else { 'still' })), $postId)
     if (-not [string]::IsNullOrWhiteSpace($prompt)) {
       Set-Content -LiteralPath $promptFile -Value $prompt -Encoding UTF8
     }
     $args = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $prepareScript, '-PostId', $postId, '-Brand', $brand)
     if ($withMascot) { $args += '-WithMascot' }
+    if ($motion) { $args += '-Motion' }
     if (Test-Path -LiteralPath $promptFile) {
       $args += @('-PromptFile', $promptFile)
     }

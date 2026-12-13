@@ -17,12 +17,14 @@ Map<String, dynamic> stillKitPrepareRequestBody({
   required String brandId,
   required bool withMascot,
   required String prompt,
+  bool motion = false,
 }) {
   return {
     'postId': postId,
     'brand': brandId,
     'withMascot': withMascot,
     'prompt': prompt,
+    'motion': motion,
   };
 }
 

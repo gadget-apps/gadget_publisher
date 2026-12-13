@@ -696,7 +696,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
       _error = null;
     });
     try {
-      final zipBytes = await buildStillKitZipBytes(post: post);
+      final zipBytes = await buildArtKitZipBytes(post: post);
       downloadBytesInBrowser(
         bytes: zipBytes,
         fileName: stillKitZipFileName(post),
@@ -2122,18 +2122,18 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               icon: const Icon(Icons.copy_all),
                               label: const Text('Copiar pedido completo'),
                             ),
-                            if (post.isStaticPiece) ...[
-                              const SizedBox(height: 8),
-                              OutlinedButton.icon(
-                                onPressed: _busy
-                                    ? null
-                                    : () => _downloadStillKitToDownloads(post),
-                                icon: const Icon(Icons.download_outlined),
-                                label: const Text(
-                                  'Baixar kit (Downloads)',
-                                ),
+                            const SizedBox(height: 8),
+                            OutlinedButton.icon(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _downloadStillKitToDownloads(post),
+                              icon: const Icon(Icons.download_outlined),
+                              label: Text(
+                                post.isMotionPiece
+                                    ? 'Baixar kit motion (tema incluso)'
+                                    : 'Baixar kit (Downloads)',
                               ),
-                            ],
+                            ),
                             const SizedBox(height: 12),
                             FilledButton.icon(
                               onPressed: _busy
