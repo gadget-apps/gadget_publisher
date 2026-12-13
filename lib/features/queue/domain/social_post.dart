@@ -983,7 +983,8 @@ class SocialPost {
         '${brand.label} (não misture marca).',
       )
       ..writeln(
-        'REJEITE: só JPG/PNG; aspecto errado; motion travando entre frases.',
+        'REJEITE NA HORA: cartaz infantil (fundo vazio + logo no canto + '
+        'mascote/herói colado + tip); só JPG/PNG; aspecto errado; motion travando.',
       )
       ..writeln('postId: $displayCode')
       ..writeln('postCode: $displayCode')
@@ -1009,12 +1010,13 @@ class SocialPost {
       ..writeln(PostsThemeAudio.windowsPath)
       ..writeln()
       ..writeln(
-        'Ação: na IA free disponível, gerar MP4 '
+        'Ação: na IA free, gerar MP4 '
         '${creativeBrief.videoDuration.seconds}s no aspecto DESTE post '
         '(${format == PostFormat.feed ? 'Feed 1:1' : '${format.label} 9:16'}), '
-        'MUDO, look cinematográfico com movimento contínuo + tipografia '
-        '1 → 2 → as duas, só identidade ${brand.label}. '
-        'Still / formato errado / travamento = FALHA. '
+        'MUDO, CENA CHEIA (≥70% ambiente/ação — proibido fundo vazio com mascote), '
+        'câmera em movimento contínuo + tipografia 1 → 2 → as duas, '
+        'só identidade ${brand.label}. '
+        'Cartaz de criança / still / formato errado / travamento = FALHA. '
         'NÃO invente áudio. No Publisher anexe o MP4 (aí entra a música).',
       );
     return buf.toString();
