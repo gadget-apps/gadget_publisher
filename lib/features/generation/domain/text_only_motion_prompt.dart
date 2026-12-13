@@ -237,6 +237,37 @@ not a mascot sticker on empty blue void. Logo small with safe margin.''';
     }
   }
 
+  /// Cena concreta padrão se o brief não trouxe scene (anti-vazio).
+  /// Concrete default scene when the brief has no scene (anti-void).
+  static String defaultSceneEn(PostBrand brand) {
+    switch (brand) {
+      case PostBrand.gadgetApps:
+        return '''
+Busy São Paulo-style product war-room at dusk: wide glass desk with dual monitors
+showing wireframes and a kanban, printed proposals, sticky notes, laptop open,
+copper-orange accent lamp, soft city bokeh ONLY through the window (not the whole
+plate). Official GAT white-orange mascot (~45% frame height) stands at the desk edge
+on his hover tray, pointing at the primary monitor as if reviewing delivery.
+Small official rocket wordmark top-left with safe margin. Camera slow push-in along
+the desk. Environment fills ≥70% of the square; tip sits in the lower third only.''';
+      case PostBrand.angelsCare:
+        return '''
+Warm Brazilian living room, late afternoon window light, cream walls, soft sofa,
+plant, wood side table. Caregiver in the brand scrub/polo and an 80+ care recipient
+in an armchair share a calm moment looking together at a tablet showing a simple
+routine board (app in the scene — not a paper wall chart). Stylized 3D CGI world if
+Lino is off; if Lino is on he stands grounded at adult-shoulder height beside them.
+Small Angel's Care wing+heart mark top-safe. Slow gentle camera push. Tip lower third.''';
+      case PostBrand.diariaSegura:
+        return '''
+Bright Brazilian apartment kitchen/living threshold in blue–gray illustration world:
+diarista in practical clothes wiping a counter, bucket and cloth visible, soft
+neighborhood houses through the window. Useful cleaning action is the hero of the
+frame. Small DiáriaSegura wordmark with safe margin. Slow parallax dolly. Tip lower
+third only — never a mascot sticker on empty blue void.''';
+    }
+  }
+
   /// Direção cinematográfica (anti-cartaz infantil / motion travado).
   /// Cinematic direction (anti kids-poster / stuttering motion).
   static String cinematicLockEn({required int durationSec}) {
@@ -301,9 +332,8 @@ During EVERY beat the plate + camera KEEP MOVING — tip swaps must NOT
 freeze or stutter the world underneath.''';
 
     final audio = PostsThemeAudio.promptLockEn();
-    final sceneBlock = scene.isEmpty
-        ? 'SCENE / COMPOSITION:\nFollow BRAND WORLD above — invent a dense lived scene, never empty void.\n'
-        : 'SCENE / COMPOSITION:\n$scene\n';
+    final sceneResolved = scene.isEmpty ? defaultSceneEn(brand) : scene;
+    final sceneBlock = 'SCENE / COMPOSITION (NON-NEGOTIABLE — shoot THIS):\n$sceneResolved\n';
 
     return '''
 UNIVERSAL FREE-AI BRIEF — ONE silent cinematic .mp4 for ${brand.label}.
