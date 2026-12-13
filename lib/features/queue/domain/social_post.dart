@@ -976,11 +976,14 @@ class SocialPost {
         : 'aspecto OBRIGATÓRIO deste post: ${format.label} → 9:16 (1080×1920) — PROIBIDO 16:9 e 1:1';
     final buf = StringBuffer()
       ..writeln(
-        'Gadget Publisher — SÓ VÍDEO MP4 CINEMATOGRÁFICO (NÃO IMAGEM ESTÁTICA)',
+        'Gadget Publisher — MP4 POR MOTOR DE VÍDEO NATIVO (Veo/Kling/Runway/etc.)',
       )
       ..writeln(
-        'Se a IA entregar JPG/PNG/still OU 16:9: REJEITE e peça de novo o MP4 '
-        'no aspecto deste post.',
+        'REJEITE: JPG/PNG; 16:9; collage de mascote+logo; slideshow; '
+        'MP4 montado no código/ChatGPT a partir de stills (fica pobre e trava).',
+      )
+      ..writeln(
+        'Se a IA disser que “não tem gerador de vídeo e vai montar com PNG”: PARE.',
       )
       ..writeln('postId: $displayCode')
       ..writeln('postCode: $displayCode')
@@ -991,7 +994,7 @@ class SocialPost {
       ..writeln('brief: ${creativeBrief.summaryPt}')
       ..writeln()
       ..writeln(
-        '=== COPIE ABAIXO: GERAR MP4 CINEMATOGRÁFICO (não cartaz) ===',
+        '=== COPIE ABAIXO: GERAR MP4 CINEMATOGRÁFICO NATIVO ===',
       )
       ..writeln(promptBody)
       ..writeln()
@@ -1006,14 +1009,13 @@ class SocialPost {
       ..writeln(PostsThemeAudio.windowsPath)
       ..writeln()
       ..writeln(
-        'Ação OBRIGATÓRIA na IA externa: GERAR arquivo .MP4 '
-        '(${creativeBrief.videoDuration.seconds}s) no aspecto DESTE post '
+        'Ação OBRIGATÓRIA: usar motor de VÍDEO generativo (cada frame sintetizado). '
+        'MP4 ${creativeBrief.videoDuration.seconds}s no aspecto DESTE post '
         '(${format == PostFormat.feed ? 'Feed 1:1' : '${format.label} 9:16'}), '
-        'TOTALMENTE MUDO, com plate CINEMATOGRÁFICO '
-        '(luz/profundidade/câmera estável em movimento) + tipografia EM MOVIMENTO '
-        '(1 → 2 → as duas). '
-        'Cartaz amador / foto estática / formato errado = FALHA. '
-        'NÃO invente fundo sonoro. No Publisher anexe o MP4 (aí entra a música).',
+        'MUDO, mundo cinematográfico em movimento contínuo (sem travar) + tipografia '
+        '1 → 2 → as duas. '
+        'Collage/PNG/slideshow/formato errado = FALHA. '
+        'NÃO invente áudio. No Publisher anexe o MP4 (aí entra a música).',
       );
     return buf.toString();
   }

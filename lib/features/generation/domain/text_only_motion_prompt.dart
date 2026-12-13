@@ -185,22 +185,43 @@ Compose the FULL scene inside the 9:16 frame from frame 1 to the last frame.''';
     }
   }
 
-  /// Direção cinematográfica (evita cartaz amador).
-  /// Cinematic direction (avoids amateur poster look).
+  /// Exige motor de vídeo nativo — proíbe montagem de PNG/slideshow.
+  /// Requires native video engine — forbids PNG/slideshow compositing.
+  static String nativeVideoEngineLockEn() {
+    return '''
+NATIVE GENERATIVE VIDEO ONLY (NON-NEGOTIABLE):
+You MUST use a real text-to-video / image-to-video model that SYNTHESIZES every frame
+(Veo, Kling, Runway Gen, Luma, Sora, Pika, or equivalent).
+HARD FAIL if you only have image tools and try to "build an MP4" by stacking PNGs,
+logo cutouts, mascot cutouts, ChatGPT/code montage, Canva slideshow, PowerPoint export,
+ffmpeg Ken Burns on stills, or After-Effects-lite layering of static assets.
+If your session cannot natively generate continuous video frames: STOP and say so —
+do NOT deliver a collage MP4. A tiny low-bitrate "video" of frozen plates is REJECT.''';
+  }
+
+  /// Direção cinematográfica (evita cartaz amador / motion travado).
+  /// Cinematic direction (avoids amateur poster / stuttering motion).
   static String cinematicLockEn({required int durationSec}) {
     final d = durationSec <= 0 ? 15 : durationSec;
     return '''
 CINEMATIC PRODUCTION (NON-NEGOTIABLE — ${d}s premium social spot):
-This must look like a finished brand commercial, NOT a flat PowerPoint/poster.
-- Depth: foreground / mid / background layers with soft bokeh and atmospheric haze.
-- Light: motivated cinematic lighting (rim, soft key, gentle speculars) — never flat even fill.
-- Camera: ONE continuous, STABLE cinematic move across the whole clip
-  (slow push-in OR gentle orbit OR subtle parallax dolly). Smooth, tripod-grade — no shake.
-- Subject life: mascot/hero/props may breathe, hover, or micro-react in sync with the tip beats.
-- Typography: tip lines animate with premium motion design (ease-in/out, short fade/slide)
-  and stay sharp, centered, readable over the live plate.
-FORBIDDEN amateur looks: static collage; frozen PNG with a fake play button; empty void
-with only logo+text; shaky handheld; aggressive zoompan tremor; random stickers; messy white boxes.''';
+This must look like a finished brand commercial shot on a real CGI volume, NOT a
+flat logo+mascot sticker on a bokeh wallpaper.
+- World: build a RICH environment around the hero (tech stage, volumetric light shafts,
+  grounded reflections, floating particles, depth fog) — never an empty dark void with
+  only corner logo + centered mascot + tip text.
+- Depth: clear foreground / mid / background separation; soft bokeh only in the deep BG.
+- Light: motivated cinematic lighting (rim + soft key + gentle speculars) — never flat fill.
+- Camera: ONE continuous, STABLE cinematic move for the WHOLE ${d}s
+  (slow push-in OR gentle orbit OR subtle parallax dolly). Tripod-grade — no shake.
+  Motion must be VISIBLE every second — no freeze-frames, no stutter between tip beats.
+- Subject life: mascot/hero continuously breathes, hovers, and micro-reacts; materials
+  catch light; the plate NEVER looks paused while text swaps.
+- Typography: tip lines animate with premium ease-in/out ON the living plate; stay sharp
+  and centered; never replace the whole frame with a new still.
+FORBIDDEN amateur looks: PNG collage; slideshow tip swaps on a frozen plate; stuttering
+holds; empty void with only logo+text+mascot; fake play-button poster; shaky zoompan;
+messy white boxes; PowerPoint energy.''';
   }
 
   /// Motion direto (sem still): cena + tipografia animada no mesmo pedido.
@@ -226,6 +247,7 @@ with only logo+text; shaky handheld; aggressive zoompan tremor; random stickers;
     final scene = sceneEn.trim();
     final objective = objectiveEn.trim();
     final aspect = aspectLockEn(format);
+    final engine = nativeVideoEngineLockEn();
     final cinematic = cinematicLockEn(durationSec: d);
     final formatAspectPt = format == PostFormat.feed
         ? 'Feed = 1:1 (1080×1080)'
@@ -235,35 +257,42 @@ with only logo+text; shaky handheld; aggressive zoompan tremor; random stickers;
         ? '''
 TIP CHOREOGRAPHY (centered, cinematic type):
 1) Phrase 1 ENTERS with a short premium ease (fade/slide) centered alone.
-2) HOLD ("fecha") until ${d}s while the cinematic plate keeps living underneath.'''
+2) HOLD ("fecha") until ${d}s while the cinematic plate KEEPS MOVING underneath
+   (camera + hero never freeze).'''
         : '''
 TIP CHOREOGRAPHY (NON-NEGOTIABLE — premium motion design):
 1) Phrase 1 ENTERS centered (alone) with ease — $l1 $c1: "$h"
 2) Phrase 2 REPLACES phrase 1 in the SAME place with ease — $l2 $c2: "$s"
 3) BOTH ENTER together where phrase 2 was — HOLD "fecha".
-Timing ~ ${t1}s / ${t2}s / ${d}s. Camera/plate keep the cinematic move under the type.''';
+Timing ~ ${t1}s / ${t2}s / ${d}s.
+During EVERY beat the generative plate + camera KEEP MOVING — tip swaps must NOT
+freeze or stutter the world underneath.''';
 
     final audio = PostsThemeAudio.promptLockEn();
 
     return '''
-VIDEO ONLY — REJECT ANY STILL IMAGE.
-If your tool offers "image" vs "video", choose VIDEO / MP4.
-A single JPG/PNG/WebP frame is a HARD FAIL even if the scene looks perfect.
+VIDEO ONLY — REJECT ANY STILL IMAGE OR PNG COLLAGE MP4.
+If your tool offers "image" vs "video", choose native VIDEO generation.
+A JPG/PNG/WebP, or an MP4 assembled from still cutouts, is a HARD FAIL.
 
-TASK FOR EXTERNAL AI: GENERATE A COMPLETE CINEMATIC MOTION VIDEO FILE (.mp4).
-Do NOT generate a still. Do NOT stop after one frame.
+TASK FOR EXTERNAL AI: GENERATE A COMPLETE CINEMATIC MOTION VIDEO FILE (.mp4)
+with a NATIVE generative video engine (every frame synthesized — not composited).
+Do NOT generate a still. Do NOT montage logo/mascot PNGs into a fake video.
 Output MUST be a SILENT MP4 (${d}s) — zero audio track, no music, no SFX, no narration.
 Do NOT invent background music. Theme music is added later by the Publisher (not by you).
 
 POST FORMAT LOCK: this piece is ${brand.label} · ${format.label} → $formatAspectPt
 $aspect
 
+$engine
+
 $cinematic
 
-EXTERNAL CINEMATIC MOTION (${d}s) — ${brand.label} — ${format.label} — NO SEPARATE STILL:
-Generate the COMPLETE silent MP4 in one step (not a still then animate).
-Tip typography MUST MOVE over time (phrase 1 → phrase 2 → both) ON TOP of a living cinematic plate.
-Brand colors ONLY ($l1 $c1 / $l2 $c2). Keep tip centered and organized; never cover faces/logo with opaque blotches.
+EXTERNAL NATIVE CINEMATIC MOTION (${d}s) — ${brand.label} — ${format.label}:
+One-shot silent MP4 from a generative video model. Tip typography MUST MOVE
+(phrase 1 → phrase 2 → both) ON a continuously living cinematic world.
+Brand colors ONLY ($l1 $c1 / $l2 $c2). Tip centered/organized; never cover faces/logo
+with opaque blotches.
 
 ${objective.isEmpty ? '' : 'OBJECTIVE: $objective\n'}
 ${scene.isEmpty ? '' : 'SCENE / COMPOSITION:\n$scene\n'}
@@ -275,10 +304,10 @@ $choreo
 
 $audio
 
-HARD FAIL: still/JPG/PNG; frozen amateur poster; wrong aspect for THIS post
-(Feed must be 1:1; Reels/Stories must be 9:16 — never 16:9);
-any audio/music/SFX in the file; numeric age on-screen; wrong brand palette;
-rewritten tip; shaky zoompan; flat empty logo+text void.
+HARD FAIL: still/JPG/PNG; PNG-collage / slideshow MP4; stuttering freeze between tips;
+empty logo+mascot-on-bokeh void; wrong aspect for THIS post (Feed=1:1; Reels/Stories=9:16 —
+never 16:9); any audio/music/SFX; numeric age on-screen; wrong brand palette; rewritten tip;
+shaky zoompan; ChatGPT/code "I'll assemble the MP4 from two files" workflow.
 '''.trim();
   }
 }
