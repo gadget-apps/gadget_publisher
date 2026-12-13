@@ -247,8 +247,10 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'WITH official mascot = mascot hero + photoreal B2B humans if any; '
         'WITHOUT mascot = rocket/wordmark as mark hero',
     ambientLockEn:
-        'Clean tech workspace OR dark/neutral abstract ground only. '
-        'FORBIDDEN: caregiving home scenes, blue DiáriaSegura neighborhoods, stadiums, beaches, hospitals.',
+        'Dense Brazilian B2B delivery workspace / product war-room with real props '
+        '(monitors, proposals, boards, warm practical light). City bokeh only through a window. '
+        'FORBIDDEN: empty dark void; full-frame abstract bokeh wallpaper; caregiving homes; '
+        'blue DiáriaSegura neighborhoods; stadiums; beaches; hospitals.',
     castLockEn:
         'ONLY allowed humans (if any): Brazilian B2B professionals in a sober work context. '
         'GAT PRO WARDROBE LOCK (SAME ACROSS POSTS): dark navy/charcoal blazer or polo + '
@@ -256,21 +258,23 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'Official GAT mascot when requested — SAME proportions every post '
         '(~45–55% height on 1:1 when hero; simple white rounded body; black visor with two '
         'orange eye bars; official GAT rocket on chest; thin hover tray + orange rim only). '
+        'Mascot lives INSIDE the workspace (desk edge / guiding monitor) — never floating sticker. '
         'FORBIDDEN: Lino/Anjelino, caregivers, elderly care scenes, football players, '
         'celebrities, diaristas.',
     subjectsLine:
-        'clean tech workspace or dark/neutral ground; official rocket + orbital rings wordmark; '
-        'official floating humanoid mascot as guide/hero when requested; '
-        'consulting + AI orchestration with real delivery',
+        'dense tech war-room / delivery desk; official rocket + orbital rings wordmark (small); '
+        'official mascot guiding method inside the scene when requested; '
+        'consulting + AI orchestration with real delivery props',
     doLine:
         'official logo/colors; mascot via Style Reference ONLY when opted in (never redesign); '
-        'when mascot ON: use approved v3 matrices (alpha / bokeh / white corner logo / 9x16); '
+        'structure every piece: dense world ≥70% + tip ≤25% height + small logo margin; '
         'same look/scale across GAT posts; full body + tray with margin; one focus per piece; '
         'on orange ambients corner logo MUST be white; '
-        'Feed 1:1 or Reels 9:16 with breathing room; method narrative, not carnival',
+        'Feed 1:1 or Reels 9:16 with breathing room; method narrative shown in the environment',
     dontLine:
         'force GAT mascot into every post; Lino/Anjelino; DiáriaSegura blue; '
         'AC cream caregiving scenes as if GAT; '
+        'kids-poster (void + corner logo + mascot sticker + tip); alpha/bokeh cutout wallpaper; '
         'purple/neon; handshake stock; empty hype; recolor/redraw the rocket or mascot wrongly; '
         'changing mascot proportions between posts; cropping head/tray; '
         'orange-on-orange corner wordmark; old modular multi-part robot; '
@@ -293,25 +297,29 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'institutional blue–gray; domestic cleaning CURIOSITIES content; '
         'soft neighborhood/house illustration world; useful fact first, no drama',
     ambientLockEn:
-        'Brazilian simple home / soft neighborhood houses in blue–gray illustration world only. '
-        'FORBIDDEN: Angel\'s Care cream/orange care rooms, GAT dark tech workspace, stadiums, hospitals.',
+        'Dense Brazilian home cleaning scene in blue–gray illustration world '
+        '(kitchen/bath/living with real cleaning props and action). Soft neighborhood '
+        'only as window/context. FORBIDDEN: empty blue void; Angel\'s Care cream/orange '
+        'care rooms; GAT dark tech workspace; stadiums; hospitals.',
     castLockEn:
         'ONLY allowed humans: Brazilian domestic worker (diarista) and/or simple home context. '
         'DIARISTA WARDROBE LOCK (SAME ACROSS POSTS): practical work clothes — solid apron '
         'or plain solid top + comfortable work pants; closed shoes; no fashion runway look; '
         'keep the same practical wardrobe family across DiáriaSegura posts. '
+        'Cast ACTS the cleaning tip — never idle pose on empty wallpaper. '
         'FORBIDDEN: Lino/Anjelino, elderly-care heroes, football players, celebrities, '
         'corporate GAT executives as main subject, AC caregiver scrubs as DS uniform.',
     subjectsLine:
-        'organizing places, rates, schedule and money due; agenda / recebimentos / lembretes; '
-        'house-shield logo (worker silhouette + check + DIA/\$ badge); official wordmark '
-        '(Diária navy / Segura sky) as transparent cutout',
+        'lived cleaning action; organizing places, rates, schedule and money due; '
+        'agenda / recebimentos / lembretes; house-shield logo + official wordmark '
+        '(Diária navy / Segura sky) small with safe margin',
     doLine:
-        'official blue palette only; plainspoken concrete benefit; clean readable piece; '
-        'optional feature pills; logo safe margin; match prior DS posts (series consistency)',
+        'official blue palette only; structure: dense world ≥70% + tip ≤25% + small logo; '
+        'plainspoken concrete benefit; clean readable piece; match prior DS posts',
     dontLine:
         'Lino/Anjelino; Angel\'s Care orange/cream world; GAT rocket/copper tech look; '
-        'hype or fear; colors outside the blue–gray family; Korean/East-Asian default humans; '
+        'kids-poster (blue void + logo + sticker mascot + tip); hype or fear; '
+        'colors outside the blue–gray family; Korean/East-Asian default humans; '
         'Black/Afro or dark-skin diversity casting; '
         'photoreal hospital; reinventing diarista outfit every post; off-cast roles',
     anjelinoRule: 'FORBIDDEN: Anjelino (Lino) — Angel\'s Care mascot only.',
