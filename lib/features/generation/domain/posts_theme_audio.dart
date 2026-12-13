@@ -21,15 +21,17 @@ class PostsThemeAudio {
   static const assetPath =
       'assets/brand_kits/comum/gadget_apps_posts_theme.wav';
 
-  /// Bloco EN obrigatório no prompt de motion.
-  /// Mandatory EN block in the motion prompt.
+  /// Bloco EN no prompt de motion (IA sem entrada de áudio).
+  /// EN block in the motion prompt (AI without audio input).
   static String promptLockEn() {
     return '''
-AUDIO BED (NON-NEGOTIABLE — GAT / Angel's Care / DiáriaSegura):
-Attach and use ONLY "$kitFileName" ($fileName) as the background music bed
-for the full clip duration. Do not invent another track or brand jingle.
-Mix under the scene/tip; no competing music, no silent delivery.
-Operator source path: $windowsPath
+AUDIO (IA EXTERNA — SEM ENTRADA DE ÁUDIO):
+Generate a SILENT MP4 (no music, no narration, no SFX in the AI output).
+Do NOT ask the operator to attach a WAV/MP3 into the video model — many tools reject audio input.
+Official theme bed stays in the motion kit for post-mux AFTER the silent MP4 is ready:
+- Kit file: $kitFileName ($fileName)
+- Path: $windowsPath
+Do not invent another track inside the AI video.
 '''.trim();
   }
 }
