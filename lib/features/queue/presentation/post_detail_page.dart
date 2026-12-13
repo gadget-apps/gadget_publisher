@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:file_picker_web/file_picker_web.dart';
@@ -1483,7 +1483,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               onPressed: () => _attachMotionFromApp(post),
                               icon: const Icon(Icons.upload_file),
                               label: const Text(
-                                'Anexar MP4 já validado',
+                                'Anexar MP4 (tema entra sozinho)',
                               ),
                             ),
                           ],
@@ -2035,7 +2035,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               ),
                               label: Text(
                                 post.isMotionPiece
-                                    ? 'Anexar MP4 já validado'
+                                    ? 'Anexar MP4 (tema entra sozinho)'
                                     : 'Anexar still já validado',
                               ),
                             ),
@@ -2105,7 +2105,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                         _attachMotionFromApp(post),
                                     icon: const Icon(Icons.upload_file),
                                     label: const Text(
-                                      'Anexar MP4 já validado',
+                                      'Anexar MP4 (tema entra sozinho)',
                                     ),
                                   ),
                                 ],
@@ -2148,7 +2148,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     ? null
                                     : () => _attachMotionFromApp(post),
                                 icon: const Icon(Icons.upload_file),
-                                label: const Text('Anexar MP4 já validado'),
+                                label: const Text('Anexar MP4 (tema entra sozinho)'),
                               ),
                             ],
                           ],
@@ -2166,7 +2166,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     FilledButton.icon(
                       onPressed: () => _attachMotionFromApp(post),
                       icon: const Icon(Icons.upload_file),
-                      label: const Text('Anexar MP4 já validado'),
+                      label: const Text('Anexar MP4 (tema entra sozinho)'),
                     ),
                     const SizedBox(height: 16),
                   ],

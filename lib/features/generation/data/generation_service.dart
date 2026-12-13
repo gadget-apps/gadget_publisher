@@ -1819,18 +1819,54 @@ class GenerationService {
     final name = fileName.trim().isEmpty ? 'motion.mp4' : fileName.trim();
     // Vídeo não cabe em data-URL no Firestore — só Storage.
     // Video does not fit a Firestore data-URL — Storage only.
-    final url = await _media.uploadBytes(
+    final silentUrl = await _media.uploadBytes(
       bytes: bytes,
       fileName: name,
       contentType: motionContentTypeForFileName(name),
     );
+    // Cola o tema oficial (fade) no MP4 mudo via CF + ffmpeg.
+    // Lays the official theme (fade) onto the silent MP4 via CF + ffmpeg.
+    var url = silentUrl;
+    String? themeMuxNote;
+    try {
+      final callable = _functions.httpsCallable(
+        'generatePublisherMuxMotionTheme',
+        options: HttpsCallableOptions(timeout: const Duration(seconds: 280)),
+      );
+      final result = await callable.call(<String, dynamic>{
+        'postId': post.id,
+        'mediaUrl': silentUrl,
+      });
+      final data = result.data;
+      if (data is Map) {
+        final muxed = '${data['mediaUrl'] ?? ''}'.trim();
+        if (muxed.isNotEmpty && SocialPost.looksLikeVideoUrl(muxed)) {
+          url = muxed;
+          themeMuxNote =
+              'Tema oficial mixado no MP4 (fade in/out, duração do vídeo).';
+        }
+      }
+    } catch (e) {
+      themeMuxNote =
+          'MP4 anexado mudo — mix do tema falhou: $e. '
+          'Anexe de novo ou mixe depois.';
+    }
     final previous = (post.mediaUrl ?? '').trim();
     if (previous.isNotEmpty &&
         previous != url &&
         SocialPost.looksLikeVideoUrl(previous)) {
       await _media.deleteOwnedUrl(previous);
     }
+    if (url != silentUrl) {
+      await _media.deleteOwnedUrl(silentUrl);
+    }
     final fields = attachMotionSuccessFields(mediaUrl: url);
+    if (themeMuxNote != null) {
+      fields['engineFallbackNotePt'] = themeMuxNote;
+      fields['generationProvider'] = url == silentUrl
+          ? 'motion→external_attach_silent'
+          : 'motion→external_attach+theme_mux';
+    }
     // Sem still: se a legenda ainda é placeholder, usa gancho do brief.
     // No still: if caption is still a placeholder, use brief hook.
     final cap = (post.caption).trim();
