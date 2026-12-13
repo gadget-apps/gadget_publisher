@@ -154,24 +154,53 @@ $ctxClip
 '''.trim();
   }
 
-  /// Aspecto EN obrigatório por formato (Feed 1:1 / Reels-Stories 9:16).
-  /// Mandatory EN aspect by format (Feed 1:1 / Reels-Stories 9:16).
+  /// Aspecto EN obrigatório por formato do post (Feed 1:1 / Reels-Stories 9:16).
+  /// Mandatory EN aspect by this post's format (Feed 1:1 / Reels-Stories 9:16).
   static String aspectLockEn(PostFormat format) {
     switch (format) {
       case PostFormat.feed:
         return '''
-ASPECT RATIO (NON-NEGOTIABLE):
-Output MUST be SQUARE 1:1 — exactly 1080×1080.
-FORBIDDEN: 16:9 landscape, 9:16 portrait, letterbox/pillarbox bars, cropped square from widescreen.
-Compose the full scene inside the 1:1 frame from the first frame.''';
+ASPECT RATIO — THIS POST IS FEED (NON-NEGOTIABLE):
+Output canvas MUST be SQUARE 1:1 — exactly 1080×1080 pixels.
+Match THIS post format: Feed → 1:1 only.
+FORBIDDEN: 16:9 landscape, 9:16 portrait, YouTube/widescreen, letterbox/pillarbox bars,
+or cropping a 16:9 render into a square after the fact.
+Compose the FULL scene inside the square from frame 1 to the last frame.''';
       case PostFormat.reels:
+        return '''
+ASPECT RATIO — THIS POST IS REELS (NON-NEGOTIABLE):
+Output canvas MUST be VERTICAL 9:16 — exactly 1080×1920 pixels.
+Match THIS post format: Reels → 9:16 only.
+FORBIDDEN: 16:9 landscape, 1:1 square, letterbox/pillarbox bars,
+or cropping a landscape render into vertical after the fact.
+Compose the FULL scene inside the 9:16 frame from frame 1 to the last frame.''';
       case PostFormat.stories:
         return '''
-ASPECT RATIO (NON-NEGOTIABLE):
-Output MUST be VERTICAL 9:16 — exactly 1080×1920.
-FORBIDDEN: 16:9 landscape, 1:1 square, letterbox bars.
-Compose the full scene inside the 9:16 frame from the first frame.''';
+ASPECT RATIO — THIS POST IS STORIES (NON-NEGOTIABLE):
+Output canvas MUST be VERTICAL 9:16 — exactly 1080×1920 pixels.
+Match THIS post format: Stories → 9:16 only.
+FORBIDDEN: 16:9 landscape, 1:1 square, letterbox/pillarbox bars,
+or cropping a landscape render into vertical after the fact.
+Compose the FULL scene inside the 9:16 frame from frame 1 to the last frame.''';
     }
+  }
+
+  /// Direção cinematográfica (evita cartaz amador).
+  /// Cinematic direction (avoids amateur poster look).
+  static String cinematicLockEn({required int durationSec}) {
+    final d = durationSec <= 0 ? 15 : durationSec;
+    return '''
+CINEMATIC PRODUCTION (NON-NEGOTIABLE — ${d}s premium social spot):
+This must look like a finished brand commercial, NOT a flat PowerPoint/poster.
+- Depth: foreground / mid / background layers with soft bokeh and atmospheric haze.
+- Light: motivated cinematic lighting (rim, soft key, gentle speculars) — never flat even fill.
+- Camera: ONE continuous, STABLE cinematic move across the whole clip
+  (slow push-in OR gentle orbit OR subtle parallax dolly). Smooth, tripod-grade — no shake.
+- Subject life: mascot/hero/props may breathe, hover, or micro-react in sync with the tip beats.
+- Typography: tip lines animate with premium motion design (ease-in/out, short fade/slide)
+  and stay sharp, centered, readable over the live plate.
+FORBIDDEN amateur looks: static collage; frozen PNG with a fake play button; empty void
+with only logo+text; shaky handheld; aggressive zoompan tremor; random stickers; messy white boxes.''';
   }
 
   /// Motion direto (sem still): cena + tipografia animada no mesmo pedido.
@@ -197,18 +226,22 @@ Compose the full scene inside the 9:16 frame from the first frame.''';
     final scene = sceneEn.trim();
     final objective = objectiveEn.trim();
     final aspect = aspectLockEn(format);
+    final cinematic = cinematicLockEn(durationSec: d);
+    final formatAspectPt = format == PostFormat.feed
+        ? 'Feed = 1:1 (1080×1080)'
+        : '${format.label} = 9:16 (1080×1920)';
 
     final choreo = s.isEmpty
         ? '''
-CHOREOGRAPHY (centered, organized):
-1) Phrase 1 ENTERS centered alone.
-2) HOLD ("fecha") until ${d}s.'''
+TIP CHOREOGRAPHY (centered, cinematic type):
+1) Phrase 1 ENTERS with a short premium ease (fade/slide) centered alone.
+2) HOLD ("fecha") until ${d}s while the cinematic plate keeps living underneath.'''
         : '''
-CHOREOGRAPHY (NON-NEGOTIABLE):
-1) Phrase 1 ENTERS centered (alone) — $l1 $c1: "$h"
-2) Phrase 2 ENTERS in the SAME place (phrase 1 leaves) — $l2 $c2: "$s"
+TIP CHOREOGRAPHY (NON-NEGOTIABLE — premium motion design):
+1) Phrase 1 ENTERS centered (alone) with ease — $l1 $c1: "$h"
+2) Phrase 2 REPLACES phrase 1 in the SAME place with ease — $l2 $c2: "$s"
 3) BOTH ENTER together where phrase 2 was — HOLD "fecha".
-Timing ~ ${t1}s / ${t2}s / ${d}s.''';
+Timing ~ ${t1}s / ${t2}s / ${d}s. Camera/plate keep the cinematic move under the type.''';
 
     final audio = PostsThemeAudio.promptLockEn();
 
@@ -217,19 +250,20 @@ VIDEO ONLY — REJECT ANY STILL IMAGE.
 If your tool offers "image" vs "video", choose VIDEO / MP4.
 A single JPG/PNG/WebP frame is a HARD FAIL even if the scene looks perfect.
 
-TASK FOR EXTERNAL AI: GENERATE A COMPLETE MOTION VIDEO FILE (.mp4).
+TASK FOR EXTERNAL AI: GENERATE A COMPLETE CINEMATIC MOTION VIDEO FILE (.mp4).
 Do NOT generate a still. Do NOT stop after one frame.
 Output MUST be a SILENT MP4 (${d}s) — zero audio track, no music, no SFX, no narration.
 Do NOT invent background music. Theme music is added later by the Publisher (not by you).
 
+POST FORMAT LOCK: this piece is ${brand.label} · ${format.label} → $formatAspectPt
 $aspect
 
-EXTERNAL MOTION VIDEO (${d}s) — ${brand.label} — format ${format.label} — NO SEPARATE STILL:
+$cinematic
+
+EXTERNAL CINEMATIC MOTION (${d}s) — ${brand.label} — ${format.label} — NO SEPARATE STILL:
 Generate the COMPLETE silent MP4 in one step (not a still then animate).
-The tip typography MUST MOVE over time (phrase 1 → phrase 2 → both). A frozen poster is FAIL.
-Scene holds: people/props/logo/camera stay stable; ONLY tip typography animates.
-Centered organized tip stack. Brand colors ONLY ($l1 $c1 / $l2 $c2).
-No Ken Burns, no pan/zoom, no white messy boxes covering faces.
+Tip typography MUST MOVE over time (phrase 1 → phrase 2 → both) ON TOP of a living cinematic plate.
+Brand colors ONLY ($l1 $c1 / $l2 $c2). Keep tip centered and organized; never cover faces/logo with opaque blotches.
 
 ${objective.isEmpty ? '' : 'OBJECTIVE: $objective\n'}
 ${scene.isEmpty ? '' : 'SCENE / COMPOSITION:\n$scene\n'}
@@ -241,9 +275,10 @@ $choreo
 
 $audio
 
-HARD FAIL: still/JPG/PNG; frozen poster with no tip animation; wrong aspect
-(e.g. 16:9 when Feed needs 1:1); any audio/music/SFX in the file;
-numeric age on-screen; wrong brand palette; rewritten tip; scene reframe.
+HARD FAIL: still/JPG/PNG; frozen amateur poster; wrong aspect for THIS post
+(Feed must be 1:1; Reels/Stories must be 9:16 — never 16:9);
+any audio/music/SFX in the file; numeric age on-screen; wrong brand palette;
+rewritten tip; shaky zoompan; flat empty logo+text void.
 '''.trim();
   }
 }
