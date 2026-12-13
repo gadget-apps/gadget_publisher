@@ -432,13 +432,9 @@ class SocialPost {
 
   static const maxImprovements = 3;
 
-  bool get canImprove =>
-      improvementCount < maxImprovements &&
-      (status == PostStatus.pendente ||
-          status == PostStatus.rascunho ||
-          status == PostStatus.erroGeracao ||
-          status == PostStatus.revisaoStill ||
-          status == PostStatus.revisaoPrompt);
+  /// Melhoria à IA fora do fluxo mínimo (só prompt + anexar + programar).
+  /// AI improve outside the minimal flow (prompt + attach + schedule only).
+  bool get canImprove => false;
 
   /// Reprovar/remontar fora do fluxo mínimo (só prompt + anexar + programar).
   /// Reject/rebuild outside the minimal flow (prompt + attach + schedule only).

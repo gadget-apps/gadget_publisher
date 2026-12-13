@@ -128,14 +128,14 @@ void main() {
       }
     });
 
-    test('canImprove respeita teto e status', () {
+    test('canImprove desligado no fluxo mínimo', () {
       final ok = _post(
         kind: PieceKind.motionVideo,
         format: PostFormat.reels,
         status: PostStatus.revisaoStill,
         stillUrl: 'https://x/s.jpg',
       );
-      expect(ok.canImprove, isTrue);
+      expect(ok.canImprove, isFalse);
       expect(SocialPost.maxImprovements, 3);
     });
   });
