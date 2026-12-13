@@ -284,6 +284,7 @@ $negatives
             hook: hook,
             support: support,
             durationSec: durationSec,
+            format: format,
             sceneEn: brief.scene,
             objectiveEn: brief.objective,
           )
