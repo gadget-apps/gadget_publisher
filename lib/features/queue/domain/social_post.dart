@@ -186,6 +186,7 @@ class SocialPost {
     required this.createdByUid,
     required this.createdByEmail,
     required this.createdAt,
+    this.motionPrompt = '',
     this.updatedAt,
     this.approvedAt,
     this.publishedAt,
@@ -237,9 +238,12 @@ class SocialPost {
   /// Decisões criativas (tipo de peça, Anjelino, áudio) da solicitação.
   /// Creative decisions (piece kind, Anjelino, audio) from the request.
   final CreativeBrief creativeBrief;
-  /// Prompt enviado ao gerador de imagem (ImagineArt) após sua confirmação.
-  /// Image-generator prompt (ImagineArt), only after you confirm.
+  /// Prompt técnico EN (still OU motion direto, conforme a peça).
+  /// Technical EN prompt (still OR direct motion, by piece kind).
   final String imagePrompt;
+  /// Prompt de motion direto (sem still) — handoff IA externa.
+  /// Direct motion prompt (no still) — external AI handoff.
+  final String motionPrompt;
   /// Pipeline de ferramentas ImagineArt decidido pelo sistema.
   /// System-decided ImagineArt tool pipeline.
   final ImagineArtPlan imagineArtPlan;
@@ -380,10 +384,9 @@ class SocialPost {
   /// Post includes YouTube channel (dual Reels).
   bool get wantsYoutube => channels.contains(PostChannel.youtube);
 
-  /// Só avulso pode converter still→motion depois; grade já nasce com a peça da proposta.
-  /// Only one-off may convert still→motion later; grid is born with the proposal piece.
-  bool get allowsStillToMotionConvert =>
-      !fromWeeklyGrid && isStaticPiece;
+  /// Still→motion na app desligado: motion nasce como peça MOTION e sai na IA externa.
+  /// In-app still→motion off: motion is born as MOTION piece and leaves via external AI.
+  bool get allowsStillToMotionConvert => false;
 
   /// Data na grade macro: agenda, slot da grade ou publicação (ID permanece).
   /// Macro-grid date: schedule, grid slot, or publish time (ID stays visible).
@@ -482,9 +485,9 @@ class SocialPost {
           status == PostStatus.erroGeracao) &&
       (stillUrl ?? '').trim().isNotEmpty;
 
-  /// Opcional: peça STILL pode virar motion (aí passa a exigir validar vídeo).
-  /// Optional: STILL piece may become motion (then video validation is required).
-  bool get canAnimateStillSimple => canApproveStillAsFinal;
+  /// Still→motion na app desligado (só IA externa).
+  /// In-app still→motion off (external AI only).
+  bool get canAnimateStillSimple => false;
 
   /// Legado: motion com still intermediário (não é o fluxo padrão).
   /// Legacy: motion with intermediate still (not the default flow).
@@ -513,14 +516,9 @@ class SocialPost {
     return status == PostStatus.pendente && needsMotionFromStill;
   }
 
-  /// MOTION: gerar mudo no Publisher (Veo T2V) sem anexar arquivo.
-  /// MOTION: generate silent in Publisher (Veo T2V) without attaching a file.
-  bool get canGenerateSilentMotionInPublisher {
-    if (!canAttachMotion) return false;
-    if (status == PostStatus.gerando) return false;
-    return imagePrompt.trim().length >= 80 ||
-        creativeBrief.hookOnArt.trim().length >= 8;
-  }
+  /// Motion só na IA externa — Publisher não gera MP4.
+  /// Motion only via external AI — Publisher does not generate MP4.
+  bool get canGenerateSilentMotionInPublisher => false;
 
   /// MOTION pendente com MP4: trocar o vídeo anexado.
   /// MOTION pending with MP4: replace the attached video.
@@ -958,25 +956,32 @@ class SocialPost {
   /// Pedido colável: MOTION completo (sem still intermediário).
   /// Pasteable request: full MOTION (no intermediate still).
   String get cursorMotionHandoffPt {
-    final storedMotion = (() {
-      // Prefer stored motionPrompt if present on Firestore via imagePrompt rebuild.
-      // Prefer stored motionPrompt if present on Firestore via imagePrompt rebuild.
-      return imagePrompt.trim();
-    })();
-    final built = creativeBrief.hookOnArt.trim().isEmpty
-        ? storedMotion
-        : TextOnlyMotionPrompt.motionDirectEn(
-            brand: brand,
-            hook: creativeBrief.hookOnArt,
-            support: creativeBrief.supportOnArt,
-            durationSec: creativeBrief.videoDuration.seconds,
-            sceneEn: creativeBrief.scene,
-            objectiveEn: creativeBrief.objective,
-          );
-    final promptBody =
-        built.trim().length >= 80 ? built.trim() : storedMotion;
+    final stored = motionPrompt.trim().isNotEmpty
+        ? motionPrompt.trim()
+        : imagePrompt.trim();
+    final built = TextOnlyMotionPrompt.motionDirectEn(
+      brand: brand,
+      hook: creativeBrief.hookOnArt,
+      support: creativeBrief.supportOnArt,
+      durationSec: creativeBrief.videoDuration.seconds,
+      sceneEn: creativeBrief.scene,
+      objectiveEn: creativeBrief.objective,
+    );
+    // Prefere prompt gravado se já pede MOTION direto; senão reconstrói.
+    // Prefer stored prompt if it already asks for direct MOTION; else rebuild.
+    final u = stored.toUpperCase();
+    final looksLikeMotion = u.contains('TASK FOR EXTERNAL AI') ||
+        u.contains('GENERATE A COMPLETE MOTION') ||
+        u.contains('EXTERNAL MOTION') ||
+        u.contains('TEXT-ONLY MOTION') ||
+        u.contains('COMPLETE SILENT MP4');
+    final promptBody = looksLikeMotion
+        ? stored
+        : (built.trim().length >= 80 ? built.trim() : stored);
     final buf = StringBuffer()
-      ..writeln('Gadget Publisher — gerar MOTION (fora do app)')
+      ..writeln(
+        'Gadget Publisher — PEDIDO PARA IA EXTERNA: GERAR MOTION (MP4)',
+      )
       ..writeln('postId: $displayCode')
       ..writeln('postCode: $displayCode')
       ..writeln('marca: ${brand.label}')
@@ -984,14 +989,18 @@ class SocialPost {
       ..writeln('canais: ${channels.map((c) => c.label).join(', ')}')
       ..writeln('brief: ${creativeBrief.summaryPt}')
       ..writeln()
-      ..writeln('=== MOTION (vídeo MP4 — tipografia animada) ===')
+      ..writeln(
+        '=== COPIE ABAIXO NA IA EXTERNA E PEÇA O MP4 (NÃO STILL) ===',
+      )
       ..writeln(promptBody)
       ..writeln()
       ..writeln(
-        'Ação MOTION: gerar o vídeo completo (${creativeBrief.videoDuration.seconds}s). '
-        'Animar APENAS tipografia (1 entra → 2 no lugar da 1 → as duas no lugar da 2), '
-        'centralizado, cores da marca. Sem still separado. '
-        'Valide o MP4 nesta IA; no Publisher anexe e publique.',
+        'Ação OBRIGATÓRIA na IA externa: GERAR o vídeo MP4 completo '
+        '(${creativeBrief.videoDuration.seconds}s), mudo. '
+        'NÃO gere still/JPG/PNG. '
+        'Tipografia: 1 entra → 2 no lugar da 1 → as duas no lugar da 2, '
+        'centralizado, cores da marca. '
+        'Valide o MP4 na IA externa; no Publisher anexe e publique.',
       );
     return buf.toString();
   }
@@ -1170,6 +1179,7 @@ class SocialPost {
             : null,
       ).normalizedFor(PostBrand.fromId('${d['brand'] ?? ''}')),
       imagePrompt: '${d['imagePrompt'] ?? ''}',
+      motionPrompt: '${d['motionPrompt'] ?? ''}',
       imagineArtPlan: ImagineArtPlan.fromMap(
         d['imagineArtPlan'] is Map
             ? Map<String, dynamic>.from(d['imagineArtPlan'] as Map)

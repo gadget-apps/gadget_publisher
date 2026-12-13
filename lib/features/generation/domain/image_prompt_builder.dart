@@ -286,15 +286,15 @@ $negatives
           )
         : '';
 
-    // Motion: o prompt técnico EN = pedido de vídeo completo (sem still).
-    // Motion: technical EN prompt = full video request (no still).
+    // Motion: prompt técnico = pedido DIRETO de MP4 para IA externa (sem still).
+    // Motion: technical prompt = DIRECT MP4 request for external AI (no still).
     final effectivePrompt = (simple && motionPrompt.length >= 80)
-        ? '$motionPrompt\n\n---\nBRAND / SCENE DETAIL:\n$prompt'
+        ? motionPrompt
         : prompt;
 
     return PromptBuildResult(
       prompt: effectivePrompt,
-      motionPrompt: motionPrompt,
+      motionPrompt: motionPrompt.isNotEmpty ? motionPrompt : effectivePrompt,
       plan: plan,
       brief: brief,
     );

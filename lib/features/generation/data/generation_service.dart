@@ -125,14 +125,25 @@ class GenerationService {
 
     try {
       await _callTextProposal(postId: id, advance: false);
-      // Legenda final só após still aprovado — placeholder no Passo 1.
-      // Final caption only after approved still — placeholder in Step 1.
+      // Motion: a CF de texto não pode sobrescrever o pedido de MP4 por still.
+      // Motion: text CF must not overwrite the MP4 request with a still prompt.
+      if (brief.pieceKind == PieceKind.motionVideo &&
+          pack.motionPrompt.trim().length >= 80) {
+        await _posts.updateFields(id, {
+          'imagePrompt': pack.motionPrompt,
+          'motionPrompt': pack.motionPrompt,
+        });
+      }
+      // Legenda final depois da arte — placeholder no Passo 1.
+      // Final caption after art — placeholder in Step 1.
       await _posts.updateFields(id, {
         'caption': captionPendingStillPlaceholder(brand.label),
         'captionSuggested': captionPendingStillPlaceholder(brand.label),
         'captionEdited': false,
-        'lastTextNotesPt':
-            'Revise o prompt do still. A legenda final será gerada ao anexar o still.',
+        'lastTextNotesPt': brief.pieceKind == PieceKind.motionVideo
+            ? 'Revise o prompt MOTION (pedir MP4 à IA externa). '
+                'Anexe o vídeo validado fora e publique.'
+            : 'Revise o prompt do still. A legenda final será gerada ao anexar o still.',
       });
     } catch (e) {
       // Pack local já veio do ImagePromptBuilder (kit + brief) — abre revisão
@@ -312,22 +323,45 @@ class GenerationService {
       briefing: post.briefing,
       creativeBrief: post.creativeBrief,
     );
-    var prompt = CaptionLock.stripToSceneBody(imagePrompt);
-    if (prompt.length < 80) {
-      prompt = CaptionLock.stripToSceneBody(rebuilt.prompt);
-    }
-    if (prompt.length < 80) {
-      prompt = rebuilt.prompt.trim();
-    }
-    if (prompt.length < 80) {
-      throw ArgumentError(
-        'Prompt curto demais. Detalhe cena, paleta, texto na arte e proibições.',
-      );
-    }
     final motion = post.isMotionPiece;
-    final motionPrompt = rebuilt.motionPrompt.trim().isNotEmpty
-        ? rebuilt.motionPrompt.trim()
-        : (motion ? prompt : '');
+    // Motion: o prompt técnico É o pedido de vídeo direto (sem still).
+    // Motion: the technical prompt IS the direct video request (no still).
+    String prompt;
+    String motionPrompt = '';
+    if (motion) {
+      motionPrompt = rebuilt.motionPrompt.trim().isNotEmpty
+          ? rebuilt.motionPrompt.trim()
+          : TextOnlyMotionPrompt.motionDirectEn(
+              brand: post.brand,
+              hook: post.creativeBrief.hookOnArt,
+              support: post.creativeBrief.supportOnArt,
+              durationSec: post.creativeBrief.videoDuration.seconds,
+              sceneEn: post.creativeBrief.scene,
+              objectiveEn: post.creativeBrief.objective,
+            );
+      if (motionPrompt.length < 80) {
+        motionPrompt = rebuilt.prompt.trim();
+      }
+      if (motionPrompt.length < 80) {
+        throw ArgumentError(
+          'Prompt de motion curto demais. Revise gancho/cena no brief.',
+        );
+      }
+      prompt = motionPrompt;
+    } else {
+      prompt = CaptionLock.stripToSceneBody(imagePrompt);
+      if (prompt.length < 80) {
+        prompt = CaptionLock.stripToSceneBody(rebuilt.prompt);
+      }
+      if (prompt.length < 80) {
+        prompt = rebuilt.prompt.trim();
+      }
+      if (prompt.length < 80) {
+        throw ArgumentError(
+          'Prompt curto demais. Detalhe cena, paleta, texto na arte e proibições.',
+        );
+      }
+    }
     // Arte antiga sai do Storage ao liberar novo handoff.
     // Old art leaves Storage when releasing a new handoff.
     await _media.deleteOwnedUrl(post.stillUrl);
@@ -1236,40 +1270,21 @@ class GenerationService {
     return srcHits >= 1 && capHitsSrc == 0;
   }
 
-  /// Estático → motion simples: flip brief + plano I2V/SFX (still permanece).
-  /// Static → simple motion: flip brief + I2V/SFX plan (still stays).
+  /// Still→motion na app desligado — peça MOTION nasce no brief e sai na IA externa.
+  /// In-app still→motion off — MOTION piece is born in the brief and leaves via external AI.
   Future<void> enableSimpleStillAnimation({
     required SocialPost post,
     VideoDurationPreset duration = VideoDurationPreset.s5,
   }) async {
-    if (!post.canAnimateStillSimple) {
-      throw StateError(
-        'Animação simples só a partir de still em peça estática revisável.',
-      );
-    }
-    final brief = post.creativeBrief
-        .asSimpleStillAnimation(duration: duration)
-        .normalizedFor(post.brand);
-    final decision = const ImagineArtRouter().decideAndNormalize(
-      brand: post.brand,
-      format: post.format,
-      creativeBrief: brief,
+    assert(() {
+      post;
+      duration;
+      return true;
+    }());
+    throw StateError(
+      'Motion não nasce de still no Publisher. '
+      'Crie peça MOTION, copie o pedido e gere o MP4 na IA externa.',
     );
-    if (decision.plan.blockersPt.isNotEmpty) {
-      throw ArgumentError(decision.plan.blockersPt.join('\n'));
-    }
-    final pack = _promptBuilder.buildWithPlan(
-      brand: post.brand,
-      format: post.format,
-      briefing: post.briefing,
-      creativeBrief: decision.brief,
-    );
-    await _posts.updateFields(post.id, {
-      'creativeBrief': pack.brief.toMap(),
-      'imagineArtPlan': pack.plan.toMap(),
-      'imagePrompt': pack.prompt,
-      'errorMessage': null,
-    });
   }
 
   /// Atualiza duração/estilo de motion e reconstrói o plano ImagineArt.
@@ -1306,8 +1321,8 @@ class GenerationService {
     return brief;
   }
 
-  /// Motion: após still, escolhe motor da cena final (ImagineArt API ou Cursor).
-  /// Motion: after still, choose final-scene engine (ImagineArt API or Cursor).
+  /// Motion interno a partir de still desligado — só handoff + anexar MP4.
+  /// In-app motion from still off — handoff + attach MP4 only.
   Future<void> confirmArtGeneration({
     required SocialPost post,
     required String caption,
@@ -1316,6 +1331,19 @@ class GenerationService {
     VideoDurationPreset? videoDuration,
     MotionStyle? motionStyle,
   }) async {
+    assert(() {
+      caption;
+      imagePrompt;
+      artEngine;
+      videoDuration;
+      motionStyle;
+      return true;
+    }());
+    throw StateError(
+      'Publisher não gera motion a partir de still. '
+      'Peça MOTION: copie o prompt, gere o MP4 na IA externa e anexe.',
+    );
+    // ignore: dead_code
     final engine = artEngine ?? post.artEngine;
     final prompt = imagePrompt.trim();
     if (prompt.length < 80) {
@@ -1617,11 +1645,15 @@ class GenerationService {
     });
   }
 
-  /// Motion mudo no Publisher (Veo T2V pelo prompt) — sem anexar MP4.
-  /// Silent motion in Publisher (Veo T2V from prompt) — no MP4 attach.
+  /// Motion só na IA externa — Publisher não gera MP4 (nem Veo T2V).
+  /// Motion only via external AI — Publisher does not generate MP4 (nor Veo T2V).
   Future<void> generateSilentMotionInPublisher({
     required SocialPost post,
   }) async {
+    throw StateError(
+      'Motion só na IA externa. Copie o pedido, gere o MP4 fora e anexe aqui.',
+    );
+    // ignore: dead_code
     if (!post.canGenerateSilentMotionInPublisher) {
       throw StateError(
         'Libere o pedido de motion (Aprovar texto) antes de gerar no Publisher.',
@@ -1667,11 +1699,14 @@ class GenerationService {
     await generateVeoMotion(postId: post.id);
   }
 
-  /// Gera motion automático (Veo → ffmpeg). Sempre deve devolver MP4.
-  /// Generates automatic motion (Veo → ffmpeg). Must always return an MP4.
+  /// Veo/ffmpeg interno desligado — motion só via IA externa + anexar MP4.
+  /// Internal Veo/ffmpeg off — motion only via external AI + attach MP4.
   Future<void> generateVeoMotion({required String postId}) async {
-    // Limpa / bloqueia roteiro com símbolo antes de gastar Veo.
-    // Clean / block symbol-laden script before spending Veo.
+    throw StateError(
+      'Geração interna de motion desligada. '
+      'Use o prompt MOTION na IA externa e anexe o MP4.',
+    );
+    // ignore: dead_code
     await _ensureSpeakableNarrationOrThrow(postId);
     final callable = _functions.httpsCallable(
       'generatePublisherVeoMotion',
@@ -1714,27 +1749,14 @@ class GenerationService {
     }
   }
 
-  /// Retoma motion automático quando ImagineArt falhou / post preso sem MP4.
-  /// Resumes automatic motion when ImagineArt failed / post stuck without MP4.
+  /// Auto-Veo desligado — motion só IA externa + anexar MP4.
+  /// Auto-Veo off — motion only via external AI + attach MP4.
   Future<bool> maybeAutoResumeVeoMotion(SocialPost post) async {
-    if (!post.isMotionPiece) return false;
-    if (post.motionKeyframeUrl.isEmpty) return false;
-    final media = (post.mediaUrl ?? '').trim();
-    if (media.isNotEmpty && SocialPost.looksLikeVideoUrl(media)) return false;
-
-    final provider = (post.generationProvider ?? '').toLowerCase();
-    final pendingAuto = post.status == PostStatus.gerando &&
-        (provider.contains('vertex_veo') ||
-            provider.contains('veo') ||
-            provider.contains('motion_auto') ||
-            provider.contains('ffmpeg'));
-    // Posts antigos “aguardando Cursor” / erro sem MP4 → gera MP4 no servidor.
-    // Old “waiting Cursor” / error posts without MP4 → generate MP4 on the server.
-    // Sem auto em erro/aguardando — evita loop na UI do detalhe.
-    // No auto on error/waiting — avoids the detail UI loop.
-    if (!pendingAuto) return false;
-    await generateVeoMotion(postId: post.id);
-    return true;
+    assert(() {
+      post;
+      return true;
+    }());
+    return false;
   }
 
   /// Entrega a arte gerada no Cursor e manda o post para aprovação.

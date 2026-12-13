@@ -1,7 +1,7 @@
 {
   "brandId": "angels_care",
   "label": "Angel's Care",
-  "version": "1.4",
+  "version": "1.6",
   "essencePt": "Encontro organizado e acolhedor entre família e cuidador — calor humano com clareza digital.",
   "essenceEn": "Organized, welcoming meeting point between family and caregiver — human warmth with digital clarity.",
   "positioningPt": "Não é medo nem urgência hospitalar; é confiança, organização e afeto no cuidado.",
@@ -60,6 +60,9 @@
     "world": "soft Brazilian home interiors, cream/orange gradients, window light, bokeh warmth",
     "worldWithLino": "hybrid: Lino (stylized) + photoreal Brazilian people in a real home — never cartoon humans",
     "worldWithoutLino": "stylized 3D CGI home world — NON-NEGOTIABLE series default when Lino is OFF (not photoreal)",
+    "geminiStyleHandle": "@angelscare",
+    "geminiStyleNotePt": "No Gemini Apps (Lino OFF): referenciar o estilo com @angelscare após Add to Library.",
+    "geminiStyleNoteEn": "In Gemini Apps (Lino OFF): reference the style with @angelscare after Add to Library.",
     "subjects": "family ↔ caregiver connection; Lino interacting with real people when present; gentle elder-care scenes",
     "caregiverUniformRulePt": "Cuidador profissional SEMPRE com o mesmo uniforme: scrub/polo claro + calça de trabalho; tênis fechado. Proibido jeans, roupa de casa, jaleco hospitalar de herói ou cores que mudam de post para post.",
     "caregiverUniformRuleEn": "Professional caregiver ALWAYS wears the same uniform: light scrub/polo + work trousers; closed sneakers. Forbidden: jeans, home clothes, hospital white coat as hero look, or colors that change between posts.",

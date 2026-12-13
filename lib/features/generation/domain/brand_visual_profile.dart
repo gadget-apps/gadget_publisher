@@ -82,7 +82,9 @@ class BrandVisualProfile {
           'animated-film look for the entire scene (humans + environment same CGI render) — NOT photoreal, '
           'NOT live-action photography. Warm cream/orange Brazilian home, soft cinematic light, '
           'friendly rounded forms. No Lino/Anjelino in frame. Never print third-party studio/film '
-          'brand names on badges, clothes, props, or watermarks.';
+          'brand names on badges, clothes, props, or watermarks. '
+          'GEMINI APPS STYLE REF (when generating inside Gemini): @angelscare '
+          '(must be in Library; mention with @ in the prompt).';
       anjelino = anjelinoRule;
     } else if (brand == PostBrand.gadgetApps && brief.useAnjelino) {
       styleLock =
@@ -228,7 +230,8 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'off-cast roles (athlete, celebrity, random professions)',
     anjelinoRule:
         'NO Lino/Anjelino in this piece (mascot optional/OFF) — palette + official logo only; '
-        'stylized 3D CGI world is the NON-NEGOTIABLE series default (not photoreal).',
+        'stylized 3D CGI world is the NON-NEGOTIABLE series default (not photoreal). '
+        'Gemini Apps: @angelscare.',
   );
 
   // Fonte: brand_kits/gadget_apps/identidade.json + logo foguete + tom site.

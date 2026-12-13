@@ -58,12 +58,10 @@ abstract final class MotionLectureStrategy {
     return i % 3 != 2;
   }
 
-  /// Motion de palestra = sempre cena completa (narrador + apresentação).
-  /// Lecture motion = always full scene (narrator + presentation).
+  /// Premissa: sem motion criativo — sempre still→MP4 estático.
+  /// Premise: no creative motion — always still→static MP4.
   static MotionStyle motionStyleForLectureSlot(int slotIndex) {
-    // Float de still não carrega narrador didático — fora da estratégia palestra.
-    // Still-float cannot carry didactic narrator — outside lecture strategy.
-    return MotionStyle.fullScene;
+    return MotionStyle.simpleFromStill;
   }
 
   /// Ação / tema visual no plano de apresentação (PT).
