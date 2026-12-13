@@ -47,11 +47,11 @@ enum PostFlowStep {
       case PostFlowStep.pedido:
         return 'Defina marca, formato e recado.';
       case PostFlowStep.texto:
-        return 'Revise o texto e aprove para liberar a arte.';
+        return 'Copie o prompt (still ou motion) para a IA externa.';
       case PostFlowStep.arte:
-        return 'STILL: anexar imagem · MOTION: anexar MP4 (sem still).';
+        return 'Anexe o still ou o MP4 já validado fora.';
       case PostFlowStep.publicar:
-        return 'Arte anexada: publicar, agendar ou baixar.';
+        return 'Arte anexada: programar, publicar ou baixar.';
     }
   }
 }

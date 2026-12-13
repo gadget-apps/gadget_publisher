@@ -108,11 +108,12 @@ void main() {
   });
 
   group('canRejectAndRemount / canImprove', () {
-    test('reprova em revisaoStill, pendente e erroGeracao', () {
+    test('reprovar/remontar desligado no fluxo mínimo', () {
       for (final s in [
         PostStatus.revisaoStill,
         PostStatus.pendente,
         PostStatus.erroGeracao,
+        PostStatus.publicado,
       ]) {
         expect(
           _post(
@@ -121,18 +122,10 @@ void main() {
             status: s,
             stillUrl: 'https://x/s.jpg',
           ).canRejectAndRemount,
-          isTrue,
+          isFalse,
           reason: '$s',
         );
       }
-      expect(
-        _post(
-          kind: PieceKind.motionVideo,
-          format: PostFormat.reels,
-          status: PostStatus.publicado,
-        ).canRejectAndRemount,
-        isFalse,
-      );
     });
 
     test('canImprove respeita teto e status', () {

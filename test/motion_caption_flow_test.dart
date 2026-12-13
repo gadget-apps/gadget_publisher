@@ -126,7 +126,7 @@ void main() {
         media: null,
         prompt: 'x' * 80,
         step: PostFlowStep.arte,
-        confirmArt: true,
+        confirmArt: false,
         attachMotion: true,
         needsMotion: true,
         canApprove: false,
@@ -138,7 +138,7 @@ void main() {
         media: null,
         prompt: 'x' * 80,
         step: PostFlowStep.arte,
-        confirmArt: true,
+        confirmArt: false,
         attachMotion: true,
         needsMotion: true,
         canApprove: false,
@@ -174,7 +174,7 @@ void main() {
         media: _still,
         prompt: 'x' * 80,
         step: PostFlowStep.arte,
-        confirmArt: true,
+        confirmArt: false,
         attachMotion: true,
         needsMotion: true,
         canApprove: false,
@@ -186,7 +186,7 @@ void main() {
         media: null,
         prompt: 'x' * 80,
         step: PostFlowStep.arte,
-        confirmArt: true,
+        confirmArt: false,
         attachMotion: true,
         needsMotion: true,
         canApprove: false,
@@ -199,7 +199,7 @@ void main() {
         prompt: 'x' * 80,
         step: PostFlowStep.arte,
         confirmArt: false,
-        attachMotion: false,
+        attachMotion: true,
         needsMotion: false,
         canApprove: false,
       ),
@@ -223,7 +223,7 @@ void main() {
         prompt: 'x' * 80,
         step: PostFlowStep.texto,
         confirmArt: false,
-        attachMotion: false,
+        attachMotion: true,
         needsMotion: false,
         canApprove: false,
       ),
@@ -235,7 +235,7 @@ void main() {
         prompt: 'x' * 80,
         step: PostFlowStep.arte,
         confirmArt: false,
-        attachMotion: false,
+        attachMotion: true,
         needsMotion: false,
         canApprove: false,
       ),
@@ -263,7 +263,7 @@ void main() {
   });
 
   group('CTA e gate de legenda no passo Arte', () {
-    test('com legenda pronta: CTA aprovar+gerar; ready true', () {
+    test('com legenda pronta: CTA anexar vídeo externo; ready true', () {
       expect(isCaptionReadyForApprove(_uniformeCaption), isTrue);
       expect(
         isAcceptableCloudFunctionCaption(
@@ -277,11 +277,11 @@ void main() {
           caption: _uniformeCaption,
           isRetry: false,
         ),
-        '3) Aprovar legenda e gerar vídeo',
+        'Anexar vídeo (IA externa)',
       );
     });
 
-    test('com placeholder: CTA rascunho; motion ainda permitido', () {
+    test('com placeholder: CTA anexar; motion ainda permitido', () {
       final ph = captionPendingStillPlaceholder("Angel's Care");
       expect(isCaptionPlaceholder(ph), isTrue);
       expect(canStartMotionWithCaption(ph), isTrue);
@@ -291,33 +291,35 @@ void main() {
       );
       expect(
         motionCaptionCtaFromCaption(caption: ph, isRetry: false),
-        '3) Gerar vídeo (legenda ainda rascunho)',
+        'Anexar vídeo (IA externa)',
       );
     });
 
-    test('erroGeracao: CTA retry', () {
+    test('erroGeracao: CTA anexar de novo', () {
       expect(
         motionCaptionCtaFromCaption(
           caption: _uniformeCaption,
           isRetry: true,
         ),
-        '3) Aprovar e gerar vídeo de novo',
+        'Anexar vídeo de novo (IA externa)',
       );
     });
   });
 
   group('STILL estático vs MOTION', () {
-    test('Feed estático: aprova still+legenda; sem motion', () {
+    test('Feed estático: anexar still; sem motion; sem aprovar still', () {
       final post = _post(
         status: PostStatus.revisaoStill,
         format: PostFormat.feed,
         pieceKind: PieceKind.staticImage,
+        stillUrl: _still,
       );
       expect(post.isMotionPiece, isFalse);
-      expect(post.canApproveStillAsFinal, isTrue);
+      expect(post.canApproveStillAsFinal, isFalse);
       expect(post.canConfirmArt, isFalse);
       expect(post.needsMotionFromStill, isFalse);
       expect(post.canAttachMotion, isFalse);
+      expect(post.canApprove, isTrue);
     });
 
     test('Reels sempre motion piece mesmo se brief viesse estático no format', () {
@@ -407,17 +409,29 @@ void main() {
       expect(
         _post(
           status: PostStatus.aguardandoStillCursor,
+          format: PostFormat.feed,
+          pieceKind: PieceKind.staticImage,
           stillUrl: null,
           imagePrompt: 'x' * 80,
         ).canAttachCursorStill,
         isTrue,
       );
       expect(
-        _post(status: PostStatus.revisaoStill).canReplaceAttachedStill,
+        _post(
+          status: PostStatus.revisaoStill,
+          format: PostFormat.feed,
+          pieceKind: PieceKind.staticImage,
+          stillUrl: _still,
+        ).canReplaceAttachedStill,
         isTrue,
       );
       expect(
-        _post(status: PostStatus.pendente).canReplaceAttachedStill,
+        _post(
+          status: PostStatus.revisaoPrompt,
+          format: PostFormat.feed,
+          pieceKind: PieceKind.staticImage,
+          stillUrl: null,
+        ).canReplaceAttachedStill,
         isFalse,
       );
     });
@@ -431,11 +445,12 @@ void main() {
   });
 
   group('copy do fluxo (PostFlowStep.hintPt)', () {
-    test('arte e publicar descrevem still→legenda→vídeo→aprovar', () {
-      expect(PostFlowStep.arte.hintPt, contains('Still'));
-      expect(PostFlowStep.arte.hintPt.toLowerCase(), contains('legenda'));
-      expect(PostFlowStep.arte.hintPt.toLowerCase(), contains('vídeo'));
-      expect(PostFlowStep.publicar.hintPt.toLowerCase(), contains('aprovar'));
+    test('arte e publicar descrevem anexar → programar', () {
+      expect(PostFlowStep.texto.hintPt.toLowerCase(), contains('prompt'));
+      expect(PostFlowStep.arte.hintPt.toLowerCase(), contains('anexe'));
+      expect(PostFlowStep.arte.hintPt.toLowerCase(), contains('still'));
+      expect(PostFlowStep.arte.hintPt.toLowerCase(), contains('mp4'));
+      expect(PostFlowStep.publicar.hintPt.toLowerCase(), contains('programar'));
     });
   });
 }

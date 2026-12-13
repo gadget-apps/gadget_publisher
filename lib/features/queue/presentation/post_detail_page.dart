@@ -1483,18 +1483,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               onPressed: () => _attachMotionFromApp(post),
                               icon: const Icon(Icons.upload_file),
                               label: const Text(
-                                'Anexar MP4 (IA externa)',
-                              ),
-                            ),
-                          ],
-                          if (post.canGenerateSilentMotionInPublisher &&
-                              !_busy) ...[
-                            const SizedBox(height: 8),
-                            OutlinedButton.icon(
-                              onPressed: () => _generateMotionFromStill(post),
-                              icon: const Icon(Icons.animation),
-                              label: const Text(
-                                'Gerar no Publisher (mudo)',
+                                'Anexar MP4 já validado',
                               ),
                             ),
                           ],
@@ -1936,7 +1925,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             const Text(
-                              '2) LEGENDA (contexto do still)',
+                              'Legenda (opcional ajustar)',
                               style: TextStyle(
                                 fontWeight: FontWeight.w900,
                                 fontSize: 16,
@@ -1946,9 +1935,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             const SizedBox(height: 4),
                             Text(
                               _captionBusy
-                                  ? 'Gerando legenda a partir do still + prompt…'
-                                  : 'Still + prompt da arte. Nesta tela você '
-                                      'fecha a legenda; depois só aprova a postagem.',
+                                  ? 'Gerando legenda…'
+                                  : 'Ajuste se quiser. Depois anexe a arte '
+                                      'já validada e programe.',
                               style: const TextStyle(fontSize: 13, height: 1.35),
                             ),
                             if (_captionBusy) ...[
@@ -2065,7 +2054,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           maxLines: 6,
                           decoration: const InputDecoration(
                             labelText: 'Legenda',
-                            helperText: 'Opcional ajustar antes de aprovar.',
+                            helperText: 'Opcional ajustar antes de programar.',
                           ),
                         ),
                       ],
@@ -2099,8 +2088,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           children: [
                             Text(
                               post.isMotionPiece
-                                  ? 'Etapa Arte — pedido do motion'
-                                  : 'Etapa Arte — pedido do still',
+                                  ? 'Prompt MOTION + anexar MP4'
+                                  : 'Prompt STILL + anexar imagem',
                               style: const TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16,
@@ -2109,12 +2098,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             const SizedBox(height: 6),
                             Text(
                               post.isMotionPiece
-                                  ? 'Opções: anexar MP4 da IA externa '
-                                      'OU gerar motion mudo no Publisher. '
-                                      'Sem still. Depois publique / agende / baixe.'
-                                  : '1) Copie o pedido, gere o still na IA externa '
-                                      '(valide lá) e anexe. '
-                                      '2) Legenda → 3) publicar.',
+                                  ? 'Copie o prompt, gere o MP4 fora (já validado) '
+                                      'e anexe aqui para programar.'
+                                  : 'Copie o prompt, gere o still fora (já validado) '
+                                      'e anexe aqui para programar.',
                               style: const TextStyle(fontSize: 13, height: 1.35),
                             ),
                             const SizedBox(height: 12),
@@ -2170,45 +2157,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               ),
                               label: Text(
                                 post.isMotionPiece
-                                    ? 'Anexar MP4 (IA externa)'
-                                    : 'Anexar still',
+                                    ? 'Anexar MP4 já validado'
+                                    : 'Anexar still já validado',
                               ),
-                            ),
-                            if (post.canGenerateSilentMotionInPublisher) ...[
-                              const SizedBox(height: 8),
-                              OutlinedButton.icon(
-                                onPressed: _busy
-                                    ? null
-                                    : () => _generateMotionFromStill(post),
-                                icon: const Icon(Icons.animation),
-                                label: const Text(
-                                  'Gerar no Publisher (mudo)',
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 8),
-                            TextButton(
-                              onPressed: _busy
-                                  ? null
-                                  : () async {
-                                      setState(() {
-                                        _busy = true;
-                                        _error = null;
-                                      });
-                                      try {
-                                        await context
-                                            .read<GenerationService>()
-                                            .reopenPromptReview(post);
-                                        _boundEditorsKey = null;
-                                      } catch (e) {
-                                        setState(() => _error = e.toString());
-                                      } finally {
-                                        if (mounted) {
-                                          setState(() => _busy = false);
-                                        }
-                                      }
-                                    },
-                              child: const Text('Voltar ao texto'),
                             ),
                           ],
                         ),
@@ -2336,7 +2287,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                         _attachMotionFromApp(post),
                                     icon: const Icon(Icons.upload_file),
                                     label: const Text(
-                                      'Anexar vídeo (IA externa)',
+                                      'Anexar MP4 já validado',
                                     ),
                                   ),
                                 ],
@@ -2348,8 +2299,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  if (post.status == PostStatus.aguardandoArteCursor ||
-                      post.status == PostStatus.gerando) ...[
+                  if ((post.status == PostStatus.aguardandoArteCursor ||
+                          post.status == PostStatus.gerando) &&
+                      post.isMotionPiece &&
+                      !post.hasPublishableFinalArt) ...[
                     Card(
                       color: const Color(0xFFE3F2FD),
                       child: Padding(
@@ -2358,38 +2311,26 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             const Text(
-                              'Gerando vídeo…',
+                              'Aguardando MP4 validado fora',
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16,
                               ),
                             ),
                             const SizedBox(height: 6),
-                            Text(
-                              (post.engineFallbackNotePt ??
-                                      'Motion automático em andamento a partir do still.')
-                                  .trim(),
-                              style: const TextStyle(fontSize: 13, height: 1.35),
+                            const Text(
+                              'Copie o prompt MOTION, gere o vídeo na IA externa '
+                              'e anexe aqui para programar.',
+                              style: TextStyle(fontSize: 13, height: 1.35),
                             ),
-                            if (post.status ==
-                                PostStatus.aguardandoArteCursor) ...[
+                            if (post.canAttachMotion) ...[
                               const SizedBox(height: 12),
                               FilledButton.icon(
                                 onPressed: _busy
                                     ? null
-                                    : () => _generateMotionFromStill(post),
-                                icon: const Icon(Icons.refresh),
-                                label: const Text(
-                                  'Gerar no Publisher (mudo) de novo',
-                                ),
-                              ),
-                            ],
-                            if (post.canAttachMotion) ...[
-                              const SizedBox(height: 8),
-                              FilledButton.icon(
-                                onPressed: () => _attachMotionFromApp(post),
+                                    : () => _attachMotionFromApp(post),
                                 icon: const Icon(Icons.upload_file),
-                                label: const Text('Anexar MP4 (IA externa)'),
+                                label: const Text('Anexar MP4 já validado'),
                               ),
                             ],
                           ],
@@ -2407,7 +2348,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     FilledButton.icon(
                       onPressed: () => _attachMotionFromApp(post),
                       icon: const Icon(Icons.upload_file),
-                      label: const Text('Anexar MP4 (IA externa)'),
+                      label: const Text('Anexar MP4 já validado'),
                     ),
                     const SizedBox(height: 16),
                   ],
@@ -2537,11 +2478,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     FilledButton.icon(
                       onPressed: _busy ? null : () => _approve(post),
                       icon: const Icon(Icons.publish_outlined),
-                      label: Text(
-                        post.isMotionPiece
-                            ? 'Publicar / agendar / baixar'
-                            : '4) Aprovar postagem (publicar / agendar / baixar)',
-                      ),
+                      label: const Text('Programar / publicar / baixar'),
                     ),
                     const SizedBox(height: 8),
                   ],

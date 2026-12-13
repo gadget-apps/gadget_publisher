@@ -168,19 +168,39 @@ void main() {
     test('deliverCursorStill', () {
       expect(
         gateDeliverCursorStill(
-          _post(status: PostStatus.aguardandoStillCursor),
+          _post(
+            status: PostStatus.aguardandoStillCursor,
+            format: PostFormat.feed,
+            kind: PieceKind.staticImage,
+          ),
         ),
         isNull,
       );
       expect(
         gateDeliverCursorStill(
-          _post(status: PostStatus.revisaoStill, stillUrl: _still),
+          _post(
+            status: PostStatus.revisaoStill,
+            format: PostFormat.feed,
+            kind: PieceKind.staticImage,
+            stillUrl: _still,
+          ),
         ),
         isNull,
       );
       expect(
-        gateDeliverCursorStill(_post(status: PostStatus.pendente)),
+        gateDeliverCursorStill(
+          _post(
+            status: PostStatus.revisaoPrompt,
+            format: PostFormat.feed,
+            kind: PieceKind.staticImage,
+          ),
+        ),
+        isNull,
+      );
+      expect(
+        gateDeliverCursorStill(_post(status: PostStatus.revisaoPrompt)),
         isNotNull,
+        reason: 'MOTION não anexa still',
       );
       expect(gateStillUrlNotEmpty(''), isNotNull);
       expect(gateStillUrlNotEmpty(_still), isNull);
@@ -208,6 +228,10 @@ void main() {
     });
 
     test('attachMotion + bytes', () {
+      expect(
+        gateAttachMotion(_post(status: PostStatus.revisaoPrompt)),
+        isNull,
+      );
       expect(
         gateAttachMotion(
           _post(status: PostStatus.revisaoStill, stillUrl: _still),
@@ -269,11 +293,28 @@ void main() {
         wizardArteStatusFor(
           _post(status: PostStatus.pendente, stillUrl: _still),
         ),
-        PostStatus.revisaoStill,
+        PostStatus.aguardandoArteCursor,
       );
       expect(
-        wizardArteStatusFor(_post(status: PostStatus.pendente)),
+        wizardArteStatusFor(
+          _post(
+            status: PostStatus.pendente,
+            format: PostFormat.feed,
+            kind: PieceKind.staticImage,
+          ),
+        ),
         PostStatus.aguardandoStillCursor,
+      );
+      expect(
+        wizardArteStatusFor(
+          _post(
+            status: PostStatus.pendente,
+            format: PostFormat.feed,
+            kind: PieceKind.staticImage,
+            stillUrl: _still,
+          ),
+        ),
+        PostStatus.revisaoStill,
       );
       expect(
         gateReopenMistakenStillForMotion(
@@ -303,7 +344,8 @@ void main() {
             stillUrl: _still,
           ),
         ),
-        isNull,
+        isNotNull,
+        reason: 'aprovar still desligado — anexa e programa',
       );
       expect(
         gateApproveStillAsFinal(
