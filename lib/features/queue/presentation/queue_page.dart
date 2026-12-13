@@ -22,16 +22,7 @@ class _QueuePageState extends State<QueuePage> {
   PostStatus? _status;
   PostBrand? _brand;
   PostFormat? _format;
-  final _selected = <String>{};
-  bool _selectMode = false;
   bool _busyDelete = false;
-
-  void _clearSelection() {
-    setState(() {
-      _selected.clear();
-      _selectMode = false;
-    });
-  }
 
   /// Abre o diagnóstico de publicação só a partir do card da fila.
   /// Opens publish diagnostics only from the queue card.
@@ -58,17 +49,16 @@ class _QueuePageState extends State<QueuePage> {
     );
   }
 
-  Future<void> _confirmAndDelete(List<SocialPost> visible) async {
-    final deletable = visible
-        .where((p) => _selected.contains(p.id) && p.canDeletePermanently)
-        .toList();
-    final blockedInSelection = _selected.length - deletable.length;
-    if (deletable.isEmpty) {
+  /// Confirma e apaga um único card pela lixeira.
+  /// Confirms and deletes a single card via the trash icon.
+  Future<void> _confirmAndDeleteOne(SocialPost p) async {
+    if (!p.canDeletePermanently) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Nenhum item selecionado pode ser excluído. '
-            'Bloqueado se status é Publicado (sucesso) ou se tem arte ImagineArt real.',
+            p.status == PostStatus.publicado
+                ? 'Este item está Publicado (sucesso) e fica no histórico.'
+                : 'Este item tem arte ImagineArt real e não pode ser excluído por aqui.',
           ),
         ),
       );
@@ -80,11 +70,8 @@ class _QueuePageState extends State<QueuePage> {
       builder: (ctx) => AlertDialog(
         title: const Text('Excluir definitivamente?'),
         content: Text(
-          'Vai apagar ${deletable.length} item(ns) da fila.\n\n'
-          'Apaga da fila de verdade. Placeholder/stub local pode sair; '
-          'status Publicado (sucesso) e arte ImagineArt real ficam bloqueados.\n'
-          '${blockedInSelection > 0 ? '\n$blockedInSelection selecionado(s) ignorados (sucesso ou arte real).' : ''}'
-          '\n\nNão dá para desfazer.',
+          'Vai apagar ${p.displayCode} da fila.\n\n'
+          'Não dá para desfazer.',
         ),
         actions: [
           TextButton(
@@ -104,15 +91,14 @@ class _QueuePageState extends State<QueuePage> {
     setState(() => _busyDelete = true);
     try {
       final repo = context.read<SocialPostsRepository>();
-      final result = await repo.deleteManyPermanently(deletable.map((p) => p.id));
+      final result = await repo.deleteManyPermanently([p.id]);
       if (!mounted) return;
-      _clearSelection();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             result.blockedIds.isEmpty
-                ? '${result.deleted} excluído(s).'
-                : '${result.deleted} excluído(s); ${result.blockedIds.length} bloqueado(s).',
+                ? '${p.displayCode} excluído.'
+                : '${p.displayCode} bloqueado — não foi excluído.',
           ),
         ),
       );
@@ -134,38 +120,22 @@ class _QueuePageState extends State<QueuePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          _selectMode
-              ? '${_selected.length} selecionado(s)'
-              : 'Fila / histórico',
+        title: const Text('Fila / histórico'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Voltar à agenda',
+          onPressed: () => context.go('/'),
         ),
-        leading: _selectMode
-            ? IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: _busyDelete ? null : _clearSelection,
-              )
-            : IconButton(
-                icon: const Icon(Icons.arrow_back),
-                tooltip: 'Voltar à agenda',
-                onPressed: () => context.go('/'),
-              ),
         actions: [
-          if (!_selectMode) ...[
-            IconButton(
-              tooltip: 'Selecionar para excluir',
-              onPressed: () => setState(() => _selectMode = true),
-              icon: const Icon(Icons.checklist),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: Center(
-                child: Text(
-                  auth.displayLabel,
-                  style: const TextStyle(fontSize: 12),
-                ),
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Center(
+              child: Text(
+                auth.displayLabel,
+                style: const TextStyle(fontSize: 12),
               ),
             ),
-          ],
+          ),
         ],
       ),
       body: Column(
@@ -176,7 +146,8 @@ class _QueuePageState extends State<QueuePage> {
               text:
                   'Histórico e itens em andamento. Cada card mostra o código '
                   'MARCA-AAAAMMDD-NNN (ex.: GAT-20261210-001) — o mesmo da pasta Envio_IA. '
-                  'A agenda fica no início (☰). Toque para revisar; nada aqui é público ainda.',
+                  'A agenda fica no início (☰). Toque no card para editar; '
+                  'lixeira apaga o item. Nada aqui é público ainda.',
             ),
           ),
           const Padding(
@@ -270,202 +241,124 @@ class _QueuePageState extends State<QueuePage> {
                   );
                 }
 
-                final deletableVisible =
-                    items.where((p) => p.canDeletePermanently).toList();
+                return ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+                  itemCount: items.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemBuilder: (context, i) {
+                    final p = items[i];
+                    final canDelete = p.canDeletePermanently;
+                    final summary = p.publishCardSummary;
+                    final err = (p.errorMessage ?? '').trim();
+                    final foot = StringBuffer(p.queueStatusLabelPt);
+                    if (p.scheduleAt != null) {
+                      foot.write(
+                        ' · agendado ${dateFmt.format(p.scheduleAt!)}',
+                      );
+                    } else if (p.createdAt != null) {
+                      foot.write(' · ${dateFmt.format(p.createdAt!)}');
+                    }
+                    if (!canDelete) {
+                      foot.write(
+                        p.status == PostStatus.publicado
+                            ? ' · bloqueado (publicado · sucesso)'
+                            : ' · bloqueado (arte ImagineArt real)',
+                      );
+                    }
+                    if (summary != null && summary.isNotEmpty) {
+                      foot.write(' · $summary');
+                    } else if (err.isNotEmpty) {
+                      foot.write(' · $err');
+                    }
+                    final highlightFoot = p.status == PostStatus.erro ||
+                        p.status == PostStatus.erroGeracao ||
+                        p.hasPublishDiagnostics;
 
-                return Column(
-                  children: [
-                    if (_selectMode)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                        child: Row(
-                          children: [
-                            TextButton(
-                              onPressed: _busyDelete
-                                  ? null
-                                  : () => setState(() {
-                                        _selected
-                                          ..clear()
-                                          ..addAll(
-                                            deletableVisible.map((p) => p.id),
-                                          );
-                                      }),
-                              child: Text(
-                                'Selecionar excluíveis (${deletableVisible.length})',
-                              ),
-                            ),
-                            const Spacer(),
-                            FilledButton.icon(
-                              onPressed: _busyDelete || _selected.isEmpty
-                                  ? null
-                                  : () => _confirmAndDelete(items),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: AppColors.exception,
-                              ),
-                              icon: const Icon(Icons.delete_forever),
-                              label: Text('Excluir (${_selected.length})'),
-                            ),
-                          ],
+                    return Card(
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.all(14),
+                        leading: IconButton(
+                          tooltip: canDelete
+                              ? 'Excluir ${p.displayCode}'
+                              : 'Exclusão bloqueada',
+                          onPressed: _busyDelete
+                              ? null
+                              : () => _confirmAndDeleteOne(p),
+                          icon: Icon(
+                            Icons.delete_outline,
+                            color: canDelete
+                                ? AppColors.exception
+                                : AppColors.text.withValues(alpha: 0.35),
+                          ),
                         ),
-                      ),
-                    Expanded(
-                      child: ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
-                        itemCount: items.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 10),
-                        itemBuilder: (context, i) {
-                          final p = items[i];
-                          final selected = _selected.contains(p.id);
-                          final canDelete = p.canDeletePermanently;
-                          final summary = p.publishCardSummary;
-                          final err = (p.errorMessage ?? '').trim();
-                          final foot = StringBuffer(p.queueStatusLabelPt);
-                          if (p.scheduleAt != null) {
-                            foot.write(
-                              ' · agendado ${dateFmt.format(p.scheduleAt!)}',
-                            );
-                          } else if (p.createdAt != null) {
-                            foot.write(' · ${dateFmt.format(p.createdAt!)}');
-                          }
-                          if (!canDelete && _selectMode) {
-                            foot.write(
-                              p.status == PostStatus.publicado
-                                  ? ' · bloqueado (publicado · sucesso)'
-                                  : ' · bloqueado (arte ImagineArt real)',
-                            );
-                          }
-                          if (summary != null && summary.isNotEmpty) {
-                            foot.write(' · $summary');
-                          } else if (err.isNotEmpty) {
-                            foot.write(' · $err');
-                          }
-                          final highlightFoot = p.status == PostStatus.erro ||
-                              p.status == PostStatus.erroGeracao ||
-                              p.hasPublishDiagnostics;
-
-                          return Card(
-                            child: ListTile(
-                              contentPadding: const EdgeInsets.all(14),
-                              leading: _selectMode
-                                  ? Checkbox(
-                                      value: selected,
-                                      onChanged: !canDelete || _busyDelete
-                                          ? null
-                                          : (v) {
-                                              setState(() {
-                                                if (v == true) {
-                                                  _selected.add(p.id);
-                                                } else {
-                                                  _selected.remove(p.id);
-                                                }
-                                              });
-                                            },
-                                    )
-                                  : _StatusDot(status: p.status),
-                              title: Text(
-                                p.displayCode,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontFamily: 'Consolas',
-                                  fontSize: 15,
+                        trailing: _StatusDot(status: p.status),
+                        title: Text(
+                          p.displayCode,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontFamily: 'Consolas',
+                            fontSize: 15,
+                          ),
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 4),
+                            Text(
+                              '${p.brand.label} · ${p.format.label}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              p.caption.isEmpty
+                                  ? '(sem legenda ainda)'
+                                  : p.caption,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              foot.toString(),
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: highlightFoot
+                                    ? AppColors.exception
+                                    : AppColors.text.withValues(alpha: 0.7),
+                              ),
+                            ),
+                            if (p.hasPublishDiagnostics) ...[
+                              const SizedBox(height: 2),
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                  minimumSize: const Size(0, 28),
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  foregroundColor: AppColors.exception,
+                                ),
+                                onPressed: () => _showPublishErrorDetails(p),
+                                child: const Text(
+                                  'Ver detalhes do erro',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
-                              subtitle: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '${p.brand.label} · ${p.format.label}',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    p.caption.isEmpty
-                                        ? '(sem legenda ainda)'
-                                        : p.caption,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    foot.toString(),
-                                    maxLines: 3,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: highlightFoot
-                                          ? AppColors.exception
-                                          : AppColors.text
-                                              .withValues(alpha: 0.7),
-                                    ),
-                                  ),
-                                  if (p.hasPublishDiagnostics) ...[
-                                    const SizedBox(height: 2),
-                                    TextButton(
-                                      style: TextButton.styleFrom(
-                                        padding: EdgeInsets.zero,
-                                        minimumSize: const Size(0, 28),
-                                        tapTargetSize:
-                                            MaterialTapTargetSize.shrinkWrap,
-                                        foregroundColor: AppColors.exception,
-                                      ),
-                                      onPressed: () =>
-                                          _showPublishErrorDetails(p),
-                                      child: const Text(
-                                        'Ver detalhes do erro',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                              onLongPress: _busyDelete
-                                  ? null
-                                  : () {
-                                      if (!canDelete) {
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              p.status == PostStatus.publicado
-                                                  ? 'Este item está Publicado (sucesso) e fica no histórico.'
-                                                  : 'Este item tem arte ImagineArt real e não pode ser excluído por aqui.',
-                                            ),
-                                          ),
-                                        );
-                                        return;
-                                      }
-                                      setState(() {
-                                        _selectMode = true;
-                                        _selected.add(p.id);
-                                      });
-                                    },
-                              onTap: () {
-                                if (_selectMode) {
-                                  if (!canDelete) return;
-                                  setState(() {
-                                    if (selected) {
-                                      _selected.remove(p.id);
-                                    } else {
-                                      _selected.add(p.id);
-                                    }
-                                  });
-                                  return;
-                                }
-                                context.push('/post/${p.id}');
-                              },
-                            ),
-                          );
-                        },
+                            ],
+                          ],
+                        ),
+                        onTap: _busyDelete
+                            ? null
+                            : () => context.push('/post/${p.id}'),
                       ),
-                    ),
-                  ],
+                    );
+                  },
                 );
               },
             ),
