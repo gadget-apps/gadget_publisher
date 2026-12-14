@@ -140,9 +140,9 @@ Props stay blank — tip is overlay type, never handwriting on objects.
 TEXT-ONLY MOTION FROM APPROVED STILL (${d}s) — EXTERNAL AI I2V/Veo — ${brand.label}:
 Locked keyframe = approved still. People, props, logo, lighting, camera FROZEN.
 Animate ONLY centered tip typography. No Ken Burns / pan / zoom / scene motion.
-Brand colors ONLY: phrase 1 = $l1 $c1.
+INTERNAL FILL only (do not typeset): phrase 1 = $l1 $c1.
 
-Phrase 1 ($l1 $c1), exact PT-BR: "$h"
+Visible text only: "$h"
 
 CHOREOGRAPHY (centered, organized):
 1) 0→~${t1}s: phrase 1 ENTERS centered.
@@ -162,16 +162,17 @@ Always CENTERED and organized (one tidy vertical stack in the lower text band).
 $tipStyle
 
 CHOREOGRAPHY (NON-NEGOTIABLE — 1 entra → 2 substitui → as duas fecham):
-1) Phrase 1 ENTERS centered ALONE — LARGE $l1 $c1: "$h"
-2) Phrase 2 REPLACES phrase 1 in the SAME place (phrase 1 leaves) — smaller $l2 $c2: "$s"
-3) BOTH ENTER together where phrase 2 was (stacked: phrase 1 on top LARGE orange,
-   phrase 2 under slightly smaller brown/copper) — final HOLD "fecha".
+Hex codes stay off the picture.
+1) ENTER alone, large, phrase-1 fill: "$h"
+2) REPLACE it in the same place, slightly smaller, phrase-2 fill: "$s"
+3) BOTH together where phrase 2 was (phrase 1 on top, phrase 2 under) — HOLD "fecha".
 Rough timing: beat1 0→~${t1}s | beat2 ~${t1}s→~${t2}s | beat3+hold ~${t2}s→${d}s.
 
 $audio
 
 HARD FAIL: corner drift; tiny tip; same color on both lines; rewritten tip;
-moving people/scene; inventing music inside the AI clip (silent output only).
+hex or color name painted on screen; moving people/scene;
+inventing music inside the AI clip (silent output only).
 $ctxClip
 '''.trim();
   }
