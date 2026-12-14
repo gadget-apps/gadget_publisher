@@ -40,10 +40,12 @@ enum VideoDurationPreset {
 /// Estilo de motion: cena completa vs animação leve a partir do still.
 /// Motion style: full scene vs light animation from the still.
 enum MotionStyle {
-  /// Legado — tratado como vídeo estático (sem cena animada).
-  /// Legacy — treated as static video (no animated scene).
-  fullScene('full_scene', 'Vídeo estático (legado)'),
-  simpleFromStill('simple_from_still', 'Vídeo estático (still)');
+  /// Motion de cena completa (MP4 animado).
+  /// Full-scene motion (animated MP4).
+  fullScene('full_scene', 'Motion cena completa (MP4)'),
+  /// Motion com tipografia animada no tempo (MP4 — não still).
+  /// Motion with timed tip typography (MP4 — not a still).
+  simpleFromStill('simple_from_still', 'Motion tipografia animada (MP4)');
 
   const MotionStyle(this.id, this.label);
   final String id;
