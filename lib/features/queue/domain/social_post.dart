@@ -142,7 +142,9 @@ enum PostStatus {
       case PostStatus.aguardandoStillCursor:
         return 'Arte · anexar still';
       case PostStatus.revisaoStill:
-        return 'Arte · revisar still';
+        // Legado: não há aprovação de still — anexar = pronto para programar.
+        // Legacy: no still approval — attach = ready to schedule.
+        return 'Arte · still anexado';
       case PostStatus.aguardandoArteCursor:
         return 'Arte · gerando vídeo';
       case PostStatus.pendente:
@@ -760,42 +762,33 @@ class SocialPost {
       final aud = creativeBrief.audience;
       if (aud == PieceAudience.family) {
         buf.writeln(
-          '- Cast FAMÍLIA: familiar + assistido 80+ (SEM cuidador de uniforme nesta peça). '
+          '- Cast FAMÍLIA: heróis de cuidado = cuidador + assistido 80+; '
+          'familiar só como observador (sem toque de cuidado). '
           'Mascote OPCIONAL. Teto: 3 personas + LINO',
-        );
-        buf.writeln(
-          '- TOQUE: familiar pode apoiar o assistido 80+. Sem profissional na cena.',
         );
       } else if (aud == PieceAudience.mixedCare) {
         buf.writeln(
           '- Cast PONTE: cuidador + assistido 80+ + familiar. '
           'Mascote OPCIONAL. Teto: 3 personas + LINO',
         );
-        buf.writeln(
-          '- Cuidador: SEMPRE o mesmo uniforme (scrub/polo claro + calça de trabalho)',
-        );
-        buf.writeln(
-          '- TOQUE (falha grave): familiar↔profissional ZERO contato; '
-          'toque só com o assistido 80+.',
-        );
       } else {
         buf.writeln(
           '- Cast CUIDADOR: cuidador + assistido 80+ (SEM familiar nesta peça). '
           'Mascote OPCIONAL. Teto: 3 personas + LINO',
         );
-        buf.writeln(
-          '- Cuidador: SEMPRE o mesmo uniforme (scrub/polo claro + calça de trabalho; '
-          'nunca jeans/roupa de casa)',
-        );
       }
+      buf.writeln(
+        '- Cuidador: SEMPRE o mesmo uniforme (scrub/polo claro + calça de trabalho; '
+        'nunca jeans/roupa de casa)',
+      );
+      buf.writeln(
+        '- TOQUE DE CUIDADO (falha grave): SÓ o cuidador fica perto e toca o assistido 80+. '
+        'Familiar NUNCA faz o toque/guia de cuidado. '
+        'Se houver familiar: observa de lado; familiar↔profissional ZERO contato.',
+      );
       buf.writeln('- Assistido com aparência 80+ (nunca 50–75)');
       if (creativeBrief.useAnjelino) {
-        buf.writeln(
-          '- PREMISSA LINO (FALHA GRAVE): ~1,50 m vs adulto '
-          '(topo da cabeça no OMBRO/QUEIXO do adulto; mesmo plano + distância de câmera parecida). '
-          'MESMA escala em todos os posts. '
-          'Proibido Lino anãozinho (peito/cintura/joelho) e Lino gigante (olhos/adulto).',
-        );
+        buf.writeln('- ${BrandGoldenRule.linoSizeLockPt}');
         buf.writeln(
           '- ROUPA LINO (igual em todo post): moletom laranja com logo AC, '
           'jeans claro, tênis branco, asas douradas, olhos âmbar, cabelo castanho ondulado',

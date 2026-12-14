@@ -314,7 +314,7 @@ void main() {
             stillUrl: _still,
           ),
         ),
-        PostStatus.revisaoStill,
+        PostStatus.pendente,
       );
       expect(
         gateReopenMistakenStillForMotion(

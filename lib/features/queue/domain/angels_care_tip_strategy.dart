@@ -71,8 +71,11 @@ abstract final class AngelsCareTipStrategy {
       captionSeedHint: 'dica para a família avisar com carinho o próximo gesto em casa',
       sceneContextEn:
           'LOCATION: bathroom doorway / washbasin area (NOT the cream living-room armchair). '
-          'Family member near 80+ before a care step, mouth clearly speaking a calm heads-up; '
-          'Lino (if ON) mirrors the cue — not a living-room group smile.',
+          'Professional caregiver in scrub stands NEXT TO 80+ with a gentle care-touch '
+          '(hand on arm), mouth speaking a calm heads-up before the care step; '
+          'family member if present stands ASIDE observing — NO care-touch. '
+          'Lino (if ON) mirrors the cue — not a living-room group smile. '
+          'HARD FAIL: family as the person holding/guiding the elderly.',
     ),
     AngelsCareTipTheme(
       id: 'ac_fam_rotina',
@@ -92,8 +95,10 @@ abstract final class AngelsCareTipStrategy {
       sceneContextEn:
           'LOCATION: kitchen / dining table with a PHONE or tablet showing Angel\'s Care '
           'shared agenda UI (NOT a cork wall board as the hero tip). '
-          'Family updating who does what on the app; Lino (if ON) points at the phone — '
-          'APP is the hero prop. HARD FAIL: tip that tells people to use a wall chart.',
+          'Professional caregiver in scrub beside 80+ updating the app (care-touch OK); '
+          'family if present observes aside — NO care-touch. '
+          'Lino (if ON) points at the phone — APP is the hero prop. '
+          'HARD FAIL: wall chart tip; family as the caregiver next to the elderly.',
     ),
     AngelsCareTipTheme(
       id: 'ac_fam_queda',
@@ -110,8 +115,10 @@ abstract final class AngelsCareTipStrategy {
       captionSeedHint: 'dica para a família prevenir queda em casa',
       sceneContextEn:
           'LOCATION: bedroom→bathroom night hallway (dim night light). '
-          'Firm slippers by bed, loose rug removed; family checking the path; '
-          'Lino (if ON) helps clear the way — NOT a bright living-room portrait.',
+          'Firm slippers by bed, loose rug removed; professional caregiver in scrub '
+          'beside 80+ checking the path (care-touch); family if present observes aside. '
+          'Lino (if ON) helps clear the way — NOT a bright living-room portrait. '
+          'HARD FAIL: family as the person guiding/holding the elderly.',
     ),
     AngelsCareTipTheme(
       id: 'ac_fam_escuta',
@@ -128,8 +135,11 @@ abstract final class AngelsCareTipStrategy {
       captionSeedHint: 'dica para a família escutar com paciência',
       sceneContextEn:
           'LOCATION: bedroom edge / bedside chairs (close two-shot). '
-          '80+ speaking; family listening with open posture (no correcting finger); '
-          'Lino (if ON) sits quietly listening — NOT the living-room group template.',
+          '80+ speaking; professional caregiver in scrub seated/standing NEXT TO them '
+          'listening with open posture (care presence); family if present observes aside '
+          'without care-touch (no correcting finger). '
+          'Lino (if ON) sits quietly listening — NOT the living-room group template. '
+          'HARD FAIL: family as the primary listener holding/caring for the elderly.',
     ),
 
     // —— Profissional ——

@@ -1,5 +1,6 @@
 import '../../queue/domain/creative_brief.dart';
 import '../../queue/domain/social_post.dart';
+import 'brand_golden_rule.dart';
 import 'brand_voice_profile.dart';
 import 'motion_lecture_strategy.dart';
 
@@ -112,9 +113,10 @@ class DidacticScriptBuilder {
         return [
           'Série visual: mesma roupa/escala/logo/idades em todos os posts AC',
           if (familyOnly)
-            'Cast FAMÍLIA: familiar + assistido 80+ (SEM cuidador de uniforme)',
+            'Cast FAMÍLIA: cuidador + assistido 80+ (heróis de cuidado); '
+                'familiar só observador sem toque de cuidado',
           if (bridge)
-            'Cast PONTE: cuidador + assistido 80+ + familiar',
+            'Cast PONTE: cuidador + assistido 80+ + familiar (familiar só observa)',
           if (!familyOnly && !bridge)
             'Cast CUIDADOR: cuidador + assistido 80+ (SEM familiar)',
           if (b.useAnjelino)
@@ -125,14 +127,12 @@ class DidacticScriptBuilder {
           if (b.useAnjelino)
             'Lino presença: ancorado no ambiente; gesto/ação no contexto — nunca voando nem pose aleatória',
           if (b.useAnjelino)
-            'PREMISSA Lino: ~1,50 m vs adulto (topo da cabeça no OMBRO/QUEIXO; mesmo plano). '
-                'Mesma escala em todos os posts. '
-                'Proibido anãozinho (cintura/joelho) e gigante (ombro/adulto / 1º plano)',
+            BrandGoldenRule.linoSizeLockPt,
           if (!b.useAnjelino)
             'Lino: OFF nesta peça (opcional — ligar só se quiser)',
-          if (!familyOnly)
-            'Cuidador profissional: SEMPRE o mesmo uniforme '
-                '(scrub/polo claro + calça de trabalho; nunca jeans/roupa de casa)',
+          'Cuidador profissional: SEMPRE o mesmo uniforme '
+              '(scrub/polo claro + calça de trabalho; nunca jeans/roupa de casa); '
+              'é quem fica perto e toca o assistido 80+',
           'Assistido (idoso): ESSENCIAL — aparência 80+',
           if (b.useAnjelino)
             'Regra visual: Lino estilizado + humanos fotorealistas (não cartoon/CGI 3D nos humanos)',
@@ -143,11 +143,9 @@ class DidacticScriptBuilder {
           if (b.pieceKind != PieceKind.motionVideo)
             'Regra cast: toda a cena → no máximo 3 personas + LINO',
           'Regra idade: assistido com aparência 80+',
-          if (bridge)
-            'Regra toque (ponte): familiar↔profissional ZERO contato; '
-                'carinho/toque só com o assistido 80+',
-          if (familyOnly)
-            'Regra toque (família): familiar pode apoiar o assistido 80+',
+          'Regra toque (premissa): SÓ o cuidador faz toque de cuidado no assistido; '
+              'familiar nunca guia/apoia como cuidador; '
+              'se houver familiar↔profissional: ZERO contato',
         ];
       case PostBrand.gadgetApps:
         return [

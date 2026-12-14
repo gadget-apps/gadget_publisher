@@ -106,9 +106,11 @@ PostStatus wizardArteStatusFor(SocialPost post) {
         ? PostStatus.pendente
         : PostStatus.aguardandoArteCursor;
   }
+  // Still: anexar já deixa programável — sem etapa “revisar/aprovar still”.
+  // Still: attach already schedulable — no “review/approve still” step.
   final hasStill = post.motionKeyframeUrl.isNotEmpty;
   return hasStill
-      ? PostStatus.revisaoStill
+      ? PostStatus.pendente
       : PostStatus.aguardandoStillCursor;
 }
 
