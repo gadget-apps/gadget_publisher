@@ -70,20 +70,20 @@ class TextOnlyMotionPrompt {
     final p2 = s.isEmpty
         ? ''
         : '''
-- Phrase 2 (support) — $l2 $c2 ONLY — BOLD but ~15–20% SMALLER than phrase 1
-  (secondary hierarchy). Exact PT-BR: "$s"
-  NEVER same color as phrase 1. NEVER orange twin. NEVER black/gray/white fill.''';
+- Phrase 2 fill = $l2 $c2 — BOLD but ~15–20% SMALLER than phrase 1.
+  Exact visible phrase 2: "$s"
+  Never the same hue as phrase 1. Never black/gray/white fill.
+  Do NOT print the hex or the color name.''';
     return '''
 TIP TYPE LOCK (NON-NEGOTIABLE — ${brand.label}):
 Centered stack in the LOWER text band (safe margins). Phone-readable hero type.
-SIZE HIERARCHY:
-- Phrase 1 (hook) — $l1 $c1 ONLY — LARGE hero weight (≈90–120 px on 1080 canvas;
-  ~10–12% of frame height for a short line). Tiny tip = HARD FAIL.
+VISIBLE WORDS ONLY — the quoted PT-BR lines. Nothing else may be readable on screen.
+INTERNAL FILL (do not typeset these codes or names):
+- Phrase 1 fill = $l1 $c1 — LARGE (≈90–120 px on 1080; ~10–12% of frame height).
 $p2
-COLOR CONTRACT: phrase 1 = warm orange/primary $c1; phrase 2 = darker brown/copper/navy $c2.
-They MUST read as two different brand hues on first glance.
-FORBIDDEN: both lines orange; gray/black body text; micro captions; tip floating in corners.
-Exact phrase 1 PT-BR: "$h"''';
+Phrase 1 and phrase 2 must look like two different brand hues.
+FORBIDDEN on screen: hex codes, #RGB, color names, "Phrase", px, timing, prompt words.
+Exact visible phrase 1: "$h"''';
   }
 
   /// Tipografia no still = estado final (“fecha”), centralizado.
@@ -140,9 +140,9 @@ Props stay blank — tip is overlay type, never handwriting on objects.
 TEXT-ONLY MOTION FROM APPROVED STILL (${d}s) — EXTERNAL AI I2V/Veo — ${brand.label}:
 Locked keyframe = approved still. People, props, logo, lighting, camera FROZEN.
 Animate ONLY centered tip typography. No Ken Burns / pan / zoom / scene motion.
-Brand colors ONLY: phrase 1 = $l1 $c1.
+INTERNAL FILL only (do not typeset): phrase 1 = $l1 $c1.
 
-Phrase 1 ($l1 $c1), exact PT-BR: "$h"
+Visible text only: "$h"
 
 CHOREOGRAPHY (centered, organized):
 1) 0→~${t1}s: phrase 1 ENTERS centered.
@@ -162,16 +162,17 @@ Always CENTERED and organized (one tidy vertical stack in the lower text band).
 $tipStyle
 
 CHOREOGRAPHY (NON-NEGOTIABLE — 1 entra → 2 substitui → as duas fecham):
-1) Phrase 1 ENTERS centered ALONE — LARGE $l1 $c1: "$h"
-2) Phrase 2 REPLACES phrase 1 in the SAME place (phrase 1 leaves) — smaller $l2 $c2: "$s"
-3) BOTH ENTER together where phrase 2 was (stacked: phrase 1 on top LARGE orange,
-   phrase 2 under slightly smaller brown/copper) — final HOLD "fecha".
+Hex codes stay off the picture.
+1) ENTER alone, large, phrase-1 fill: "$h"
+2) REPLACE it in the same place, slightly smaller, phrase-2 fill: "$s"
+3) BOTH together where phrase 2 was (phrase 1 on top, phrase 2 under) — HOLD "fecha".
 Rough timing: beat1 0→~${t1}s | beat2 ~${t1}s→~${t2}s | beat3+hold ~${t2}s→${d}s.
 
 $audio
 
 HARD FAIL: corner drift; tiny tip; same color on both lines; rewritten tip;
-moving people/scene; inventing music inside the AI clip (silent output only).
+hex or color name painted on screen; moving people/scene;
+inventing music inside the AI clip (silent output only).
 $ctxClip
 '''.trim();
   }
@@ -356,23 +357,29 @@ fake play-button poster; tiny unreadable tip; same color on both tip lines.''';
     final choreo = s.isEmpty
         ? '''
 TIP CHOREOGRAPHY (1 entra → fecha):
-1) Phrase 1 ENTERS centered ALONE — LARGE $l1 $c1: "$h"
+Show ONLY this text, large, phrase-1 fill: "$h"
+1) That line ENTERS centered alone.
 2) HOLD ("fecha") until ${d}s while the plate KEEPS MOVING underneath.
+Never add a hex code above or beside the line.
 '''
         : '''
 TIP CHOREOGRAPHY (NON-NEGOTIABLE — 1 entra → 2 substitui → as duas fecham):
-1) Phrase 1 ENTERS centered ALONE — LARGE $l1 $c1: "$h"
-2) Phrase 2 REPLACES phrase 1 in the SAME place (phrase 1 leaves) —
-   slightly smaller $l2 $c2: "$s"
-3) BOTH ENTER together where phrase 2 was — stacked HOLD "fecha"
-   (phrase 1 on top LARGE $c1; phrase 2 under smaller $c2).
+On-screen words are ONLY the quotes. Hex codes stay off the picture.
+1) ENTER alone, large, phrase-1 fill: "$h"
+2) REPLACE it in the same place, slightly smaller, phrase-2 fill: "$s"
+3) BOTH together where phrase 2 was — HOLD "fecha"
+   (phrase 1 on top, large; phrase 2 under, smaller).
 Timing ~ ${t1}s / ${t2}s / ${d}s.
 Plate + camera KEEP MOVING on every beat — tip swaps must not stutter.
 ''';
 
     final audio = PostsThemeAudio.promptLockEn();
     final sceneResolved = scene.isEmpty ? defaultSceneEn(brand) : scene;
-    final sceneBlock = 'SCENE / COMPOSITION (NON-NEGOTIABLE — shoot THIS):\n$sceneResolved\n';
+    final sceneBlock = '''
+SCENE / COMPOSITION (NON-NEGOTIABLE — shoot THIS):
+Any #hex or color name in these notes is palette only — NEVER write it on screen.
+$sceneResolved
+''';
 
     return '''
 UNIVERSAL FREE-AI BRIEF — ONE silent cinematic .mp4 for ${brand.label}.
@@ -407,9 +414,9 @@ Keep THIS brand only (no cross-brand palette/mascot). Never cover faces/logo wit
 
 ${objective.isEmpty ? '' : 'OBJECTIVE: $objective\n'}
 $sceneBlock
-Exact PT-BR tip lines (do not translate):
-- Phrase 1 LARGE — $l1 $c1: "$h"
-${s.isEmpty ? '' : '- Phrase 2 smaller — $l2 $c2: "$s"'}
+VISIBLE TEXT ONLY (do not translate; do not add codes):
+"$h"
+${s.isEmpty ? '' : '"$s"'}
 
 $choreo
 
@@ -419,7 +426,7 @@ HARD FAIL: kids-poster; still/JPG/PNG only; wrong aspect (Feed=1:1; Reels/Storie
 never 16:9); stuttering tip swaps; any audio/music/SFX; numeric age on-screen;
 wrong brand palette/mascot; rewritten tip; shaky zoompan; tiny unreadable tip;
 same color for phrase 1 and 2; empty bokeh wallpaper; talking mouth / lip-sync /
-talking avatar.
+talking avatar; any hex code or color name painted on screen (#E67E22, #AA6523, #7A3E1D, orange, brown).
 '''.trim();
   }
 }
