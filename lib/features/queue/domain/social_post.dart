@@ -997,6 +997,9 @@ class SocialPost {
         '1 entra → 2 substitui → as duas fecham.',
       )
       ..writeln(
+        'CÓDIGOS DE COR (#…) SÃO SÓ INSTRUÇÃO: proibido aparecerem escritos no vídeo.',
+      )
+      ..writeln(
         'BOCA: pessoas e mascote podem se mover, mas a boca fica FECHADA '
         '(sem fala, sem lip-sync, sem avatar falante).',
       )
