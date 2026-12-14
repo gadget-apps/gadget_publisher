@@ -146,8 +146,9 @@ class _QueuePageState extends State<QueuePage> {
               text:
                   'Histórico e itens em andamento. Cada card mostra o código '
                   'MARCA-AAAAMMDD-NNN (ex.: GAT-20261210-001) — o mesmo da pasta Envio_IA. '
-                  'A agenda fica no início (☰). Toque no card para editar; '
-                  'lixeira apaga o item. Nada aqui é público ainda.',
+                  'A agenda fica no início (☰). Toque no card para editar. '
+                  'Cadeado verde = NÃO apagar (agendado/aprovado/publicado). '
+                  'Lixeira vermelha só em rascunho/erro. Nada aqui é público ainda.',
             ),
           ),
           const Padding(
@@ -248,6 +249,14 @@ class _QueuePageState extends State<QueuePage> {
                   itemBuilder: (context, i) {
                     final p = items[i];
                     final canDelete = p.canDeletePermanently;
+                    // Agendado/aprovado/publicado: não parecer “apagar agora”.
+                    // Scheduled/approved/published: must not look like “delete now”.
+                    final protected = !canDelete ||
+                        p.status == PostStatus.aprovado ||
+                        p.status == PostStatus.publicado ||
+                        p.status == PostStatus.usoExterno ||
+                        p.scheduleAt != null ||
+                        p.statusPublishQueued;
                     final summary = p.publishCardSummary;
                     final err = (p.errorMessage ?? '').trim();
                     final foot = StringBuffer(p.queueStatusLabelPt);
@@ -273,24 +282,48 @@ class _QueuePageState extends State<QueuePage> {
                     final highlightFoot = p.status == PostStatus.erro ||
                         p.status == PostStatus.erroGeracao ||
                         p.hasPublishDiagnostics;
+                    final protectLabel = !canDelete
+                        ? (p.status == PostStatus.publicado
+                            ? 'NÃO APAGAR · já publicado'
+                            : 'NÃO APAGAR · arte protegida')
+                        : (p.scheduleAt != null
+                            ? 'NÃO APAGAR · agendado'
+                            : 'NÃO APAGAR · aprovado');
 
                     return Card(
                       child: ListTile(
                         contentPadding: const EdgeInsets.all(14),
-                        leading: IconButton(
-                          tooltip: canDelete
-                              ? 'Excluir ${p.displayCode}'
-                              : 'Exclusão bloqueada',
-                          onPressed: _busyDelete
-                              ? null
-                              : () => _confirmAndDeleteOne(p),
-                          icon: Icon(
-                            Icons.delete_outline,
-                            color: canDelete
-                                ? AppColors.exception
-                                : AppColors.text.withValues(alpha: 0.35),
-                          ),
-                        ),
+                        leading: protected
+                            ? IconButton(
+                                tooltip: protectLabel,
+                                onPressed: _busyDelete
+                                    ? null
+                                    : () {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              '$protectLabel — toque no card '
+                                              'para abrir, não na lixeira.',
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                icon: Icon(
+                                  Icons.lock_outline,
+                                  color: AppColors.success,
+                                ),
+                              )
+                            : IconButton(
+                                tooltip: 'Excluir ${p.displayCode}',
+                                onPressed: _busyDelete
+                                    ? null
+                                    : () => _confirmAndDeleteOne(p),
+                                icon: const Icon(
+                                  Icons.delete_outline,
+                                  color: AppColors.exception,
+                                ),
+                              ),
                         trailing: _StatusDot(status: p.status),
                         title: Text(
                           p.displayCode,
@@ -319,16 +352,49 @@ class _QueuePageState extends State<QueuePage> {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 8),
+                            if (protected) ...[
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.success
+                                      .withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: AppColors.success
+                                        .withValues(alpha: 0.45),
+                                  ),
+                                ),
+                                child: Text(
+                                  protectLabel,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.success,
+                                    letterSpacing: 0.2,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                            ],
                             Text(
                               foot.toString(),
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: protected ? 15 : 13,
+                                fontWeight: protected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
                                 color: highlightFoot
                                     ? AppColors.exception
-                                    : AppColors.text.withValues(alpha: 0.7),
+                                    : (protected
+                                        ? AppColors.success
+                                        : AppColors.text
+                                            .withValues(alpha: 0.75)),
                               ),
                             ),
                             if (p.hasPublishDiagnostics) ...[
