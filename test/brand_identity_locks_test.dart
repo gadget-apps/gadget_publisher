@@ -129,11 +129,11 @@ void main() {
         brand: PostBrand.angelsCare,
         brief: base.copyWith(audience: PieceAudience.family),
       );
-      // Família só: assistido + familiar (sem cuidador profissional).
-      // Family-only: recipient + family (no professional caregiver).
+      // Dica família: cuidador + assistido + familiar observador (toque = só cuidador).
+      // Family tip: caregiver + elderly + observing family (care-touch = caregiver only).
       expect(
         family.personas.map((p) => p.roleId),
-        ['elderly', 'family'],
+        ['caregiver', 'elderly', 'family'],
       );
 
       final bridge = SceneDirection.defaultsFor(

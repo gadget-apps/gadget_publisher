@@ -213,30 +213,24 @@ class SceneDirection {
         // Cast pela audiência: família | cuidador | ponte (mixed).
         // Cast by audience: family | caregiver | bridge (mixed).
         final familyOnly = brief.audience == PieceAudience.family;
-        final caregiverOnly = brief.audience == PieceAudience.caregiver ||
-            brief.audience == PieceAudience.general;
         final bridge = brief.audience == PieceAudience.mixedCare;
+        // Cuidador sempre no toque de cuidado; familiar só em dica família/ponte.
+        // Caregiver always does care-touch; family only on family/bridge tips.
         final includeFamily = familyOnly || bridge;
-        final includeCaregiver = caregiverOnly || bridge;
-        // Motion palestra: cast enxuto (sem trio ponte); still mantém cast completo.
-        // Lecture motion: sparse cast (no bridge trio); still keeps full cast.
+        const includeCaregiver = true;
+        // Motion palestra: cast enxuto (cuidador+assistido); still pode ter familiar.
+        // Lecture motion: sparse cast (caregiver+elderly); still may include family.
         final lectureMotion = motion;
-        final includeCaregiverMotion = lectureMotion
-            ? (caregiverOnly || bridge)
-            : includeCaregiver;
-        final includeFamilyMotion = lectureMotion
-            ? familyOnly
-            : includeFamily;
+        const includeCaregiverMotion = includeCaregiver;
+        final includeFamilyMotion = lectureMotion ? false : includeFamily;
 
         final String framing;
         if (lectureMotion) {
           framing = withLino ? 'lecture_presenter' : 'tip_demo_sparse';
         } else if (withLino) {
           framing = 'hero_plus_support';
-        } else if (bridge) {
+        } else if (includeFamily) {
           framing = 'three_person_home_group';
-        } else if (familyOnly) {
-          framing = 'family_elderly_pair';
         } else {
           framing = 'caregiver_elderly_pair';
         }
@@ -246,15 +240,11 @@ class SceneDirection {
               ? 'lino_lectures_tip_humans_silent_demo'
               : 'silent_humans_demo_tip_matching_narration';
         } else if (withLino) {
-          primary = bridge
-              ? 'lino_guides_group'
-              : (familyOnly
-                  ? 'lino_guides_family_elderly'
-                  : 'lino_guides_caregiver_elderly');
-        } else if (familyOnly) {
-          primary = 'family_supports_elderly';
-        } else if (bridge) {
-          primary = 'family_and_caregiver_near_elderly';
+          primary = includeFamily
+              ? 'lino_guides_caregiver_elderly_family_observes'
+              : 'lino_guides_caregiver_elderly';
+        } else if (includeFamily) {
+          primary = 'caregiver_supports_elderly_family_observes';
         } else {
           primary = 'caregiver_supports_elderly';
         }
@@ -262,12 +252,9 @@ class SceneDirection {
         if (lectureMotion) {
           secondary =
               'soft_blurred_contextual_bg_plate_secondary_to_brand_presentation';
-        } else if (bridge) {
-          secondary = withLino
-              ? 'caregiver_supports_elderly_no_family_pro_touch'
-              : 'family_and_caregiver_near_but_no_mutual_touch';
-        } else if (familyOnly) {
-          secondary = 'family_elderly_affection_ok';
+        } else if (includeFamily) {
+          secondary =
+              'caregiver_only_care_touch_family_observes_no_family_pro_touch';
         } else {
           secondary = 'caregiver_elderly_focus_only';
         }
@@ -325,22 +312,21 @@ class SceneDirection {
               microAction: 'soft_smile_onset_silent',
             ),
             if (includeFamilyMotion)
-              PersonaDirection(
+              const PersonaDirection(
                 roleId: 'family',
                 roleLabelPt: 'Familiar',
                 emotion: 'hopeful',
                 gaze: 'look_at_elderly_only',
-                // Família: afeto com o assistido; se houver profissional, sem toque nele.
-                // Family: affection with recipient; if professional present, no touch with them.
-                gesture: 'caring_hand_toward_elderly_only',
-                microAction: bridge
-                    ? 'stands_apart_from_professional_no_contact_silent'
-                    : 'family_supports_or_listens_to_elderly_silent',
+                // Familiar só observa — NUNCA toque de cuidado (premissa do app).
+                // Family only observes — NEVER care-touch (app premise).
+                gesture: 'hands_down_observing_no_care_touch',
+                microAction:
+                    'stands_aside_observes_zero_care_touch_zero_pro_contact_silent',
               ),
           ],
           primaryInteraction: primary,
-          // Ponte: familiar↔profissional sem toque. Família só: afeto com assistido ok.
-          // Bridge: family↔professional no touch. Family-only: affection with recipient OK.
+          // Toque de cuidado = só cuidador; familiar observa sem tocar.
+          // Care-touch = caregiver only; family observes without touching.
           secondaryInteraction: secondary,
           lighting: _pickConst(
             const [
@@ -772,10 +758,16 @@ class SceneDirection {
         'SCENE OP — care recipient: keep 80+ look from BRAND IDENTITY.',
       );
     }
+    if (hasCaregiver) {
+      sceneOps.writeln(
+        'SCENE OP — CARE TOUCH: ONLY the professional caregiver stands next to '
+        'and touches/supports the 80+ recipient. Family NEVER does care-touch.',
+      );
+    }
     if (hasCaregiver && hasFamily) {
       sceneOps.writeln(
         'SCENE OP — TOUCH: ZERO contact family↔professional; visible gap; '
-        'affection only with the 80+ recipient or a prop.',
+        'family observes aside; caregiver alone does care-touch on the elderly.',
       );
     }
     if (motionPace == 'lecture_didactic' ||

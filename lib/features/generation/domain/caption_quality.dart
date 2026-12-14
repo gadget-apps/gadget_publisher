@@ -3,11 +3,11 @@
 
 import 'angels_care_caption_bank.dart';
 
-/// Placeholder oficial até o still gerar a legenda final.
-/// Official placeholder until the still produces the final caption.
+/// Placeholder oficial até anexar o still (não há aprovação de still no app).
+/// Official placeholder until the still is attached (no in-app still approval).
 String captionPendingStillPlaceholder(String brandLabel) {
   return 'A legenda final será gerada automaticamente '
-      'depois que o still for aprovado ($brandLabel).';
+      'ao anexar o still ($brandLabel).';
 }
 
 /// Placeholder / instrução — ainda não é legenda publicável.
@@ -16,6 +16,8 @@ bool isCaptionPlaceholder(String raw) {
   final c = raw.trim().toLowerCase();
   if (c.isEmpty) return true;
   if (c.contains('legenda final será gerada')) return true;
+  if (c.contains('depois que o still for aprovado')) return true;
+  if (c.contains('ao anexar o still')) return true;
   if (c.startsWith('revise o prompt')) return true;
   if (c.startsWith('revise o texto')) return true;
   return false;

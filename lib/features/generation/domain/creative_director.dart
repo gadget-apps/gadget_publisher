@@ -6,6 +6,7 @@ import '../../queue/domain/scene_direction.dart';
 import '../../queue/domain/social_post.dart';
 import '../../queue/domain/spoken_narration.dart';
 import '../../queue/domain/weekly_creative_mix.dart';
+import 'brand_golden_rule.dart';
 import 'brand_visual_profile.dart';
 import 'gadget_apps_caption_bank.dart';
 import 'imagineart_catalog.dart';
@@ -281,40 +282,36 @@ class CreativeDirector {
       );
     }
 
-    // Cast AC pela audiência: família | cuidador | ponte.
-    // AC cast by audience: family | caregiver | bridge.
+    // Cast AC: cuidador SEMPRE no toque de cuidado; audiência só muda se há familiar.
+    // AC cast: caregiver ALWAYS does care-touch; audience only toggles family presence.
     final acFamilyOnly = resolvedAudience == PieceAudience.family;
     final acBridge = resolvedAudience == PieceAudience.mixedCare;
-    final acCaregiverInCast = !acFamilyOnly;
     final String acCastLine;
     if (acFamilyOnly) {
       acCastLine =
-          'CAST (dica FAMÍLIA): familiar + assistido 80+ como heróis. '
-          'SEM cuidador profissional nesta peça (sem scrub/uniforme de plantão). ';
+          'CAST (dica FAMÍLIA): heróis de CUIDADO = cuidador profissional + assistido 80+. '
+          'Familiar pode aparecer só como observador secundário. '
+          'Proibido familiar no papel de quem cuida/guia o gesto. ';
     } else if (acBridge) {
       acCastLine =
           'CAST (dica PONTE): cuidador + assistido 80+ + familiar. '
-          'Familiar e profissional NÃO se tocam — espaço visível entre eles. ';
+          'Familiar e profissional NÃO se tocam — espaço visível entre eles. '
+          'Só o cuidador fica perto e toca o assistido no gesto de cuidado. ';
     } else {
       acCastLine =
           'CAST (dica CUIDADOR): cuidador + assistido 80+. '
           'Familiar NÃO nesta peça. ';
     }
-    final acCaregiverUniformLine = acCaregiverInCast
-        ? 'CUIDADOR: SEMPRE o mesmo uniforme (scrub/polo claro + calça de trabalho; '
-            'nunca jeans/roupa de casa; nunca trocar o uniforme de post para post). '
-        : '';
-    final acTouchLine = acBridge
-        ? 'TOQUE (CRÍTICO): familiar e profissional NUNCA se tocam '
-            '(proibido mão nas costas/ombro/cintura, abraço, carícia). '
-            'Espaço visível entre os dois corpos. '
-            'Toque/carinho SÓ com o assistido 80+. '
-            'Mãos do cuidador: assistido ou objeto, nunca o familiar. '
-        : (acFamilyOnly
-            ? 'TOQUE: familiar pode apoiar/acariciar o assistido 80+ com naturalidade. '
-                'Sem profissional na cena. '
-            : 'TOQUE: cuidador apoia o assistido 80+ (ou objeto). Sem familiar na cena. ');
-
+    final acCaregiverUniformLine =
+        'CUIDADOR: SEMPRE o mesmo uniforme (scrub/polo claro + calça de trabalho; '
+        'nunca jeans/roupa de casa; nunca trocar o uniforme de post para post). '
+        'O cuidador de uniforme é quem fica AO LADO e TOCA o assistido 80+. ';
+    final acTouchLine =
+        'TOQUE DE CUIDADO (FALHA GRAVE — premissa do app): SÓ o cuidador profissional '
+        'fica perto e toca/apoiar o assistido 80+ (mão no braço/ombro, guia, carinho de cuidado). '
+        'Familiar NUNCA faz o toque de cuidado (proibido mão no braço/guia/apoio como se fosse o cuidador). '
+        '${acBridge || acFamilyOnly ? 'Se houver familiar: fica de lado observando, sem toque de cuidado; '
+            'familiar↔profissional ZERO contato. ' : 'Sem familiar na cena. '}';
     final seed = switch (brand) {
       PostBrand.angelsCare => (
           // Linha editorial AC: dica pela estratégia (família / profissional / ponte).
@@ -344,9 +341,7 @@ class CreativeDirector {
                   '$acTouchLine'
                   'AMBIENTE: casa BR acolhedora (creme/laranja), MAS o cômodo/ângulo/prop '
                   'vêm do CONTEXTO DA DICA abaixo — NÃO forçar sempre a mesma sala com poltrona. '
-                  'PREMISSA: Lino ~1,50 m (topo da cabeça no OMBRO/QUEIXO do adulto, mesmo plano '
-                  'e distância de câmera parecida; proibido anãozinho no peito/cintura/joelho '
-                  'E proibido gigante/olhos-do-adulto/primeiro plano); '
+                  '${BrandGoldenRule.linoSizeLockPt} '
                   'mesma escala do mascote em todos os posts; '
                   'logo Angel\'s Care transparente com margem. '
                   'CONTEXTO DA DICA (obrigatório — define cômodo + ação + quem fala com quem): '
@@ -401,7 +396,8 @@ class CreativeDirector {
               'sem virar só propaganda / lifestyle sem tipografia da dica na arte; '
               'sem cena genérica sem a ação da dica; '
               'sem rabisco ilegível no caderno do Lino no lugar da dica; '
-              '${acFamilyOnly ? 'sem inventar cuidador de uniforme nesta peça de família; ' : ''}'
+              'sem familiar no papel de cuidador (toque/guia no assistido); '
+              'sem Lino anãozinho (peito/cintura) nem gigante; '
               'ângulo da dica: ${acTip?.captionSeedHint ?? 'cuidado acolhedor concreto'}.',
         ),
       PostBrand.gadgetApps => (

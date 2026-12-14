@@ -141,35 +141,36 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
 '''.trim();
   }
 
-  /// Cast AC conforme público da dica (família ≠ plantão).
-  /// AC cast by tip audience (family ≠ on-duty plantão).
+  /// Cast AC: cuidador sempre no toque; audiência só inclui/omite familiar.
+  /// AC cast: caregiver always does care-touch; audience only includes/omits family.
   static String _acCastLockForAudience(PieceAudience audience) {
     final shared =
         'Lino/Anjelino ONLY when the brief turns mascot ON (not mandatory every post). '
         'CAST COUNT LOCK (NON-NEGOTIABLE): entire scene = at most 3 personas + LINO. '
         'Never a 4th human. Never invent extra people. '
         '${BrandGoldenRule.assistidoAgeLockEn} '
+        '${BrandGoldenRule.caregiverUniformLockEn} '
+        'CARE TOUCH LOCK (HARD FAIL — app premise): ONLY the professional caregiver '
+        'stands next to and physically supports/touches the elderly (arm/shoulder/guide). '
+        'Family NEVER plays the caregiver role and NEVER does care-touch on the elderly. '
         'When Lino is ON, humans must look real/photoreal (not drawings). '
         'FORBIDDEN: football players, celebrities, hospital/clinic doctor as hero, '
         'models, influencers, children as main subject unless the brief explicitly asks, military, police.';
     switch (audience) {
       case PieceAudience.family:
-        return 'AUDIENCE = FAMILY tip: ESSENTIAL humans = Brazilian family member + elderly (80+). '
-            'FORBIDDEN in this piece: professional caregiver in scrub/polo / on-duty uniform — '
-            'do NOT invent a plantão hero. Family is the human hero with the care recipient. '
-            'Affectionate touch family↔recipient is allowed. '
+        return 'AUDIENCE = FAMILY tip: ESSENTIAL care heroes = professional caregiver + elderly (80+). '
+            'Family may appear only as a secondary observer (no care-touch). '
+            'FORBIDDEN: family as the person holding/guiding/caring for the elderly. '
             '$shared';
       case PieceAudience.mixedCare:
         return 'AUDIENCE = BRIDGE tip: ESSENTIAL humans = professional caregiver + elderly (80+) + family. '
-            'TOUCH LOCK (CRITICAL): ZERO physical contact between family and professional. '
-            'Affection only involving the care recipient. Keep a clear gap family↔professional. '
-            '${BrandGoldenRule.caregiverUniformLockEn} '
+            'TOUCH LOCK: ZERO physical contact family↔professional; '
+            'ONLY caregiver does care-touch on the elderly; family stands aside. '
             '$shared';
       case PieceAudience.caregiver:
       case PieceAudience.general:
         return 'AUDIENCE = CAREGIVER tip: ESSENTIAL humans = professional caregiver + elderly (80+). '
             'FORBIDDEN: inventing a family member in this piece. '
-            '${BrandGoldenRule.caregiverUniformLockEn} '
             '$shared';
       case PieceAudience.b2b:
       case PieceAudience.diarista:
@@ -193,35 +194,38 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'window daylight, cozy furniture. FORBIDDEN: stadium, hospital corridor, office tower, '
         'Korean/Asian cityscape, nightclub, unrelated public places.',
     castLockEn:
-        'Cast FOLLOWS the piece audience: FAMILY tip = family + elderly 80+ (NO professional scrub); '
-        'CAREGIVER tip = professional caregiver + elderly 80+ (NO family); '
-        'BRIDGE tip = caregiver + elderly + family with ZERO family↔professional touch. '
-        'See audience-specific Cast LOCK injected per brief. '
+        'Cast ALWAYS has professional caregiver + elderly 80+ as care heroes. '
+        'FAMILY tip may add family only as observer (no care-touch). '
+        'CAREGIVER tip = caregiver + elderly (NO family). '
+        'BRIDGE tip = caregiver + elderly + family; ZERO family↔professional touch; '
+        'ONLY caregiver does care-touch. See audience Cast LOCK per brief. '
         '${BrandGoldenRule.assistidoAgeLockEn}',
     subjectsLine:
-        'by audience: family+elderly OR caregiver+elderly OR bridge trio; Lino optional; '
+        'caregiver+elderly always; optional family observer on family/bridge tips; Lino optional; '
         'soft domestic interiors; Angel\'s Care wing+heart logo with safe margin',
     doLine:
         'official colors; rounded friendly sans; Lino via Style Reference ONLY when opted in; '
         'with Lino: photoreal cast; without Lino: stylized 3D CGI world mandatory (series default); '
-        'when caregiver is in cast: SAME scrub/polo every post; care recipient looks 80+; '
-        'match audience cast (never force plantão hero on a family tip); '
-        'bridge: never family↔professional touch; '
-        'when Lino ON: ~1.50 m (head at adult SHOULDER/chin — not mid-chest toddler, not adult giant) + '
+        'ALWAYS: professional caregiver in SAME scrub/polo next to + touching elderly; '
+        'care recipient looks 80+; family never plays caregiver; '
+        'bridge/family-with-observer: never family↔professional touch; '
+        'when Lino ON: ${BrandGoldenRule.linoSizeLockEn} + '
         'SAME wardrobe every post; grounded contextual gesture; '
         'max 3 personas + LINO; match prior AC posts (series consistency); '
         'clean hierarchy; avoid heavy white cards',
     dontLine:
-        'force Lino into every post; force caregiver scrub into family-tip pieces; '
+        'force Lino into every post; '
+        'let family do care-touch / stand as the caregiver next to the elderly; '
+        'omit professional caregiver from a care scene; '
         'force family into caregiver-tip pieces; '
         'redraw Lino/Anjelino; cartoon/stylized-3D cartoon humans when Lino is in the frame; '
         'photoreal/live-action when Lino is OFF (CGI series default); '
         'third-party studio/film brand names or watermarks on badges/clothes/props; '
         'Lino flying/floating or pasted with random pose; '
-        'chest/waist-high Lino; giant/adult-sized Lino; forced-perspective scale cheat; '
+        'chest/waist-high Lino; mid-chest toddler Lino; giant/adult-sized Lino; forced-perspective scale cheat; '
         'changing Lino outfit or scale between posts; '
         '4+ human personas; '
-        'care recipient under 80 appearance; ANY contact family↔professional on bridge pieces '
+        'care recipient under 80 appearance; ANY contact family↔professional '
         '(hand on back/shoulder, hug, caress — instant reject); '
         'fear/alarm tone; mix GAT rocket or DiáriaSegura blue; '
         'distort logo / logo on plate; purple/neon generic AI look; '

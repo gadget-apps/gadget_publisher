@@ -438,21 +438,49 @@ class GenerationService {
     } catch (e) {
       captionFail = '$e';
     }
+    // Sem aprovação de still: anexar → pendente. CF falhou → banco/gancho.
+    // No still approval: attach → pending. CF failed → bank/hook.
+    if (cap == null || isCaptionPlaceholder(cap)) {
+      final bankSeed = DateTime.now().microsecondsSinceEpoch;
+      final hook = refreshed.creativeBrief.hookOnArt.trim();
+      final support = refreshed.creativeBrief.supportOnArt.trim();
+      final seed = [
+        if (hook.isNotEmpty) hook,
+        if (support.isNotEmpty) support,
+        '${refreshed.brand.label} — post de cuidado.',
+        '',
+        if (refreshed.brand == PostBrand.angelsCare)
+          '#AngelsCare #CuidadoComCarinho',
+      ].join('\n');
+      try {
+        if (refreshed.brand == PostBrand.angelsCare) {
+          cap = AngelsCareCaptionBank.pickAligned(
+            brief: refreshed.creativeBrief,
+            seed: bankSeed,
+          );
+        } else if (refreshed.brand == PostBrand.gadgetApps) {
+          cap = GadgetAppsCaptionBank.pick(seed: bankSeed);
+        } else if (refreshed.brand == PostBrand.diariaSegura) {
+          cap = DiariaSeguraCaptionBank.pick(seed: bankSeed);
+        } else {
+          cap = seed;
+        }
+      } catch (_) {
+        cap = seed;
+      }
+    }
     await _posts.updateFields(post.id, {
       'status': PostStatus.pendente.id,
       'stillUrl': url,
       'mediaUrl': url,
-      if (cap != null) ...{
-        'caption': cap,
-        'captionSuggested': cap,
-        'captionEdited': false,
-        'lastTextNotesPt':
-            'Still anexado (já validado fora). Programe ou publique.',
-      } else ...{
-        'lastTextNotesPt':
-            'Still anexado. Legenda automática falhou — edite à mão '
-            'e programe. ($captionFail)',
-      },
+      'caption': cap,
+      'captionSuggested': cap,
+      'captionEdited': false,
+      'lastTextNotesPt': captionFail == null
+          ? 'Still anexado (já validado fora). Programe ou publique — '
+              'não há etapa de aprovar still.'
+          : 'Still anexado. Legenda via banco/gancho (CF: $captionFail). '
+              'Programe ou publique — não há etapa de aprovar still.',
     });
   }
 
