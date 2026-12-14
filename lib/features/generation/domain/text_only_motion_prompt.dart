@@ -208,6 +208,19 @@ Compose the FULL scene inside the 9:16 frame from frame 1 to the last frame.''';
     }
   }
 
+  /// Mascote em contato físico com o cenário (não pose na frente).
+  /// Mascot in physical contact with the set (not a pose in front of it).
+  static String mascotEnvironmentLockEn() {
+    return '''
+MASCOT × ENVIRONMENT (when a mascot is in frame — NON-NEGOTIABLE):
+The mascot WORKS inside the set for the whole clip. Hands, body or tray touch a real prop.
+Examples: hand on the desk or monitor bezel, finger on the phone/tablet, cloth on the counter,
+papers shifting under the tray. The prop reacts (screen, cloth, paper, lamp).
+Contact shadow on the floor or furniture. Continuous small interaction, not a frozen point.
+FORBIDDEN: mascot floating in empty air; arms hanging; pointing at nothing; sticker pasted
+over the room; hero standing still while the set only moves behind.''';
+  }
+
   /// Boca fechada: movimento ok, nunca fala / lip-sync.
   /// Closed mouth: motion ok, never speech / lip-sync.
   static String mouthLockEn() {
@@ -249,8 +262,8 @@ GAT WORLD (REQUIRED — fill the frame):
 Real tech delivery scene: Brazilian B2B workspace / war-room / product desk with
 monitors, sketches, cables, warm practical light — OR a rich volumetric tech stage
 with architecture, reflections, light shafts, and depth fog.
-Hero (mascot OR rocket mark) lives INSIDE that world (guiding / interacting), not
-pasted on empty wallpaper. Show METHOD as visual story (analysis → proposal → build →
+Hero (mascot OR rocket mark) lives INSIDE that world and TOUCHES it (hand on desk,
+monitor or laptop — not a pose in front of the set). Show METHOD as visual story (analysis → proposal → build →
 ship) through environment and motion, not only as on-screen words.
 Logo: small, tidy, safe margin — never the main subject.''';
       case PostBrand.angelsCare:
@@ -259,13 +272,15 @@ AGC WORLD (REQUIRED — fill the frame):
 Warm Brazilian home care scene (living room / soft residential room, window daylight,
 cream/orange palette). Real caregiving moment with cast matching the tip — people and
 space fill the frame; tip overlays the living scene.
-If Lino is ON he participates in the room (grounded, correct scale); if OFF keep
+If Lino is ON he handles the tip prop (phone/tablet/cup) with both the cast and the furniture
+(hand on table, feet on floor); if OFF keep
 stylized 3D CGI home world. Logo small with safe margin — never the hero.''';
       case PostBrand.diariaSegura:
         return '''
 DS WORLD (REQUIRED — fill the frame):
 Brazilian home / soft neighborhood cleaning world in DiáriaSegura blue–gray.
-Show a useful cleaning curiosity as a lived scene (room, tools, diarista action) —
+Show a useful cleaning curiosity as a lived scene (room, tools, diarista action).
+If the DS mascot is ON, they wipe or hold the cloth/bucket with the diarista —
 not a mascot sticker on empty blue void. Logo small with safe margin.''';
     }
   }
@@ -279,8 +294,9 @@ not a mascot sticker on empty blue void. Logo small with safe margin.''';
 Busy São Paulo-style product war-room at dusk: wide glass desk with dual monitors
 showing wireframes and a kanban, printed proposals, sticky notes, laptop open,
 copper-orange accent lamp, soft city bokeh ONLY through the window (not the whole
-plate). Official GAT white-orange mascot (~45% frame height) stands at the desk edge
-on his hover tray, pointing at the primary monitor as if reviewing delivery.
+plate). Official GAT white-orange mascot (~45% frame height) has his tray resting on the
+glass desk, one hand on the laptop or a sticky note, the other on the monitor bezel
+as he reviews delivery — papers near the tray shift.
 Small official rocket wordmark top-left with safe margin. Camera slow push-in along
 the desk. Environment fills ≥70% of the square; tip sits in the lower third only.''';
       case PostBrand.angelsCare:
@@ -289,15 +305,17 @@ Warm Brazilian living room, late afternoon window light, cream walls, soft sofa,
 plant, wood side table. Caregiver in the brand scrub/polo and an 80+ care recipient
 in an armchair share a calm moment looking together at a tablet showing a simple
 routine board (app in the scene — not a paper wall chart). Stylized 3D CGI world if
-Lino is off; if Lino is on he stands grounded at adult-shoulder height beside them.
+Lino is off; if Lino is on he stands on the floor at adult-shoulder height, one hand
+on the table and the other guiding the phone/tablet with the caregiver.
 Small Angel's Care wing+heart mark top-safe. Slow gentle camera push. Tip lower third.''';
       case PostBrand.diariaSegura:
         return '''
 Bright Brazilian apartment kitchen/living threshold in blue–gray illustration world:
 diarista in practical clothes wiping a counter, bucket and cloth visible, soft
-neighborhood houses through the window. Useful cleaning action is the hero of the
-frame. Small DiáriaSegura wordmark with safe margin. Slow parallax dolly. Tip lower
-third only — never a mascot sticker on empty blue void.''';
+neighborhood houses through the window. If the DS mascot is in frame, they share
+the cloth or steady the bucket on the floor — contact with the counter, not a pose.
+Useful cleaning action is the hero of the frame. Small DiáriaSegura wordmark with
+safe margin. Slow parallax dolly. Tip lower third only.''';
     }
   }
 
@@ -401,6 +419,8 @@ $freeAi
 $kidBan
 
 $world
+
+${mascotEnvironmentLockEn()}
 
 $cinematic
 
