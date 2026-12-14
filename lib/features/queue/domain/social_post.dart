@@ -996,6 +996,10 @@ class SocialPost {
         'TIPOGRAFIA: frase 1 LARANJA/primária GRANDE → frase 2 MARROM/cobre MENOR; '
         '1 entra → 2 substitui → as duas fecham.',
       )
+      ..writeln(
+        'BOCA: pessoas e mascote podem se mover, mas a boca fica FECHADA '
+        '(sem fala, sem lip-sync, sem avatar falante).',
+      )
       ..writeln('postId: $displayCode')
       ..writeln('postCode: $displayCode')
       ..writeln('marca: ${brand.label}')
