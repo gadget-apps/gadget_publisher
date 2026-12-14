@@ -368,6 +368,10 @@ Plate + camera KEEP MOVING on every beat — tip swaps must not stutter.
 UNIVERSAL FREE-AI BRIEF — ONE silent cinematic .mp4 for ${brand.label}.
 Adult brand commercial. NOT a kids sticker poster. NOT a still.
 
+DELIVERABLE LOCK: output file MUST be .mp4 video.
+JPG / JPEG / PNG / WebP / HEIC / single-frame “image” = HARD FAIL.
+If this free AI cannot generate video, STOP and say so — do not export a still.
+
 TASK: GENERATE A COMPLETE MOTION VIDEO FILE (.mp4).
 Output MUST be a SILENT MP4 (${d}s) — zero audio track, no music, no SFX, no narration.
 Do NOT invent background music. Theme music is added later by the Publisher (not by you).

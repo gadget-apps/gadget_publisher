@@ -147,8 +147,8 @@ class _QueuePageState extends State<QueuePage> {
                   'Histórico e itens em andamento. Cada card mostra o código '
                   'MARCA-AAAAMMDD-NNN (ex.: GAT-20261210-001) — o mesmo da pasta Envio_IA. '
                   'A agenda fica no início (☰). Toque no card para editar. '
-                  'Cadeado verde = NÃO apagar (agendado/aprovado/publicado). '
-                  'Lixeira vermelha só em rascunho/erro. Nada aqui é público ainda.',
+                  'Cadeado = exclusão bloqueada; lixeira só em rascunho/erro. '
+                  'Nada aqui é público ainda.',
             ),
           ),
           const Padding(
@@ -282,37 +282,14 @@ class _QueuePageState extends State<QueuePage> {
                     final highlightFoot = p.status == PostStatus.erro ||
                         p.status == PostStatus.erroGeracao ||
                         p.hasPublishDiagnostics;
-                    final protectLabel = !canDelete
-                        ? (p.status == PostStatus.publicado
-                            ? 'NÃO APAGAR · já publicado'
-                            : 'NÃO APAGAR · arte protegida')
-                        : (p.scheduleAt != null
-                            ? 'NÃO APAGAR · agendado'
-                            : 'NÃO APAGAR · aprovado');
 
                     return Card(
                       child: ListTile(
                         contentPadding: const EdgeInsets.all(14),
                         leading: protected
-                            ? IconButton(
-                                tooltip: protectLabel,
-                                onPressed: _busyDelete
-                                    ? null
-                                    : () {
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              '$protectLabel — toque no card '
-                                              'para abrir, não na lixeira.',
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                icon: Icon(
-                                  Icons.lock_outline,
-                                  color: AppColors.success,
-                                ),
+                            ? Icon(
+                                Icons.lock_outline,
+                                color: AppColors.success,
                               )
                             : IconButton(
                                 tooltip: 'Excluir ${p.displayCode}',
@@ -352,49 +329,17 @@ class _QueuePageState extends State<QueuePage> {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            const SizedBox(height: 8),
-                            if (protected) ...[
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.success
-                                      .withValues(alpha: 0.14),
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: AppColors.success
-                                        .withValues(alpha: 0.45),
-                                  ),
-                                ),
-                                child: Text(
-                                  protectLabel,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.success,
-                                    letterSpacing: 0.2,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                            ],
+                            const SizedBox(height: 6),
                             Text(
                               foot.toString(),
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: protected ? 15 : 13,
-                                fontWeight: protected
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
                                 color: highlightFoot
                                     ? AppColors.exception
-                                    : (protected
-                                        ? AppColors.success
-                                        : AppColors.text
-                                            .withValues(alpha: 0.75)),
+                                    : AppColors.text.withValues(alpha: 0.75),
                               ),
                             ),
                             if (p.hasPublishDiagnostics) ...[

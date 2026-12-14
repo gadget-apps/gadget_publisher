@@ -979,12 +979,18 @@ class SocialPost {
         'Gadget Publisher — pedido UNIVERSAL (qualquer IA free) · ${brand.label}',
       )
       ..writeln(
+        'ENTREGA OBRIGATÓRIA: arquivo .MP4 (vídeo). JPG/JPEG/PNG/WebP = FALHA.',
+      )
+      ..writeln(
+        'Se a IA só conseguir imagem: diga que não gera vídeo — NÃO entregue still.',
+      )
+      ..writeln(
         'Válido para Angel\'s Care, Gadget Apps e DiáriaSegura — este post é '
         '${brand.label} (não misture marca).',
       )
       ..writeln(
-        'REJEITE NA HORA: cartaz infantil; tip miúda; as duas frases na mesma cor; '
-        'só JPG/PNG; aspecto errado; motion travando.',
+        'REJEITE NA HORA: JPG/JPEG/PNG; cartaz infantil; tip miúda; '
+        'as duas frases na mesma cor; aspecto errado; motion travando.',
       )
       ..writeln(
         'TIPOGRAFIA: frase 1 LARANJA/primária GRANDE → frase 2 MARROM/cobre MENOR; '
