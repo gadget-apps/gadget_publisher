@@ -7,6 +7,7 @@ import '../../queue/domain/social_post.dart';
 import '../../queue/domain/spoken_narration.dart';
 import '../../queue/domain/weekly_creative_mix.dart';
 import 'brand_visual_profile.dart';
+import 'gadget_apps_caption_bank.dart';
 import 'imagineart_catalog.dart';
 import 'imagineart_router.dart';
 import 'motion_lecture_strategy.dart';
@@ -217,6 +218,9 @@ class CreativeDirector {
 
     final anjelino = brand == PostBrand.angelsCare && useOfficialMascot;
     final gatMascot = brand == PostBrand.gadgetApps && useOfficialMascot;
+    final gatOnArt = brand == PostBrand.gadgetApps
+        ? GadgetAppsCaptionBank.pickOnArt(seed: roll.nextInt(1 << 30))
+        : null;
     final dsMascot = brand == PostBrand.diariaSegura && useOfficialMascot;
 
     // Entropy do pedido: tip + câmera/fundo/props/trilha mudam juntos.
@@ -350,7 +354,9 @@ class CreativeDirector {
                   'DICA OBRIGATÓRIA: tipografia grande PT-BR na faixa de texto (overlay) '
                   'com o gancho EXATO do brief — NÃO no caderno/mão do Lino; '
                   'caderno/celular do Lino vazio ou fechado (sem rabisco ilegível). '
-                  'Lino participa da MESMA ação da dica (gesto útil), não pose aleatória. '
+                  'Lino participa da MESMA ação da dica com CONTATO no cenário '
+                  '(mão no móvel e no objeto da dica — celular, xícara, tablet), '
+                  'não pose ao lado. '
                   'Cena genérica / só retrato SEM ação da dica = falha. '
                   'HARD FAIL: reciclar o template “sala + poltrona + grupo sorrindo + Lino apontando” '
                   'quando a dica pede outro cômodo/ação. '
@@ -414,8 +420,9 @@ class CreativeDirector {
                   '(bokeh de fundo, NÃO o prato inteiro). '
                   'ESTILO: mascote oficial GAT v3 (corpo branco arredondado, viseira preta com dois olhos '
                   'laranja, foguete oficial no peito, bandeja hover com aro laranja — Style Reference) '
-                  'DENTRO da cena (~45–55% altura), na beira da mesa, apontando o monitor principal '
-                  'como quem revisa entrega — NUNCA sticker flutuando em wallpaper. '
+                  'DENTRO da cena (~45–55% altura): bandeja apoiada no vidro da mesa, uma mão no '
+                  'notebook ou post-it, a outra no monitor — o objeto reage. '
+                  'NUNCA só apontar no vazio nem sticker flutuando em wallpaper. '
                   'Humanos opcionais: B2B fotorealistas BR pele clara/média (blazer/polo sóbrio de série). '
                   'NARRATIVA VISUAL DO MÉTODO: ambiente mostra análise→proposta→dev→implantação '
                   '(telas, papéis, board) — não só texto na arte. '
@@ -429,10 +436,10 @@ class CreativeDirector {
                   'não ícone flutuando no vazio. Paleta #E67E22 / #2C3E50 / #F4F4F4. '
                   'Sem pessoas ou no máximo 1 profissional B2B sóbrio. Sem Lino, sem azul DS. '
                   'HARD FAIL: fundo neutro vazio + wordmark + tip sem cena.',
-          // Gancho na arte = curto; legenda oficial = banco GAT-01…08.
-          // On-art hook = short; official caption = bank GAT-01…08.
-          hook: 'Método. Entrega.',
-          support: 'Análise → proposta → desenvolvimento → implantação.',
+          // Gancho na arte varia com o banco GAT-01…08 (mesmo índice).
+          // On-art hook rotates with bank GAT-01…08 (same index).
+          hook: gatOnArt!.hook,
+          support: gatOnArt.support,
           // Tema sonoro GAT fixo (WAV no CF); cena muda pelo briefing.
           // Fixed GAT sonic theme (WAV in CF); scene changes by briefing.
           music: 'tema Gadget Apps tech instrumental, sem letra',
@@ -463,7 +470,8 @@ class CreativeDirector {
                   'balde, produto de limpeza, luz de janela; bairro azul–cinza suave lá fora. '
                   'Diarista em avental/top sólido + calça de trabalho (guarda-roupa de série) '
                   'em AÇÃO de limpeza (não pose). Mascote oficial DS (Style Reference do kit) '
-                  'participa no chão/bancada, escala coerente — NUNCA sticker no void azul. '
+                  'segura o pano ou o balde junto da diarista, pés/contato na bancada ou no chão — '
+                  'NUNCA sticker no void azul nem pose parada. '
                   'Paleta #1B6CA8 / #EEF2F6 / #1A334C. Sem Lino/AC, sem foguete GAT. '
                   'HARD FAIL: fundo azul vazio + logo + mascote colado.'
               : 'ESTRUTURA DA PEÇA (obrigatória): 1) casa/bairro vividos (≥70% quadro); '
