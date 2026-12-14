@@ -341,11 +341,14 @@ fake play-button poster; tiny unreadable tip; same color on both tip lines.''';
         : '${format.label} = 9:16 (1080×1920)';
 
     final tipStyle = tipStyleLockEn(brand: brand, hook: h, support: s);
+    // Fecha ''' em linha própria — evita `.'''` quebrar o ternário no web build.
+    // Close ''' on its own line — avoids `.'''` breaking the ternary in web build.
     final choreo = s.isEmpty
         ? '''
 TIP CHOREOGRAPHY (1 entra → fecha):
 1) Phrase 1 ENTERS centered ALONE — LARGE $l1 $c1: "$h"
-2) HOLD ("fecha") until ${d}s while the plate KEEPS MOVING underneath.''';
+2) HOLD ("fecha") until ${d}s while the plate KEEPS MOVING underneath.
+'''
         : '''
 TIP CHOREOGRAPHY (NON-NEGOTIABLE — 1 entra → 2 substitui → as duas fecham):
 1) Phrase 1 ENTERS centered ALONE — LARGE $l1 $c1: "$h"
@@ -354,7 +357,8 @@ TIP CHOREOGRAPHY (NON-NEGOTIABLE — 1 entra → 2 substitui → as duas fecham)
 3) BOTH ENTER together where phrase 2 was — stacked HOLD "fecha"
    (phrase 1 on top LARGE $c1; phrase 2 under smaller $c2).
 Timing ~ ${t1}s / ${t2}s / ${d}s.
-Plate + camera KEEP MOVING on every beat — tip swaps must not stutter.''';
+Plate + camera KEEP MOVING on every beat — tip swaps must not stutter.
+''';
 
     final audio = PostsThemeAudio.promptLockEn();
     final sceneResolved = scene.isEmpty ? defaultSceneEn(brand) : scene;
