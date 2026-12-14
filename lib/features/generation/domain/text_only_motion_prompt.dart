@@ -375,7 +375,11 @@ Plate + camera KEEP MOVING on every beat — tip swaps must not stutter.
 
     final audio = PostsThemeAudio.promptLockEn();
     final sceneResolved = scene.isEmpty ? defaultSceneEn(brand) : scene;
-    final sceneBlock = 'SCENE / COMPOSITION (NON-NEGOTIABLE — shoot THIS):\n$sceneResolved\n';
+    final sceneBlock = '''
+SCENE / COMPOSITION (NON-NEGOTIABLE — shoot THIS):
+Any #hex or color name in these notes is palette only — NEVER write it on screen.
+$sceneResolved
+''';
 
     return '''
 UNIVERSAL FREE-AI BRIEF — ONE silent cinematic .mp4 for ${brand.label}.
