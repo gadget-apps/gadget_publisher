@@ -983,8 +983,12 @@ class SocialPost {
         '${brand.label} (não misture marca).',
       )
       ..writeln(
-        'REJEITE NA HORA: cartaz infantil (fundo vazio + logo no canto + '
-        'mascote/herói colado + tip); só JPG/PNG; aspecto errado; motion travando.',
+        'REJEITE NA HORA: cartaz infantil; tip miúda; as duas frases na mesma cor; '
+        'só JPG/PNG; aspecto errado; motion travando.',
+      )
+      ..writeln(
+        'TIPOGRAFIA: frase 1 LARANJA/primária GRANDE → frase 2 MARROM/cobre MENOR; '
+        '1 entra → 2 substitui → as duas fecham.',
       )
       ..writeln('postId: $displayCode')
       ..writeln('postCode: $displayCode')
@@ -1013,10 +1017,12 @@ class SocialPost {
         'Ação: na IA free, gerar MP4 '
         '${creativeBrief.videoDuration.seconds}s no aspecto DESTE post '
         '(${format == PostFormat.feed ? 'Feed 1:1' : '${format.label} 9:16'}), '
-        'MUDO, CENA CHEIA (≥70% ambiente/ação — proibido fundo vazio com mascote), '
-        'câmera em movimento contínuo + tipografia 1 → 2 → as duas, '
+        'MUDO, CENA CHEIA, câmera contínua + tipografia '
+        'frase1 GRANDE ${TextOnlyMotionPrompt.phrase1Hex(brand)} → '
+        'frase2 MENOR ${TextOnlyMotionPrompt.phrase2Hex(brand)} '
+        '(1 entra → 2 substitui → as duas fecham), '
         'só identidade ${brand.label}. '
-        'Cartaz de criança / still / formato errado / travamento = FALHA. '
+        'Tip miúda / mesma cor / cartaz infantil / still / formato errado = FALHA. '
         'NÃO invente áudio. No Publisher anexe o MP4 (aí entra a música).',
       );
     return buf.toString();

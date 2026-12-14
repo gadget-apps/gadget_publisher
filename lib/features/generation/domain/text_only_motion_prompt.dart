@@ -48,10 +48,42 @@ class TextOnlyMotionPrompt {
       case PostBrand.angelsCare:
         return 'brown';
       case PostBrand.gadgetApps:
-        return 'GAT copper';
+        return 'GAT copper-brown';
       case PostBrand.diariaSegura:
         return 'DiáriaSegura navy';
     }
+  }
+
+  /// Tamanho + cor das frases (laranja grande → marrom menor).
+  /// Phrase size + color (large orange → smaller brown).
+  static String tipStyleLockEn({
+    required PostBrand brand,
+    required String hook,
+    required String support,
+  }) {
+    final h = hook.trim();
+    final s = support.trim();
+    final c1 = phrase1Hex(brand);
+    final c2 = phrase2Hex(brand);
+    final l1 = phrase1LabelEn(brand);
+    final l2 = phrase2LabelEn(brand);
+    final p2 = s.isEmpty
+        ? ''
+        : '''
+- Phrase 2 (support) — $l2 $c2 ONLY — BOLD but ~15–20% SMALLER than phrase 1
+  (secondary hierarchy). Exact PT-BR: "$s"
+  NEVER same color as phrase 1. NEVER orange twin. NEVER black/gray/white fill.''';
+    return '''
+TIP TYPE LOCK (NON-NEGOTIABLE — ${brand.label}):
+Centered stack in the LOWER text band (safe margins). Phone-readable hero type.
+SIZE HIERARCHY:
+- Phrase 1 (hook) — $l1 $c1 ONLY — LARGE hero weight (≈90–120 px on 1080 canvas;
+  ~10–12% of frame height for a short line). Tiny tip = HARD FAIL.
+$p2
+COLOR CONTRACT: phrase 1 = warm orange/primary $c1; phrase 2 = darker brown/copper/navy $c2.
+They MUST read as two different brand hues on first glance.
+FORBIDDEN: both lines orange; gray/black body text; micro captions; tip floating in corners.
+Exact phrase 1 PT-BR: "$h"''';
   }
 
   /// Tipografia no still = estado final (“fecha”), centralizado.
@@ -64,23 +96,12 @@ class TextOnlyMotionPrompt {
     final h = hook.trim();
     final s = support.trim();
     if (h.isEmpty) return '';
-    final c1 = phrase1Hex(brand);
-    final c2 = phrase2Hex(brand);
-    final l1 = phrase1LabelEn(brand);
-    final l2 = phrase2LabelEn(brand);
-    final supportLine = s.isEmpty
-        ? ''
-        : 'Phrase 2 (support) exact PT-BR in $l2 $c2, '
-            'directly under phrase 1, same centered stack: "$s".';
+    final style = tipStyleLockEn(brand: brand, hook: h, support: s);
     return '''
 TEXT-ONLY TIP LOCK (STILL — FINAL HOLD "fecha" — NON-NEGOTIABLE — ${brand.label}):
-Centered, organized tip stack in the middle/lower text band (safe margins).
-LARGE phone-readable bold sans (tiny tip = HARD FAIL). Brand colors ONLY
-($l1 $c1 / $l2 $c2) — phrase 1 and 2 MUST be clearly different hues; never black/gray.
+$style
 Prefer a soft rounded cream/white pill behind the lower line when both are shown
 (organized card), never a random opaque blotch covering faces/logo.
-Phrase 1 (hook) exact PT-BR in $l1 $c1: "$h"
-$supportLine
 This still is the FINAL HOLD: both phrases visible together when support exists,
 centered as one tidy block — end state of motion ("as duas no lugar da 2").
 Props stay blank — tip is overlay type, never handwriting on objects.
@@ -132,26 +153,25 @@ $ctxClip
 '''.trim();
     }
 
+    final tipStyle = tipStyleLockEn(brand: brand, hook: h, support: s);
     return '''
 TEXT-ONLY MOTION FROM APPROVED STILL (${d}s) — EXTERNAL AI I2V/Veo — ${brand.label}:
 Locked keyframe = approved still. People, props, logo, lighting, camera FROZEN.
 Animate ONLY the tip typography. No Ken Burns, no pan/zoom, no body/face motion, no stickers.
-Always CENTERED and organized (one tidy vertical stack in the middle text band).
-TYPE SIZE: LARGE phone-readable bold tip (tiny captions = HARD FAIL).
-Brand colors ONLY — phrase 1 and phrase 2 MUST differ (never AC brown-on-GAT, etc.):
-- Phrase 1 — $l1 $c1: "$h"
-- Phrase 2 — $l2 $c2: "$s"
+Always CENTERED and organized (one tidy vertical stack in the lower text band).
+$tipStyle
 
-CHOREOGRAPHY (NON-NEGOTIABLE order):
-1) Phrase 1 ENTERS centered (alone).
-2) Phrase 2 ENTERS in the SAME place as phrase 1 (phrase 1 leaves; phrase 2 replaces it, centered).
-3) BOTH ENTER together in the place where phrase 2 was (stacked, centered — final HOLD "fecha").
+CHOREOGRAPHY (NON-NEGOTIABLE — 1 entra → 2 substitui → as duas fecham):
+1) Phrase 1 ENTERS centered ALONE — LARGE $l1 $c1: "$h"
+2) Phrase 2 REPLACES phrase 1 in the SAME place (phrase 1 leaves) — smaller $l2 $c2: "$s"
+3) BOTH ENTER together where phrase 2 was (stacked: phrase 1 on top LARGE orange,
+   phrase 2 under slightly smaller brown/copper) — final HOLD "fecha".
 Rough timing: beat1 0→~${t1}s | beat2 ~${t1}s→~${t2}s | beat3+hold ~${t2}s→${d}s.
 
 $audio
 
-HARD FAIL: corner drift, messy layout, wrong brand colors, rewritten tip,
-moving people/scene, or inventing music inside the AI clip (silent output only).
+HARD FAIL: corner drift; tiny tip; same color on both lines; rewritten tip;
+moving people/scene; inventing music inside the AI clip (silent output only).
 $ctxClip
 '''.trim();
   }
@@ -276,17 +296,17 @@ third only — never a mascot sticker on empty blue void.''';
     final d = durationSec <= 0 ? 15 : durationSec;
     return '''
 CINEMATIC BAR (${d}s — adult brand commercial, not a child craft project):
-- Frame density: ≥70% of the frame is ENVIRONMENT + action; tip ≤ ~25% height.
+- Frame: dense ENVIRONMENT + action; tip stack sits in the LOWER band as LARGE hero type
+  (readable on a phone — never micro captions).
 - Depth: clear FG / mid / BG; volumetric light; grounded shadows/reflections.
 - Camera: ONE continuous stable move for the WHOLE ${d}s (slow push-in OR gentle
   orbit OR parallax dolly). Motion visible every second — never freeze the world
   while tip text changes.
 - Subject life: continuous micro-motion (breath, hover, gesture, light play).
-- Type: LARGE phone-readable tip (bold sans, ~6–8% of frame width per line height),
-  premium ease-in/out, sharp, centered; phrase 1 and phrase 2 MUST use DIFFERENT
-  brand colors (never same hue, never black/gray body text); never cover faces.
+- Type hierarchy: Phrase 1 LARGE orange/primary; Phrase 2 slightly smaller brown/copper/navy;
+  premium ease-in/out; sharp; centered; never cover faces.
 FORBIDDEN: empty void; corner-logo+hero sticker; shaky zoompan; messy white boxes;
-fake play-button poster; tiny unreadable tip; tip that replaces the whole frame.''';
+fake play-button poster; tiny unreadable tip; same color on both tip lines.''';
   }
 
   /// Motion direto (sem still): cena + tipografia animada no mesmo pedido.
@@ -320,20 +340,21 @@ fake play-button poster; tiny unreadable tip; tip that replaces the whole frame.
         ? 'Feed = 1:1 (1080×1080)'
         : '${format.label} = 9:16 (1080×1920)';
 
+    final tipStyle = tipStyleLockEn(brand: brand, hook: h, support: s);
     final choreo = s.isEmpty
         ? '''
-TIP CHOREOGRAPHY (centered, cinematic type):
-1) Phrase 1 ENTERS with a short premium ease (fade/slide) centered alone.
-2) HOLD ("fecha") until ${d}s while the plate KEEPS MOVING underneath
-   (camera + hero never freeze).'''
+TIP CHOREOGRAPHY (1 entra → fecha):
+1) Phrase 1 ENTERS centered ALONE — LARGE $l1 $c1: "$h"
+2) HOLD ("fecha") until ${d}s while the plate KEEPS MOVING underneath.''';
         : '''
-TIP CHOREOGRAPHY (NON-NEGOTIABLE — premium motion design):
-1) Phrase 1 ENTERS centered (alone) with ease — $l1 $c1: "$h"
-2) Phrase 2 REPLACES phrase 1 in the SAME place with ease — $l2 $c2: "$s"
-3) BOTH ENTER together where phrase 2 was — HOLD "fecha".
+TIP CHOREOGRAPHY (NON-NEGOTIABLE — 1 entra → 2 substitui → as duas fecham):
+1) Phrase 1 ENTERS centered ALONE — LARGE $l1 $c1: "$h"
+2) Phrase 2 REPLACES phrase 1 in the SAME place (phrase 1 leaves) —
+   slightly smaller $l2 $c2: "$s"
+3) BOTH ENTER together where phrase 2 was — stacked HOLD "fecha"
+   (phrase 1 on top LARGE $c1; phrase 2 under smaller $c2).
 Timing ~ ${t1}s / ${t2}s / ${d}s.
-During EVERY beat the plate + camera KEEP MOVING — tip swaps must NOT
-freeze or stutter the world underneath.''';
+Plate + camera KEEP MOVING on every beat — tip swaps must not stutter.''';
 
     final audio = PostsThemeAudio.promptLockEn();
     final sceneResolved = scene.isEmpty ? defaultSceneEn(brand) : scene;
@@ -358,30 +379,26 @@ $world
 
 $cinematic
 
+$tipStyle
+
 EXTERNAL MOTION (${d}s) — ${brand.label} — ${format.label}:
-Tip typography MUST MOVE (phrase 1 → phrase 2 → both) over a DENSE living world.
-TYPE SIZE LOCK: tip MUST be LARGE and phone-readable (bold; each phrase roughly
-6–8% of frame width in line height; stacked lines OK). Tiny captions = HARD FAIL.
-COLORS LOCK: Phrase 1 = $l1 $c1 ONLY; Phrase 2 = $l2 $c2 ONLY — clearly different
-from each other (never both orange, never black/gray). Tip centered/organized in
-the lower text band; never cover faces/logo with opaque blotches.
-Keep THIS brand only (no cross-brand palette/mascot).
+Tip typography MUST MOVE (1 entra → 2 substitui → as duas fecham) over a DENSE world.
+Keep THIS brand only (no cross-brand palette/mascot). Never cover faces/logo with blotches.
 
 ${objective.isEmpty ? '' : 'OBJECTIVE: $objective\n'}
 $sceneBlock
 Exact PT-BR tip lines (do not translate):
-- Phrase 1 — $l1 $c1: "$h"
-${s.isEmpty ? '' : '- Phrase 2 — $l2 $c2: "$s"'}
+- Phrase 1 LARGE — $l1 $c1: "$h"
+${s.isEmpty ? '' : '- Phrase 2 smaller — $l2 $c2: "$s"'}
 
 $choreo
 
 $audio
 
-HARD FAIL: kids-poster (void+corner logo+hero sticker+tip); still/JPG/PNG only;
-wrong aspect (Feed=1:1; Reels/Stories=9:16 — never 16:9); stuttering tip swaps;
-any audio/music/SFX; numeric age on-screen; wrong brand palette/mascot; rewritten tip;
-shaky zoompan; tiny unreadable tip; same color for phrase 1 and 2; tip taller than
-~25% of frame; empty bokeh wallpaper.
+HARD FAIL: kids-poster; still/JPG/PNG only; wrong aspect (Feed=1:1; Reels/Stories=9:16 —
+never 16:9); stuttering tip swaps; any audio/music/SFX; numeric age on-screen;
+wrong brand palette/mascot; rewritten tip; shaky zoompan; tiny unreadable tip;
+same color for phrase 1 and 2; empty bokeh wallpaper.
 '''.trim();
   }
 }
