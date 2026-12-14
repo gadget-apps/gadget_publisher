@@ -7,6 +7,7 @@ import '../../queue/domain/social_post.dart';
 import '../../queue/domain/spoken_narration.dart';
 import '../../queue/domain/weekly_creative_mix.dart';
 import 'brand_visual_profile.dart';
+import 'gadget_apps_caption_bank.dart';
 import 'imagineart_catalog.dart';
 import 'imagineart_router.dart';
 import 'motion_lecture_strategy.dart';
@@ -217,6 +218,9 @@ class CreativeDirector {
 
     final anjelino = brand == PostBrand.angelsCare && useOfficialMascot;
     final gatMascot = brand == PostBrand.gadgetApps && useOfficialMascot;
+    final gatOnArt = brand == PostBrand.gadgetApps
+        ? GadgetAppsCaptionBank.pickOnArt(seed: roll.nextInt(1 << 30))
+        : null;
     final dsMascot = brand == PostBrand.diariaSegura && useOfficialMascot;
 
     // Entropy do pedido: tip + câmera/fundo/props/trilha mudam juntos.
@@ -429,10 +433,10 @@ class CreativeDirector {
                   'não ícone flutuando no vazio. Paleta #E67E22 / #2C3E50 / #F4F4F4. '
                   'Sem pessoas ou no máximo 1 profissional B2B sóbrio. Sem Lino, sem azul DS. '
                   'HARD FAIL: fundo neutro vazio + wordmark + tip sem cena.',
-          // Gancho na arte = curto; legenda oficial = banco GAT-01…08.
-          // On-art hook = short; official caption = bank GAT-01…08.
-          hook: 'Método. Entrega.',
-          support: 'Análise → proposta → desenvolvimento → implantação.',
+          // Gancho na arte varia com o banco GAT-01…08 (mesmo índice).
+          // On-art hook rotates with bank GAT-01…08 (same index).
+          hook: gatOnArt!.hook,
+          support: gatOnArt.support,
           // Tema sonoro GAT fixo (WAV no CF); cena muda pelo briefing.
           // Fixed GAT sonic theme (WAV in CF); scene changes by briefing.
           music: 'tema Gadget Apps tech instrumental, sem letra',

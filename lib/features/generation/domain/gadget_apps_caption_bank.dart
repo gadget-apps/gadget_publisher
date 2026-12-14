@@ -148,13 +148,37 @@ abstract final class GadgetAppsCaptionBank {
         '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
   ];
 
-  /// Escolhe legenda do banco (rotação estável por semente).
-  /// Picks a bank caption (stable rotation by seed).
+  /// Gancho curto na arte, um por legenda do banco (não repetir o mesmo par).
+  /// Short on-art hook, one per bank caption (do not repeat the same pair).
+  static const onArt = <({String hook, String support})>[
+    (hook: 'Se prova em delivery.', support: 'Análise, proposta, desenvolvimento e implantação.'),
+    (hook: 'IA com escala real.', support: 'Do diagnóstico ao go-live.'),
+    (hook: 'Começa no problema.', support: 'Depois a solução, o build e a produção.'),
+    (hook: 'Discovery. Delivery.', support: 'Método, execução e retorno.'),
+    (hook: 'Pronto para escalar.', support: 'Análise e entrega de ponta a ponta.'),
+    (hook: 'Quatro etapas.', support: 'Análise. Proposta. Desenvolvimento. Implantação.'),
+    (hook: 'Prova no go-live.', support: 'Problema primeiro. Depois a solução.'),
+    (hook: 'Compete por valor.', support: 'Solução com Inteligência Artificial.'),
+  ];
+
+  /// Índice do banco (legenda + gancho no mesmo slot).
+  /// Bank index (caption + hook in the same slot).
+  static int indexFor({int? seed}) {
+    final s = seed ?? DateTime.now().microsecondsSinceEpoch;
+    return s.abs() % captions.length;
+  }
+
+  /// Escolhe legenda do banco (rotação por semente, não por hora).
+  /// Picks a bank caption (rotation by seed, not by hour).
   static String pick({DateTime? now, int? seed}) {
-    final s = seed ??
-        (now ?? DateTime.now()).millisecondsSinceEpoch ~/
-            Duration.millisecondsPerHour;
+    final s = seed ?? (now ?? DateTime.now()).microsecondsSinceEpoch;
     return captions[s.abs() % captions.length];
+  }
+
+  /// Par gancho/suporte alinhado à mesma semente da legenda.
+  /// Hook/support pair aligned to the same caption seed.
+  static ({String hook, String support}) pickOnArt({int? seed}) {
+    return onArt[indexFor(seed: seed)];
   }
 
   /// Resumo de estilo para prompts de IA (não é a legenda final).

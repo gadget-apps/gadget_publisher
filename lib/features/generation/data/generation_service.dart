@@ -1882,11 +1882,12 @@ class GenerationService {
         '',
         '#AngelsCare #CuidadoComCarinho',
       ].join('\n');
+      final bankSeed = DateTime.now().microsecondsSinceEpoch;
       if (post.brand == PostBrand.angelsCare) {
         try {
           final bank = AngelsCareCaptionBank.pickAligned(
             brief: post.creativeBrief,
-            seed: DateTime.now().millisecondsSinceEpoch,
+            seed: bankSeed,
           );
           fields['caption'] = bank;
           fields['captionSuggested'] = bank;
@@ -1896,6 +1897,16 @@ class GenerationService {
           fields['captionSuggested'] = seed;
           fields['captionEdited'] = false;
         }
+      } else if (post.brand == PostBrand.gadgetApps) {
+        final bank = GadgetAppsCaptionBank.pick(seed: bankSeed);
+        fields['caption'] = bank;
+        fields['captionSuggested'] = bank;
+        fields['captionEdited'] = false;
+      } else if (post.brand == PostBrand.diariaSegura) {
+        final bank = DiariaSeguraCaptionBank.pick(seed: bankSeed);
+        fields['caption'] = bank;
+        fields['captionSuggested'] = bank;
+        fields['captionEdited'] = false;
       } else {
         fields['caption'] = seed;
         fields['captionSuggested'] = seed;
