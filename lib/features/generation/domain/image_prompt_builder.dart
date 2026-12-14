@@ -268,7 +268,8 @@ ${brief.sceneDirection.toPromptBlockEn()}
 ${textOnArt.toString().trim()}
 
 ${audioLines.join('\n')}
-Talking avatar (Avatar Studio): ${brief.useTalkingAvatar ? 'YES (if official brand mascot is also active, prefer official mascot + voice-over — do not replace with a generic avatar)' : 'NO'}.
+MOUTH LOCK: faces may gesture and move, but mouths stay CLOSED. No lip-sync, no talking, no Avatar Studio.
+Talking avatar: NO (forbidden).
 
 FREE-FORM BRIEFING: $extraBriefing
 

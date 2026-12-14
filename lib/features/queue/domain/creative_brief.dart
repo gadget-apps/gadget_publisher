@@ -470,7 +470,9 @@ class CreativeBrief {
     return CreativeBrief(
       pieceKind: PieceKind.fromId('${raw['pieceKind'] ?? ''}'),
       useAnjelino: raw['useAnjelino'] == true,
-      useTalkingAvatar: raw['useTalkingAvatar'] == true,
+      // Avatar falante permanece desligado em todo brief lido.
+      // Talking avatar stays off on every loaded brief.
+      useTalkingAvatar: false,
       audioPlan: AudioPlan.fromId('${raw['audioPlan'] ?? ''}'),
       voiceCast: VoiceCast.fromId('${raw['voiceCast'] ?? ''}'),
       audience: PieceAudience.fromId('${raw['audience'] ?? ''}'),

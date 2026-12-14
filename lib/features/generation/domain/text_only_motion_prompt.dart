@@ -207,6 +207,16 @@ Compose the FULL scene inside the 9:16 frame from frame 1 to the last frame.''';
     }
   }
 
+  /// Boca fechada: movimento ok, nunca fala / lip-sync.
+  /// Closed mouth: motion ok, never speech / lip-sync.
+  static String mouthLockEn() {
+    return '''
+MOUTH LOCK (NON-NEGOTIABLE — no talking avatars):
+People, caregivers, mascots and any face MAY move (walk, point, hover, blink, breathe).
+Mouths stay CLOSED the whole clip. No lip-sync, no talking, no mouth shapes for words,
+no Avatar Studio / talking-head. Speech, if any, is off-camera narrator only — never the face.''';
+  }
+
   /// Compatível com qualquer IA free — resultado = MP4, não motor pago.
   /// Works on any free AI — result = MP4, not a paid engine name.
   static String freeAiCompatibleLockEn() {
@@ -387,6 +397,8 @@ $world
 
 $cinematic
 
+${mouthLockEn()}
+
 $tipStyle
 
 EXTERNAL MOTION (${d}s) — ${brand.label} — ${format.label}:
@@ -406,7 +418,8 @@ $audio
 HARD FAIL: kids-poster; still/JPG/PNG only; wrong aspect (Feed=1:1; Reels/Stories=9:16 —
 never 16:9); stuttering tip swaps; any audio/music/SFX; numeric age on-screen;
 wrong brand palette/mascot; rewritten tip; shaky zoompan; tiny unreadable tip;
-same color for phrase 1 and 2; empty bokeh wallpaper.
+same color for phrase 1 and 2; empty bokeh wallpaper; talking mouth / lip-sync /
+talking avatar.
 '''.trim();
   }
 }
