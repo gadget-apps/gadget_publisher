@@ -211,31 +211,33 @@ void main() {
 
   group('motionCaptionCtaLabelPt / FromCaption', () {
     test('rótulos do botão 3)', () {
+      // Motion inerte: anexa MP4 externo (sem gerar vídeo in-app).
+      // Inert motion: attach external MP4 (no in-app video generation).
       expect(
         motionCaptionCtaLabelPt(captionPlaceholder: false, isRetry: false),
-        '3) Aprovar legenda e gerar vídeo',
+        'Anexar vídeo (IA externa)',
       );
       expect(
         motionCaptionCtaLabelPt(captionPlaceholder: true, isRetry: false),
-        '3) Gerar vídeo (legenda ainda rascunho)',
+        'Anexar vídeo (IA externa)',
       );
       expect(
         motionCaptionCtaLabelPt(captionPlaceholder: true, isRetry: true),
-        '3) Aprovar e gerar vídeo de novo',
+        'Anexar vídeo de novo (IA externa)',
       );
       expect(
         motionCaptionCtaLabelPt(captionPlaceholder: false, isRetry: true),
-        '3) Aprovar e gerar vídeo de novo',
+        'Anexar vídeo de novo (IA externa)',
       );
     });
 
-    test('FromCaption amarra placeholder → rótulo rascunho', () {
+    test('FromCaption amarra placeholder → rótulo anexar', () {
       expect(
         motionCaptionCtaFromCaption(
           caption: captionPendingStillPlaceholder("Angel's Care"),
           isRetry: false,
         ),
-        '3) Gerar vídeo (legenda ainda rascunho)',
+        'Anexar vídeo (IA externa)',
       );
       expect(
         motionCaptionCtaFromCaption(
@@ -243,14 +245,14 @@ void main() {
               'Uniforme fixo gera confiança e método no plantão profissional.',
           isRetry: false,
         ),
-        '3) Aprovar legenda e gerar vídeo',
+        'Anexar vídeo (IA externa)',
       );
       expect(
         motionCaptionCtaFromCaption(
           caption: 'qualquer',
           isRetry: true,
         ),
-        '3) Aprovar e gerar vídeo de novo',
+        'Anexar vídeo de novo (IA externa)',
       );
     });
   });
