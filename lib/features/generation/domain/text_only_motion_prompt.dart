@@ -74,8 +74,9 @@ class TextOnlyMotionPrompt {
             'directly under phrase 1, same centered stack: "$s".';
     return '''
 TEXT-ONLY TIP LOCK (STILL — FINAL HOLD "fecha" — NON-NEGOTIABLE — ${brand.label}):
-Centered, organized tip stack in the middle text band (safe margins).
-Clean sans-serif. Brand colors ONLY ($l1 $c1 / $l2 $c2) — never borrow another brand palette.
+Centered, organized tip stack in the middle/lower text band (safe margins).
+LARGE phone-readable bold sans (tiny tip = HARD FAIL). Brand colors ONLY
+($l1 $c1 / $l2 $c2) — phrase 1 and 2 MUST be clearly different hues; never black/gray.
 Prefer a soft rounded cream/white pill behind the lower line when both are shown
 (organized card), never a random opaque blotch covering faces/logo.
 Phrase 1 (hook) exact PT-BR in $l1 $c1: "$h"
@@ -136,7 +137,8 @@ TEXT-ONLY MOTION FROM APPROVED STILL (${d}s) — EXTERNAL AI I2V/Veo — ${brand
 Locked keyframe = approved still. People, props, logo, lighting, camera FROZEN.
 Animate ONLY the tip typography. No Ken Burns, no pan/zoom, no body/face motion, no stickers.
 Always CENTERED and organized (one tidy vertical stack in the middle text band).
-Brand colors ONLY (never AC brown-on-GAT, never DS blue-on-GAT, etc.):
+TYPE SIZE: LARGE phone-readable bold tip (tiny captions = HARD FAIL).
+Brand colors ONLY — phrase 1 and phrase 2 MUST differ (never AC brown-on-GAT, etc.):
 - Phrase 1 — $l1 $c1: "$h"
 - Phrase 2 — $l2 $c2: "$s"
 
@@ -280,9 +282,11 @@ CINEMATIC BAR (${d}s — adult brand commercial, not a child craft project):
   orbit OR parallax dolly). Motion visible every second — never freeze the world
   while tip text changes.
 - Subject life: continuous micro-motion (breath, hover, gesture, light play).
-- Type: premium ease-in/out, sharp, centered, brand colors only; never cover faces.
+- Type: LARGE phone-readable tip (bold sans, ~6–8% of frame width per line height),
+  premium ease-in/out, sharp, centered; phrase 1 and phrase 2 MUST use DIFFERENT
+  brand colors (never same hue, never black/gray body text); never cover faces.
 FORBIDDEN: empty void; corner-logo+hero sticker; shaky zoompan; messy white boxes;
-fake play-button poster; tip that replaces the whole frame.''';
+fake play-button poster; tiny unreadable tip; tip that replaces the whole frame.''';
   }
 
   /// Motion direto (sem still): cena + tipografia animada no mesmo pedido.
@@ -356,8 +360,12 @@ $cinematic
 
 EXTERNAL MOTION (${d}s) — ${brand.label} — ${format.label}:
 Tip typography MUST MOVE (phrase 1 → phrase 2 → both) over a DENSE living world.
-Brand colors ONLY ($l1 $c1 / $l2 $c2). Tip centered/organized; never cover faces/logo
-with opaque blotches. Keep THIS brand only (no cross-brand palette/mascot).
+TYPE SIZE LOCK: tip MUST be LARGE and phone-readable (bold; each phrase roughly
+6–8% of frame width in line height; stacked lines OK). Tiny captions = HARD FAIL.
+COLORS LOCK: Phrase 1 = $l1 $c1 ONLY; Phrase 2 = $l2 $c2 ONLY — clearly different
+from each other (never both orange, never black/gray). Tip centered/organized in
+the lower text band; never cover faces/logo with opaque blotches.
+Keep THIS brand only (no cross-brand palette/mascot).
 
 ${objective.isEmpty ? '' : 'OBJECTIVE: $objective\n'}
 $sceneBlock
@@ -372,7 +380,8 @@ $audio
 HARD FAIL: kids-poster (void+corner logo+hero sticker+tip); still/JPG/PNG only;
 wrong aspect (Feed=1:1; Reels/Stories=9:16 — never 16:9); stuttering tip swaps;
 any audio/music/SFX; numeric age on-screen; wrong brand palette/mascot; rewritten tip;
-shaky zoompan; tip taller than ~25% of frame; empty bokeh wallpaper.
+shaky zoompan; tiny unreadable tip; same color for phrase 1 and 2; tip taller than
+~25% of frame; empty bokeh wallpaper.
 '''.trim();
   }
 }
