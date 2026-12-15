@@ -50,6 +50,9 @@ GoRouter createPublisherRouter() {
           postId: state.pathParameters['id']!,
           uploadJustSucceeded:
               state.uri.queryParameters['uploaded'] == '1',
+          // Semana do panorama ao abrir o post (voltar sem saltar para "hoje").
+          // Panorama week when opening the post (back without jumping to "today").
+          returnDay: state.uri.queryParameters['fromDay'],
         ),
       ),
     ],

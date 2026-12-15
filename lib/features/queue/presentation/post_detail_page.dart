@@ -37,6 +37,7 @@ class PostDetailPage extends StatefulWidget {
     super.key,
     required this.postId,
     this.uploadJustSucceeded = false,
+    this.returnDay,
   });
 
   final String postId;
@@ -44,6 +45,10 @@ class PostDetailPage extends StatefulWidget {
   /// Veio do fluxo “Upload pronto” com sucesso.
   /// Came from the successful “ready upload” flow.
   final bool uploadJustSucceeded;
+
+  /// Dia `yyyy-MM-dd` da semana do panorama ao abrir o post (voltar nela).
+  /// Panorama week day `yyyy-MM-dd` when the post was opened (return there).
+  final String? returnDay;
 
   @override
   State<PostDetailPage> createState() => _PostDetailPageState();
@@ -398,6 +403,21 @@ class _PostDetailPageState extends State<PostDetailPage> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Volta à semana do panorama (empilhada) ou reabre `/?day=` se não houver stack.
+  /// Returns to the panorama week (stacked) or reopens `/?day=` when there is no stack.
+  void _goBackToPanoramaWeek() {
+    if (context.canPop()) {
+      context.pop();
+      return;
+    }
+    final day = (widget.returnDay ?? '').trim();
+    if (day.isNotEmpty) {
+      context.go('/?day=$day');
+      return;
+    }
+    context.go('/');
   }
 
   /// Feedback pós-aprovação + atalho para panorama/fila/worker.
@@ -1235,7 +1255,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
             ),
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
-              onPressed: () => context.go('/'),
+              onPressed: _goBackToPanoramaWeek,
             ),
           ),
           body: Builder(
