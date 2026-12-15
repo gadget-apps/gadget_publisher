@@ -9,6 +9,7 @@ import '../../settings/data/publisher_settings_service.dart';
 import '../data/social_posts_repository.dart';
 import '../domain/editorial_strategy.dart';
 import '../domain/fixed_weekly_grid.dart';
+import '../domain/grid_slot_post_match.dart';
 import '../domain/post_code.dart';
 import '../domain/posting_schedule_policy.dart';
 import '../domain/social_post.dart';
@@ -294,30 +295,33 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  /// Post que já ocupa o slot (produção) mas ainda não aparece na grade.
-  /// Post that already occupies the slot (in production) but is not on the grid yet.
+  /// Post que já ocupa o slot (produção) — mesmo dia + horário do post-it.
+  /// Post that already occupies the slot (production) — same day + post-it time.
   SocialPost? _occupyingSlotPost({
     required List<SocialPost> all,
     required PostBrand brand,
     required PostFormat format,
     required DateTime day,
+    required int hour,
+    required int minute,
   }) {
-    SocialPost? best;
-    for (final p in all) {
-      if (p.brand != brand || p.format != format) continue;
-      if (!PostCode.statusCountsTowardSequence(p.status)) continue;
-      // Já na grade (publicado/baixado/erro): o post-it cuida do clique.
-      // Already on the grid (published/downloaded/error): the post-it handles tap.
-      if (p.status == PostStatus.publicado ||
-          p.status == PostStatus.usoExterno ||
-          p.status == PostStatus.erro) {
-        continue;
-      }
-      final at = p.calendarAt;
-      if (at == null || !_sameDay(at, day)) continue;
-      best = p;
-    }
-    return best;
+    return pickPostForGridSlot(
+      candidates: all.where((p) {
+        if (p.brand != brand || p.format != format) return false;
+        if (!PostCode.statusCountsTowardSequence(p.status)) return false;
+        // Já na grade (publicado/baixado/erro): o post-it cuida do clique.
+        // Already on the grid (published/downloaded/error): the post-it handles tap.
+        if (p.status == PostStatus.publicado ||
+            p.status == PostStatus.usoExterno ||
+            p.status == PostStatus.erro) {
+          return false;
+        }
+        final at = p.calendarAt;
+        return at != null && _sameDay(at, day);
+      }).toList(),
+      hour: hour,
+      minute: minute,
+    );
   }
 
   /// Formato “real” do slot (YouTube→Reels, Threads→Feed).
@@ -340,6 +344,8 @@ class _HomePageState extends State<HomePage> {
       brand: slot.brand,
       format: _productionFormatForSlot(slot),
       day: day,
+      hour: slot.hour,
+      minute: slot.minute,
     );
   }
 
@@ -368,17 +374,23 @@ class _HomePageState extends State<HomePage> {
   int _actionNeededCount(List<SocialPost> all) =>
       _actionNeededPosts(all).length;
 
-  /// Aviso laranja: abre direto a edição do post que pede ação (não a lista).
-  /// Orange banner: opens the action-needed post edit directly (not the list).
+  /// Aviso laranja: 1 pendência → edição desse post; vários → fila (escolhe qual).
+  /// Orange banner: 1 pending → that post’s edit; several → queue (pick which).
   void _openActionNeededOrQueue(List<SocialPost> all) {
     final items = _actionNeededPosts(all);
     if (items.isEmpty) {
-      context.push('/fila');
+      context.go('/fila');
       return;
     }
-    // Sempre a tela de edição (ex.: Validar legenda) — igual ao card da fila.
-    // Always the edit screen (e.g. Validate caption) — same as the queue card.
-    context.push('/post/${items.first.id}');
+    if (items.length == 1) {
+      // Um só: mesma tela que o clique no spot (sem empilhar outro post).
+      // Single item: same screen as spot tap (no stacked other post).
+      context.go('/post/${items.first.id}');
+      return;
+    }
+    // Vários: a fila evita abrir um post “aleatório” diferente do spot.
+    // Several: queue avoids opening a random post different from the spot.
+    context.go('/fila');
   }
 
   int _publishFailureCount(List<SocialPost> all) =>
@@ -513,7 +525,7 @@ class _HomePageState extends State<HomePage> {
               const TipBanner(
                 text:
                     'Gerar = vazio. Em produção = código + status (abre edição). '
-                    'Aviso laranja abre a edição do post que pede ação. '
+                    'Aviso laranja: 1 pendência abre a edição; várias abrem a fila. '
                     'Threads = espelho do Feed; YouTube = espelho do Reels.',
               ),
               const SizedBox(height: 10),
@@ -675,7 +687,7 @@ class _HomePageState extends State<HomePage> {
                 timeFmt: timeFmt,
                 brandColor: _brandColor,
                 sameDay: _sameDay,
-                onOpen: (id) => context.push('/post/$id'),
+                onOpen: (id) => context.go('/post/$id'),
                 onOpenSlot: (slot, day) {
                   // Em andamento neste slot (Reels/Feed ou espelho YT/Threads) → edição.
                   // In progress on this slot (Reels/Feed or YT/Threads mirror) → edit.
@@ -685,7 +697,7 @@ class _HomePageState extends State<HomePage> {
                     day: day,
                   );
                   if (occupying != null) {
-                    context.push('/post/${occupying.id}');
+                    context.go('/post/${occupying.id}');
                     return;
                   }
                   // Dia ou horário do slot já passou → sem geração nova.
@@ -1004,24 +1016,26 @@ class _DayBrandCell extends StatelessWidget {
   String _postFooter(SocialPost post) =>
       '${post.displayCode} · ${post.queueStatusLabelPt}';
 
-  SocialPost? _publishedFor(PostFormat format) {
-    for (final p in dayPosts) {
-      if (p.format == format) return p;
-    }
-    return null;
+  /// Post do post-it: horário do slot primeiro (publicado antes de produção).
+  /// Post-it post: slot time first (published before production).
+  SocialPost? _slotPost(FixedEditorialSlot slot) {
+    final format = slot.youtubeMirror
+        ? PostFormat.reels
+        : slot.threadsMirror
+            ? PostFormat.feed
+            : slot.format;
+    final published = pickPostForGridSlot(
+      candidates: dayPosts.where((p) => p.format == format).toList(),
+      hour: slot.hour,
+      minute: slot.minute,
+    );
+    if (published != null) return published;
+    return pickPostForGridSlot(
+      candidates: dayProduction.where((p) => p.format == format).toList(),
+      hour: slot.hour,
+      minute: slot.minute,
+    );
   }
-
-  SocialPost? _productionFor(PostFormat format) {
-    for (final p in dayProduction) {
-      if (p.format == format) return p;
-    }
-    return null;
-  }
-
-  /// Publicado ganha; senão em produção; senão vazio.
-  /// Published wins; else in production; else empty.
-  SocialPost? _slotPost(PostFormat format) =>
-      _publishedFor(format) ?? _productionFor(format);
 
   bool _isPublishedOutcome(SocialPost post) =>
       post.status == PostStatus.publicado ||
@@ -1050,7 +1064,7 @@ class _DayBrandCell extends StatelessWidget {
     for (final slot in daySlots) {
       final past = _slotPast(slot);
       if (slot.youtubeMirror) {
-        final reels = _slotPost(PostFormat.reels);
+        final reels = _slotPost(slot);
         final published = reels != null && _isPublishedOutcome(reels);
         final kind = _kind(
           slotPast: past,
@@ -1087,7 +1101,7 @@ class _DayBrandCell extends StatelessWidget {
           );
         }
       } else if (slot.threadsMirror) {
-        final feed = _slotPost(PostFormat.feed);
+        final feed = _slotPost(slot);
         final published = feed != null && _isPublishedOutcome(feed);
         final kind = _kind(
           slotPast: past,
@@ -1122,7 +1136,7 @@ class _DayBrandCell extends StatelessWidget {
           );
         }
       } else {
-        final post = _slotPost(slot.format);
+        final post = _slotPost(slot);
         final published = post != null && _isPublishedOutcome(post);
         final kind = _kind(
           slotPast: past,
