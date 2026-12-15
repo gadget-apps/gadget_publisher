@@ -235,9 +235,6 @@ class CreativeDirector {
     final gatBankIndex = brand == PostBrand.gadgetApps
         ? GadgetAppsCaptionBank.indexFor(seed: varietySalt)
         : 0;
-    final gatOnArt = brand == PostBrand.gadgetApps
-        ? GadgetAppsCaptionBank.onArt[gatBankIndex]
-        : null;
     // AC: cada nova proposta sorteia dica/ângulo (não trava no mesmo pedido do dia).
     // AC: each new proposal rolls tip/angle (does not lock to the same day request).
     final AngelsCareTipTheme? acTip;
@@ -406,12 +403,16 @@ class CreativeDirector {
               'sem Lino anãozinho (peito/cintura) nem gigante; '
               'ângulo da dica: ${acTip?.captionSeedHint ?? 'cuidado acolhedor concreto'}.',
         ),
-      PostBrand.gadgetApps => (
+      PostBrand.gadgetApps => () {
+        // Índice do banco já sorteado — gancho/cena/narração alinhados.
+        // Bank index already rolled — hook/scene/narration aligned.
+        final art = GadgetAppsCaptionBank.onArt[gatBankIndex];
+        return (
           // Linha editorial GAT: afirmação da marca perante o mercado.
           // GAT editorial line: brand affirmation in the market.
           objective: userNote.trim().isEmpty
               ? 'Afirmar a Gadget Apps Technology no mercado: método, entrega real e orquestração de IA com processos — '
-                  'tom B2B sóbrio, sem hype vazio. Ângulo deste post: ${gatOnArt!.hook}'
+                  'tom B2B sóbrio, sem hype vazio. Ângulo deste post: ${art.hook}'
               : userNote.trim(),
           scene: gatMascot
               ? 'ESTRUTURA DA PEÇA (obrigatória): 1) mundo de entrega B2B denso (≥70% do quadro); '
@@ -422,7 +423,7 @@ class CreativeDirector {
                   'DENTRO da cena (~45–55% altura): bandeja com contato no cenário — o objeto reage. '
                   'NUNCA só apontar no vazio nem sticker flutuando em wallpaper. '
                   'Humanos opcionais: B2B fotorealistas BR pele clara/média (blazer/polo sóbrio de série). '
-                  'NARRATIVA VISUAL: a cena ilustra o gancho "${gatOnArt.hook}" — não reciclar a mesma mesa. '
+                  'NARRATIVA VISUAL: a cena ilustra o gancho "${art.hook}" — não reciclar a mesma mesa. '
                   'Paleta #E67E22 / #AA6523 / #2C3E50 / #F4F4F4. Sem Lino/AC, sem azul DS. '
                   'HARD FAIL: void escuro + logo canto + mascote colado + tip; '
                   'HARD FAIL: repetir a war-room genérica de outro post GAT.'
@@ -431,13 +432,13 @@ class CreativeDirector {
                   '${GadgetAppsCaptionBank.sceneBodyForIndex(gatBankIndex)} '
                   'Paleta #E67E22 / #2C3E50 / #F4F4F4. '
                   'Sem pessoas ou no máximo 1 profissional B2B sóbrio. Sem Lino, sem azul DS. '
-                  'NARRATIVA VISUAL: ilustrar o gancho "${gatOnArt!.hook}" — cena deste índice, não a do post anterior. '
+                  'NARRATIVA VISUAL: ilustrar o gancho "${art.hook}" — cena deste índice, não a do post anterior. '
                   'HARD FAIL: fundo neutro vazio + wordmark + tip sem cena; '
                   'HARD FAIL: reciclar a mesma war-room de outro pedido GAT.',
           // Gancho na arte = mesmo índice da cena (GAT-01…08).
           // On-art hook = same scene index (GAT-01…08).
-          hook: gatOnArt.hook,
-          support: gatOnArt.support,
+          hook: art.hook,
+          support: art.support,
           // Tema sonoro GAT fixo (WAV no CF); cena muda pelo índice do banco.
           // Fixed GAT sonic theme (WAV in CF); scene changes by bank index.
           music: 'tema Gadget Apps tech instrumental, sem letra',
@@ -450,7 +451,8 @@ class CreativeDirector {
               'sem cartaz infantil (void + logo canto + mascote sticker); '
               'sem fundo bokeh vazio; sem repetir a cena/gancho do post GAT anterior; '
               'legenda deve seguir o banco oficial GAT-01…08 (índice $gatBankIndex).',
-        ),
+        );
+      }(),
       PostBrand.diariaSegura => (
           // Linha editorial DS: curiosidades sobre limpeza doméstica (canais prontos pré go-live).
           // DS editorial line: domestic cleaning curiosities (channels ready pre go-live).
