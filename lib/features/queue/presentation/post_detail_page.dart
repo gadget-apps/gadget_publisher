@@ -1951,10 +1951,27 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           decoration: const InputDecoration(
                             labelText: 'Legenda',
                             helperText:
-                                'Anexar a arte já basta — não há “aprovar still”. '
-                                'Ajuste a legenda só se quiser, depois programe.',
+                                'Gere a partir do still ou ajuste à mão antes de programar.',
                           ),
                         ),
+                        if ((post.stillUrl ?? '').trim().isNotEmpty ||
+                            post.motionKeyframeUrl.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: FilledButton.tonalIcon(
+                              onPressed: _captionBusy
+                                  ? null
+                                  : () => _regenerateCaption(post),
+                              icon: const Icon(Icons.autorenew, size: 18),
+                              label: Text(
+                                _captionBusy
+                                    ? 'Gerando legenda…'
+                                    : 'Gerar legenda do still',
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ],
