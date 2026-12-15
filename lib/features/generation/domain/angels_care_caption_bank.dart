@@ -378,6 +378,8 @@ abstract final class AngelsCareCaptionBank {
       'anote e passe': 'ac_pro_registro',
       'hidratação': 'ac_pro_hidratacao',
       'goles': 'ac_pro_hidratacao',
+      'avise': 'ac_fam_comunicar',
+      'o que vem a seguir': 'ac_fam_comunicar',
       'quadro': 'ac_fam_rotina',
       'tapete solto': 'ac_fam_queda',
       'escute de novo': 'ac_fam_escuta',
