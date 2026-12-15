@@ -161,11 +161,79 @@ abstract final class GadgetAppsCaptionBank {
     (hook: 'Compete por valor.', support: 'Solução com Inteligência Artificial.'),
   ];
 
-  /// Índice do banco (legenda + gancho no mesmo slot).
-  /// Bank index (caption + hook in the same slot).
+  /// Cena EN/PT do still por índice do banco (nunca a mesma war-room em todo post).
+  /// Still scene EN/PT per bank index (never the same war-room on every post).
+  static const sceneBodies = <String>[
+    // GAT-01 — delivery proof
+    'CENA ELABORADA: sala de implantação em go-live — notebooks em checklist, '
+        'cabos etiquetados, monitor com pipeline verde, caixa de release aberta; '
+        'luz prática quente de fim de tarde. Foguete metálico cobre/laranja '
+        'apoiado na mesa (reflexo, escala real), não ícone flutuando.',
+    // GAT-02 — scale / diagnosis→go-live
+    'CENA ELABORADA: war-room técnico limpo — monitores com fluxo de entrega, '
+        'rascunhos de proposta, board de implantação, luz prática quente; '
+        'foguete metálico cobre/laranja integrado à mesa/ambient (reflexo, escala real), '
+        'não ícone flutuando no vazio.',
+    // GAT-03 — problem first
+    'CENA ELABORADA: discovery em mesa redonda — sticky notes de dor do processo, '
+        'whiteboard com “problema → hipótese”, café e notebook aberto no brief; '
+        'foguete cobre/laranja na lateral da mesa (ancorado), não sticker no void.',
+    // GAT-04 — discovery + delivery ownership
+    'CENA ELABORADA: parede kanban + mesa com wireframes impressos e KPI no monitor; '
+        'canetas, post-its e proposta grampeada; foguete cobre/laranja como marca '
+        'no canto da mesa (contato físico), nunca herói solto no fundo.',
+    // GAT-05 — ready to scale
+    'CENA ELABORADA: torre de monitores com dashboards de operação + roadmap na TV; '
+        'cadeira de escritório sóbria, luminária cobre, planta discreta; foguete '
+        'metálico no pedestal baixo da mesa — integrado ao ambiente B2B.',
+    // GAT-06 — four steps
+    'CENA ELABORADA: quatro estações no mesmo quadro (análise / proposta / build / '
+        'implantação) — cada uma com prop claro (documento, mock, IDE, checklist); '
+        'foguete cobre/laranja no centro da mesa unindo o ciclo, não tipografia só.',
+    // GAT-07 — proof at go-live
+    'CENA ELABORADA: war-room de produção — tela de monitoramento, runbook aberto, '
+        'headset de plantão, LED âmbar suave; foguete cobre/laranja no rack ao lado '
+        'do teclado (escala real), sem collage infantil.',
+    // GAT-08 — compete on value
+    'CENA ELABORADA: sala de proposta comercial técnica — maquete digital no monitor, '
+        'contrato e arquitetura lado a lado, vista urbana só no vidro (bokeh); '
+        'foguete cobre/laranja sobre a mesa de reunião (reflexo no vidro).',
+  ];
+
+  /// Abertura falável da narração (1ª linha do banco, sem meta).
+  /// Speakable narration opening (bank 1st line, no meta).
+  static const narrationOpenings = <String>[
+    'Startup de Inteligência Artificial não se prova em slide. Se prova em delivery.',
+    'Inteligência Artificial aplicada. Padrão internacional. Escala para qualquer negócio.',
+    'Transformação digital de verdade começa no problema — não na ferramenta.',
+    'Solução de verdade tem discovery, delivery e ownership.',
+    'Não procuramos cliente. Procuramos organização pronta para escalar com Inteligência Artificial.',
+    'Quatro etapas. Uma startup. Inteligência Artificial de ponta a ponta.',
+    'Conhecimento de verdade se prova no go-live.',
+    'Quem só faz app compete por preço. Quem entrega solução com Inteligência Artificial compete por valor.',
+  ];
+
+  /// Índice do banco (legenda + gancho + cena no mesmo slot).
+  /// Bank index (caption + hook + scene in the same slot).
   static int indexFor({int? seed}) {
     final s = seed ?? DateTime.now().microsecondsSinceEpoch;
     return s.abs() % captions.length;
+  }
+
+  /// Cena elaborada do still alinhada ao índice do banco.
+  /// Elaborated still scene aligned to the bank index.
+  static String sceneBodyForIndex(int index) {
+    final i = index.abs() % sceneBodies.length;
+    return sceneBodies[i];
+  }
+
+  /// Narração curta alinhada ao mesmo índice.
+  /// Short narration aligned to the same index.
+  static String narrationForIndex(int index) {
+    final i = index.abs() % narrationOpenings.length;
+    return '${narrationOpenings[i]} '
+        'Ciclo completo: consultoria em processos e orquestração de IA. '
+        'Gadget Apps.';
   }
 
   /// Escolhe legenda do banco (rotação por semente, não por hora).
