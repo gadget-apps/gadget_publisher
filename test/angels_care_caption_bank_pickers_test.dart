@@ -56,6 +56,51 @@ void main() {
       expect(AngelsCareCaptionBank.tryMatchLocked(brief: brief), isNull);
     });
 
+    test('tryMatchLocked: excludeText igual → null (regen varia)', () {
+      final brief = CreativeBrief(
+        pieceKind: PieceKind.staticImage,
+        useAnjelino: false,
+        audioPlan: AudioPlan.none,
+        audience: PieceAudience.family,
+        objective: 'Prevenir quedas em casa',
+        scene: 'Corredor com luz suave',
+        hookOnArt: 'caminho livre até o banheiro à noite',
+        supportOnArt: 'nenhum tapete solto no trajeto',
+      );
+      final locked = AngelsCareCaptionBank.tryMatchLocked(brief: brief);
+      expect(locked, isNotNull);
+      expect(
+        AngelsCareCaptionBank.tryMatchLocked(
+          brief: brief,
+          excludeText: locked,
+        ),
+        isNull,
+      );
+    });
+
+    test('tryMatchLocked: imagePrompt envenenado não troca tip do brief', () {
+      final brief = CreativeBrief(
+        pieceKind: PieceKind.staticImage,
+        useAnjelino: false,
+        audioPlan: AudioPlan.none,
+        audience: PieceAudience.caregiver,
+        objective: 'Uniforme gera confiança',
+        scene: 'Cuidadora com scrub',
+        hookOnArt: 'Uniforme fixo gera confiança',
+        supportOnArt: 'Mesmo scrub/polo — presença profissional.',
+      );
+      final poisoned =
+          'CAPTION LOCK:\n"Família: caminho livre até o banheiro à noite — '
+          'nenhum tapete solto no trajeto."\n\nSCENE: caregiver scrub';
+      final locked = AngelsCareCaptionBank.tryMatchLocked(
+        brief: brief,
+        imagePrompt: poisoned,
+      );
+      expect(locked, isNotNull);
+      expect(locked!.toLowerCase(), contains('uniforme'));
+      expect(locked.toLowerCase(), isNot(contains('tapete')));
+    });
+
     test('pickAligned prefere tip do hook; pick seed estável', () {
       final brief = CreativeBrief(
         pieceKind: PieceKind.staticImage,
