@@ -1271,10 +1271,23 @@ class _PostDetailPageState extends State<PostDetailPage> {
                   post.status == PostStatus.rascunho ||
                   post.status == PostStatus.erroGeracao ||
                   post.status == PostStatus.gerando;
-              // Um só player quando a prévia do motion já está no bloco de publicar.
-              // Single player when motion preview is already in the publish block.
-              final showValidateMotion =
-                  post.canApprove && post.isMotionPiece;
+              // Prévia always-on: still e/ou MP4 conforme existir (sem sumir no Publicar).
+              // Always-on preview: still and/or MP4 when present (no hide on Publish).
+              final previewStillUrl = (post.stillUrl ?? '').trim().isNotEmpty
+                  ? (post.stillUrl ?? '').trim()
+                  : (post.motionKeyframeUrl.trim().isNotEmpty
+                      ? post.motionKeyframeUrl.trim()
+                      : '');
+              final previewMediaUrl = (post.mediaUrl ?? '').trim();
+              final previewHasVideo = previewMediaUrl.isNotEmpty &&
+                  SocialPost.looksLikeVideoUrl(previewMediaUrl);
+              final previewHasStill = previewStillUrl.isNotEmpty ||
+                  (post.isStaticPiece &&
+                      previewMediaUrl.isNotEmpty &&
+                      !SocialPost.looksLikeVideoUrl(previewMediaUrl));
+              final previewStillSrc = previewStillUrl.isNotEmpty
+                  ? previewStillUrl
+                  : previewMediaUrl;
               final isPlaceholderText = isCaptionPlaceholder(_caption.text);
               // Na aprovação/revisão a legenda SEMPRE aparece (mesmo placeholder).
               // On approve/review the caption ALWAYS shows (even if placeholder).
@@ -1674,19 +1687,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       ),
                     ),
                   ],
-                  // Still na revisão de legenda (estático ou motion ainda sem MP4).
-                  // Still during caption review (static or motion still without MP4).
-                  if ((post.stillUrl ?? '').trim().isNotEmpty &&
-                      !showValidateMotion &&
-                      (post.status == PostStatus.revisaoStill ||
-                          post.status == PostStatus.erroGeracao ||
-                          (!post.isMotionPiece &&
-                              ((post.mediaUrl ?? '').trim().isEmpty ||
-                                  (post.mediaUrl ?? '').trim() !=
-                                      (post.stillUrl ?? '').trim())))) ...[
+                  // Still: sempre que houver URL (Publicar incluso — não some).
+                  // Still: whenever a URL exists (Publish included — does not vanish).
+                  if (previewHasStill) ...[
                     const SizedBox(height: 12),
                     _StillPreviewCard(
-                      stillUrl: post.stillUrl!,
+                      stillUrl: previewStillSrc,
                       format: post.format,
                       localBytes: _localStillBytes,
                       onBytesLoaded: (url, bytes) {
@@ -1813,27 +1819,18 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     const Text('Gerando still…'),
                     const SizedBox(height: 16),
                   ],
-                  // Still: uma prévia só (_StillPreviewCard). Motion: prévia do MP4.
-                  // Still: single preview (_StillPreviewCard). Motion: MP4 preview.
-                  if ((post.mediaUrl ?? '').trim().isNotEmpty &&
-                      !showValidateMotion &&
-                      (post.isMotionPiece ||
-                          (post.stillUrl ?? '').trim() !=
-                              (post.mediaUrl ?? '').trim() ||
-                          (post.stillUrl ?? '').trim().isEmpty)) ...[
+                  // Motion: prévia do MP4 quando a mídia final é vídeo.
+                  // Motion: MP4 preview when final media is video.
+                  if (previewHasVideo) ...[
                     const SizedBox(height: 12),
                     _FinalMediaPreviewCard(
-                      mediaUrl: post.mediaUrl!,
+                      mediaUrl: previewMediaUrl,
                       format: post.format,
                       isStub: post.isStubMedia,
-                      isVideo: _shouldPreviewAsVideo(post),
-                      sameAsStill: (post.stillUrl ?? '').trim() ==
-                          (post.mediaUrl ?? '').trim(),
+                      isVideo: true,
+                      sameAsStill: false,
                       isMotionPiece: post.isMotionPiece,
-                      localBytes: (post.stillUrl ?? '').trim() ==
-                              (post.mediaUrl ?? '').trim()
-                          ? _localStillBytes
-                          : null,
+                      localBytes: null,
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -2365,6 +2362,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     const SizedBox(height: 12),
                   ],
                   if (post.canApprove) ...[
+                    // Prévia still/MP4 já está acima — aqui só o CTA de publicar.
+                    // Still/MP4 preview already above — publish CTA only here.
                     if (post.isMotionPiece) ...[
                       Container(
                         width: double.infinity,
@@ -2389,88 +2388,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            const Text(
-                              'Sem validação obrigatória. Publique agora, '
-                              'agende ou baixe para outros canais.',
-                              style: TextStyle(fontSize: 13, height: 1.4),
+                            Text(
+                              previewHasVideo
+                                  ? 'Still e motion acima. Publique agora, '
+                                      'agende ou baixe para outros canais.'
+                                  : 'Ainda falta o MP4 acima. Anexe o vídeo '
+                                      'antes de programar.',
+                              style: const TextStyle(fontSize: 13, height: 1.4),
                             ),
-                            if ((post.mediaUrl ?? '').trim().isNotEmpty) ...[
-                              const SizedBox(height: 12),
-                              AspectRatio(
-                                aspectRatio: post.format == PostFormat.feed
-                                    ? 1.0
-                                    : 9 / 16,
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: _shouldPreviewAsVideo(post)
-                                        ? Colors.black
-                                        : const Color(0xFFF5F5F5),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: _shouldPreviewAsVideo(post)
-                                          ? AppColors.primary
-                                          : const Color(0xFFF57C00),
-                                    ),
-                                  ),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: _shouldPreviewAsVideo(post)
-                                        ? WebVideoPlayer(
-                                            url: post.mediaUrl!,
-                                          )
-                                        : Image.network(
-                                            ((post.stillUrl ?? '')
-                                                        .trim()
-                                                        .isNotEmpty
-                                                    ? post.stillUrl!
-                                                    : post.mediaUrl!),
-                                            fit: BoxFit.contain,
-                                            webHtmlElementStrategy:
-                                                WebHtmlElementStrategy.prefer,
-                                            errorBuilder: (_, __, ___) =>
-                                                const Center(
-                                              child: Padding(
-                                                padding: EdgeInsets.all(12),
-                                                child: Text(
-                                                  'Ainda não é vídeo. '
-                                                  'Gere de novo ou anexe MP4.',
-                                                  textAlign: TextAlign.center,
-                                                  style: TextStyle(
-                                                    color: Color(0xFFE65100),
-                                                    height: 1.35,
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                  ),
-                                ),
-                              ),
-                              if (!_shouldPreviewAsVideo(post)) ...[
-                                const SizedBox(height: 8),
-                                const Text(
-                                  'Ainda é imagem/still — falta o MP4. '
-                                  'Gere o motion ou anexe um vídeo.',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    height: 1.35,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFFE65100),
-                                  ),
-                                ),
-                              ],
-                            ] else
-                              const Padding(
-                                padding: EdgeInsets.only(top: 8),
-                                child: Text(
-                                  'Sem mediaUrl — o motion ainda não chegou.',
-                                  style: TextStyle(
-                                    color: AppColors.exception,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
                           ],
                         ),
                       ),
