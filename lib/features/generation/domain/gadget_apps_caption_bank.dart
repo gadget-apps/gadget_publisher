@@ -165,7 +165,7 @@ abstract final class GadgetAppsCaptionBank {
     (hook: 'Menos hype.', support: 'Mais entrega mensurável.'),
     (hook: 'Parceiro de solução.', support: 'Não só fornecedor de código.'),
     (hook: 'Escala acessível.', support: 'Padrão internacional, qualquer porte.'),
-    (hook: 'Roadmap claro.', support: 'Arquitetura que aguenta crescer.'),
+    (hook: 'Roadmap claro.', support: 'Arquitetura escalável.'),
     (hook: 'Conhecimento aplicado.', support: 'Estratégia e tecnologia no mesmo ciclo.'),
   ];
 
@@ -240,7 +240,7 @@ abstract final class GadgetAppsCaptionBank {
     'Menos hype. Mais entrega mensurável.',
     'Parceiro de solução — não só fornecedor de código.',
     'Escala acessível: padrão internacional para qualquer porte.',
-    'Roadmap claro. Arquitetura que aguenta crescer.',
+    'Roadmap claro. Arquitetura escalável.',
     'Conhecimento aplicado: estratégia e tecnologia no mesmo ciclo.',
   ];
 
