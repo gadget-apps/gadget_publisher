@@ -1245,21 +1245,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
               final showCaptionField = mustShowCaption ||
                   (!reviewingPrompt && !waitingStill && !isPlaceholderText);
 
-              final sticky = _stickyNextStep(post);
-              return Column(
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 720),
-                        child: ListView(
-                          padding: EdgeInsets.fromLTRB(
-                            20,
-                            20,
-                            20,
-                            sticky == null ? 20 : 28,
-                          ),
-                          children: [
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: ListView(
+                    padding: const EdgeInsets.all(20),
+                    children: [
                       PostStepBar(
                         current: flowStep,
                         onStepTap: (step) => _onWizardStepTap(post, step),
@@ -2350,132 +2341,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                     const SizedBox(height: 8),
                   ],
-                          ],
-                        ),
-                      ),
-                    ),
+                    ],
                   ),
-                  if (sticky != null) sticky,
-                ],
+                ),
               );
             },
           ),
         );
       },
-    );
-  }
-
-  /// Próximo passo fixo no rodapé — evita “sumir” a ação abaixo da arte.
-  /// Sticky next step in the footer — avoids the action vanishing under the art.
-  Widget? _stickyNextStep(SocialPost post) {
-    if (post.canApprove) {
-      return _StickyNextBar(
-        label: 'Continuar: programar / publicar / baixar',
-        icon: Icons.publish_outlined,
-        busy: _busy,
-        onPressed: () => _approve(post),
-      );
-    }
-    final stillReady = post.isStaticPiece &&
-        (post.stillUrl ?? '').trim().isNotEmpty &&
-        post.canAttachCursorStill;
-    if (stillReady) {
-      return _StickyNextBar(
-        label: 'Continuar: usar still e programar',
-        icon: Icons.check_circle_outline,
-        busy: _busy,
-        onPressed: () => _finishAttachedStill(post),
-      );
-    }
-    if (post.canAttachCursorStill) {
-      return _StickyNextBar(
-        label: 'Continuar: subir still já validado',
-        icon: Icons.upload_file,
-        busy: _busy,
-        onPressed: () => _attachStillFromApp(post),
-      );
-    }
-    if (post.isMotionPiece && post.canAttachMotion) {
-      return _StickyNextBar(
-        label: 'Continuar: subir MP4 mudo',
-        icon: Icons.upload_file,
-        busy: _busy,
-        onPressed: () => _attachMotionFromApp(post),
-      );
-    }
-    if (post.status == PostStatus.revisaoPrompt &&
-        post.imagePrompt.trim().isNotEmpty) {
-      return _StickyNextBar(
-        label: 'Continuar: copiar pedido para a IA',
-        icon: Icons.copy_all,
-        busy: _busy,
-        onPressed: () => _copyCursorStillHandoff(post),
-      );
-    }
-    return null;
-  }
-
-  /// Still já na peça (status ainda em texto) → finaliza anexo e libera programar.
-  /// Still already on the piece (status still on text) → finish attach and unlock schedule.
-  Future<void> _finishAttachedStill(SocialPost post) async {
-    final url = (post.stillUrl ?? '').trim();
-    if (url.isEmpty) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final gen = context.read<GenerationService>();
-      await gen.deliverCursorStill(post: post, stillUrl: url);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _error = '$e');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-}
-
-/// Barra fixa com a ação principal do passo atual.
-/// Sticky bar with the primary action for the current step.
-class _StickyNextBar extends StatelessWidget {
-  const _StickyNextBar({
-    required this.label,
-    required this.icon,
-    required this.busy,
-    required this.onPressed,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool busy;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      elevation: 8,
-      color: Colors.white,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: FilledButton.icon(
-                onPressed: busy ? null : onPressed,
-                icon: Icon(icon),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  backgroundColor: AppColors.success,
-                ),
-                label: Text(label),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
