@@ -430,7 +430,7 @@ class CreativeDirector {
                   'Humanos opcionais: B2B fotorealistas BR pele clara/média (blazer/polo sóbrio de série). '
                   'NARRATIVA VISUAL: a cena ilustra o gancho "${art.hook}" — local ÚNICO deste índice. '
                   'TIP (padrão Quatro etapas): faixa creme inferior ~22–25%; frase 1 grande '
-                  '(navy + laranja) ≈ 8–9% da altura do quadro; frase 2 cobre ≈ 40–45% da altura da 1. '
+                  '(navy + laranja) ≈ 8–9% da altura do quadro; frase 2 cobre ≈ 52–55% da altura da 1. '
                   'Mascote: bandeja hover SOB o torso (nunca nas mãos). '
                   'Paleta laranja GAT / cobre / navy / creme (SEM escrever códigos na arte). '
                   'LOGO: wordmark digital Gadget Apps top-left (prop foguete na mesa NÃO substitui). '
