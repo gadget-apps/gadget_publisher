@@ -56,6 +56,8 @@ class TextOnlyMotionPrompt {
 
   /// Tamanho + cor das frases — SÓ nomes de cor (nunca hex no prompt).
   /// Phrase size + color — color NAMES only (never hex in the prompt).
+  /// Padrão visual GAT (modelos Quatro etapas / faixa tip): faixa limpa + P1 >> P2.
+  /// GAT visual standard (Quatro etapas / tip band models): clean band + P1 >> P2.
   static String tipStyleLockEn({
     required PostBrand brand,
     required String hook,
@@ -67,6 +69,25 @@ class TextOnlyMotionPrompt {
     final l2 = phrase2LabelEn(brand);
     // Hex NÃO entra no prompt: a IA free copia #E67E22 como tipografia.
     // Hex stays OUT of the prompt: free AI paints #E67E22 as tip text.
+    if (brand == PostBrand.gadgetApps) {
+      final p2 = s.isEmpty
+          ? ''
+          : '''
+- Phrase 2 = FULL line in GAT copper-brown, BOLD but clearly SMALLER than phrase 1
+  (~half the visual weight). Exact: "$s"
+  Never same hue as phrase 1. Never black/gray/white fill for phrase 2.''';
+      return '''
+TIP TYPE LOCK (NON-NEGOTIABLE — Gadget Apps — MATCH APPROVED MODELS):
+LAYOUT: clean cream/off-white LOWER tip band (~20–25% of frame height) under the
+scene — tip sits ON the band, not floating raw over busy pixels.
+STACK: centered; phrase 1 on top; phrase 2 under (final hold). Huge hierarchy.
+Phrase 1 (LARGE hero): two-tone like "Quatro etapas." — first word(s) navy/ink,
+last key word GAT primary orange. Exact: "$h"
+$p2
+VISIBLE WORDS ONLY — the quoted PT-BR lines. No hex/#/RGB/color-name glyphs.
+HARD FAIL: tiny tip; same color both lines; tip over busy scene without band;
+codes painted on screen.''';
+    }
     final p2 = s.isEmpty
         ? ''
         : '''
