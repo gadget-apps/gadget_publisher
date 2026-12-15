@@ -990,7 +990,8 @@ class SocialPost {
         '1 entra → 2 substitui → as duas fecham.',
       )
       ..writeln(
-        'CÓDIGOS DE COR (#…) SÃO SÓ INSTRUÇÃO: proibido aparecerem escritos no vídeo.',
+        'CORES: só como tinta da tipografia — proibido aparecerem códigos '
+        'ou nomes de cor escritos no vídeo.',
       )
       ..writeln(
         'BOCA: pessoas e mascote podem se mover, mas a boca fica FECHADA '
@@ -1024,11 +1025,13 @@ class SocialPost {
         '${creativeBrief.videoDuration.seconds}s no aspecto DESTE post '
         '(${format == PostFormat.feed ? 'Feed 1:1' : '${format.label} 9:16'}), '
         'MUDO, CENA CHEIA, câmera contínua + tipografia '
-        'frase1 GRANDE ${TextOnlyMotionPrompt.phrase1Hex(brand)} → '
-        'frase2 MENOR ${TextOnlyMotionPrompt.phrase2Hex(brand)} '
+        'frase1 GRANDE (${TextOnlyMotionPrompt.phrase1LabelEn(brand)}) → '
+        'frase2 MENOR (${TextOnlyMotionPrompt.phrase2LabelEn(brand)}) '
         '(1 entra → 2 substitui → as duas fecham), '
+        'logo digital wordmark top-left, '
         'só identidade ${brand.label}. '
-        'Tip miúda / mesma cor / cartaz infantil / still / formato errado = FALHA. '
+        'Tip miúda / mesma cor / cartaz infantil / still / formato errado / '
+        'códigos na tipografia / sem logo digital = FALHA. '
         'NÃO invente áudio. No Publisher anexe o MP4 (aí entra a música).',
       );
     return buf.toString();
