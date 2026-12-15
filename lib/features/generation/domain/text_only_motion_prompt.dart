@@ -73,8 +73,8 @@ class TextOnlyMotionPrompt {
       final p2 = s.isEmpty
           ? ''
           : '''
-- Phrase 2 SIZE LOCK: copper-brown, bold, ~40–45% of phrase-1 letter height
-  (clearly subordinate — never near phrase-1 size). Exact: "$s"
+- Phrase 2 SIZE LOCK: copper-brown, bold, ~52–55% of phrase-1 letter height
+  (subordinate but phone-readable — never tiny; never near phrase-1 size). Exact: "$s"
   Never same hue as phrase 1. Never black/gray/white fill for phrase 2.''';
       return '''
 TIP TYPE LOCK (NON-NEGOTIABLE — Gadget Apps — MATCH "Quatro etapas." MODELS):
@@ -82,7 +82,7 @@ LAYOUT: solid cream/off-white LOWER tip BAND (~22–25% of frame height) under t
 living scene. Tip sits ON that band only — never raw over busy desk/pixels.
 SIZE LOCK (phone hero — non-negotiable):
 - Phrase 1 letter height ≈ 8–9% of FULL frame height (large hero in the band).
-- Phrase 2 letter height ≈ 40–45% of phrase 1 (much smaller).
+- Phrase 2 letter height ≈ 52–55% of phrase 1 (clearly smaller, still readable).
 STACK: centered; phrase 1 on top; phrase 2 under on final hold.
 Phrase 1 COLORS: two-tone like approved "Quatro etapas." — first word(s) navy/ink,
 last key word GAT primary orange. Exact: "$h"
