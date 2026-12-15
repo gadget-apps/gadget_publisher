@@ -100,7 +100,10 @@ class GenerationService {
       format: format,
       // Canais Meta padrão (FB Página + Instagram) se vier vazio.
       // Default Meta channels (FB Page + Instagram) if empty.
-      channels: PostingSchedulePolicy.normalizeChannels(channels),
+      channels: PostingSchedulePolicy.normalizeChannels(
+        channels,
+        format: format,
+      ),
       briefing: briefing,
       creativeBrief: brief,
       artEngine: artEngine,
@@ -473,6 +476,22 @@ class GenerationService {
   }) async {
     if (bytes.isEmpty) {
       throw ArgumentError('Arquivo do still vazio.');
+    }
+
+    // Stories: barrar 1:1/Feed antes do upload (corta no IG Stories).
+    // Stories: block 1:1/Feed before upload (crops on IG Stories).
+    final decoded = img.decodeImage(bytes);
+    if (decoded != null) {
+      final aspectGate = gateStoriesStillAspect(
+        format: post.format,
+        width: decoded.width,
+        height: decoded.height,
+      );
+      if (aspectGate != null) throw ArgumentError(aspectGate);
+    } else if (post.format == PostFormat.stories) {
+      throw ArgumentError(
+        'Stories: still ilegível. Use JPEG/PNG 9:16 (1080×1920).',
+      );
     }
 
     final prepared = _prepareStillForUpload(bytes);
@@ -1901,6 +1920,7 @@ class GenerationService {
     final bytesGate = gateMotionBytes(
       bytesEmpty: bytes.isEmpty,
       fileName: fileName,
+      format: post.format,
     );
     if (bytesGate != null) throw ArgumentError(bytesGate);
     final name = fileName.trim().isEmpty ? 'motion.mp4' : fileName.trim();

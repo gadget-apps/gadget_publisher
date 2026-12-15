@@ -202,9 +202,12 @@ Compose the FULL scene inside the 9:16 frame from frame 1 to the last frame.''';
 ASPECT RATIO — THIS POST IS STORIES (NON-NEGOTIABLE):
 Output canvas MUST be VERTICAL 9:16 — exactly 1080×1920 pixels.
 Match THIS post format: Stories → 9:16 only.
-FORBIDDEN: 16:9 landscape, 1:1 square, letterbox/pillarbox bars,
-or cropping a landscape render into vertical after the fact.
-Compose the FULL scene inside the 9:16 frame from frame 1 to the last frame.''';
+FORBIDDEN: 16:9 landscape, 1:1 square (Feed), letterbox/pillarbox bars,
+or cropping a landscape/square render into vertical after the fact.
+Compose the FULL scene inside the 9:16 frame from frame 1 to the last frame.
+STORIES UI SAFE ZONE (HARD FAIL): IG Stories UI covers top ≈14% and bottom ≈20%.
+Keep tip text, logo and faces in the middle band (y ≈ 15%–78% of height).
+Do NOT reuse a tight Reels framing — leave extra vertical margin vs Reels.''';
     }
   }
 

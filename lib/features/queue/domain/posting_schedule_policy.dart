@@ -48,15 +48,53 @@ abstract final class PostingSchedulePolicy {
     PostChannel.threads,
   ];
 
-  /// Normaliza canais: FB+IG+Threads quando vazio; preserva YouTube se vier.
-  /// Normalizes channels: FB+IG+Threads when empty; keeps YouTube if present.
-  static List<PostChannel> normalizeChannels(List<PostChannel> channels) {
+  /// Stories (Graph): só Instagram Stories — sem Feed FB, Threads ou YouTube.
+  /// Stories (Graph): Instagram Stories only — no FB Feed, Threads, or YouTube.
+  static const storiesChannels = <PostChannel>[
+    PostChannel.instagram,
+  ];
+
+  /// Canais incompatíveis com Stories (não publicam como Story no Graph atual).
+  /// Channels incompatible with Stories (do not publish as Story on current Graph).
+  static List<PostChannel> incompatibleChannelsForStories(
+    List<PostChannel> channels,
+  ) {
+    return channels
+        .where((c) => c != PostChannel.instagram)
+        .toList(growable: false);
+  }
+
+  /// Mensagem se o post Stories tiver canal inválido; null se ok.
+  /// Message if the Stories post has an invalid channel; null if ok.
+  static String? storiesChannelGate({
+    required PostFormat format,
+    required List<PostChannel> channels,
+  }) {
+    if (format != PostFormat.stories) return null;
+    final bad = incompatibleChannelsForStories(channels);
+    if (bad.isEmpty) return null;
+    return 'Stories só no Instagram. Remova: '
+        '${bad.map((c) => c.label).join(', ')}.';
+  }
+
+  /// Normaliza canais: Stories → só IG; demais → FB+IG+Threads (+ YT se vier).
+  /// Normalizes channels: Stories → IG only; else → FB+IG+Threads (+ YT if present).
+  static List<PostChannel> normalizeChannels(
+    List<PostChannel> channels, {
+    PostFormat? format,
+  }) {
+    if (format == PostFormat.stories) {
+      return List<PostChannel>.of(storiesChannels);
+    }
     if (channels.isEmpty) return List.of(defaultChannels);
     final out = <PostChannel>[];
     for (final c in defaultChannels) {
       if (channels.contains(c)) out.add(c);
     }
     for (final c in channels) {
+      // YouTube nunca em Stories; em Feed também não (só Reels dual).
+      // YouTube never on Stories; nor on Feed (only dual Reels).
+      if (c == PostChannel.youtube && format == PostFormat.feed) continue;
       if (!out.contains(c)) out.add(c);
     }
     return out;
@@ -73,7 +111,7 @@ abstract final class PostingSchedulePolicy {
     int count = 3,
   }) {
     final clock = now ?? DateTime.now();
-    final ch = normalizeChannels(channels);
+    final ch = normalizeChannels(channels, format: format);
     final occupied = _occupiedSlots(recentSameBrand, brand);
     final out = <ScheduleSuggestion>[];
 
