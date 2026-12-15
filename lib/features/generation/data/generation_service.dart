@@ -1910,10 +1910,16 @@ class GenerationService {
 
   /// Anexa MP4/WebM/MOV já gerado/validado na IA externa → pendente (publicar).
   /// Attaches MP4/WebM/MOV already made/validated on external AI → pending (publish).
+  ///
+  /// [themeKey] = tema da lista embutida; [themeUrl] = WAV enviado (Storage).
+  /// [themeKey] = built-in list theme; [themeUrl] = uploaded WAV (Storage).
   Future<void> attachMotionBytes({
     required SocialPost post,
     required Uint8List bytes,
     required String fileName,
+    String? themeKey,
+    String? themeUrl,
+    String? themeLabelPt,
   }) async {
     final motionGate = gateAttachMotion(post);
     if (motionGate != null) throw StateError(motionGate);
@@ -1931,26 +1937,38 @@ class GenerationService {
       fileName: name,
       contentType: motionContentTypeForFileName(name),
     );
-    // Cola o tema oficial (fade) no MP4 mudo via CF + ffmpeg.
-    // Lays the official theme (fade) onto the silent MP4 via CF + ffmpeg.
+    // Cola o tema escolhido (lista ou WAV) no MP4 mudo via CF + ffmpeg.
+    // Lays the chosen theme (list or WAV) onto the silent MP4 via CF + ffmpeg.
     var url = silentUrl;
     String? themeMuxNote;
+    final label = (themeLabelPt ?? '').trim().isNotEmpty
+        ? themeLabelPt!.trim()
+        : 'Tema oficial';
+    final key = (themeKey ?? '').trim().isNotEmpty
+        ? themeKey!.trim()
+        : 'gadget_apps_posts_theme.wav';
+    final customThemeUrl = (themeUrl ?? '').trim();
     try {
       final callable = _functions.httpsCallable(
         'generatePublisherMuxMotionTheme',
         options: HttpsCallableOptions(timeout: const Duration(seconds: 280)),
       );
-      final result = await callable.call(<String, dynamic>{
+      final payload = <String, dynamic>{
         'postId': post.id,
         'mediaUrl': silentUrl,
-      });
+        'themeKey': key,
+      };
+      if (customThemeUrl.isNotEmpty) {
+        payload['themeUrl'] = customThemeUrl;
+      }
+      final result = await callable.call(payload);
       final data = result.data;
       if (data is Map) {
         final muxed = '${data['mediaUrl'] ?? ''}'.trim();
         if (muxed.isNotEmpty && SocialPost.looksLikeVideoUrl(muxed)) {
           url = muxed;
           themeMuxNote =
-              'Tema oficial mixado no MP4 (fade in/out, duração do vídeo).';
+              '$label mixado no MP4 (fade in/out, duração do vídeo).';
         }
       }
     } catch (e) {
