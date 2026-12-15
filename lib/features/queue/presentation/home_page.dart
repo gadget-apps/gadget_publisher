@@ -50,6 +50,26 @@ class _HomePageState extends State<HomePage> {
     _weekStart = _mondayOf(focus ?? DateTime.now());
   }
 
+  @override
+  void didUpdateWidget(covariant HomePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Query ?day= mudou (voltar do post com fromDay) → reabrir essa semana.
+    // Query ?day= changed (back from post with fromDay) → reopen that week.
+    if (widget.focusDay != oldWidget.focusDay) {
+      final focus = FixedWeeklyGrid.tryParseDayKey(widget.focusDay);
+      if (focus != null) {
+        setState(() => _weekStart = _mondayOf(focus));
+      }
+    }
+  }
+
+  /// Abre o post empilhando a rota e gravando a semana visível para o voltar.
+  /// Opens the post by pushing the route and recording the visible week for back.
+  void _openPostKeepingWeek(String id) {
+    final fromDay = _dayKey(_weekStart);
+    context.push('/post/$id?fromDay=$fromDay');
+  }
+
   DateTime _mondayOf(DateTime d) {
     final day = DateTime(d.year, d.month, d.day);
     return day.subtract(Duration(days: day.weekday - DateTime.monday));
@@ -383,9 +403,9 @@ class _HomePageState extends State<HomePage> {
       return;
     }
     if (items.length == 1) {
-      // Um só: mesma tela que o clique no spot (sem empilhar outro post).
-      // Single item: same screen as spot tap (no stacked other post).
-      context.go('/post/${items.first.id}');
+      // Um só: mesma tela que o clique no spot (preserva semana do panorama).
+      // Single item: same screen as spot tap (keeps panorama week).
+      _openPostKeepingWeek(items.first.id);
       return;
     }
     // Vários: a fila evita abrir um post “aleatório” diferente do spot.
@@ -687,7 +707,7 @@ class _HomePageState extends State<HomePage> {
                 timeFmt: timeFmt,
                 brandColor: _brandColor,
                 sameDay: _sameDay,
-                onOpen: (id) => context.go('/post/$id'),
+                onOpen: _openPostKeepingWeek,
                 onOpenSlot: (slot, day) {
                   // Em andamento neste slot (Reels/Feed ou espelho YT/Threads) → edição.
                   // In progress on this slot (Reels/Feed or YT/Threads mirror) → edit.
@@ -697,7 +717,7 @@ class _HomePageState extends State<HomePage> {
                     day: day,
                   );
                   if (occupying != null) {
-                    context.go('/post/${occupying.id}');
+                    _openPostKeepingWeek(occupying.id);
                     return;
                   }
                   // Dia ou horário do slot já passou → sem geração nova.
