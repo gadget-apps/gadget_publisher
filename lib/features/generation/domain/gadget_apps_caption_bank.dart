@@ -171,42 +171,56 @@ abstract final class GadgetAppsCaptionBank {
 
   /// Cena elaborada do still/motion por índice tipográfico (16 variantes).
   /// Elaborated still/motion scene by tipography index (16 variants).
+  /// Locais visualmente distintos — proibido clonar a mesma war-room em todo post.
+  /// Visually distinct rooms — forbidden to clone the same war-room every post.
   static const sceneBodies = <String>[
-    'CENA ELABORADA: sala de implantação em go-live — notebooks em checklist, '
-        'cabos etiquetados, monitor com pipeline verde, caixa de release aberta; '
-        'luz prática quente. Foguete metálico cobre/laranja apoiado na mesa.',
-    'CENA ELABORADA: war-room técnico — monitores com fluxo de entrega, '
-        'rascunhos de proposta, board de implantação; foguete cobre/laranja '
-        'integrado à mesa (reflexo, escala real).',
-    'CENA ELABORADA: discovery em mesa redonda — sticky notes de dor do processo, '
-        'whiteboard “problema → hipótese”, café e notebook no brief; foguete '
-        'cobre/laranja ancorado na lateral da mesa.',
-    'CENA ELABORADA: parede kanban + wireframes e KPI no monitor; proposta '
-        'grampeada; foguete cobre/laranja com contato físico no canto da mesa.',
-    'CENA ELABORADA: torre de monitores com dashboards + roadmap na TV; '
-        'luminária cobre; foguete metálico no pedestal baixo da mesa.',
-    'CENA ELABORADA: quatro estações no quadro (análise / proposta / build / '
-        'implantação) com props claros; foguete no centro unindo o ciclo.',
-    'CENA ELABORADA: war-room de produção — monitoramento, runbook, headset; '
-        'foguete cobre/laranja no rack ao lado do teclado.',
-    'CENA ELABORADA: sala de proposta comercial — maquete no monitor, contrato '
-        'e arquitetura lado a lado; foguete sobre a mesa de reunião.',
-    'CENA ELABORADA: mapeamento de processo na parede de vidro — setas, papéis '
-        'e notebook com fluxograma; foguete apoiado no peitoril.',
-    'CENA ELABORADA: hub de orquestração — várias telas com ferramentas '
-        'conectadas (sem texto legível); foguete no centro da mesa.',
-    'CENA ELABORADA: mesa de análise com relatório aberto e protótipo no laptop; '
-        'foguete metálico ao lado do trackpad.',
-    'CENA ELABORADA: painel de métricas sóbrio + checklist de entrega na mesa; '
-        'foguete refletido no vidro do monitor.',
-    'CENA ELABORADA: workshop B2B — flipchart de solução e laptop com código '
-        'borrado; foguete no canto da mesa de trabalho.',
-    'CENA ELABORADA: ambiente startup limpo — dual monitor, planta, luz quente; '
-        'foguete em escala real sobre o dock de notebook.',
-    'CENA ELABORADA: arquitetura na TV + caderno de roadmap aberto; foguete '
-        'cobre/laranja no suporte baixo à frente.',
-    'CENA ELABORADA: mesa híbrida estratégia+build — slides e IDE no mesmo plano; '
-        'foguete unindo os dois lados da mesa.',
+    'CENA ELABORADA (ÚNICA): sala de go-live — caixas de release no chão, '
+        'checklist em tripé, cabo de rede enrolado, monitor com pipeline verde; '
+        'câmera baixa. Foguete cobre/laranja no pedestal. Sem mesa war-room genérica.',
+    'CENA ELABORADA (ÚNICA): NOC / torre de ops à noite — parede de monitores '
+        'em curva, headset no gancho, runbook aberto no colo; luz fria azulada '
+        'só no fundo. Foguete no rack. NÃO usar mesa de discovery.',
+    'CENA ELABORADA (ÚNICA): discovery em mesa REDONDA de vidro — sticky notes '
+        'de dor, whiteboard “problema → hipótese”, café; vista de cima diagonal. '
+        'Foguete na lateral. NÃO repetir desk reto com dual monitor.',
+    'CENA ELABORADA (ÚNICA): corredor de kanban em parede de vidro — cartões '
+        'grandes, pessoa de costas no fundo desfocado; câmera lateral. Foguete '
+        'no peitoril. Sem mesa cheia de sticky notes genéricos.',
+    'CENA ELABORADA (ÚNICA): sala de diretoria com TV 85" de roadmap + maquete '
+        '3D na mesa de reunião longa; luz de janela. Foguete no centro da mesa '
+        'executiva. Sem war-room escura.',
+    'CENA ELABORADA (ÚNICA): atelier de quatro estações no chão (análise / '
+        'proposta / build / implantação) com cones e placas; vista ampla. '
+        'Foguete no centro do círculo. Sem desk único.',
+    'CENA ELABORADA (ÚNICA): data-center aisle — racks, LEDs, técnico com tablet; '
+        'profundidade de corredor. Foguete no carrinho de ferramentas. Sem office desk.',
+    'CENA ELABORADA (ÚNICA): lounge de proposta comercial — sofá, TV com '
+        'arquitetura, pasta de contrato na mesa baixa; luz quente. Foguete na '
+        'mesa de centro. Sem monitores dual clássicos.',
+    'CENA ELABORADA (ÚNICA): parede de mapeamento de processo floor-to-ceiling — '
+        'setas grandes, papel craft; câmera contrapicado. Foguete no chão junto '
+        'à parede. Sem desk war-room.',
+    'CENA ELABORADA (ÚNICA): hub de orquestração — anel de telas suspensas '
+        '(sem texto legível), piso escuro reflexivo; luz volumétrica. Foguete '
+        'no pedestal central. Sem sticky notes.',
+    'CENA ELABORADA (ÚNICA): mesa de analista à beira da janela — relatório '
+        'impresso A3, lupa, protótipo no laptop; luz de manhã. Foguete ao lado '
+        'do trackpad. Ângulo único (não clonar post anterior).',
+    'CENA ELABORADA (ÚNICA): galeria de métricas — três painéis LED na parede, '
+        'checklist no atril; câmera traveling curto. Foguete refletido no vidro. '
+        'Sem mesa bagunçada genérica.',
+    'CENA ELABORADA (ÚNICA): workshop B2B em sala de treinamento — flipchart '
+        'gigante, cadeiras em U, laptop no púlpito; luz fluorescente suave. '
+        'Foguete no púlpito. Sem war-room noturna.',
+    'CENA ELABORADA (ÚNICA): loft startup diurno — planta alta, sofá, um iMac '
+        'único, luz de janela ampla; composição aberta. Foguete no dock. '
+        'HARD FAIL se parecer a mesa escura de outro post.',
+    'CENA ELABORADA (ÚNICA): estúdio de arquitetura — TV com planta baixa, '
+        'caderno de roadmap aberto em cavalete, régua e canetas; luz lateral. '
+        'Foguete no suporte baixo. Não reciclar war-room.',
+    'CENA ELABORADA (ÚNICA): mesa híbrida split — metade slides impressos, '
+        'metade IDE borrada; divisória de vidro no meio; dois ângulos de luz. '
+        'Foguete na linha divisória. Visual distinto de desk único.',
   ];
 
   /// Abertura falável da narração (alinhada ao par tipográfico).
