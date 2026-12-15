@@ -58,10 +58,21 @@ String? gateAttachMotion(SocialPost post) {
 String? gateMotionBytes({
   required bool bytesEmpty,
   required String fileName,
+  PostFormat? format,
 }) {
   if (bytesEmpty) return 'Arquivo do vídeo vazio.';
   final name = fileName.trim().isEmpty ? 'motion.mp4' : fileName.trim();
   final lower = name.toLowerCase();
+  // Stories (Graph): MP4/MOV — WebM costuma falhar / cortar mal.
+  // Stories (Graph): MP4/MOV — WebM often fails / crops badly.
+  if (format == PostFormat.stories) {
+    final okStories = lower.endsWith('.mp4') || lower.endsWith('.mov');
+    if (!okStories) {
+      return 'Stories: use .mp4 ou .mov em 9:16 (1080×1920). '
+          'WebM/1:1 do Feed corta no Stories.';
+    }
+    return null;
+  }
   final ok = lower.endsWith('.mp4') ||
       lower.endsWith('.webm') ||
       lower.endsWith('.mov');
@@ -69,6 +80,29 @@ String? gateMotionBytes({
     return 'Formato não suportado. Use .mp4, .webm ou .mov.';
   }
   return null;
+}
+
+/// Still para Stories: barrar 1:1/paisagem (corta tipografia no IG Stories).
+/// Still for Stories: block 1:1/landscape (IG Stories crops typography).
+String? gateStoriesStillAspect({
+  required PostFormat format,
+  required int width,
+  required int height,
+}) {
+  if (format != PostFormat.stories) return null;
+  if (width < 32 || height < 32) {
+    return 'Still inválido para Stories (dimensão ausente).';
+  }
+  final ratio = width / height;
+  // 9:16 ≈ 0.5625 — faixa estreita de retrato vertical.
+  // 9:16 ≈ 0.5625 — narrow vertical portrait band.
+  if (ratio >= 0.50 && ratio <= 0.65) return null;
+  if ((ratio - 1.0).abs() <= 0.12) {
+    return 'Stories não aceita still 1:1 (Feed). '
+        'Use arte 9:16 (1080×1920) — no Stories o 1:1 corta logo e tipografia.';
+  }
+  return 'Stories exige 9:16 (ex.: 1080×1920). '
+      'Esta arte está em ${width}×$height e seria cortada no Stories.';
 }
 
 /// Pode voltar ao texto?

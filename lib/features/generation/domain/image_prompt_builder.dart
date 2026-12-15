@@ -72,12 +72,18 @@ class ImagePromptBuilder {
     final profile = BrandVisualProfile.forBrand(brand);
     final aspect =
         format == PostFormat.feed ? '1:1 (1080x1080)' : '9:16 (1080x1920)';
-    // Margem segura: tipografia/logo longe das bordas (evita corte no motion).
-    // Safe margin: typography/logo away from edges (avoids crop in motion).
-    const safeZone =
-        'SAFE ZONE: keep all PT-BR tip text, logo and key faces inside the '
-        'central 84% of the frame (≈8% clear margin on every edge). '
-        'Never place overlay text flush to the crop edge.';
+    // Margem segura: Stories tem chrome IG (topo/base) que corta mais que Reels.
+    // Safe margin: Stories has IG chrome (top/bottom) that crops more than Reels.
+    final safeZone = format == PostFormat.stories
+        ? 'STORIES UI SAFE ZONE (HARD FAIL — IG chrome crops more than Reels): '
+            'keep ALL PT-BR tip text, logo and key faces inside the MIDDLE band '
+            '(≈15%–78% of frame height; ≥12% clear top, ≥20% clear bottom, '
+            '≈8% left/right). FORBIDDEN: tip/logo flush to top or bottom; '
+            'same tight framing as Reels without extra vertical margin; '
+            '1:1 Feed canvas (would be cropped on Stories).'
+        : 'SAFE ZONE: keep all PT-BR tip text, logo and key faces inside the '
+            'central 84% of the frame (≈8% clear margin on every edge). '
+            'Never place overlay text flush to the crop edge.';
     final durationSec = brief.videoDuration.seconds;
     final simple = brief.motionStyle == MotionStyle.simpleFromStill &&
         brief.pieceKind == PieceKind.motionVideo;

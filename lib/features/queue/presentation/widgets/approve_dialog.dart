@@ -157,6 +157,7 @@ class _ApproveDialogState extends State<_ApproveDialog> {
     final fmt = DateFormat('dd/MM/yyyy HH:mm');
     final channels = PostingSchedulePolicy.normalizeChannels(
       widget.post.channels,
+      format: widget.post.format,
     );
     return AlertDialog(
       title: const Text('Confirmar aprovação'),

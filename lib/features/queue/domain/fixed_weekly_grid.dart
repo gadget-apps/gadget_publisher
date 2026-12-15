@@ -1,4 +1,5 @@
 import 'creative_brief.dart';
+import 'posting_schedule_policy.dart';
 import 'social_post.dart';
 
 /// Slot fixo do calendário editorial — Meta + espelhos Threads (Feed) e YT (Reels).
@@ -241,13 +242,16 @@ abstract final class FixedWeeklyGrid {
     }
   }
 
-  /// Canais do Reels: Meta + YouTube quando o slot é dual.
-  /// Reels channels: Meta + YouTube when the slot is dual.
+  /// Canais do slot: Stories → só IG; Reels → Meta (+ YT dual); Feed → Meta.
+  /// Slot channels: Stories → IG only; Reels → Meta (+ dual YT); Feed → Meta.
   static List<PostChannel> channelsForGridSlot({
     required PostBrand brand,
     required PostFormat format,
     DateTime? day,
   }) {
+    if (format == PostFormat.stories) {
+      return List<PostChannel>.of(PostingSchedulePolicy.storiesChannels);
+    }
     final base = <PostChannel>[
       PostChannel.facebookPage,
       PostChannel.instagram,
