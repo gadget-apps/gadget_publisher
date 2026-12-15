@@ -62,10 +62,14 @@ void main() {
         musicMood: 'eletrônico leve, sem letra, ritmo constante',
       ),
     );
-    expect(prompt, contains('FORBIDDEN: Anjelino'));
-    expect(prompt, contains('#2C3E50'));
-    expect(prompt, contains('Image to Video'));
+    expect(prompt, contains('DIGITAL LOGO LOCK'));
     expect(prompt, contains('TASK:'));
+    expect(prompt, contains('VISIBLE TEXT ONLY'));
+    // Hex não pode ir no prompt de tip — a IA free pinta na tela.
+    // Hex must not enter tip prompt — free AI paints it on screen.
+    expect(prompt, isNot(contains('#E67E22')));
+    expect(prompt, isNot(contains('#AA6523')));
+    expect(prompt, contains('missing digital logo overlay'));
   });
 
   test('recusa brief incompleto / vago', () {
