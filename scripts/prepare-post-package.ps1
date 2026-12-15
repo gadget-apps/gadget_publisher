@@ -2,13 +2,14 @@
 # Builds the still kit in Envio_IA\{PostId}\ (one folder = everything for the AI).
 # PostId = código operacional MARCA-AAAAMMDD-NNN (ex.: GAT-20261210-001).
 # PostId = operational code BRAND-YYYYMMDD-NNN (e.g. GAT-20261210-001).
-# Uso: .\prepare-post-package.ps1 -PostId <id> -Brand angels_care|gadget_apps|diaria_segura [-WithMascot] [-Motion] [-PromptFile path]
+# Uso: .\prepare-post-package.ps1 -PostId <id> -Brand angels_care|gadget_apps|diaria_segura [-WithMascot] [-Motion] [-PromptFile path] [-CaptionFile path]
 param(
   [Parameter(Mandatory = $true)][string]$PostId,
   [Parameter(Mandatory = $true)][ValidateSet('angels_care', 'gadget_apps', 'diaria_segura')][string]$Brand,
   [switch]$WithMascot,
   [switch]$Motion,
-  [string]$PromptFile = ''
+  [string]$PromptFile = '',
+  [string]$CaptionFile = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -90,6 +91,13 @@ if ($PromptFile -and (Test-Path -LiteralPath $PromptFile)) {
   $pedidoName = if ($Motion) { 'pedido_motion.txt' } else { 'pedido_still.txt' }
   Copy-Item -LiteralPath $PromptFile -Destination (Join-Path $pkg $pedidoName) -Force
   Write-Output "OK $pedidoName"
+}
+
+# Legenda pronta para colar em grupos do Facebook / reuso.
+# Ready caption to paste in Facebook groups / reuse.
+if ($CaptionFile -and (Test-Path -LiteralPath $CaptionFile)) {
+  Copy-Item -LiteralPath $CaptionFile -Destination (Join-Path $pkg 'legenda.txt') -Force
+  Write-Output "OK legenda.txt"
 }
 
 # Tema musical único (GAT/AGC/DS) — obrigatório no kit motion.
