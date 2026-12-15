@@ -1,9 +1,10 @@
 import 'dart:io';
 
+import '../domain/still_kit_zip.dart';
 import '../../queue/domain/social_post.dart';
 
-/// Desktop/IO: monta Envio_IA\{postId} com o kit da marca + pedido_still.txt.
-/// Desktop/IO: builds Envio_IA\{postId} with brand kit + pedido_still.txt.
+/// Desktop/IO: monta Envio_IA\{postId} com o kit da marca + pedido + legenda.
+/// Desktop/IO: builds Envio_IA\{postId} with brand kit + prompt + caption.
 Future<String> prepareStillKitFolder(SocialPost post) async {
   final folder = post.stillKitFolderWindows;
   final script = r'c:\GadgetApps\Publisher_web\scripts\prepare-post-package.ps1';
@@ -14,6 +15,17 @@ Future<String> prepareStillKitFolder(SocialPost post) async {
   );
   await promptFile.writeAsString(
     isMotion ? post.cursorMotionHandoffPt : post.cursorStillHandoffPt,
+    flush: true,
+  );
+  final captionBody = kitCaptionBody(post);
+  final captionFile = File(
+    '${Directory.systemTemp.path}\\publisher_caption_${post.id}.txt',
+  );
+  await captionFile.writeAsString(
+    captionBody.isNotEmpty
+        ? captionBody
+        : 'Legenda ainda não gerada neste post.\n'
+            'Preencha / gere a legenda no Publisher e baixe o kit de novo.',
     flush: true,
   );
   final args = <String>[
@@ -29,6 +41,8 @@ Future<String> prepareStillKitFolder(SocialPost post) async {
     if (isMotion) '-Motion',
     '-PromptFile',
     promptFile.path,
+    '-CaptionFile',
+    captionFile.path,
   ];
   final result = await Process.run(
     'powershell.exe',

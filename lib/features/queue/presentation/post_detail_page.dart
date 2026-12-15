@@ -2170,10 +2170,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             const SizedBox(height: 4),
                             Text(
                               post.isMotionPiece
-                                  ? 'ZIP com pedido, logo e o arquivo do tema. '
-                                      'Use se a IA pedir anexos — a música no post '
-                                      'não vem daqui.'
-                                  : 'ZIP com pedido e logo/refs da marca.',
+                                  ? 'ZIP com pedido, legenda.txt, logo e o tema. '
+                                      'A legenda serve para colar depois em grupos do Facebook.'
+                                  : 'ZIP com pedido, legenda.txt e logo/refs da marca '
+                                      '(legenda para reuso em grupos do Facebook).',
                               style: TextStyle(
                                 fontSize: 12,
                                 height: 1.3,

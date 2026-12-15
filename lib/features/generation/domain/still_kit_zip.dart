@@ -5,7 +5,30 @@ import 'package:archive/archive.dart';
 import 'package:flutter/services.dart';
 
 import '../../queue/domain/social_post.dart';
+import 'caption_quality.dart';
 import 'posts_theme_audio.dart';
+
+/// Texto da legenda para o kit (FB/grupos) — vazio se ainda for placeholder.
+/// Caption text for the kit (FB/groups) — empty if still a placeholder.
+String kitCaptionBody(SocialPost post) {
+  for (final raw in [post.caption, post.captionSuggested]) {
+    final t = raw.trim();
+    if (t.isNotEmpty && !isCaptionPlaceholder(t)) return t;
+  }
+  return '';
+}
+
+/// Sempre grava legenda.txt (útil p/ reutilizar em grupos do Facebook).
+/// Always writes legenda.txt (useful to reuse in Facebook groups).
+void addLegendaTxtToArchive(Archive archive, SocialPost post) {
+  final body = kitCaptionBody(post);
+  final text = body.isNotEmpty
+      ? body
+      : 'Legenda ainda não gerada neste post.\n'
+          'Preencha / gere a legenda no Publisher e baixe o kit de novo.';
+  final bytes = utf8.encode(text);
+  archive.addFile(ArchiveFile('legenda.txt', bytes.length, bytes));
+}
 
 /// Arquivo a incluir no ZIP do kit de still.
 /// File to include in the still kit ZIP.
@@ -101,6 +124,7 @@ Future<Uint8List> buildStillKitZipBytes({
   archive.addFile(
     ArchiveFile('pedido_still.txt', pedido.length, pedido),
   );
+  addLegendaTxtToArchive(archive, post);
 
   final entries = stillKitAssetEntries(
     brand: post.brand,
@@ -140,6 +164,7 @@ Future<Uint8List> buildMotionKitZipBytes({
   archive.addFile(
     ArchiveFile('pedido_motion.txt', pedido.length, pedido),
   );
+  addLegendaTxtToArchive(archive, post);
 
   final entries = stillKitAssetEntries(
     brand: post.brand,

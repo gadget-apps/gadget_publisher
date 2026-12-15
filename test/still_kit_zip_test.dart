@@ -111,6 +111,7 @@ void main() {
       final names = archive.map((f) => f.name).toSet();
       expect(names, containsAll([
         'pedido_still.txt',
+        'legenda.txt',
         'logo.png',
         'lino_mascote.png',
       ]));
@@ -120,6 +121,9 @@ void main() {
       final pedido = archive.findFile('pedido_still.txt')!;
       final pedidoText = utf8.decode(pedido.content as List<int>);
       expect(pedidoText, contains(post.id));
+      final legenda = archive.findFile('legenda.txt')!;
+      final legendaText = utf8.decode(legenda.content as List<int>);
+      expect(legendaText, contains('Legenda do kit zip'));
     });
 
     test('asset ausente não quebra o ZIP', () async {
@@ -185,6 +189,7 @@ void main() {
       final archive = ZipDecoder().decodeBytes(bytes);
       final names = archive.map((f) => f.name).toSet();
       expect(names, contains('pedido_motion.txt'));
+      expect(names, contains('legenda.txt'));
       expect(names, contains('logo.png'));
       expect(names, contains('gadget_apps_posts_theme.wav'));
       expect(names.any((n) => n.contains('/')), isFalse);
