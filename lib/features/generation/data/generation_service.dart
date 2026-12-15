@@ -638,6 +638,7 @@ class GenerationService {
     String? previousCaption,
     String? stillUrlOverride,
     Uint8List? stillBytesHint,
+    String? captionGuidance,
   }) async {
     final stillUrl =
         (stillUrlOverride ?? post.stillUrl ?? post.motionKeyframeUrl).trim();
@@ -654,6 +655,7 @@ class GenerationService {
         post: post,
         variationSalt: variationSalt,
         previousCaption: previousCaption,
+        captionGuidance: captionGuidance,
       ).timeout(const Duration(seconds: 90));
       // Aceita a CF — validação dura empurrava para Gemini local (sem permissão).
       // Accept the CF — strict validation pushed to local Gemini (no permission).
@@ -768,6 +770,7 @@ class GenerationService {
     required SocialPost post,
     int? variationSalt,
     String? previousCaption,
+    String? captionGuidance,
   }) async {
     final callable = _functions.httpsCallable(
       'generatePublisherCaptionFromStill',
@@ -780,6 +783,10 @@ class GenerationService {
     final prev = (previousCaption ?? '').trim();
     if (prev.length > 40) {
       payload['previousCaption'] = prev;
+    }
+    final guide = (captionGuidance ?? '').trim();
+    if (guide.length >= 8) {
+      payload['captionGuidance'] = guide;
     }
     Future<String> callOnce(Map<String, dynamic> body) async {
       final result = await callable.call(body);
@@ -871,20 +878,28 @@ class GenerationService {
     return cap;
   }
 
-  /// Regenera só a legenda (still + prompt) — não mexe no status/motion.
-  /// Regenerates caption only (still + prompt) — does not touch status/motion.
+  /// Gera/regenera legenda do still — opcionalmente com orientação do operador.
+  /// Generates/regenerates caption from still — optionally with operator guidance.
   Future<String> regenerateCaptionFromStill({
     required SocialPost post,
     Uint8List? stillBytesHint,
+    String? captionGuidance,
   }) async {
     final capGate = gateRegenerateCaptionFromStill(post);
     if (capGate != null) throw StateError(capGate);
     final previous = post.caption.trim();
+    final guide = (captionGuidance ?? '').trim();
     final salt = DateTime.now().millisecondsSinceEpoch;
     String cap;
     String? captionFail;
-    // Regen: salt + previous para a CF variar (mesmo tip do brief/still).
-    // Regen: salt + previous so CF varies (same tip as brief/still).
+    // Orientação do operador trava o assunto (acima de brief velho).
+    // Operator guidance locks the subject (above a stale brief).
+    final guidedBrief = guide.length >= 8
+        ? post.creativeBrief.copyWith(hookOnArt: guide)
+        : post.creativeBrief;
+    final guidedBriefing = guide.length >= 8
+        ? [guide, post.briefing].where((s) => s.trim().isNotEmpty).join('\n')
+        : post.briefing;
     try {
       cap = await generateCaptionFromApprovedStill(
         post: post,
@@ -894,14 +909,15 @@ class GenerationService {
             ? post.motionKeyframeUrl
             : null,
         stillBytesHint: stillBytesHint,
+        captionGuidance: guide.length >= 8 ? guide : null,
       );
     } catch (e) {
       captionFail = '$e';
       cap = _bankCaptionFor(
         brand: post.brand,
-        brief: post.creativeBrief,
+        brief: guidedBrief,
         imagePrompt: post.imagePrompt,
-        briefing: post.briefing,
+        briefing: guidedBriefing,
         excludeText: previous,
       );
     }
@@ -910,9 +926,9 @@ class GenerationService {
             cap.trim().toLowerCase() == previous.toLowerCase())) {
       cap = _bankCaptionFor(
         brand: post.brand,
-        brief: post.creativeBrief,
+        brief: guidedBrief,
         imagePrompt: post.imagePrompt,
-        briefing: post.briefing,
+        briefing: guidedBriefing,
         excludeText: previous,
       );
     }
@@ -925,7 +941,9 @@ class GenerationService {
       'captionSuggested': cap,
       'captionEdited': false,
       'lastTextNotesPt': captionFail == null
-          ? 'Legenda gerada do still + prompt. Valide antes de programar.'
+          ? (guide.length >= 8
+              ? 'Legenda guiada (orientação do operador + still). Valide antes de programar.'
+              : 'Legenda gerada do still + prompt. Valide antes de programar.')
           : 'Legenda via banco (CF: $captionFail). Valide antes de programar.',
     });
     return cap;

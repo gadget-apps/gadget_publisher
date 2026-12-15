@@ -50,6 +50,7 @@ class PostDetailPage extends StatefulWidget {
 
 class _PostDetailPageState extends State<PostDetailPage> {
   late final TextEditingController _caption;
+  late final TextEditingController _captionGuide;
   late final TextEditingController _imagePrompt;
   late final TextEditingController _improve;
   late final TextEditingController _reject;
@@ -79,6 +80,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
   void initState() {
     super.initState();
     _caption = TextEditingController();
+    _captionGuide = TextEditingController();
     _imagePrompt = TextEditingController();
     _improve = TextEditingController();
     _reject = TextEditingController();
@@ -142,6 +144,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
   @override
   void dispose() {
     _caption.dispose();
+    _captionGuide.dispose();
     _imagePrompt.dispose();
     _improve.dispose();
     _reject.dispose();
@@ -990,7 +993,17 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
-  Future<void> _regenerateCaption(SocialPost post) async {
+  /// Gera legenda com orientação do operador (substitui “Gerar outra”).
+  /// Generates caption with operator guidance (replaces “Generate another”).
+  Future<void> _generateGuidedCaption(SocialPost post) async {
+    final guide = _captionGuide.text.trim();
+    if (guide.length < 8) {
+      setState(() {
+        _error =
+            'Preencha a Legenda guiada (ex.: avise a ação antes de realizar).';
+      });
+      return;
+    }
     // Trava auto-retry neste post (falha não reabre o loop).
     // Lock auto-retry on this post (failure does not reopen the loop).
     _autoCaptionTriedForPostId = post.id;
@@ -1004,6 +1017,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
           .regenerateCaptionFromStill(
             post: post,
             stillBytesHint: _localStillBytes,
+            captionGuidance: guide,
           );
       _boundEditorsKey = null;
       if (!mounted) return;
@@ -1862,7 +1876,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 filled: true,
                                 fillColor: Colors.white,
                                 helperText: isPlaceholderText && !_captionBusy
-                                    ? 'Ainda sem legenda — Gerar legenda usa o still.'
+                                    ? 'Ainda sem legenda — use Legenda guiada abaixo.'
                                     : null,
                               ),
                               enabled: !_captionBusy &&
@@ -1872,6 +1886,20 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             if (!_captionBusy &&
                                 (captionEditable ||
                                     post.canApproveStillAsFinal)) ...[
+                              const SizedBox(height: 10),
+                              TextField(
+                                controller: _captionGuide,
+                                maxLines: 3,
+                                decoration: const InputDecoration(
+                                  labelText: 'Legenda guiada',
+                                  hintText:
+                                      'Ex.: avise a ação antes de realizar — tip do still',
+                                  helperText:
+                                      'Direciona o assunto da legenda (obrigatório para gerar).',
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                ),
+                              ),
                               const SizedBox(height: 8),
                               Wrap(
                                 spacing: 8,
@@ -1883,16 +1911,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                       post.motionKeyframeUrl.isNotEmpty)
                                     FilledButton.tonalIcon(
                                       onPressed: () =>
-                                          _regenerateCaption(post),
+                                          _generateGuidedCaption(post),
                                       icon: const Icon(
-                                        Icons.autorenew,
+                                        Icons.auto_fix_high,
                                         size: 18,
                                       ),
-                                      label: Text(
-                                        isPlaceholderText
-                                            ? 'Gerar legenda do still'
-                                            : 'Gerar outra legenda',
-                                      ),
+                                      label: const Text('Gerar legenda guiada'),
                                     ),
                                   if (post.captionSuggested.isNotEmpty)
                                     OutlinedButton(
@@ -1967,10 +1991,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             const SizedBox(height: 4),
                             Text(
                               isCaptionPlaceholder(_caption.text)
-                                  ? 'Ainda sem legenda real. Gere a partir do still '
+                                  ? 'Ainda sem legenda real. Use Legenda guiada '
                                       'ou escreva antes de programar.'
-                                  : 'Confira o texto. Gere outra se quiser, '
-                                      'depois programe / publique / baixe.',
+                                  : 'Confira o texto. Se o assunto estiver errado, '
+                                      'oriente em Legenda guiada e gere de novo.',
                               style: const TextStyle(fontSize: 13, height: 1.35),
                             ),
                             if (_captionBusy) ...[
@@ -1997,6 +2021,20 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               enabled: !_captionBusy,
                             ),
                             if (!_captionBusy) ...[
+                              const SizedBox(height: 10),
+                              TextField(
+                                controller: _captionGuide,
+                                maxLines: 3,
+                                decoration: const InputDecoration(
+                                  labelText: 'Legenda guiada',
+                                  hintText:
+                                      'Ex.: avise a ação antes de realizar — tip do still',
+                                  helperText:
+                                      'Direciona o assunto da legenda (obrigatório para gerar).',
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                ),
+                              ),
                               const SizedBox(height: 8),
                               Wrap(
                                 spacing: 8,
@@ -2008,16 +2046,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                       post.motionKeyframeUrl.isNotEmpty)
                                     FilledButton.tonalIcon(
                                       onPressed: () =>
-                                          _regenerateCaption(post),
+                                          _generateGuidedCaption(post),
                                       icon: const Icon(
-                                        Icons.autorenew,
+                                        Icons.auto_fix_high,
                                         size: 18,
                                       ),
-                                      label: Text(
-                                        isCaptionPlaceholder(_caption.text)
-                                            ? 'Gerar legenda do still'
-                                            : 'Gerar outra legenda',
-                                      ),
+                                      label: const Text('Gerar legenda guiada'),
                                     ),
                                   if (post.captionSuggested.isNotEmpty &&
                                       !isCaptionPlaceholder(
