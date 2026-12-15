@@ -438,36 +438,13 @@ class GenerationService {
     } catch (e) {
       captionFail = '$e';
     }
-    // Sem aprovação de still: anexar → pendente. CF falhou → banco/gancho.
-    // No still approval: attach → pending. CF failed → bank/hook.
+    // Sem aprovação de still: anexar → pendente. CF falhou → banco.
+    // No still approval: attach → pending. CF failed → bank.
     if (cap == null || isCaptionPlaceholder(cap)) {
-      final bankSeed = DateTime.now().microsecondsSinceEpoch;
-      final hook = refreshed.creativeBrief.hookOnArt.trim();
-      final support = refreshed.creativeBrief.supportOnArt.trim();
-      final seed = [
-        if (hook.isNotEmpty) hook,
-        if (support.isNotEmpty) support,
-        '${refreshed.brand.label} — post de cuidado.',
-        '',
-        if (refreshed.brand == PostBrand.angelsCare)
-          '#AngelsCare #CuidadoComCarinho',
-      ].join('\n');
-      try {
-        if (refreshed.brand == PostBrand.angelsCare) {
-          cap = AngelsCareCaptionBank.pickAligned(
-            brief: refreshed.creativeBrief,
-            seed: bankSeed,
-          );
-        } else if (refreshed.brand == PostBrand.gadgetApps) {
-          cap = GadgetAppsCaptionBank.pick(seed: bankSeed);
-        } else if (refreshed.brand == PostBrand.diariaSegura) {
-          cap = DiariaSeguraCaptionBank.pick(seed: bankSeed);
-        } else {
-          cap = seed;
-        }
-      } catch (_) {
-        cap = seed;
-      }
+      cap = _bankCaptionFor(
+        brand: refreshed.brand,
+        brief: refreshed.creativeBrief,
+      );
     }
     await _posts.updateFields(post.id, {
       'status': PostStatus.pendente.id,
@@ -900,18 +877,28 @@ class GenerationService {
     if (capGate != null) throw StateError(capGate);
     final previous = post.caption.trim();
     final salt = DateTime.now().millisecondsSinceEpoch;
-    final cap = await generateCaptionFromApprovedStill(
-      post: post,
-      variationSalt: salt,
-      previousCaption: previous.isEmpty ||
-              previous.contains('legenda final será gerada')
-          ? null
-          : previous,
-      stillUrlOverride: post.motionKeyframeUrl.isNotEmpty
-          ? post.motionKeyframeUrl
-          : null,
-      stillBytesHint: stillBytesHint,
-    );
+    String cap;
+    String? captionFail;
+    try {
+      cap = await generateCaptionFromApprovedStill(
+        post: post,
+        variationSalt: salt,
+        previousCaption: previous.isEmpty ||
+                previous.contains('legenda final será gerada')
+            ? null
+            : previous,
+        stillUrlOverride: post.motionKeyframeUrl.isNotEmpty
+            ? post.motionKeyframeUrl
+            : null,
+        stillBytesHint: stillBytesHint,
+      );
+    } catch (e) {
+      captionFail = '$e';
+      cap = _bankCaptionFor(brand: post.brand, brief: post.creativeBrief);
+    }
+    if (isCaptionPlaceholder(cap)) {
+      cap = _bankCaptionFor(brand: post.brand, brief: post.creativeBrief);
+    }
     // Só grava legenda — nunca altera status (motion pode estar rodando).
     // Only writes caption — never changes status (motion may be running).
     // Sincroniza só o gancho do CAPTION LOCK — mantém a cena EN do still.
@@ -925,10 +912,41 @@ class GenerationService {
       'captionSuggested': cap,
       'captionEdited': false,
       if (synced.trim().length >= 80) 'imagePrompt': synced,
-      'lastTextNotesPt':
-          'Legenda gerada do still + prompt da arte. Revise e aprove.',
+      'lastTextNotesPt': captionFail == null
+          ? 'Legenda gerada do still + prompt. Valide antes de programar.'
+          : 'Legenda via banco (CF: $captionFail). Valide antes de programar.',
     });
     return cap;
+  }
+
+  /// Legenda do banco alinhada ao brief (nunca placeholder).
+  /// Bank caption aligned to the brief (never a placeholder).
+  String _bankCaptionFor({
+    required PostBrand brand,
+    required CreativeBrief brief,
+  }) {
+    final seed = DateTime.now().microsecondsSinceEpoch;
+    final hook = brief.hookOnArt.trim();
+    final support = brief.supportOnArt.trim();
+    final seedText = [
+      if (hook.isNotEmpty) hook,
+      if (support.isNotEmpty) support,
+      '${brand.label} — post.',
+      '',
+      if (brand == PostBrand.angelsCare) '#AngelsCare #CuidadoComCarinho',
+    ].join('\n');
+    try {
+      switch (brand) {
+        case PostBrand.angelsCare:
+          return AngelsCareCaptionBank.pickAligned(brief: brief, seed: seed);
+        case PostBrand.gadgetApps:
+          return GadgetAppsCaptionBank.pick(seed: seed);
+        case PostBrand.diariaSegura:
+          return DiariaSeguraCaptionBank.pick(seed: seed);
+      }
+    } catch (_) {
+      return seedText;
+    }
   }
 
   /// Sem imagem no browser: legenda só com prompt/brief do still.
@@ -2058,6 +2076,9 @@ class GenerationService {
             format == PostFormat.reels) &&
         url.isNotEmpty &&
         !SocialPost.looksLikeVideoUrl(url);
+    // Upload com arte: legenda do banco (nunca placeholder).
+    // Upload with art: bank caption (never placeholder).
+    final caption = _bankCaptionFor(brand: brand, brief: brief);
     // Motion + still: revisaoStill (não pendente) — libera CTA e I2V.
     // Motion + still: revisaoStill (not pending) — unlocks CTA and I2V.
     return _posts.createRequest(
@@ -2074,8 +2095,8 @@ class GenerationService {
           motionNeedsI2V ? PostStatus.revisaoStill : PostStatus.pendente,
       mediaUrl: motionNeedsI2V ? null : url,
       stillUrl: motionNeedsI2V ? url : null,
-      caption: pack.caption,
-      captionSuggested: pack.caption,
+      caption: caption,
+      captionSuggested: caption,
       imagePrompt: pack.imagePrompt,
       imagineArtPlan: pack.imagineArtPlan,
       fromWeeklyGrid: fromWeeklyGrid,

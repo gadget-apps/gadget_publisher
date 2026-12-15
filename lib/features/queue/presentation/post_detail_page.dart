@@ -861,6 +861,13 @@ class _PostDetailPageState extends State<PostDetailPage> {
 
   Future<void> _approve(SocialPost post) async {
     if (!post.canApprove) return;
+    if (isCaptionPlaceholder(_caption.text)) {
+      setState(() {
+        _error =
+            'Valide a legenda antes de programar — gere ou escreva uma legenda real.';
+      });
+      return;
+    }
     final result = await showApproveConfirmDialog(context, post: post);
     if (result == null || !mounted) return;
     if (result.choice == ApproveChoice.downloadOnly) {
@@ -1934,29 +1941,105 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     const SizedBox(height: 16),
                   ],
                   if (post.canApprove) ...[
-                    const SizedBox(height: 8),
-                    ExpansionTile(
-                      initiallyExpanded: isCaptionPlaceholder(_caption.text),
-                      tilePadding: EdgeInsets.zero,
-                      title: Text(
-                        isCaptionPlaceholder(_caption.text)
-                            ? 'Legenda (gerada ao anexar — opcional ajustar)'
-                            : 'Legenda (opcional ajustar)',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      children: [
-                        TextField(
-                          controller: _caption,
-                          maxLines: 6,
-                          decoration: const InputDecoration(
-                            labelText: 'Legenda',
-                            helperText:
-                                'Anexar a arte já basta — não há “aprovar still”. '
-                                'Ajuste a legenda só se quiser, depois programe.',
-                          ),
+                    const SizedBox(height: 16),
+                    Card(
+                      color: const Color(0xFFFFF8E1),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        side: const BorderSide(
+                          color: Color(0xFFF9A825),
+                          width: 2,
                         ),
-                      ],
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const Text(
+                              'Validar legenda',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w900,
+                                fontSize: 16,
+                                color: Color(0xFFF57F17),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              isCaptionPlaceholder(_caption.text)
+                                  ? 'Ainda sem legenda real. Gere a partir do still '
+                                      'ou escreva antes de programar.'
+                                  : 'Confira o texto. Gere outra se quiser, '
+                                      'depois programe / publique / baixe.',
+                              style: const TextStyle(fontSize: 13, height: 1.35),
+                            ),
+                            if (_captionBusy) ...[
+                              const SizedBox(height: 12),
+                              const Center(
+                                child: SizedBox(
+                                  width: 28,
+                                  height: 28,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 3,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 8),
+                            TextField(
+                              controller: _caption,
+                              maxLines: 8,
+                              decoration: const InputDecoration(
+                                labelText: 'Legenda do post',
+                                filled: true,
+                                fillColor: Colors.white,
+                              ),
+                              enabled: !_captionBusy,
+                            ),
+                            if (!_captionBusy) ...[
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  if ((post.stillUrl ?? '')
+                                          .trim()
+                                          .isNotEmpty ||
+                                      post.motionKeyframeUrl.isNotEmpty)
+                                    FilledButton.tonalIcon(
+                                      onPressed: () =>
+                                          _regenerateCaption(post),
+                                      icon: const Icon(
+                                        Icons.autorenew,
+                                        size: 18,
+                                      ),
+                                      label: Text(
+                                        isCaptionPlaceholder(_caption.text)
+                                            ? 'Gerar legenda do still'
+                                            : 'Gerar outra legenda',
+                                      ),
+                                    ),
+                                  if (post.captionSuggested.isNotEmpty &&
+                                      !isCaptionPlaceholder(
+                                        post.captionSuggested,
+                                      ))
+                                    OutlinedButton(
+                                      onPressed: () => setState(
+                                        () => _caption.text =
+                                            post.captionSuggested,
+                                      ),
+                                      child: const Text(
+                                        'Restaurar sugestão',
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
                     ),
+                    const SizedBox(height: 12),
                   ],
                   if (post.canAttachCursorStill ||
                       (post.isMotionPiece && post.canAttachMotion)) ...[
@@ -2335,9 +2418,15 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       const SizedBox(height: 12),
                     ],
                     FilledButton.icon(
-                      onPressed: _busy ? null : () => _approve(post),
+                      onPressed: _busy || isCaptionPlaceholder(_caption.text)
+                          ? null
+                          : () => _approve(post),
                       icon: const Icon(Icons.publish_outlined),
-                      label: const Text('Programar / publicar / baixar'),
+                      label: Text(
+                        isCaptionPlaceholder(_caption.text)
+                            ? 'Valide a legenda para programar'
+                            : 'Programar / publicar / baixar',
+                      ),
                     ),
                     const SizedBox(height: 8),
                   ],
