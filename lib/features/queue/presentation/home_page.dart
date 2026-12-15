@@ -231,13 +231,8 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  /// Grade macro: só resultado publicado/baixado/erro de publish.
-  /// Macro grid: only published/downloaded/publish-error outcomes.
-  ///
-  /// Pendente/aprovado NÃO preenchem o spot (ficam na Fila) — evita parecer
-  /// “já pronto” antes do Meta. Occupancy ao clicar Gerar ainda abre o post.
-  /// Pending/approved do NOT fill the spot (stay in Queue) — avoids looking
-  /// “already ready” before Meta. Clicking Gerar still opens the occupying post.
+  /// Grade: resultado publicado/baixado/erro Meta (spot “fechado”).
+  /// Grid: published/downloaded/Meta-error outcome (spot “closed”).
   List<SocialPost> _scheduledInWeek(List<SocialPost> all) {
     final end = _weekStart.add(const Duration(days: 7));
     return all.where((p) {
@@ -254,6 +249,49 @@ class _HomePageState extends State<HomePage> {
       return !at.isBefore(_weekStart) && at.isBefore(end);
     }).toList()
       ..sort((a, b) => a.calendarAt!.compareTo(b.calendarAt!));
+  }
+
+  /// Grade: em produção (não publicado) — não parece “Gerar” vazio nem “Publicado”.
+  /// Grid: in production (not published) — not empty “Gerar” nor “Published”.
+  List<SocialPost> _productionInWeek(List<SocialPost> all) {
+    final end = _weekStart.add(const Duration(days: 7));
+    return all.where((p) {
+      final at = p.calendarAt;
+      if (at == null) return false;
+      if (!PostCode.statusCountsTowardSequence(p.status)) return false;
+      if (p.status == PostStatus.publicado ||
+          p.status == PostStatus.usoExterno ||
+          p.status == PostStatus.erro) {
+        return false;
+      }
+      return !at.isBefore(_weekStart) && at.isBefore(end);
+    }).toList()
+      ..sort((a, b) => a.calendarAt!.compareTo(b.calendarAt!));
+  }
+
+  /// Rodapé curto do post-it em produção (antes do Meta).
+  /// Short in-production post-it footer (before Meta).
+  static String productionSpotFooter(SocialPost post) {
+    final code = post.displayCode;
+    switch (post.status) {
+      case PostStatus.aprovado:
+        return '$code · agendado';
+      case PostStatus.pendente:
+        return '$code · programar';
+      case PostStatus.revisaoPrompt:
+        return '$code · texto';
+      case PostStatus.aguardandoStillCursor:
+      case PostStatus.revisaoStill:
+        return '$code · still';
+      case PostStatus.aguardandoArteCursor:
+      case PostStatus.gerando:
+      case PostStatus.gerandoStill:
+        return '$code · arte';
+      case PostStatus.erroGeracao:
+        return '$code · erro arte';
+      default:
+        return '$code · em produção';
+    }
   }
 
   /// Post que já ocupa o slot (produção) mas ainda não aparece na grade.
@@ -330,15 +368,17 @@ class _HomePageState extends State<HomePage> {
   int _actionNeededCount(List<SocialPost> all) =>
       _actionNeededPosts(all).length;
 
-  /// Aviso superior / spot em andamento: abre a edição (1 item) ou a fila.
-  /// Top banner / in-progress spot: opens edit (1 item) or the queue.
+  /// Aviso laranja: abre direto a edição do post que pede ação (não a lista).
+  /// Orange banner: opens the action-needed post edit directly (not the list).
   void _openActionNeededOrQueue(List<SocialPost> all) {
     final items = _actionNeededPosts(all);
-    if (items.length == 1) {
-      context.push('/post/${items.first.id}');
+    if (items.isEmpty) {
+      context.push('/fila');
       return;
     }
-    context.push('/fila');
+    // Sempre a tela de edição (ex.: Validar legenda) — igual ao card da fila.
+    // Always the edit screen (e.g. Validate caption) — same as the queue card.
+    context.push('/post/${items.first.id}');
   }
 
   int _publishFailureCount(List<SocialPost> all) =>
@@ -462,6 +502,7 @@ class _HomePageState extends State<HomePage> {
           }
           final all = snap.data!;
           final weekPosts = _scheduledInWeek(all);
+          final productionPosts = _productionInWeek(all);
           final actionCount = _actionNeededCount(all);
           final publishFails = _publishFailureCount(all);
           final publishQueued = _publishQueuedCount(all);
@@ -471,8 +512,8 @@ class _HomePageState extends State<HomePage> {
             children: [
               const TipBanner(
                 text:
-                    'Grade: spot só preenche depois de publicado/baixado. '
-                    'Antes disso o post fica na Fila (clique Gerar abre o que já existe). '
+                    'Gerar = vazio. Em produção = código + status (abre edição). '
+                    'Aviso laranja abre a edição do post que pede ação. '
                     'Threads = espelho do Feed; YouTube = espelho do Reels.',
               ),
               const SizedBox(height: 10),
@@ -526,10 +567,8 @@ class _HomePageState extends State<HomePage> {
                       '$actionCount item(ns) pedem ação na fila',
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    subtitle: Text(
-                      actionCount == 1
-                          ? 'Toque para abrir a edição deste post.'
-                          : 'Revisão, still, pendente ou erro — abra a fila.',
+                    subtitle: const Text(
+                      'Toque para abrir a edição (Validar legenda / arte / programar).',
                     ),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _openActionNeededOrQueue(all),
@@ -618,9 +657,9 @@ class _HomePageState extends State<HomePage> {
                 title: 'Como ler o panorama',
                 body:
                     'Clique no Feed/Reels do dia = gera aquele slot (ou abre se já estiver em produção).\n'
-                    'Post-it sólido na grade = só depois de publicado / baixado (ou erro Meta).\n'
-                    'Spot “Gerar” com post em andamento = abre a edição (igual ao aviso laranja).\n'
-                    'Pendente/aprovado ficam na Fila visualmente — o spot só “fecha” ao publicar.\n'
+                    'Gerar = slot vazio. Em produção = código + agendado/programar/arte (abre edição).\n'
+                    'Publicado/baixado = spot fechado (verde no passado).\n'
+                    'Aviso laranja = 1 item abre a edição; vários abrem a fila.\n'
                     'FAB Novo post = Automatizado, Avulso ou Repostagem.\n'
                     'Reels/YouTube=MOTION · Feed/Threads=STILL. Threads espelha Feed; YouTube espelha Reels.\n'
                     'Cores: laranja AC · azul GAT · verde DS. Marcas pausadas somem (Configurações).',
@@ -631,6 +670,7 @@ class _HomePageState extends State<HomePage> {
                 weekdayLabels: _weekdayPt,
                 today: today,
                 posts: weekPosts,
+                productionPosts: productionPosts,
                 brands: activeBrands,
                 timeFmt: timeFmt,
                 brandColor: _brandColor,
@@ -762,6 +802,7 @@ class _MacroWeekGrid extends StatelessWidget {
     required this.weekdayLabels,
     required this.today,
     required this.posts,
+    required this.productionPosts,
     required this.brands,
     required this.timeFmt,
     required this.brandColor,
@@ -774,6 +815,9 @@ class _MacroWeekGrid extends StatelessWidget {
   final List<String> weekdayLabels;
   final DateTime today;
   final List<SocialPost> posts;
+  /// Em produção na semana (ainda não publicado).
+  /// In production this week (not published yet).
+  final List<SocialPost> productionPosts;
   /// Só marcas ativas nas Configurações.
   /// Only brands enabled in Settings.
   final List<PostBrand> brands;
@@ -832,12 +876,21 @@ class _MacroWeekGrid extends StatelessWidget {
                               sameDay(p.calendarAt!, day),
                         )
                         .toList();
+                    final dayProduction = productionPosts
+                        .where(
+                          (p) =>
+                              p.brand == brand &&
+                              p.calendarAt != null &&
+                              sameDay(p.calendarAt!, day),
+                        )
+                        .toList();
                     final daySlots = FixedWeeklyGrid.slotsFor(
                       brand: brand,
                       day: dayKey,
                     );
                     return _DayBrandCell(
                       dayPosts: dayPosts,
+                      dayProduction: dayProduction,
                       daySlots: daySlots,
                       color: brandColor(brand),
                       timeFmt: timeFmt,
@@ -908,6 +961,7 @@ class _BrandLabelCell extends StatelessWidget {
 class _DayBrandCell extends StatelessWidget {
   const _DayBrandCell({
     required this.dayPosts,
+    required this.dayProduction,
     required this.daySlots,
     required this.color,
     required this.timeFmt,
@@ -919,6 +973,7 @@ class _DayBrandCell extends StatelessWidget {
   });
 
   final List<SocialPost> dayPosts;
+  final List<SocialPost> dayProduction;
   final List<FixedEditorialSlot> daySlots;
   final Color color;
   final DateFormat timeFmt;
@@ -949,34 +1004,33 @@ class _DayBrandCell extends StatelessWidget {
   String _postFooter(SocialPost post) =>
       '${post.displayCode} · ${post.queueStatusLabelPt}';
 
-  SocialPost? _metaPostFor(FixedEditorialSlot slot) {
+  SocialPost? _publishedFor(PostFormat format) {
     for (final p in dayPosts) {
-      if (p.format == slot.format) return p;
+      if (p.format == format) return p;
     }
     return null;
   }
 
-  /// YouTube espelha o Reels do mesmo dia (mesmo post/vídeo).
-  /// YouTube mirrors that day's Reels (same post/video).
-  SocialPost? _reelsMirrorPost() {
-    for (final p in dayPosts) {
-      if (p.format == PostFormat.reels) return p;
+  SocialPost? _productionFor(PostFormat format) {
+    for (final p in dayProduction) {
+      if (p.format == format) return p;
     }
     return null;
   }
 
-  /// Threads espelha o Feed do mesmo dia (mesma still).
-  /// Threads mirrors that day's Feed (same still).
-  SocialPost? _feedMirrorPost() {
-    for (final p in dayPosts) {
-      if (p.format == PostFormat.feed) return p;
-    }
-    return null;
-  }
+  /// Publicado ganha; senão em produção; senão vazio.
+  /// Published wins; else in production; else empty.
+  SocialPost? _slotPost(PostFormat format) =>
+      _publishedFor(format) ?? _productionFor(format);
+
+  bool _isPublishedOutcome(SocialPost post) =>
+      post.status == PostStatus.publicado ||
+      post.status == PostStatus.usoExterno ||
+      post.status == PostStatus.erro;
 
   @override
   Widget build(BuildContext context) {
-    if (daySlots.isEmpty && dayPosts.isEmpty) {
+    if (daySlots.isEmpty && dayPosts.isEmpty && dayProduction.isEmpty) {
       return Container(
         color: isToday ? AppColors.muted.withValues(alpha: 0.35) : Colors.white,
         padding: const EdgeInsets.all(6),
@@ -996,25 +1050,26 @@ class _DayBrandCell extends StatelessWidget {
     for (final slot in daySlots) {
       final past = _slotPast(slot);
       if (slot.youtubeMirror) {
-        final reels = _reelsMirrorPost();
+        final reels = _slotPost(PostFormat.reels);
+        final published = reels != null && _isPublishedOutcome(reels);
         final kind = _kind(
           slotPast: past,
-          hasPost: reels != null,
+          hasPost: published,
           publishFailed: reels?.gridPublishFailed == true,
         );
         if (reels != null) {
-          // Passado+post: verde/erro; futuro: marca → detalhe.
-          // Past+post: green/error; future: brand → detail.
           cards.add(
             _PostItCard(
               color: color,
-              kind: kind,
+              kind: published ? kind : GridSpotKind.brandActive,
               filled: true,
               title: 'YouTube',
               subtitle: timeFmt.format(reels.calendarAt!),
-              footer: reels.gridPublishFailed
-                  ? _postFooter(reels)
-                  : reels.youtubeGridFooter,
+              footer: published
+                  ? (reels.gridPublishFailed
+                      ? _postFooter(reels)
+                      : reels.youtubeGridFooter)
+                  : _HomePageState.productionSpotFooter(reels),
               onTap: () => onOpen(reels.id),
             ),
           );
@@ -1032,21 +1087,24 @@ class _DayBrandCell extends StatelessWidget {
           );
         }
       } else if (slot.threadsMirror) {
-        final feed = _feedMirrorPost();
+        final feed = _slotPost(PostFormat.feed);
+        final published = feed != null && _isPublishedOutcome(feed);
         final kind = _kind(
           slotPast: past,
-          hasPost: feed != null,
+          hasPost: published,
           publishFailed: feed?.gridPublishFailed == true,
         );
         if (feed != null) {
           cards.add(
             _PostItCard(
               color: color,
-              kind: kind,
+              kind: published ? kind : GridSpotKind.brandActive,
               filled: true,
               title: 'Threads',
               subtitle: timeFmt.format(feed.calendarAt!),
-              footer: _postFooter(feed),
+              footer: published
+                  ? _postFooter(feed)
+                  : _HomePageState.productionSpotFooter(feed),
               onTap: () => onOpen(feed.id),
             ),
           );
@@ -1064,21 +1122,24 @@ class _DayBrandCell extends StatelessWidget {
           );
         }
       } else {
-        final post = _metaPostFor(slot);
+        final post = _slotPost(slot.format);
+        final published = post != null && _isPublishedOutcome(post);
         final kind = _kind(
           slotPast: past,
-          hasPost: post != null,
+          hasPost: published,
           publishFailed: post?.gridPublishFailed == true,
         );
         if (post != null) {
           cards.add(
             _PostItCard(
               color: color,
-              kind: kind,
+              kind: published ? kind : GridSpotKind.brandActive,
               filled: true,
               title: post.format.label,
               subtitle: timeFmt.format(post.calendarAt!),
-              footer: _postFooter(post),
+              footer: published
+                  ? _postFooter(post)
+                  : _HomePageState.productionSpotFooter(post),
               onTap: () => onOpen(post.id),
             ),
           );
@@ -1104,22 +1165,27 @@ class _DayBrandCell extends StatelessWidget {
         .where((s) => !s.isChannelMirror)
         .map((s) => s.format)
         .toSet();
-    for (final p in dayPosts) {
+    for (final p in [...dayPosts, ...dayProduction]) {
       if (slottedFormats.contains(p.format)) continue;
       final at = p.calendarAt;
       final past = at != null && at.isBefore(now);
+      final published = _isPublishedOutcome(p);
       cards.add(
         _PostItCard(
           color: color,
-          kind: _kind(
-            slotPast: past,
-            hasPost: true,
-            publishFailed: p.gridPublishFailed,
-          ),
+          kind: published
+              ? _kind(
+                  slotPast: past,
+                  hasPost: true,
+                  publishFailed: p.gridPublishFailed,
+                )
+              : GridSpotKind.brandActive,
           filled: true,
           title: p.format.label,
           subtitle: timeFmt.format(p.calendarAt!),
-          footer: _postFooter(p),
+          footer: published
+              ? _postFooter(p)
+              : _HomePageState.productionSpotFooter(p),
           onTap: () => onOpen(p.id),
         ),
       );
