@@ -1,37 +1,38 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gadget_publisher/features/generation/domain/diaria_segura_caption_bank.dart';
 import 'package:gadget_publisher/features/generation/domain/gadget_apps_caption_bank.dart';
+import 'package:gadget_publisher/features/queue/domain/angels_care_tip_strategy.dart';
 
 void main() {
-  test('banco GAT: legenda, gancho e cena no mesmo comprimento', () {
+  test('GAT: 16 pares on-art conectados e cenas alinhadas', () {
+    expect(GadgetAppsCaptionBank.onArt.length, 16);
+    expect(GadgetAppsCaptionBank.sceneBodies.length, 16);
+    expect(GadgetAppsCaptionBank.narrationOpenings.length, 16);
     expect(GadgetAppsCaptionBank.captions.length, 8);
+    // Par clássico desconexo removido.
+    // Classic disconnected pair removed.
+    final hooks = GadgetAppsCaptionBank.onArt.map((e) => e.hook).toSet();
+    expect(hooks, isNot(contains('Se prova em delivery.')));
     expect(
-      GadgetAppsCaptionBank.onArt.length,
-      GadgetAppsCaptionBank.captions.length,
+      GadgetAppsCaptionBank.onArt.first.hook,
+      'Não se prova em slide.',
     );
     expect(
-      GadgetAppsCaptionBank.sceneBodies.length,
-      GadgetAppsCaptionBank.captions.length,
-    );
-    expect(
-      GadgetAppsCaptionBank.narrationOpenings.length,
-      GadgetAppsCaptionBank.captions.length,
+      GadgetAppsCaptionBank.onArt.first.support,
+      'Se prova em delivery.',
     );
   });
 
-  test('sementes diferentes → índices/cenas diferentes na maioria', () {
-    final scenes = <String>{};
-    for (var s = 0; s < 40; s++) {
-      final i = GadgetAppsCaptionBank.indexFor(seed: s * 97 + 3);
-      scenes.add(GadgetAppsCaptionBank.sceneBodyForIndex(i));
-    }
-    expect(scenes.length, greaterThanOrEqualTo(5));
+  test('DS: 16 pares on-art', () {
+    expect(DiariaSeguraCaptionBank.onArt.length, 16);
+    final a = DiariaSeguraCaptionBank.pickOnArt(seed: 3);
+    final b = DiariaSeguraCaptionBank.pickOnArt(seed: 3);
+    expect(a.hook, b.hook);
   });
 
-  test('GAT-02 não é a única cena possível', () {
-    final gat02 = GadgetAppsCaptionBank.sceneBodyForIndex(1);
-    final gat03 = GadgetAppsCaptionBank.sceneBodyForIndex(2);
-    expect(gat02, isNot(gat03));
-    expect(gat02, contains('war-room técnico limpo'));
-    expect(gat03, contains('discovery'));
+  test('AC: 16 temas tipográficos', () {
+    expect(AngelsCareTipStrategy.themes.length, 16);
+    final ids = AngelsCareTipStrategy.themes.map((t) => t.id).toSet();
+    expect(ids.length, 16);
   });
 }

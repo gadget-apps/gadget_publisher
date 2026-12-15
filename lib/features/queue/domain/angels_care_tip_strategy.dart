@@ -60,8 +60,8 @@ abstract final class AngelsCareTipStrategy {
       id: 'ac_fam_comunicar',
       lens: AngelsCareTipLens.family,
       audience: PieceAudience.family,
-      hookOnArt: 'Avise com carinho o que vem a seguir.',
-      supportOnArt: 'Em casa, uma frase calma muda o dia.',
+      hookOnArt: 'Antes de cuidar, avise.',
+      supportOnArt: 'Uma frase calma muda o dia.',
       objective:
           'Orientar a FAMÍLIA (filho, neto, contratante) a avisar com calma '
           'cada gesto de cuidado em casa — sem tom de plantão profissional.',
@@ -81,8 +81,8 @@ abstract final class AngelsCareTipStrategy {
       id: 'ac_fam_rotina',
       lens: AngelsCareTipLens.family,
       audience: PieceAudience.family,
-      hookOnArt: 'Rotina no app. Casa mais calma.',
-      supportOnArt: 'Horário e responsável, na mesma agenda.',
+      hookOnArt: 'Rotina no app.',
+      supportOnArt: 'Casa mais calma — horário e responsável claros.',
       objective:
           'Ensinar a FAMÍLIA a fixar âncoras do dia (remédio, refeição, descanso) '
           'na agenda do Angel\'s Care — o app é o quadro de rotina automatizado, '
@@ -104,7 +104,7 @@ abstract final class AngelsCareTipStrategy {
       id: 'ac_fam_queda',
       lens: AngelsCareTipLens.family,
       audience: PieceAudience.family,
-      hookOnArt: 'Caminho livre até o banheiro à noite.',
+      hookOnArt: 'Caminho livre à noite.',
       supportOnArt: 'Luz suave, chinelo firme, sem tapete solto.',
       objective:
           'Alertar a FAMÍLIA (sem alarmismo) a preparar o trajeto noturno em casa '
@@ -124,8 +124,8 @@ abstract final class AngelsCareTipStrategy {
       id: 'ac_fam_escuta',
       lens: AngelsCareTipLens.family,
       audience: PieceAudience.family,
-      hookOnArt: 'Quando repetir a história, escute de novo.',
-      supportOnArt: 'Ouvir com carinho importa mais que corrigir.',
+      hookOnArt: 'Se repetir a história, escute de novo.',
+      supportOnArt: 'Ouvir importa mais que corrigir.',
       objective:
           'Orientar a FAMÍLIA a escutar com paciência quando a pessoa 80+ '
           'repete a mesma história — vínculo antes de correção.',
@@ -148,7 +148,7 @@ abstract final class AngelsCareTipStrategy {
       lens: AngelsCareTipLens.caregiver,
       audience: PieceAudience.caregiver,
       hookOnArt: 'Antes de agir, diga o que vem.',
-      supportOnArt: 'Uma frase calma reduz o medo.',
+      supportOnArt: 'Uma frase calma reduz o medo no cuidado.',
       objective:
           'Treinar o CUIDADOR PROFISSIONAL a avisar cada cuidado '
           '(banho, transferência, troca) em voz baixa, uma frase por vez.',
@@ -167,7 +167,7 @@ abstract final class AngelsCareTipStrategy {
       lens: AngelsCareTipLens.caregiver,
       audience: PieceAudience.caregiver,
       hookOnArt: 'Registre no app o que aconteceu.',
-      supportOnArt: 'O próximo cuidador precisa saber.',
+      supportOnArt: 'O próximo cuidador lê no mesmo lugar.',
       objective:
           'Orientar o CUIDADOR PROFISSIONAL a registrar no app Angel\'s Care '
           'o que aconteceu (água, humor, recusa) e passar para quem entra.',
@@ -203,8 +203,8 @@ abstract final class AngelsCareTipStrategy {
       id: 'ac_pro_hidratacao',
       lens: AngelsCareTipLens.caregiver,
       audience: PieceAudience.caregiver,
-      hookOnArt: 'Ofereça água em goles — não espere pedir.',
-      supportOnArt: 'Pouca sede não quer dizer que não precisa.',
+      hookOnArt: 'Ofereça água em goles.',
+      supportOnArt: 'Não espere a sede aparecer.',
       objective:
           'Dar ao CUIDADOR PROFISSIONAL um jeito simples de oferecer água '
           'ao longo do plantão (ao acordar, após remédio, à tarde).',
@@ -223,7 +223,7 @@ abstract final class AngelsCareTipStrategy {
       id: 'ac_both_alinhar',
       lens: AngelsCareTipLens.both,
       audience: PieceAudience.mixedCare,
-      hookOnArt: 'Alinhem o que já funciona em casa.',
+      hookOnArt: 'Alinhem o que já funciona.',
       supportOnArt: 'Família e profissional no mesmo combinado.',
       objective:
           'Mostrar FAMÍLIA e CUIDADOR PROFISSIONAL alinhando horários, medos '
@@ -244,7 +244,7 @@ abstract final class AngelsCareTipStrategy {
       lens: AngelsCareTipLens.both,
       audience: PieceAudience.mixedCare,
       hookOnArt: 'Uma agenda. Dois papéis.',
-      supportOnArt: 'Rotina no app, cuidado contínuo.',
+      supportOnArt: 'Rotina no app — cuidado contínuo.',
       objective:
           'Propor que FAMÍLIA e PROFISSIONAL atualizem juntos a agenda do '
           'Angel\'s Care — o app é o quadro de rotina automatizado (não parede). '
@@ -291,6 +291,84 @@ abstract final class AngelsCareTipStrategy {
           'Lino (if ON) between the two caregivers as handoff cue; ~1.50 m — '
           'head at caregiver SHOULDER/chin on same floor (NOT mid-chest toddler, NOT adult giant). '
           'Visible gap — no hug.',
+    ),
+    AngelsCareTipTheme(
+      id: 'ac_fam_remedio',
+      lens: AngelsCareTipLens.family,
+      audience: PieceAudience.family,
+      hookOnArt: 'Remédio no horário.',
+      supportOnArt: 'Marque no app quem deu e quando.',
+      objective:
+          'Orientar a FAMÍLIA a registrar remédio no Angel\'s Care — horário e responsável.',
+      narration:
+          'Família: remédio no horário. Marque no Angel\'s Care quem deu e quando.',
+      captionSeedHint: 'dica família: remédio registrado no app',
+      sceneContextEn:
+          'LOCATION: kitchen counter / dining table with phone showing Angel\'s Care '
+          'medication time; caregiver in scrub beside 80+; family observes aside. '
+          'APP is hero — HARD FAIL: paper medicine chart on the wall.',
+    ),
+    AngelsCareTipTheme(
+      id: 'ac_fam_presenca',
+      lens: AngelsCareTipLens.family,
+      audience: PieceAudience.family,
+      hookOnArt: 'Presença calma vale mais.',
+      supportOnArt: 'Sentar perto já transmite segurança.',
+      objective:
+          'Lembrar a FAMÍLIA que presença calma ao lado da pessoa 80+ reduz ansiedade.',
+      narration:
+          'Família: presença calma vale mais. Sentar perto já transmite segurança.',
+      captionSeedHint: 'dica família: presença calma ao lado',
+      sceneContextEn:
+          'LOCATION: bedside chairs, calm two-shot; 80+ and family sitting near; '
+          'caregiver in scrub nearby if needed — soft daylight. '
+          'HARD FAIL: crowded living-room group smile template.',
+    ),
+    AngelsCareTipTheme(
+      id: 'ac_pro_toque',
+      lens: AngelsCareTipLens.caregiver,
+      audience: PieceAudience.caregiver,
+      hookOnArt: 'Toque com intenção.',
+      supportOnArt: 'Avise, aproxime a mão, só então ajude.',
+      objective:
+          'Treinar o CUIDADOR a combinar aviso verbal + toque cuidadoso antes de ajudar.',
+      narration:
+          'Cuidador: toque com intenção. Avise, aproxime a mão, só então ajude.',
+      captionSeedHint: 'dica cuidador: toque anunciado',
+      sceneContextEn:
+          'LOCATION: bedside / transfer moment; caregiver in scrub announces then '
+          'gentle arm touch on 80+ before helping — action beat, not sofa portrait.',
+    ),
+    AngelsCareTipTheme(
+      id: 'ac_pro_humor',
+      lens: AngelsCareTipLens.caregiver,
+      audience: PieceAudience.caregiver,
+      hookOnArt: 'Anote o humor do dia.',
+      supportOnArt: 'No app: como acordou, comeu e reagiu.',
+      objective:
+          'Orientar o CUIDADOR a registrar humor/apetite no app para o próximo turno.',
+      narration:
+          'Cuidador: anote o humor do dia no app — como acordou, comeu e reagiu.',
+      captionSeedHint: 'dica cuidador: humor no app',
+      sceneContextEn:
+          'LOCATION: counter with phone Angel\'s Care open; caregiver logging mood; '
+          '80+ in soft midground — APP hero. HARD FAIL: paper notebook as tip.',
+    ),
+    AngelsCareTipTheme(
+      id: 'ac_both_combinado',
+      lens: AngelsCareTipLens.both,
+      audience: PieceAudience.mixedCare,
+      hookOnArt: 'Combinado único.',
+      supportOnArt: 'Família e profissional atualizam o mesmo app.',
+      objective:
+          'Propor FAMÍLIA + PROFISSIONAL com um só combinado no Angel\'s Care.',
+      narration:
+          'Família e profissional: combinado único. Atualizem o mesmo app juntos.',
+      captionSeedHint: 'dica ponte: combinado único no app',
+      sceneContextEn:
+          'LOCATION: dining table with shared Angel\'s Care on phone/tablet; '
+          'family and caregiver review same screen (gap, no touch); 80+ nearby; '
+          'Lino (if ON) points at phone — HARD FAIL: wall chart tip.',
     ),
   ];
 

@@ -148,76 +148,93 @@ abstract final class GadgetAppsCaptionBank {
         '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
   ];
 
-  /// Gancho curto na arte, um por legenda do banco (não repetir o mesmo par).
-  /// Short on-art hook, one per bank caption (do not repeat the same pair).
+  /// Tipografia na arte: 16 pares conectados (frase 2 completa a 1).
+  /// On-art tipography: 16 connected pairs (phrase 2 completes phrase 1).
   static const onArt = <({String hook, String support})>[
-    (hook: 'Se prova em delivery.', support: 'Análise, proposta, desenvolvimento e implantação.'),
-    (hook: 'IA com escala real.', support: 'Do diagnóstico ao go-live.'),
-    (hook: 'Começa no problema.', support: 'Depois a solução, o build e a produção.'),
-    (hook: 'Discovery. Delivery.', support: 'Método, execução e retorno.'),
-    (hook: 'Pronto para escalar.', support: 'Análise e entrega de ponta a ponta.'),
-    (hook: 'Quatro etapas.', support: 'Análise. Proposta. Desenvolvimento. Implantação.'),
-    (hook: 'Prova no go-live.', support: 'Problema primeiro. Depois a solução.'),
-    (hook: 'Compete por valor.', support: 'Solução com Inteligência Artificial.'),
+    (hook: 'Não se prova em slide.', support: 'Se prova em delivery.'),
+    (hook: 'Diagnóstico primeiro.', support: 'Depois o go-live com IA.'),
+    (hook: 'Começa no problema.', support: 'Só então a solução e o build.'),
+    (hook: 'Discovery sem pressa.', support: 'Delivery com ownership.'),
+    (hook: 'Método claro.', support: 'Execução de ponta a ponta.'),
+    (hook: 'Quatro etapas.', support: 'Análise, proposta, build e implantação.'),
+    (hook: 'Prova no go-live.', support: 'E na operação que vem depois.'),
+    (hook: 'Não compete por preço.', support: 'Compete por valor com IA.'),
+    (hook: 'Processo antes da ferramenta.', support: 'IA a serviço do negócio.'),
+    (hook: 'Orquestra a IA.', support: 'Para o processo render de verdade.'),
+    (hook: 'Análise de verdade.', support: 'Proposta que vira produto.'),
+    (hook: 'Menos hype.', support: 'Mais entrega mensurável.'),
+    (hook: 'Parceiro de solução.', support: 'Não só fornecedor de código.'),
+    (hook: 'Escala acessível.', support: 'Padrão internacional, qualquer porte.'),
+    (hook: 'Roadmap claro.', support: 'Arquitetura que aguenta crescer.'),
+    (hook: 'Conhecimento aplicado.', support: 'Estratégia e tecnologia no mesmo ciclo.'),
   ];
 
-  /// Cena EN/PT do still por índice do banco (nunca a mesma war-room em todo post).
-  /// Still scene EN/PT per bank index (never the same war-room on every post).
+  /// Cena elaborada do still/motion por índice tipográfico (16 variantes).
+  /// Elaborated still/motion scene by tipography index (16 variants).
   static const sceneBodies = <String>[
-    // GAT-01 — delivery proof
     'CENA ELABORADA: sala de implantação em go-live — notebooks em checklist, '
         'cabos etiquetados, monitor com pipeline verde, caixa de release aberta; '
-        'luz prática quente de fim de tarde. Foguete metálico cobre/laranja '
-        'apoiado na mesa (reflexo, escala real), não ícone flutuando.',
-    // GAT-02 — scale / diagnosis→go-live
-    'CENA ELABORADA: war-room técnico limpo — monitores com fluxo de entrega, '
-        'rascunhos de proposta, board de implantação, luz prática quente; '
-        'foguete metálico cobre/laranja integrado à mesa/ambient (reflexo, escala real), '
-        'não ícone flutuando no vazio.',
-    // GAT-03 — problem first
+        'luz prática quente. Foguete metálico cobre/laranja apoiado na mesa.',
+    'CENA ELABORADA: war-room técnico — monitores com fluxo de entrega, '
+        'rascunhos de proposta, board de implantação; foguete cobre/laranja '
+        'integrado à mesa (reflexo, escala real).',
     'CENA ELABORADA: discovery em mesa redonda — sticky notes de dor do processo, '
-        'whiteboard com “problema → hipótese”, café e notebook aberto no brief; '
-        'foguete cobre/laranja na lateral da mesa (ancorado), não sticker no void.',
-    // GAT-04 — discovery + delivery ownership
-    'CENA ELABORADA: parede kanban + mesa com wireframes impressos e KPI no monitor; '
-        'canetas, post-its e proposta grampeada; foguete cobre/laranja como marca '
-        'no canto da mesa (contato físico), nunca herói solto no fundo.',
-    // GAT-05 — ready to scale
-    'CENA ELABORADA: torre de monitores com dashboards de operação + roadmap na TV; '
-        'cadeira de escritório sóbria, luminária cobre, planta discreta; foguete '
-        'metálico no pedestal baixo da mesa — integrado ao ambiente B2B.',
-    // GAT-06 — four steps
-    'CENA ELABORADA: quatro estações no mesmo quadro (análise / proposta / build / '
-        'implantação) — cada uma com prop claro (documento, mock, IDE, checklist); '
-        'foguete cobre/laranja no centro da mesa unindo o ciclo, não tipografia só.',
-    // GAT-07 — proof at go-live
-    'CENA ELABORADA: war-room de produção — tela de monitoramento, runbook aberto, '
-        'headset de plantão, LED âmbar suave; foguete cobre/laranja no rack ao lado '
-        'do teclado (escala real), sem collage infantil.',
-    // GAT-08 — compete on value
-    'CENA ELABORADA: sala de proposta comercial técnica — maquete digital no monitor, '
-        'contrato e arquitetura lado a lado, vista urbana só no vidro (bokeh); '
-        'foguete cobre/laranja sobre a mesa de reunião (reflexo no vidro).',
+        'whiteboard “problema → hipótese”, café e notebook no brief; foguete '
+        'cobre/laranja ancorado na lateral da mesa.',
+    'CENA ELABORADA: parede kanban + wireframes e KPI no monitor; proposta '
+        'grampeada; foguete cobre/laranja com contato físico no canto da mesa.',
+    'CENA ELABORADA: torre de monitores com dashboards + roadmap na TV; '
+        'luminária cobre; foguete metálico no pedestal baixo da mesa.',
+    'CENA ELABORADA: quatro estações no quadro (análise / proposta / build / '
+        'implantação) com props claros; foguete no centro unindo o ciclo.',
+    'CENA ELABORADA: war-room de produção — monitoramento, runbook, headset; '
+        'foguete cobre/laranja no rack ao lado do teclado.',
+    'CENA ELABORADA: sala de proposta comercial — maquete no monitor, contrato '
+        'e arquitetura lado a lado; foguete sobre a mesa de reunião.',
+    'CENA ELABORADA: mapeamento de processo na parede de vidro — setas, papéis '
+        'e notebook com fluxograma; foguete apoiado no peitoril.',
+    'CENA ELABORADA: hub de orquestração — várias telas com ferramentas '
+        'conectadas (sem texto legível); foguete no centro da mesa.',
+    'CENA ELABORADA: mesa de análise com relatório aberto e protótipo no laptop; '
+        'foguete metálico ao lado do trackpad.',
+    'CENA ELABORADA: painel de métricas sóbrio + checklist de entrega na mesa; '
+        'foguete refletido no vidro do monitor.',
+    'CENA ELABORADA: workshop B2B — flipchart de solução e laptop com código '
+        'borrado; foguete no canto da mesa de trabalho.',
+    'CENA ELABORADA: ambiente startup limpo — dual monitor, planta, luz quente; '
+        'foguete em escala real sobre o dock de notebook.',
+    'CENA ELABORADA: arquitetura na TV + caderno de roadmap aberto; foguete '
+        'cobre/laranja no suporte baixo à frente.',
+    'CENA ELABORADA: mesa híbrida estratégia+build — slides e IDE no mesmo plano; '
+        'foguete unindo os dois lados da mesa.',
   ];
 
-  /// Abertura falável da narração (1ª linha do banco, sem meta).
-  /// Speakable narration opening (bank 1st line, no meta).
+  /// Abertura falável da narração (alinhada ao par tipográfico).
+  /// Speakable narration opening (aligned to the tipography pair).
   static const narrationOpenings = <String>[
     'Startup de Inteligência Artificial não se prova em slide. Se prova em delivery.',
-    'Inteligência Artificial aplicada. Padrão internacional. Escala para qualquer negócio.',
-    'Transformação digital de verdade começa no problema — não na ferramenta.',
-    'Solução de verdade tem discovery, delivery e ownership.',
-    'Não procuramos cliente. Procuramos organização pronta para escalar com Inteligência Artificial.',
-    'Quatro etapas. Uma startup. Inteligência Artificial de ponta a ponta.',
-    'Conhecimento de verdade se prova no go-live.',
-    'Quem só faz app compete por preço. Quem entrega solução com Inteligência Artificial compete por valor.',
+    'Diagnóstico primeiro. Depois o go-live com Inteligência Artificial.',
+    'Transformação digital começa no problema — só então a solução e o build.',
+    'Discovery sem pressa. Delivery com ownership.',
+    'Método claro. Execução de ponta a ponta.',
+    'Quatro etapas: análise, proposta, build e implantação.',
+    'A prova está no go-live — e na operação que vem depois.',
+    'Não compete por preço. Compete por valor com Inteligência Artificial.',
+    'Processo antes da ferramenta. IA a serviço do negócio.',
+    'Orquestra a Inteligência Artificial para o processo render de verdade.',
+    'Análise de verdade. Proposta que vira produto.',
+    'Menos hype. Mais entrega mensurável.',
+    'Parceiro de solução — não só fornecedor de código.',
+    'Escala acessível: padrão internacional para qualquer porte.',
+    'Roadmap claro. Arquitetura que aguenta crescer.',
+    'Conhecimento aplicado: estratégia e tecnologia no mesmo ciclo.',
   ];
 
-  /// Índice do banco (legenda + gancho + cena no mesmo slot).
-  /// Bank index (caption + hook + scene in the same slot).
+  /// Índice tipográfico (gancho + cena + narração) — 16 slots.
+  /// Tipography index (hook + scene + narration) — 16 slots.
   static int indexFor({int? seed}) {
     final s = seed ?? DateTime.now().microsecondsSinceEpoch;
-    return s.abs() % captions.length;
+    return s.abs() % onArt.length;
   }
 
   /// Cena elaborada do still alinhada ao índice do banco.
@@ -236,15 +253,15 @@ abstract final class GadgetAppsCaptionBank {
         'Gadget Apps.';
   }
 
-  /// Escolhe legenda do banco (rotação por semente, não por hora).
-  /// Picks a bank caption (rotation by seed, not by hour).
+  /// Escolhe legenda longa (8 textos) alinhada ao slot tipográfico.
+  /// Picks long caption (8 texts) aligned to the tipography slot.
   static String pick({DateTime? now, int? seed}) {
-    final s = seed ?? (now ?? DateTime.now()).microsecondsSinceEpoch;
-    return captions[s.abs() % captions.length];
+    final i = indexFor(seed: seed ?? (now ?? DateTime.now()).microsecondsSinceEpoch);
+    return captions[i % captions.length];
   }
 
-  /// Par gancho/suporte alinhado à mesma semente da legenda.
-  /// Hook/support pair aligned to the same caption seed.
+  /// Par gancho/suporte do slot tipográfico (16).
+  /// Hook/support pair from the tipography slot (16).
   static ({String hook, String support}) pickOnArt({int? seed}) {
     return onArt[indexFor(seed: seed)];
   }
@@ -256,5 +273,5 @@ abstract final class GadgetAppsCaptionBank {
       '(ciclo análise→proposta→desenvolvimento→implantação; consultoria em '
       'Análise de Negócios e Processos + Orquestração de IA; IA no produto e '
       'no desenvolvimento); fecho afiado; CTA com site; sem assinatura CEO '
-      'por padrão; sem slogans infantis empilhados.';
+      'por padrão; tipografia on-art = 16 pares conectados (frase 2 completa a 1).';
 }

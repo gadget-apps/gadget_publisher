@@ -93,13 +93,49 @@ abstract final class DiariaSeguraCaptionBank {
         '#DiariaSegura #Diarista #LimpezaDomestica #Profissionalismo',
   ];
 
+  /// Tipografia na arte: 16 pares conectados (frase 2 completa a 1).
+  /// On-art tipography: 16 connected pairs (phrase 2 completes phrase 1).
+  static const onArt = <({String hook, String support})>[
+    (hook: 'Limpe de cima para baixo.', support: 'A poeira cai — o chão fica por último.'),
+    (hook: 'Pano úmido segura.', support: 'Pano seco só espalha poeira.'),
+    (hook: 'Banheiro no começo.', support: 'O produto age enquanto você segue.'),
+    (hook: 'Separe os panos.', support: 'Banheiro nunca mistura com cozinha.'),
+    (hook: 'Microfibra limpa melhor.', support: 'Mas só se a flanela estiver limpa.'),
+    (hook: 'Chão por último.', support: 'Fecha a diária sem sujar de novo.'),
+    (hook: 'Pergunte antes de guardar.', support: 'Respeito ao espaço evita reclamação.'),
+    (hook: 'Anote cliente e valor.', support: 'Diária sem agenda vira dinheiro esquecido.'),
+    (hook: 'Vinagre ajuda.', support: 'Mas não substitui o produto certo.'),
+    (hook: 'Troque o lado do pano.', support: 'Pano sujo só empurra a sujeira.'),
+    (hook: 'Combine o que entra na diária.', support: 'Clareza evita achismo na porta.'),
+    (hook: 'Menos água no eletrônico.', support: 'Quase seco, movimento suave.'),
+    (hook: 'Lave as flanelas com frequência.', support: 'Ferramenta limpa rende mais.'),
+    (hook: 'Confirme o próximo encaixe.', support: 'Antes de sair, agenda fechada.'),
+    (hook: 'Deixe o caminho de saída limpo.', support: 'Varrer e só então o úmido.'),
+    (hook: 'Método simples, casa em ordem.', support: 'Pequeno hábito, resultado visível.'),
+  ];
+
+  /// Índice tipográfico DS (16 slots).
+  /// DS tipography index (16 slots).
+  static int indexFor({int? seed}) {
+    final s = seed ?? DateTime.now().microsecondsSinceEpoch;
+    return s.abs() % onArt.length;
+  }
+
+  /// Par gancho/suporte do slot tipográfico.
+  /// Hook/support pair from the tipography slot.
+  static ({String hook, String support}) pickOnArt({int? seed}) {
+    return onArt[indexFor(seed: seed)];
+  }
+
   /// Escolhe legenda do banco (rotação estável por semente).
   /// Picks a bank caption (stable rotation by seed).
   static String pick({DateTime? now, int? seed}) {
-    final s = seed ??
-        (now ?? DateTime.now()).millisecondsSinceEpoch ~/
-            Duration.millisecondsPerHour;
-    return captions[s.abs() % captions.length];
+    final i = indexFor(
+      seed: seed ??
+          (now ?? DateTime.now()).millisecondsSinceEpoch ~/
+              Duration.millisecondsPerHour,
+    );
+    return captions[i % captions.length];
   }
 
   /// Resumo de estilo para prompts de IA (não é a legenda final).
@@ -109,7 +145,7 @@ abstract final class DiariaSeguraCaptionBank {
       '2–3 parágrafos práticos; ponte com rotina/agenda/recebimento da diarista; '
       'fecho DiáriaSegura; hashtags #DiariaSegura #Diarista #LimpezaDomestica. '
       'PROIBIDO meta “uma dica simples pode…” sem dizer a curiosidade. '
-      'Estilo banco DS-01…08 (legenda LONGA e completa).';
+      'Tipografia on-art = 16 pares conectados (frase 2 completa a 1).';
 
   /// Detecta filler meta sem curiosidade concreta.
   /// Detects meta filler without a concrete curiosity.
