@@ -269,28 +269,34 @@ abstract final class AngelsCareCaptionBank {
     'ac_both_respeito': 'AC-B03',
   };
 
-  /// Tenta travar a legenda no tip do still/brief — null se não houver match.
-  /// Tries to lock caption to the still/brief tip — null if no match.
+  /// Tenta travar a legenda no tip do brief — null se não houver match.
+  /// Tries to lock caption to the brief tip — null if no match.
+  ///
+  /// Não usa imagePrompt no match: CaptionLock podia gravar legenda antiga
+  /// no prompt e travar o tip errado para sempre.
+  /// Does not use imagePrompt for matching: CaptionLock could write an old
+  /// caption into the prompt and lock the wrong tip forever.
   static String? tryMatchLocked({
     required CreativeBrief brief,
     String? imagePrompt,
     String? briefing,
     String? excludeText,
   }) {
+    // Só brief deste post (gancho/suporte/objetivo) — não o prompt envenenado.
+    // Only this post's brief (hook/support/objective) — not a poisoned prompt.
     final hay = [
       brief.hookOnArt,
       brief.supportOnArt,
       brief.objective,
-      imagePrompt ?? '',
       briefing ?? '',
     ].join('\n');
     final entry = _entryForHaystack(hay);
     if (entry == null) return null;
     final exclude = (excludeText ?? '').trim();
-    // Mesmo tip: ok devolver a oficial (assunto certo > variação aleatória).
-    // Same tip: OK to return official (correct subject > random variation).
-    if (exclude.isNotEmpty && entry.text.trim() == exclude) {
-      return entry.text;
+    // Regen: se já é exatamente essa, devolve null para o caller variar.
+    // Regen: if it is already exactly this, return null so the caller can vary.
+    if (exclude.isNotEmpty && entry.text.trim() == exclude.trim()) {
+      return null;
     }
     return entry.text;
   }

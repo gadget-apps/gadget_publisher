@@ -444,6 +444,9 @@ class GenerationService {
       cap = _bankCaptionFor(
         brand: refreshed.brand,
         brief: refreshed.creativeBrief,
+        imagePrompt: refreshed.imagePrompt,
+        briefing: refreshed.briefing,
+        excludeText: refreshed.caption,
       );
     }
     await _posts.updateFields(post.id, {
@@ -785,11 +788,12 @@ class GenerationService {
       if (data is Map) {
         cap = '${data['caption'] ?? ''}'.trim();
       }
-      // Fallback: re-lê Firestore se a CF antiga não devolver `caption`.
-      // Fallback: re-read Firestore if an old CF does not return `caption`.
+      // Nunca reaproveitar legenda antiga do Firestore (travava o post anterior).
+      // Never reuse an old Firestore caption (it stuck on the previous post).
       if (cap.length < 40) {
-        final refreshed = await _posts.getById(post.id);
-        cap = (refreshed?.caption ?? '').trim();
+        throw StateError(
+          'CF não devolveu legenda nova (${cap.length} chars).',
+        );
       }
       return cap;
     }
@@ -879,14 +883,13 @@ class GenerationService {
     final salt = DateTime.now().millisecondsSinceEpoch;
     String cap;
     String? captionFail;
+    // Regen: salt + previous para a CF variar (mesmo tip do brief/still).
+    // Regen: salt + previous so CF varies (same tip as brief/still).
     try {
       cap = await generateCaptionFromApprovedStill(
         post: post,
         variationSalt: salt,
-        previousCaption: previous.isEmpty ||
-                previous.contains('legenda final será gerada')
-            ? null
-            : previous,
+        previousCaption: previous.length >= 40 ? previous : null,
         stillUrlOverride: post.motionKeyframeUrl.isNotEmpty
             ? post.motionKeyframeUrl
             : null,
@@ -894,24 +897,33 @@ class GenerationService {
       );
     } catch (e) {
       captionFail = '$e';
-      cap = _bankCaptionFor(brand: post.brand, brief: post.creativeBrief);
+      cap = _bankCaptionFor(
+        brand: post.brand,
+        brief: post.creativeBrief,
+        imagePrompt: post.imagePrompt,
+        briefing: post.briefing,
+        excludeText: previous,
+      );
     }
-    if (isCaptionPlaceholder(cap)) {
-      cap = _bankCaptionFor(brand: post.brand, brief: post.creativeBrief);
+    if (isCaptionPlaceholder(cap) ||
+        (previous.length >= 40 &&
+            cap.trim().toLowerCase() == previous.toLowerCase())) {
+      cap = _bankCaptionFor(
+        brand: post.brand,
+        brief: post.creativeBrief,
+        imagePrompt: post.imagePrompt,
+        briefing: post.briefing,
+        excludeText: previous,
+      );
     }
     // Só grava legenda — nunca altera status (motion pode estar rodando).
     // Only writes caption — never changes status (motion may be running).
-    // Sincroniza só o gancho do CAPTION LOCK — mantém a cena EN do still.
-    // Sync only the CAPTION LOCK hook — keep the still's EN scene.
-    final synced = CaptionLock.apply(
-      imagePrompt: post.imagePrompt,
-      caption: cap,
-    );
+    // Não regrava imagePrompt aqui: evita travar tip errado no prompt.
+    // Do not rewrite imagePrompt here: avoids locking the wrong tip in the prompt.
     await _posts.updateFields(post.id, {
       'caption': cap,
       'captionSuggested': cap,
       'captionEdited': false,
-      if (synced.trim().length >= 80) 'imagePrompt': synced,
       'lastTextNotesPt': captionFail == null
           ? 'Legenda gerada do still + prompt. Valide antes de programar.'
           : 'Legenda via banco (CF: $captionFail). Valide antes de programar.',
@@ -919,11 +931,14 @@ class GenerationService {
     return cap;
   }
 
-  /// Legenda do banco alinhada ao brief (nunca placeholder).
-  /// Bank caption aligned to the brief (never a placeholder).
+  /// Legenda do banco alinhada ao brief/gancho deste post (nunca placeholder).
+  /// Bank caption aligned to this post's brief/hook (never a placeholder).
   String _bankCaptionFor({
     required PostBrand brand,
     required CreativeBrief brief,
+    String? imagePrompt,
+    String? briefing,
+    String? excludeText,
   }) {
     final seed = DateTime.now().microsecondsSinceEpoch;
     final hook = brief.hookOnArt.trim();
@@ -938,7 +953,13 @@ class GenerationService {
     try {
       switch (brand) {
         case PostBrand.angelsCare:
-          return AngelsCareCaptionBank.pickAligned(brief: brief, seed: seed);
+          return AngelsCareCaptionBank.pickAligned(
+            brief: brief,
+            seed: seed,
+            imagePrompt: imagePrompt,
+            briefing: briefing,
+            excludeText: excludeText,
+          );
         case PostBrand.gadgetApps:
           return GadgetAppsCaptionBank.pick(seed: seed);
         case PostBrand.diariaSegura:
