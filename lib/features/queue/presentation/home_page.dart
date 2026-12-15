@@ -282,16 +282,63 @@ class _HomePageState extends State<HomePage> {
     return best;
   }
 
-  int _actionNeededCount(List<SocialPost> all) {
-    return all.where((p) {
-      return p.status == PostStatus.revisaoPrompt ||
-          p.status == PostStatus.aguardandoStillCursor ||
-          p.status == PostStatus.revisaoStill ||
-          p.status == PostStatus.aguardandoArteCursor ||
-          p.status == PostStatus.pendente ||
-          p.status == PostStatus.erroGeracao ||
-          p.status == PostStatus.erro;
-    }).length;
+  /// Formato “real” do slot (YouTube→Reels, Threads→Feed).
+  /// Real format for the slot (YouTube→Reels, Threads→Feed).
+  PostFormat _productionFormatForSlot(FixedEditorialSlot slot) {
+    if (slot.youtubeMirror) return PostFormat.reels;
+    if (slot.threadsMirror) return PostFormat.feed;
+    return slot.format;
+  }
+
+  /// Em produção neste post-it (inclui espelhos YT/Threads).
+  /// In production on this post-it (includes YT/Threads mirrors).
+  SocialPost? _occupyingForGridSlot({
+    required List<SocialPost> all,
+    required FixedEditorialSlot slot,
+    required DateTime day,
+  }) {
+    return _occupyingSlotPost(
+      all: all,
+      brand: slot.brand,
+      format: _productionFormatForSlot(slot),
+      day: day,
+    );
+  }
+
+  bool _needsOperatorAction(SocialPost p) {
+    return p.status == PostStatus.revisaoPrompt ||
+        p.status == PostStatus.aguardandoStillCursor ||
+        p.status == PostStatus.revisaoStill ||
+        p.status == PostStatus.aguardandoArteCursor ||
+        p.status == PostStatus.pendente ||
+        p.status == PostStatus.erroGeracao ||
+        p.status == PostStatus.erro ||
+        p.status == PostStatus.gerando ||
+        p.status == PostStatus.gerandoStill;
+  }
+
+  List<SocialPost> _actionNeededPosts(List<SocialPost> all) {
+    final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+    return all.where(_needsOperatorAction).toList()
+      ..sort((a, b) {
+        final aAt = a.calendarAt ?? a.createdAt ?? epoch;
+        final bAt = b.calendarAt ?? b.createdAt ?? epoch;
+        return bAt.compareTo(aAt);
+      });
+  }
+
+  int _actionNeededCount(List<SocialPost> all) =>
+      _actionNeededPosts(all).length;
+
+  /// Aviso superior / spot em andamento: abre a edição (1 item) ou a fila.
+  /// Top banner / in-progress spot: opens edit (1 item) or the queue.
+  void _openActionNeededOrQueue(List<SocialPost> all) {
+    final items = _actionNeededPosts(all);
+    if (items.length == 1) {
+      context.push('/post/${items.first.id}');
+      return;
+    }
+    context.push('/fila');
   }
 
   int _publishFailureCount(List<SocialPost> all) =>
@@ -479,11 +526,13 @@ class _HomePageState extends State<HomePage> {
                       '$actionCount item(ns) pedem ação na fila',
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    subtitle: const Text(
-                      'Revisão, still, pendente ou erro — abra a fila.',
+                    subtitle: Text(
+                      actionCount == 1
+                          ? 'Toque para abrir a edição deste post.'
+                          : 'Revisão, still, pendente ou erro — abra a fila.',
                     ),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/fila'),
+                    onTap: () => _openActionNeededOrQueue(all),
                   ),
                 ),
               ],
@@ -570,7 +619,8 @@ class _HomePageState extends State<HomePage> {
                 body:
                     'Clique no Feed/Reels do dia = gera aquele slot (ou abre se já estiver em produção).\n'
                     'Post-it sólido na grade = só depois de publicado / baixado (ou erro Meta).\n'
-                    'Pendente e aprovado ficam na Fila — o spot continua “Gerar” até publicar.\n'
+                    'Spot “Gerar” com post em andamento = abre a edição (igual ao aviso laranja).\n'
+                    'Pendente/aprovado ficam na Fila visualmente — o spot só “fecha” ao publicar.\n'
                     'FAB Novo post = Automatizado, Avulso ou Repostagem.\n'
                     'Reels/YouTube=MOTION · Feed/Threads=STILL. Threads espelha Feed; YouTube espelha Reels.\n'
                     'Cores: laranja AC · azul GAT · verde DS. Marcas pausadas somem (Configurações).',
@@ -587,19 +637,16 @@ class _HomePageState extends State<HomePage> {
                 sameDay: _sameDay,
                 onOpen: (id) => context.push('/post/$id'),
                 onOpenSlot: (slot, day) {
-                  // Já existe post em produção neste slot → abre (não duplica).
-                  // Production post already occupies this slot → open (do not duplicate).
-                  if (!slot.isChannelMirror) {
-                    final occupying = _occupyingSlotPost(
-                      all: all,
-                      brand: slot.brand,
-                      format: slot.format,
-                      day: day,
-                    );
-                    if (occupying != null) {
-                      context.push('/post/${occupying.id}');
-                      return;
-                    }
+                  // Em andamento neste slot (Reels/Feed ou espelho YT/Threads) → edição.
+                  // In progress on this slot (Reels/Feed or YT/Threads mirror) → edit.
+                  final occupying = _occupyingForGridSlot(
+                    all: all,
+                    slot: slot,
+                    day: day,
+                  );
+                  if (occupying != null) {
+                    context.push('/post/${occupying.id}');
+                    return;
                   }
                   // Dia ou horário do slot já passou → sem geração nova.
                   // Slot day or time already passed → no new generation.
@@ -619,8 +666,8 @@ class _HomePageState extends State<HomePage> {
                     );
                     return;
                   }
-                  // YouTube não gera: precisa do Reels dual no mesmo horário.
-                  // YouTube does not generate: needs the dual Reels at the same time.
+                  // YouTube/Threads vazios: só avisam se ainda não há peça-fonte.
+                  // Empty YouTube/Threads: only warn when the source piece is missing.
                   if (slot.youtubeMirror) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
