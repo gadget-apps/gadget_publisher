@@ -26,6 +26,7 @@ import '../domain/social_post.dart';
 import 'widgets/approve_dialog.dart';
 import 'widgets/didactic_help.dart';
 import 'widgets/flow_outcome_dialog.dart';
+import 'widgets/motion_theme_picker_dialog.dart';
 import 'widgets/post_step_bar.dart';
 import 'widgets/web_video_player.dart';
 
@@ -791,9 +792,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
-  /// Anexa MP4/WebM/MOV já gerado fora — espelho do Anexar still.
-  /// Attaches an externally generated MP4/WebM/MOV — mirrors Attach still.
+  /// Anexa MP4/WebM/MOV já gerado fora — tema (lista/WAV) antes do mux.
+  /// Attaches externally generated MP4/WebM/MOV — theme (list/WAV) before mux.
   Future<void> _attachMotionFromApp(SocialPost post) async {
+    final themeChoice = await showMotionThemePickerDialog(context);
+    if (!mounted || themeChoice == null) return;
+
     final files = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['mp4', 'webm', 'mov'],
@@ -830,18 +834,37 @@ class _PostDetailPageState extends State<PostDetailPage> {
     });
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Anexando vídeo (${file.name})…')),
+        SnackBar(
+          content: Text(
+            'Anexando vídeo (${file.name}) + tema (${themeChoice.labelPt})…',
+          ),
+        ),
       );
     }
     try {
+      String? themeUrl;
+      if (themeChoice.isCustom) {
+        themeUrl = await context.read<MediaUploadService>().uploadBytes(
+              bytes: themeChoice.customBytes!,
+              fileName: themeChoice.customFileName ?? 'tema.wav',
+              contentType: 'audio/wav',
+            );
+      }
       await context.read<GenerationService>().attachMotionBytes(
             post: post,
             bytes: raw,
             fileName: file.name,
+            themeKey: themeChoice.themeKey,
+            themeUrl: themeUrl,
+            themeLabelPt: themeChoice.labelPt,
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Vídeo anexado — pronto para publicar.')),
+        SnackBar(
+          content: Text(
+            'Vídeo anexado com ${themeChoice.labelPt} — pronto para publicar.',
+          ),
+        ),
       );
     } catch (e) {
       if (mounted) {
@@ -1504,7 +1527,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               onPressed: () => _attachMotionFromApp(post),
                               icon: const Icon(Icons.upload_file),
                               label: const Text(
-                                '3 · Subir MP4 mudo + colocar música',
+                                '3 · Escolher tema + subir MP4 mudo',
                               ),
                             ),
                           ],
@@ -2193,7 +2216,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               ),
                               label: Text(
                                 post.isMotionPiece
-                                    ? '3 · Subir MP4 mudo + colocar música'
+                                    ? '3 · Escolher tema + subir MP4 mudo'
                                     : '3 · Subir still já validado',
                               ),
                             ),
@@ -2276,7 +2299,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                         _attachMotionFromApp(post),
                                     icon: const Icon(Icons.upload_file),
                                     label: const Text(
-                                      '3 · Subir MP4 mudo + colocar música',
+                                      '3 · Escolher tema + subir MP4 mudo',
                                     ),
                                   ),
                                 ],
@@ -2319,7 +2342,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                     ? null
                                     : () => _attachMotionFromApp(post),
                                 icon: const Icon(Icons.upload_file),
-                                label: const Text('3 · Subir MP4 mudo + colocar música'),
+                                label: const Text(
+                                  '3 · Escolher tema + subir MP4 mudo',
+                                ),
                               ),
                             ],
                           ],
