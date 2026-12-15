@@ -9,6 +9,7 @@ import '../../settings/data/publisher_settings_service.dart';
 import '../data/social_posts_repository.dart';
 import '../domain/editorial_strategy.dart';
 import '../domain/fixed_weekly_grid.dart';
+import '../domain/post_code.dart';
 import '../domain/posting_schedule_policy.dart';
 import '../domain/social_post.dart';
 import 'widgets/didactic_help.dart';
@@ -230,20 +231,19 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  /// Posts com horário na semana — inclusive passado (consulta), sem sumir após publicar.
-  /// Posts timed in the week — including past (review), not dropped after publish.
+  /// Grade macro: só resultado publicado/baixado/erro de publish.
+  /// Macro grid: only published/downloaded/publish-error outcomes.
+  ///
+  /// Pendente/aprovado NÃO preenchem o spot (ficam na Fila) — evita parecer
+  /// “já pronto” antes do Meta. Occupancy ao clicar Gerar ainda abre o post.
+  /// Pending/approved do NOT fill the spot (stay in Queue) — avoids looking
+  /// “already ready” before Meta. Clicking Gerar still opens the occupying post.
   List<SocialPost> _scheduledInWeek(List<SocialPost> all) {
     final end = _weekStart.add(const Duration(days: 7));
     return all.where((p) {
-      // Agenda, slot da grade ou publishedAt — post publicado não some da data.
-      // Schedule, grid slot, or publishedAt — published posts stay on that day.
       final at = p.calendarAt;
       if (at == null) return false;
-      // Grade: ver agendado/publicado/baixado; geração vazia continua só em slot aberto.
-      // Grid: show scheduled/published/downloaded; empty generation stays on open slots.
       switch (p.status) {
-        case PostStatus.pendente:
-        case PostStatus.aprovado:
         case PostStatus.publicado:
         case PostStatus.usoExterno:
         case PostStatus.erro:
@@ -254,6 +254,32 @@ class _HomePageState extends State<HomePage> {
       return !at.isBefore(_weekStart) && at.isBefore(end);
     }).toList()
       ..sort((a, b) => a.calendarAt!.compareTo(b.calendarAt!));
+  }
+
+  /// Post que já ocupa o slot (produção) mas ainda não aparece na grade.
+  /// Post that already occupies the slot (in production) but is not on the grid yet.
+  SocialPost? _occupyingSlotPost({
+    required List<SocialPost> all,
+    required PostBrand brand,
+    required PostFormat format,
+    required DateTime day,
+  }) {
+    SocialPost? best;
+    for (final p in all) {
+      if (p.brand != brand || p.format != format) continue;
+      if (!PostCode.statusCountsTowardSequence(p.status)) continue;
+      // Já na grade (publicado/baixado/erro): o post-it cuida do clique.
+      // Already on the grid (published/downloaded/error): the post-it handles tap.
+      if (p.status == PostStatus.publicado ||
+          p.status == PostStatus.usoExterno ||
+          p.status == PostStatus.erro) {
+        continue;
+      }
+      final at = p.calendarAt;
+      if (at == null || !_sameDay(at, day)) continue;
+      best = p;
+    }
+    return best;
   }
 
   int _actionNeededCount(List<SocialPost> all) {
@@ -398,9 +424,9 @@ class _HomePageState extends State<HomePage> {
             children: [
               const TipBanner(
                 text:
-                    'Clique no post-it da grade (ex.: Feed 04/12) = gerar aquele slot. '
-                    'Ou use Novo post → Automatizado / Avulso / Repostagem. '
-                    'Fila no menu. Threads = espelho do Feed; YouTube = espelho do Reels.',
+                    'Grade: spot só preenche depois de publicado/baixado. '
+                    'Antes disso o post fica na Fila (clique Gerar abre o que já existe). '
+                    'Threads = espelho do Feed; YouTube = espelho do Reels.',
               ),
               const SizedBox(height: 10),
               if (publishFails > 0)
@@ -542,12 +568,12 @@ class _HomePageState extends State<HomePage> {
               const DidacticHelp(
                 title: 'Como ler o panorama',
                 body:
-                    'Clique no Feed/Reels do dia = gera aquele slot automatizado.\n'
-                    'FAB Novo post = Automatizado (próximo slot da grade), Avulso (livre) ou Repostagem (clone).\n'
-                    'Reels/YouTube=MOTION · Feed/Threads=STILL. Threads espelha o Feed; YouTube o Reels.\n'
-                    'Post-it sólido = já existe (abre o post).\n'
-                    'Cores: laranja AC · azul GAT · verde DS.\n'
-                    'Marcas pausadas somem da grade (Configurações).',
+                    'Clique no Feed/Reels do dia = gera aquele slot (ou abre se já estiver em produção).\n'
+                    'Post-it sólido na grade = só depois de publicado / baixado (ou erro Meta).\n'
+                    'Pendente e aprovado ficam na Fila — o spot continua “Gerar” até publicar.\n'
+                    'FAB Novo post = Automatizado, Avulso ou Repostagem.\n'
+                    'Reels/YouTube=MOTION · Feed/Threads=STILL. Threads espelha Feed; YouTube espelha Reels.\n'
+                    'Cores: laranja AC · azul GAT · verde DS. Marcas pausadas somem (Configurações).',
               ),
               const SizedBox(height: 12),
               _MacroWeekGrid(
@@ -561,6 +587,20 @@ class _HomePageState extends State<HomePage> {
                 sameDay: _sameDay,
                 onOpen: (id) => context.push('/post/$id'),
                 onOpenSlot: (slot, day) {
+                  // Já existe post em produção neste slot → abre (não duplica).
+                  // Production post already occupies this slot → open (do not duplicate).
+                  if (!slot.isChannelMirror) {
+                    final occupying = _occupyingSlotPost(
+                      all: all,
+                      brand: slot.brand,
+                      format: slot.format,
+                      day: day,
+                    );
+                    if (occupying != null) {
+                      context.push('/post/${occupying.id}');
+                      return;
+                    }
+                  }
                   // Dia ou horário do slot já passou → sem geração nova.
                   // Slot day or time already passed → no new generation.
                   if (FixedWeeklyGrid.isPastGridScheduleAt(
