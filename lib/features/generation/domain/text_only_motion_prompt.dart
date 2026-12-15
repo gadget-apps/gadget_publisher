@@ -73,20 +73,23 @@ class TextOnlyMotionPrompt {
       final p2 = s.isEmpty
           ? ''
           : '''
-- Phrase 2 = FULL line in GAT copper-brown, BOLD but clearly SMALLER than phrase 1
-  (~half the visual weight). Exact: "$s"
+- Phrase 2 SIZE LOCK: copper-brown, bold, ~40–45% of phrase-1 letter height
+  (clearly subordinate — never near phrase-1 size). Exact: "$s"
   Never same hue as phrase 1. Never black/gray/white fill for phrase 2.''';
       return '''
-TIP TYPE LOCK (NON-NEGOTIABLE — Gadget Apps — MATCH APPROVED MODELS):
-LAYOUT: clean cream/off-white LOWER tip band (~20–25% of frame height) under the
-scene — tip sits ON the band, not floating raw over busy pixels.
-STACK: centered; phrase 1 on top; phrase 2 under (final hold). Huge hierarchy.
-Phrase 1 (LARGE hero): two-tone like "Quatro etapas." — first word(s) navy/ink,
+TIP TYPE LOCK (NON-NEGOTIABLE — Gadget Apps — MATCH "Quatro etapas." MODELS):
+LAYOUT: solid cream/off-white LOWER tip BAND (~22–25% of frame height) under the
+living scene. Tip sits ON that band only — never raw over busy desk/pixels.
+SIZE LOCK (phone hero — non-negotiable):
+- Phrase 1 letter height ≈ 8–9% of FULL frame height (large hero in the band).
+- Phrase 2 letter height ≈ 40–45% of phrase 1 (much smaller).
+STACK: centered; phrase 1 on top; phrase 2 under on final hold.
+Phrase 1 COLORS: two-tone like approved "Quatro etapas." — first word(s) navy/ink,
 last key word GAT primary orange. Exact: "$h"
 $p2
-VISIBLE WORDS ONLY — the quoted PT-BR lines. No hex/#/RGB/color-name glyphs.
-HARD FAIL: tiny tip; same color both lines; tip over busy scene without band;
-codes painted on screen.''';
+VISIBLE WORDS ONLY — quoted PT-BR. No hex/#/RGB/color-name glyphs.
+HARD FAIL: tiny tip; P1≈P2 size; same color both lines; tip without cream band;
+outline-only floating type over busy scene; codes on screen.''';
     }
     final p2 = s.isEmpty
         ? ''
@@ -119,11 +122,15 @@ Exact visible phrase 1: "$h"''';
     final s = support.trim();
     if (h.isEmpty) return '';
     final style = tipStyleLockEn(brand: brand, hook: h, support: s);
+    final bandNote = brand == PostBrand.gadgetApps
+        ? 'GAT still = cream tip BAND (full width lower ~22–25%), not a floating pill '
+            'and not tip over busy pixels.'
+        : 'Prefer a soft rounded cream/white pill behind the lower line when both '
+            'are shown (organized card), never a random opaque blotch covering faces/logo.';
     return '''
 TEXT-ONLY TIP LOCK (STILL — FINAL HOLD "fecha" — NON-NEGOTIABLE — ${brand.label}):
 $style
-Prefer a soft rounded cream/white pill behind the lower line when both are shown
-(organized card), never a random opaque blotch covering faces/logo.
+$bandNote
 This still is the FINAL HOLD: both phrases visible together when support exists,
 centered as one tidy block — end state of motion ("as duas no lugar da 2").
 Props stay blank — tip is overlay type, never handwriting on objects.
@@ -281,12 +288,14 @@ plate; one PNG exported as "video"; stuttering freeze between tip beats.''';
       case PostBrand.gadgetApps:
         return '''
 GAT WORLD (REQUIRED — fill the frame):
-Real tech delivery scene: Brazilian B2B workspace / war-room / product desk with
-monitors, sketches, cables, warm practical light — OR a rich volumetric tech stage
-with architecture, reflections, light shafts, and depth fog.
-Hero (mascot OR desk rocket prop) lives INSIDE that world and TOUCHES it (hand on desk,
-monitor or laptop — not a pose in front of the set). Show METHOD as visual story (analysis → proposal → build →
-ship) through environment and motion, not only as on-screen words.
+UNIQUE LOCATION for THIS post — shoot the brief's CENA ELABORADA exactly.
+Distinct room type, camera angle, lighting, and hero-prop layout vs other GAT posts
+(boardroom ≠ NOC ≠ discovery roundtable ≠ architecture desk ≠ kanban corridor).
+HARD FAIL: recycling the same glass desk + dual monitors + sticky-notes war-room clone.
+Hero (mascot OR rocket prop) lives INSIDE that world and TOUCHES it (hand on desk,
+monitor, wall, or prop — not a pose in front of the set). Mascot hover tray stays
+UNDER the torso (seat/base) — never held in hands. Show METHOD as visual story
+through environment and motion, not only as on-screen words.
 ${digitalLogoLockEn(PostBrand.gadgetApps)}
 ''';
       case PostBrand.angelsCare:
@@ -337,15 +346,16 @@ logo covering tip text or faces.''';
   static String defaultSceneEn(PostBrand brand) {
     switch (brand) {
       case PostBrand.gadgetApps:
+        // Fallback only — briefs must carry CENA ELABORADA from the caption bank.
+        // Fallback only — briefs must carry CENA ELABORADA from the caption bank.
         return '''
-Busy São Paulo-style product war-room at dusk: wide glass desk with dual monitors
-showing wireframes and a kanban, printed proposals, sticky notes, laptop open,
-copper-orange accent lamp, soft city bokeh ONLY through the window (not the whole
-plate). Official GAT white-orange mascot (~45% frame height) has his tray resting on the
-glass desk, one hand on the laptop or a sticky note, the other on the monitor bezel
-as he reviews delivery — papers near the tray shift.
-Small official rocket wordmark top-left with safe margin. Camera slow push-in along
-the desk. Environment fills ≥70% of the square; tip sits in the lower third only.''';
+UNIQUE GAT delivery room for THIS post (do NOT default to a generic war-room clone):
+pick a distinct Brazilian B2B location (glass client boardroom OR production NOC OR
+discovery roundtable OR architecture TV + roadmap notebook OR kanban corridor) with
+warm practical light and dense props. Official GAT mascot v3 (~45–55% height) rests
+ON his hover tray (tray under torso — never held in hands) with one hand touching a
+real prop. Small digital rocket wordmark top-left. Cream tip band lower ~22–25%.
+Camera slow push-in. HARD FAIL: recycling the same desk/war-room as another GAT post.''';
       case PostBrand.angelsCare:
         return '''
 Warm Brazilian living room, late afternoon window light, cream walls, soft sofa,
@@ -496,9 +506,10 @@ $audio
 HARD FAIL: kids-poster; still/JPG/PNG only; wrong aspect (Feed=1:1; Reels/Stories=9:16 —
 never 16:9); stuttering tip swaps; any audio/music/SFX; numeric age on-screen;
 wrong brand palette/mascot; rewritten tip; shaky zoompan; tiny unreadable tip;
-same color for phrase 1 and 2; empty bokeh wallpaper; talking mouth / lip-sync /
-talking avatar; any #… / hex / RGB / color-name glyphs painted on screen;
-missing digital logo overlay (desk prop alone is not enough).
+phrase-1 and phrase-2 same size; tip without cream band (GAT); cloned war-room
+scene; same color for phrase 1 and 2; empty bokeh wallpaper; talking mouth /
+lip-sync / talking avatar; any #… / hex / RGB / color-name glyphs painted on screen;
+missing digital logo overlay (desk prop alone is not enough); mascot holding tray.
 '''.trim();
   }
 }

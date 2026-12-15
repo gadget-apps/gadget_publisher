@@ -428,21 +428,25 @@ class CreativeDirector {
                   'DENTRO da cena (~45–55% altura): bandeja com contato no cenário — o objeto reage. '
                   'NUNCA só apontar no vazio nem sticker flutuando em wallpaper. '
                   'Humanos opcionais: B2B fotorealistas BR pele clara/média (blazer/polo sóbrio de série). '
-                  'NARRATIVA VISUAL: a cena ilustra o gancho "${art.hook}" — não reciclar a mesma mesa. '
+                  'NARRATIVA VISUAL: a cena ilustra o gancho "${art.hook}" — local ÚNICO deste índice. '
+                  'TIP (padrão Quatro etapas): faixa creme inferior ~22–25%; frase 1 grande '
+                  '(navy + laranja) ≈ 8–9% da altura do quadro; frase 2 cobre ≈ 40–45% da altura da 1. '
+                  'Mascote: bandeja hover SOB o torso (nunca nas mãos). '
                   'Paleta laranja GAT / cobre / navy / creme (SEM escrever códigos na arte). '
                   'LOGO: wordmark digital Gadget Apps top-left (prop foguete na mesa NÃO substitui). '
                   'Sem Lino/AC, sem azul DS. '
-                  'HARD FAIL: void escuro + mascote colado + tip; hex/# na tipografia; sem logo digital; '
-                  'HARD FAIL: repetir a war-room genérica de outro post GAT.'
-              : 'ESTRUTURA DA PEÇA (obrigatória): 1) workspace/entrega denso (≥70% quadro); '
-                  '2) tipografia do método no terço inferior; 3) logo digital + foguete prop opcional. '
+                  'HARD FAIL: void + mascote sticker; tip miúda; P1≈P2; tip sem faixa creme; '
+                  'hex/# na tipografia; sem logo digital; clonar war-room/desk de outro post GAT.'
+              : 'ESTRUTURA DA PEÇA (obrigatória): 1) local ÚNICO de entrega (≥70% quadro); '
+                  '2) tipografia do método na faixa creme inferior; 3) logo digital + foguete prop. '
                   '${GadgetAppsCaptionBank.sceneBodyForIndex(gatBankIndex)} '
+                  'TIP: faixa creme ~22–25%; frase 1 grande (navy+laranja); frase 2 cobre bem menor. '
                   'Paleta laranja GAT / navy / creme (SEM códigos # na tela). '
                   'LOGO: wordmark digital Gadget Apps top-left obrigatório. '
                   'Sem pessoas ou no máximo 1 profissional B2B sóbrio. Sem Lino, sem azul DS. '
                   'NARRATIVA VISUAL: ilustrar o gancho "${art.hook}" — cena deste índice, não a do post anterior. '
-                  'HARD FAIL: fundo neutro vazio + tip sem cena; hex/# na tipografia; sem logo digital; '
-                  'HARD FAIL: reciclar a mesma war-room de outro pedido GAT.',
+                  'HARD FAIL: tip miúda; P1≈P2; tip sem faixa; hex/#; sem logo digital; '
+                  'clonar a mesma war-room/desk de outro pedido GAT.',
           // Gancho na arte = mesmo índice da cena (GAT-01…08).
           // On-art hook = same scene index (GAT-01…08).
           hook: art.hook,
