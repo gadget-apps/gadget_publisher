@@ -416,26 +416,65 @@ class SceneDirection {
               : (withGatMascot
                   ? 'shared_attention_on_routine'
                   : 'task_handoff'),
-          lighting: 'neutral_studio_even',
+          lighting: _pickConst(
+            const [
+              'neutral_studio_even',
+              'warm_practical_desk_lamp',
+              'soft_window_side_light',
+            ],
+            salt,
+            4,
+          ),
+          // Still GAT: fundo muda com o salt (não trava em clean_tech_workspace).
+          // GAT still: background changes with salt (not locked to clean_tech_workspace).
           backgroundType: motion
               ? 'brand_presentation_over_soft_real_bokeh'
-              : 'clean_tech_workspace',
+              : _pickConst(
+                  const [
+                    'clean_tech_workspace',
+                    'product_war_room_dusk',
+                    'go_live_ops_desk',
+                    'discovery_round_table',
+                    'commercial_tech_meeting',
+                  ],
+                  salt,
+                  5,
+                ),
           requiredProps: withGatMascot
-              ? const [
+              ? [
                   'rocket_logo_mark',
                   'mascot_official_ref',
                   'minimal_desk',
-                  'process_board_or_cards',
+                  _pickConst(
+                    const [
+                      'process_board_or_cards',
+                      'dual_monitors_kanban',
+                      'release_checklist',
+                      'proposal_wireframes',
+                    ],
+                    salt,
+                    6,
+                  ),
                 ]
-              : const [
+              : [
                   'rocket_logo_mark',
                   'minimal_desk',
-                  'process_board_or_cards',
+                  _pickConst(
+                    const [
+                      'process_board_or_cards',
+                      'dual_monitors_kanban',
+                      'release_checklist',
+                      'proposal_wireframes',
+                      'ops_runbook_headset',
+                    ],
+                    salt,
+                    6,
+                  ),
                 ],
-          environmentDensity: 'sparse_clean',
+          environmentDensity: motion ? 'sparse_clean' : 'dense_task_led',
           motionPace: motion ? 'lecture_didactic' : 'still_hold',
           logoZone: 'logo_top_left',
-          textZone: 'text_top_band',
+          textZone: 'text_lower_third',
           peopleZone: withGatMascot
               ? (motion
                   ? 'presenter_foreground_support_mid'

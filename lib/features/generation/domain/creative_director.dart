@@ -219,9 +219,6 @@ class CreativeDirector {
 
     final anjelino = brand == PostBrand.angelsCare && useOfficialMascot;
     final gatMascot = brand == PostBrand.gadgetApps && useOfficialMascot;
-    final gatOnArt = brand == PostBrand.gadgetApps
-        ? GadgetAppsCaptionBank.pickOnArt(seed: roll.nextInt(1 << 30))
-        : null;
     final dsMascot = brand == PostBrand.diariaSegura && useOfficialMascot;
 
     // Entropy do pedido: tip + câmera/fundo/props/trilha mudam juntos.
@@ -231,7 +228,16 @@ class CreativeDirector {
       format.id,
       DateTime.now().microsecondsSinceEpoch,
       roll.nextInt(1 << 30),
+      roll.nextInt(1 << 30),
     );
+    // GAT: mesmo índice do banco para gancho + cena + narração (sem trava no GAT-02).
+    // GAT: same bank index for hook + scene + narration (no lock on GAT-02).
+    final gatBankIndex = brand == PostBrand.gadgetApps
+        ? GadgetAppsCaptionBank.indexFor(seed: varietySalt)
+        : 0;
+    final gatOnArt = brand == PostBrand.gadgetApps
+        ? GadgetAppsCaptionBank.onArt[gatBankIndex]
+        : null;
     // AC: cada nova proposta sorteia dica/ângulo (não trava no mesmo pedido do dia).
     // AC: each new proposal rolls tip/angle (does not lock to the same day request).
     final AngelsCareTipTheme? acTip;
@@ -405,52 +411,45 @@ class CreativeDirector {
           // GAT editorial line: brand affirmation in the market.
           objective: userNote.trim().isEmpty
               ? 'Afirmar a Gadget Apps Technology no mercado: método, entrega real e orquestração de IA com processos — '
-                  'tom B2B sóbrio, sem hype vazio.'
+                  'tom B2B sóbrio, sem hype vazio. Ângulo deste post: ${gatOnArt!.hook}'
               : userNote.trim(),
           scene: gatMascot
               ? 'ESTRUTURA DA PEÇA (obrigatória): 1) mundo de entrega B2B denso (≥70% do quadro); '
                   '2) tipografia do método no terço inferior (≤25% altura); 3) logo pequeno com margem. '
-                  'CENA ELABORADA (não fundo vazio): war-room / mesa de produto BR ao entardecer — '
-                  'mesa de vidro com dois monitores (wireframe + kanban), proposta impressa, post-its, '
-                  'notebook aberto, cabo USB, luminária cobre-laranja; cidade só no vidro da janela '
-                  '(bokeh de fundo, NÃO o prato inteiro). '
+                  '${GadgetAppsCaptionBank.sceneBodyForIndex(gatBankIndex)} '
                   'ESTILO: mascote oficial GAT v3 (corpo branco arredondado, viseira preta com dois olhos '
                   'laranja, foguete oficial no peito, bandeja hover com aro laranja — Style Reference) '
-                  'DENTRO da cena (~45–55% altura): bandeja apoiada no vidro da mesa, uma mão no '
-                  'notebook ou post-it, a outra no monitor — o objeto reage. '
+                  'DENTRO da cena (~45–55% altura): bandeja com contato no cenário — o objeto reage. '
                   'NUNCA só apontar no vazio nem sticker flutuando em wallpaper. '
                   'Humanos opcionais: B2B fotorealistas BR pele clara/média (blazer/polo sóbrio de série). '
-                  'NARRATIVA VISUAL DO MÉTODO: ambiente mostra análise→proposta→dev→implantação '
-                  '(telas, papéis, board) — não só texto na arte. '
+                  'NARRATIVA VISUAL: a cena ilustra o gancho "${gatOnArt.hook}" — não reciclar a mesma mesa. '
                   'Paleta #E67E22 / #AA6523 / #2C3E50 / #F4F4F4. Sem Lino/AC, sem azul DS. '
-                  'HARD FAIL: void escuro + logo canto + mascote colado + tip.'
+                  'HARD FAIL: void escuro + logo canto + mascote colado + tip; '
+                  'HARD FAIL: repetir a war-room genérica de outro post GAT.'
               : 'ESTRUTURA DA PEÇA (obrigatória): 1) workspace/entrega denso (≥70% quadro); '
                   '2) tipografia do método no terço inferior; 3) foguete/wordmark como marca, não herói solto. '
-                  'CENA ELABORADA: war-room técnico limpo — monitores com fluxo de entrega, '
-                  'rascunhos de proposta, board de implantação, luz prática quente; '
-                  'foguete metálico cobre/laranja integrado à mesa/ambient (reflexo, escala real), '
-                  'não ícone flutuando no vazio. Paleta #E67E22 / #2C3E50 / #F4F4F4. '
+                  '${GadgetAppsCaptionBank.sceneBodyForIndex(gatBankIndex)} '
+                  'Paleta #E67E22 / #2C3E50 / #F4F4F4. '
                   'Sem pessoas ou no máximo 1 profissional B2B sóbrio. Sem Lino, sem azul DS. '
-                  'HARD FAIL: fundo neutro vazio + wordmark + tip sem cena.',
-          // Gancho na arte varia com o banco GAT-01…08 (mesmo índice).
-          // On-art hook rotates with bank GAT-01…08 (same index).
-          hook: gatOnArt!.hook,
+                  'NARRATIVA VISUAL: ilustrar o gancho "${gatOnArt!.hook}" — cena deste índice, não a do post anterior. '
+                  'HARD FAIL: fundo neutro vazio + wordmark + tip sem cena; '
+                  'HARD FAIL: reciclar a mesma war-room de outro pedido GAT.',
+          // Gancho na arte = mesmo índice da cena (GAT-01…08).
+          // On-art hook = same scene index (GAT-01…08).
+          hook: gatOnArt.hook,
           support: gatOnArt.support,
-          // Tema sonoro GAT fixo (WAV no CF); cena muda pelo briefing.
-          // Fixed GAT sonic theme (WAV in CF); scene changes by briefing.
+          // Tema sonoro GAT fixo (WAV no CF); cena muda pelo índice do banco.
+          // Fixed GAT sonic theme (WAV in CF); scene changes by bank index.
           music: 'tema Gadget Apps tech instrumental, sem letra',
-          // Só frases faláveis — sem +, parênteses de meta nem ids de banco.
-          // Spoken sentences only — no +, meta parentheses or bank ids.
-          narration:
-              'Startup de Inteligência Artificial não se prova em slide. '
-              'Se prova em delivery. '
-              'Ciclo completo: consultoria em processos e orquestração de IA. '
-              'Gadget Apps.',
+          // Narração alinhada ao mesmo índice do banco.
+          // Narration aligned to the same bank index.
+          narration: GadgetAppsCaptionBank.narrationForIndex(gatBankIndex),
           avoid:
               'Sem hype vazio; sem stock de aperto de mão; sem Lino/Anjelino; sem neon/roxo genérico; '
               'sem redesenhar o mascote oficial; sem legenda infantil ou slogan empilhado; '
               'sem cartaz infantil (void + logo canto + mascote sticker); '
-              'sem fundo bokeh vazio; legenda deve seguir o banco oficial GAT-01…08.',
+              'sem fundo bokeh vazio; sem repetir a cena/gancho do post GAT anterior; '
+              'legenda deve seguir o banco oficial GAT-01…08 (índice $gatBankIndex).',
         ),
       PostBrand.diariaSegura => (
           // Linha editorial DS: curiosidades sobre limpeza doméstica (canais prontos pré go-live).
