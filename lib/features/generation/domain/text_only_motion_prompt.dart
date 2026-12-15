@@ -54,8 +54,8 @@ class TextOnlyMotionPrompt {
     }
   }
 
-  /// Tamanho + cor das frases (laranja grande → marrom menor).
-  /// Phrase size + color (large orange → smaller brown).
+  /// Tamanho + cor das frases — SÓ nomes de cor (nunca hex no prompt).
+  /// Phrase size + color — color NAMES only (never hex in the prompt).
   static String tipStyleLockEn({
     required PostBrand brand,
     required String hook,
@@ -63,26 +63,27 @@ class TextOnlyMotionPrompt {
   }) {
     final h = hook.trim();
     final s = support.trim();
-    final c1 = phrase1Hex(brand);
-    final c2 = phrase2Hex(brand);
     final l1 = phrase1LabelEn(brand);
     final l2 = phrase2LabelEn(brand);
+    // Hex NÃO entra no prompt: a IA free copia #E67E22 como tipografia.
+    // Hex stays OUT of the prompt: free AI paints #E67E22 as tip text.
     final p2 = s.isEmpty
         ? ''
         : '''
-- Phrase 2 fill = $l2 $c2 — BOLD but ~15–20% SMALLER than phrase 1.
+- Phrase 2 fill = $l2 only — BOLD but ~15–20% SMALLER than phrase 1.
   Exact visible phrase 2: "$s"
   Never the same hue as phrase 1. Never black/gray/white fill.
-  Do NOT print the hex or the color name.''';
+  Never write color codes, #RGB, or the color name as letters on screen.''';
     return '''
 TIP TYPE LOCK (NON-NEGOTIABLE — ${brand.label}):
 Centered stack in the LOWER text band (safe margins). Phone-readable hero type.
-VISIBLE WORDS ONLY — the quoted PT-BR lines. Nothing else may be readable on screen.
-INTERNAL FILL (do not typeset these codes or names):
-- Phrase 1 fill = $l1 $c1 — LARGE (≈90–120 px on 1080; ~10–12% of frame height).
+VISIBLE WORDS ONLY — the quoted PT-BR lines below. NOTHING else readable on screen.
+FILL HUE (describe the color — NEVER typeset codes):
+- Phrase 1 fill = $l1 — LARGE hero type (~10–12% of frame height).
 $p2
 Phrase 1 and phrase 2 must look like two different brand hues.
-FORBIDDEN on screen: hex codes, #RGB, color names, "Phrase", px, timing, prompt words.
+HARD FAIL if any of these appear as readable glyphs: #, hex digits, RGB, "Phrase",
+px, timing labels, prompt words, or a color name painted as text.
 Exact visible phrase 1: "$h"''';
   }
 
@@ -122,10 +123,7 @@ Props stay blank — tip is overlay type, never handwriting on objects.
     final d = durationSec <= 0 ? 15 : durationSec;
     final t1 = (d / 3).toStringAsFixed(1);
     final t2 = ((2 * d) / 3).toStringAsFixed(1);
-    final c1 = phrase1Hex(brand);
-    final c2 = phrase2Hex(brand);
     final l1 = phrase1LabelEn(brand);
-    final l2 = phrase2LabelEn(brand);
 
     final ctx = baseScenePrompt.trim();
     final ctxClip = ctx.isEmpty
@@ -140,7 +138,7 @@ Props stay blank — tip is overlay type, never handwriting on objects.
 TEXT-ONLY MOTION FROM APPROVED STILL (${d}s) — EXTERNAL AI I2V/Veo — ${brand.label}:
 Locked keyframe = approved still. People, props, logo, lighting, camera FROZEN.
 Animate ONLY centered tip typography. No Ken Burns / pan / zoom / scene motion.
-INTERNAL FILL only (do not typeset): phrase 1 = $l1 $c1.
+Phrase 1 fill = $l1 (hue only — never paint codes on screen).
 
 Visible text only: "$h"
 
@@ -162,7 +160,7 @@ Always CENTERED and organized (one tidy vertical stack in the lower text band).
 $tipStyle
 
 CHOREOGRAPHY (NON-NEGOTIABLE — 1 entra → 2 substitui → as duas fecham):
-Hex codes stay off the picture.
+On-screen words are ONLY the quoted PT-BR lines — no codes between them.
 1) ENTER alone, large, phrase-1 fill: "$h"
 2) REPLACE it in the same place, slightly smaller, phrase-2 fill: "$s"
 3) BOTH together where phrase 2 was (phrase 1 on top, phrase 2 under) — HOLD "fecha".
@@ -171,7 +169,7 @@ Rough timing: beat1 0→~${t1}s | beat2 ~${t1}s→~${t2}s | beat3+hold ~${t2}s�
 $audio
 
 HARD FAIL: corner drift; tiny tip; same color on both lines; rewritten tip;
-hex or color name painted on screen; moving people/scene;
+any #… / hex / RGB glyphs painted on screen; moving people/scene;
 inventing music inside the AI clip (silent output only).
 $ctxClip
 '''.trim();
@@ -265,10 +263,11 @@ GAT WORLD (REQUIRED — fill the frame):
 Real tech delivery scene: Brazilian B2B workspace / war-room / product desk with
 monitors, sketches, cables, warm practical light — OR a rich volumetric tech stage
 with architecture, reflections, light shafts, and depth fog.
-Hero (mascot OR rocket mark) lives INSIDE that world and TOUCHES it (hand on desk,
+Hero (mascot OR desk rocket prop) lives INSIDE that world and TOUCHES it (hand on desk,
 monitor or laptop — not a pose in front of the set). Show METHOD as visual story (analysis → proposal → build →
 ship) through environment and motion, not only as on-screen words.
-Logo: small, tidy, safe margin — never the main subject.''';
+${digitalLogoLockEn(PostBrand.gadgetApps)}
+''';
       case PostBrand.angelsCare:
         return '''
 AGC WORLD (REQUIRED — fill the frame):
@@ -277,15 +276,39 @@ cream/orange palette). Real caregiving moment with cast matching the tip — peo
 space fill the frame; tip overlays the living scene.
 If Lino is ON he handles the tip prop (phone/tablet/cup) with both the cast and the furniture
 (hand on table, feet on floor); if OFF keep
-stylized 3D CGI home world. Logo small with safe margin — never the hero.''';
+stylized 3D CGI home world.
+${digitalLogoLockEn(PostBrand.angelsCare)}
+''';
       case PostBrand.diariaSegura:
         return '''
 DS WORLD (REQUIRED — fill the frame):
 Brazilian home / soft neighborhood cleaning world in DiáriaSegura blue–gray.
 Show a useful cleaning curiosity as a lived scene (room, tools, diarista action).
 If the DS mascot is ON, they wipe or hold the cloth/bucket with the diarista —
-not a mascot sticker on empty blue void. Logo small with safe margin.''';
+not a mascot sticker on empty blue void.
+${digitalLogoLockEn(PostBrand.diariaSegura)}
+''';
     }
+  }
+
+  /// Logo oficial = overlay digital (prop na mesa NÃO conta).
+  /// Official logo = digital overlay (desk prop does NOT count).
+  static String digitalLogoLockEn(PostBrand brand) {
+    final mark = switch (brand) {
+      PostBrand.gadgetApps =>
+        'official Gadget Apps wordmark + rocket mark (kit logo_sem_fundo)',
+      PostBrand.angelsCare =>
+        'official Angel\'s Care wing+heart mark (kit logo)',
+      PostBrand.diariaSegura =>
+        'official DiáriaSegura split wordmark (kit logo_sem_fundo)',
+    };
+    return '''
+DIGITAL LOGO LOCK (NON-NEGOTIABLE — ${brand.label}):
+Composite the $mark as a FLAT transparent UI overlay — top-left, ≥6% margin.
+It must stay sharp and readable for the WHOLE clip (every frame).
+A 3D rocket/figurine/mascot on the desk is a PROP — it does NOT replace the logo overlay.
+HARD FAIL: no digital wordmark; logo only as a toy on the table; reinvented mark;
+logo covering tip text or faces.''';
   }
 
   /// Cena concreta padrão se o brief não trouxe scene (anti-vazio).
@@ -357,10 +380,6 @@ fake play-button poster; tiny unreadable tip; same color on both tip lines.''';
     final d = durationSec <= 0 ? 15 : durationSec;
     final t1 = (d / 3).toStringAsFixed(1);
     final t2 = ((2 * d) / 3).toStringAsFixed(1);
-    final c1 = phrase1Hex(brand);
-    final c2 = phrase2Hex(brand);
-    final l1 = phrase1LabelEn(brand);
-    final l2 = phrase2LabelEn(brand);
     final scene = sceneEn.trim();
     final objective = objectiveEn.trim();
     final aspect = aspectLockEn(format);
@@ -381,25 +400,33 @@ TIP CHOREOGRAPHY (1 entra → fecha):
 Show ONLY this text, large, phrase-1 fill: "$h"
 1) That line ENTERS centered alone.
 2) HOLD ("fecha") until ${d}s while the plate KEEPS MOVING underneath.
-Never add a hex code above or beside the line.
+Never invent extra lines between phrase 1 and phrase 2.
 '''
         : '''
 TIP CHOREOGRAPHY (NON-NEGOTIABLE — 1 entra → 2 substitui → as duas fecham):
-On-screen words are ONLY the quotes. Hex codes stay off the picture.
+On-screen words are ONLY the two quoted PT-BR lines. No codes between them.
 1) ENTER alone, large, phrase-1 fill: "$h"
 2) REPLACE it in the same place, slightly smaller, phrase-2 fill: "$s"
 3) BOTH together where phrase 2 was — HOLD "fecha"
    (phrase 1 on top, large; phrase 2 under, smaller).
 Timing ~ ${t1}s / ${t2}s / ${d}s.
 Plate + camera KEEP MOVING on every beat — tip swaps must not stutter.
+HARD FAIL: any third line (codes, #…, color names) between or beside the tips.
 ''';
 
     final audio = PostsThemeAudio.promptLockEn();
     final sceneResolved = scene.isEmpty ? defaultSceneEn(brand) : scene;
+    // Strip #hex from scene notes so free AI cannot paint them as tip text.
+    // Remove #hex from scene notes so free AI cannot paint them as tip text.
+    final sceneClean = sceneResolved
+        .replaceAll(RegExp(r'#[0-9A-Fa-f]{3,8}\b'), '')
+        .replaceAll(RegExp(r'\s{2,}'), ' ')
+        .trim();
     final sceneBlock = '''
 SCENE / COMPOSITION (NON-NEGOTIABLE — shoot THIS):
-Any #hex or color name in these notes is palette only — NEVER write it on screen.
-$sceneResolved
+Palette cues are visual only — NEVER paint color codes or #… as readable text.
+$sceneClean
+${digitalLogoLockEn(brand)}
 ''';
 
     return '''
@@ -449,7 +476,8 @@ HARD FAIL: kids-poster; still/JPG/PNG only; wrong aspect (Feed=1:1; Reels/Storie
 never 16:9); stuttering tip swaps; any audio/music/SFX; numeric age on-screen;
 wrong brand palette/mascot; rewritten tip; shaky zoompan; tiny unreadable tip;
 same color for phrase 1 and 2; empty bokeh wallpaper; talking mouth / lip-sync /
-talking avatar; any hex code or color name painted on screen (#E67E22, #AA6523, #7A3E1D, orange, brown).
+talking avatar; any #… / hex / RGB / color-name glyphs painted on screen;
+missing digital logo overlay (desk prop alone is not enough).
 '''.trim();
   }
 }

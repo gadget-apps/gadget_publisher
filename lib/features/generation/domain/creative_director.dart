@@ -369,7 +369,7 @@ class CreativeDirector {
                   '(NÃO fotoreal; humanos + ambiente no mesmo render CGI). '
                   'Gemini Apps: @angelscare. '
                   'Sem Lino — mascote opcional, OFF nesta peça. '
-                  'AMBIENTE: casa BR creme #FFF8F5 / #FFEEE0 — cômodo/ângulo definidos pelo '
+                  'AMBIENTE: casa BR creme / pêssego suave — cômodo/ângulo definidos pelo '
                   'CONTEXTO DA DICA (não repetir sempre a mesma sala). '
                   '$acCastLine'
                   '$acCaregiverUniformLine'
@@ -377,8 +377,9 @@ class CreativeDirector {
                   '$acTouchLine'
                   'CONTEXTO DA DICA (obrigatório na ação): '
                   '${acTip?.sceneContextEn ?? 'cast acting the tip, not posing'}. '
-                  'Logo Angel\'s Care topo; dica tipográfica overlay grande e legível (#E67E22) '
-                  'com o gancho EXATO — não só cena institucional. Sem papéis fora do cast.',
+                  'Logo Angel\'s Care digital no topo (overlay); dica tipográfica overlay '
+                  'grande em laranja da marca com o gancho EXATO — sem códigos na tela. '
+                  'Sem papéis fora do cast.',
           hook: acTip?.hookOnArt ??
               (acFamilyOnly
                   ? 'Rotina no app. Casa mais calma.'
@@ -428,16 +429,19 @@ class CreativeDirector {
                   'NUNCA só apontar no vazio nem sticker flutuando em wallpaper. '
                   'Humanos opcionais: B2B fotorealistas BR pele clara/média (blazer/polo sóbrio de série). '
                   'NARRATIVA VISUAL: a cena ilustra o gancho "${art.hook}" — não reciclar a mesma mesa. '
-                  'Paleta #E67E22 / #AA6523 / #2C3E50 / #F4F4F4. Sem Lino/AC, sem azul DS. '
-                  'HARD FAIL: void escuro + logo canto + mascote colado + tip; '
+                  'Paleta laranja GAT / cobre / navy / creme (SEM escrever códigos na arte). '
+                  'LOGO: wordmark digital Gadget Apps top-left (prop foguete na mesa NÃO substitui). '
+                  'Sem Lino/AC, sem azul DS. '
+                  'HARD FAIL: void escuro + mascote colado + tip; hex/# na tipografia; sem logo digital; '
                   'HARD FAIL: repetir a war-room genérica de outro post GAT.'
               : 'ESTRUTURA DA PEÇA (obrigatória): 1) workspace/entrega denso (≥70% quadro); '
-                  '2) tipografia do método no terço inferior; 3) foguete/wordmark como marca, não herói solto. '
+                  '2) tipografia do método no terço inferior; 3) logo digital + foguete prop opcional. '
                   '${GadgetAppsCaptionBank.sceneBodyForIndex(gatBankIndex)} '
-                  'Paleta #E67E22 / #2C3E50 / #F4F4F4. '
+                  'Paleta laranja GAT / navy / creme (SEM códigos # na tela). '
+                  'LOGO: wordmark digital Gadget Apps top-left obrigatório. '
                   'Sem pessoas ou no máximo 1 profissional B2B sóbrio. Sem Lino, sem azul DS. '
                   'NARRATIVA VISUAL: ilustrar o gancho "${art.hook}" — cena deste índice, não a do post anterior. '
-                  'HARD FAIL: fundo neutro vazio + wordmark + tip sem cena; '
+                  'HARD FAIL: fundo neutro vazio + tip sem cena; hex/# na tipografia; sem logo digital; '
                   'HARD FAIL: reciclar a mesma war-room de outro pedido GAT.',
           // Gancho na arte = mesmo índice da cena (GAT-01…08).
           // On-art hook = same scene index (GAT-01…08).
@@ -473,7 +477,7 @@ class CreativeDirector {
                   'balde, produto de limpeza, luz de janela; diarista em AÇÃO de limpeza. '
                   'Mascote oficial DS (Style Reference) com contato no cenário. '
                   'NARRATIVA VISUAL: ilustrar "${art.hook}" / "${art.support}". '
-                  'Paleta #1B6CA8 / #EEF2F6 / #1A334C. Sem Lino/AC, sem foguete GAT. '
+                  'Paleta azul DS / cinza claro / navy (SEM códigos # na tela). Sem Lino/AC, sem foguete GAT. '
                   'HARD FAIL: fundo azul vazio + logo + mascote colado; '
                   'HARD FAIL: tipografia desconectada (frase 2 deve completar a 1).'
               : 'ESTRUTURA DA PEÇA (obrigatória): 1) casa/bairro vividos (≥70% quadro); '
