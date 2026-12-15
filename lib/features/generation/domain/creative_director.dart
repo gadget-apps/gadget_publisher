@@ -8,6 +8,7 @@ import '../../queue/domain/spoken_narration.dart';
 import '../../queue/domain/weekly_creative_mix.dart';
 import 'brand_golden_rule.dart';
 import 'brand_visual_profile.dart';
+import 'diaria_segura_caption_bank.dart';
 import 'gadget_apps_caption_bank.dart';
 import 'imagineart_catalog.dart';
 import 'imagineart_router.dart';
@@ -230,10 +231,13 @@ class CreativeDirector {
       roll.nextInt(1 << 30),
       roll.nextInt(1 << 30),
     );
-    // GAT: mesmo índice do banco para gancho + cena + narração (sem trava no GAT-02).
-    // GAT: same bank index for hook + scene + narration (no lock on GAT-02).
+    // GAT/DS: índice tipográfico (16 pares conectados) por pedido.
+    // GAT/DS: tipography index (16 connected pairs) per request.
     final gatBankIndex = brand == PostBrand.gadgetApps
         ? GadgetAppsCaptionBank.indexFor(seed: varietySalt)
+        : 0;
+    final dsBankIndex = brand == PostBrand.diariaSegura
+        ? DiariaSeguraCaptionBank.indexFor(seed: varietySalt)
         : 0;
     // AC: cada nova proposta sorteia dica/ângulo (não trava no mesmo pedido do dia).
     // AC: each new proposal rolls tip/angle (does not lock to the same day request).
@@ -450,45 +454,48 @@ class CreativeDirector {
               'sem redesenhar o mascote oficial; sem legenda infantil ou slogan empilhado; '
               'sem cartaz infantil (void + logo canto + mascote sticker); '
               'sem fundo bokeh vazio; sem repetir a cena/gancho do post GAT anterior; '
-              'legenda deve seguir o banco oficial GAT-01…08 (índice $gatBankIndex).',
+              'legenda deve seguir o banco oficial GAT (índice tipográfico $gatBankIndex/16).',
         );
       }(),
-      PostBrand.diariaSegura => (
-          // Linha editorial DS: curiosidades sobre limpeza doméstica (canais prontos pré go-live).
-          // DS editorial line: domestic cleaning curiosities (channels ready pre go-live).
+      PostBrand.diariaSegura => () {
+        final art = DiariaSeguraCaptionBank.onArt[dsBankIndex];
+        return (
+          // Linha editorial DS: curiosidades sobre limpeza doméstica.
+          // DS editorial line: domestic cleaning curiosities.
           objective: userNote.trim().isEmpty
-              ? 'Compartilhar uma curiosidade útil sobre limpeza doméstica (hábitos, materiais, organização da casa), '
-                  'em tom prático e azul DiáriaSegura — sem drama.'
+              ? 'Compartilhar uma curiosidade útil sobre limpeza doméstica — '
+                  'ângulo deste post: ${art.hook}'
               : userNote.trim(),
           scene: dsMascot
               ? 'ESTRUTURA DA PEÇA (obrigatória): 1) cena doméstica vivida (≥70% quadro); '
                   '2) tipografia da curiosidade no terço inferior; 3) logo pequeno com margem. '
                   'CENA ELABORADA: limiar cozinha/sala de apartamento BR — bancada com pano, '
-                  'balde, produto de limpeza, luz de janela; bairro azul–cinza suave lá fora. '
-                  'Diarista em avental/top sólido + calça de trabalho (guarda-roupa de série) '
-                  'em AÇÃO de limpeza (não pose). Mascote oficial DS (Style Reference do kit) '
-                  'segura o pano ou o balde junto da diarista, pés/contato na bancada ou no chão — '
-                  'NUNCA sticker no void azul nem pose parada. '
+                  'balde, produto de limpeza, luz de janela; diarista em AÇÃO de limpeza. '
+                  'Mascote oficial DS (Style Reference) com contato no cenário. '
+                  'NARRATIVA VISUAL: ilustrar "${art.hook}" / "${art.support}". '
                   'Paleta #1B6CA8 / #EEF2F6 / #1A334C. Sem Lino/AC, sem foguete GAT. '
-                  'HARD FAIL: fundo azul vazio + logo + mascote colado.'
+                  'HARD FAIL: fundo azul vazio + logo + mascote colado; '
+                  'HARD FAIL: tipografia desconectada (frase 2 deve completar a 1).'
               : 'ESTRUTURA DA PEÇA (obrigatória): 1) casa/bairro vividos (≥70% quadro); '
                   '2) tipografia da curiosidade no terço inferior; 3) logo pequeno. '
-                  'CENA ELABORADA: cômodo BR concreto (cozinha, banheiro ou sala) com props '
-                  'de limpeza visíveis e diarista em ação prática; ilustração azul–cinza '
-                  'do mundo DS (#1B6CA8 / #EEF2F6 / #1A334C). Sem mascote DS (OFF). '
-                  'Logo DiáriaSegura transparente com margem. Sem Lino, sem creme AC, sem foguete GAT. '
-                  'HARD FAIL: void azul + tip sem ação de limpeza.',
-          hook: 'Curiosidade de limpeza.',
-          support: 'Um detalhe prático que muda a rotina da casa — e da diarista.',
+                  'CENA ELABORADA: cômodo BR concreto com props de limpeza e diarista em ação; '
+                  'ilustração azul–cinza DS. '
+                  'NARRATIVA VISUAL: ilustrar "${art.hook}" / "${art.support}". '
+                  'Sem mascote DS (OFF). Sem Lino, sem creme AC, sem foguete GAT. '
+                  'HARD FAIL: void azul + tip sem ação; '
+                  'HARD FAIL: tipografia desconectada (frase 2 deve completar a 1).',
+          hook: art.hook,
+          support: art.support,
           music: 'instrumento leve, sem letra, energia prática',
-          narration:
-              'Uma curiosidade simples sobre limpeza doméstica pode facilitar o dia a dia na casa.',
+          narration: '${art.hook} ${art.support}',
           avoid:
               'Sem Lino/Anjelino; sem laranja AC; sem misturar identidade GAT; '
               'sem cartaz infantil / void azul com sticker; '
+              'sem tipografia desconectada; '
               'sem virar só venda do app sem curiosidade útil; '
-              'legenda deve seguir o banco oficial DS-01…08.',
-        ),
+              'legenda deve seguir o banco oficial DS (tipografia $dsBankIndex/16).',
+        );
+      }(),
     };
 
     // Motion palestra: overlay de narrador + cena alinhada à narração.

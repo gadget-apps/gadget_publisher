@@ -31,8 +31,9 @@ void main() {
   });
 
   group('GadgetAppsCaptionBank API', () {
-    test('banco tem 8 legendas longas com site', () {
+    test('banco tem 8 legendas longas com site e 16 tipografias', () {
       expect(GadgetAppsCaptionBank.captions.length, 8);
+      expect(GadgetAppsCaptionBank.onArt.length, 16);
       for (final c in GadgetAppsCaptionBank.captions) {
         expect(c, contains(GadgetAppsCaptionBank.siteUrl));
         expect(c, contains('#GadgetApps'));
