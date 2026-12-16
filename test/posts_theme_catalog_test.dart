@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gadget_publisher/features/generation/domain/posts_theme_catalog.dart';
+import 'package:gadget_publisher/features/queue/domain/social_post.dart';
 
 void main() {
   group('PostsThemeCatalog', () {
@@ -10,6 +11,21 @@ void main() {
       final ids = PostsThemeCatalog.builtins.map((o) => o.id).toSet();
       expect(ids.length, PostsThemeCatalog.builtins.length);
       expect(ids, contains(PostsThemeCatalog.official.id));
+    });
+
+    test('forBrand: AGC tem tema próprio; GAT e DS usam o oficial', () {
+      expect(
+        PostsThemeCatalog.forBrand(PostBrand.angelsCare).fileName,
+        'tema_angels_care.wav',
+      );
+      expect(
+        PostsThemeCatalog.forBrand(PostBrand.gadgetApps).id,
+        PostsThemeCatalog.official.id,
+      );
+      expect(
+        PostsThemeCatalog.forBrand(PostBrand.diariaSegura).id,
+        PostsThemeCatalog.official.id,
+      );
     });
 
     test('byId cai no oficial quando desconhecido', () {

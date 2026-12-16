@@ -517,7 +517,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
   /// Anexa MP4/WebM/MOV já gerado fora — tema (lista/WAV) antes do mux.
   /// Attaches externally generated MP4/WebM/MOV — theme (list/WAV) before mux.
   Future<void> _attachMotionFromApp(SocialPost post) async {
-    final themeChoice = await showMotionThemePickerDialog(context);
+    final themeChoice =
+        await showMotionThemePickerDialog(context, brand: post.brand);
     if (!mounted || themeChoice == null) return;
 
     final files = await FilePicker.pickFiles(
