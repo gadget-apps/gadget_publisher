@@ -8,7 +8,7 @@ void main() {
     expect(GadgetAppsCaptionBank.onArt.length, 24);
     expect(GadgetAppsCaptionBank.sceneBodies.length, 24);
     expect(GadgetAppsCaptionBank.narrationOpenings.length, 24);
-    expect(GadgetAppsCaptionBank.captions.length, 9);
+    expect(GadgetAppsCaptionBank.captions.length, 10);
     // Par clássico desconexo removido.
     // Classic disconnected pair removed.
     final hooks = GadgetAppsCaptionBank.onArt.map((e) => e.hook).toSet();
