@@ -47,7 +47,7 @@ Future<FlowOutcomeAction?> showFlowOutcomeDialog(
           if (secondaryLabel != null)
             TextButton(
               onPressed: () => Navigator.pop(ctx, secondaryAction),
-              child: Text(secondaryLabel!),
+              child: Text(secondaryLabel),
             ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: color),

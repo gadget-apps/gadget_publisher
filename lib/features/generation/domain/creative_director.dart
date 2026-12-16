@@ -134,10 +134,6 @@ class CreativeDirector {
     );
     notes.addAll(decision.plan.autoFixesPt);
     notes.add(
-      'Pipeline: ${decision.plan.toolsLine} '
-      '(confiança ${decision.plan.confidence.labelPt}).',
-    );
-    notes.add(
       'Seu papel: validar, ajustar textos/cena ou vetar (excluir / não gerar arte).',
     );
 
@@ -261,25 +257,18 @@ class CreativeDirector {
         '(${acTip.id}).',
       );
     }
-    final whoPt = useTalkingAvatar && !useOfficialMascot
-        ? 'Avatar fala o roteiro'
-        : voiceCast.label;
-    final audioPt = useTalkingAvatar && !useOfficialMascot && audio.needsNarration
-        ? 'Fala do avatar (${audio.label})'
-        : audio.label;
+    // Avatar falante e áudio na IA ficam sempre OFF (MP4 mudo; tema entra no Publisher).
+    // Talking avatar and in-AI audio stay OFF (silent MP4; theme is added by the Publisher).
     notes.add(
       'Escolha automática da proposta: '
       '${motion ? 'motion' : 'estático'} · '
       'mascote ${useOfficialMascot ? 'ON' : 'OFF'} · '
-      'avatar ${useTalkingAvatar ? 'ON — fala o roteiro' : 'OFF'} · '
-      '$audioPt · $whoPt · ${resolvedAudience.label}.',
+      'avatar OFF · vídeo mudo · ${resolvedAudience.label}.',
     );
     notes.add(
       motion
-          ? (format == PostFormat.reels
-              ? 'Reels → motion (crédito de vídeo só após sua confirmação).'
-              : 'Motion nesta peça (crédito de vídeo só após sua confirmação).')
-          : 'Peça estática nesta proposta (menor custo ImagineArt).',
+          ? 'Motion: copie o prompt, gere o MP4 mudo na IA externa e anexe aqui.'
+          : 'Still: copie o prompt, gere a imagem na IA externa e anexe aqui.',
     );
     if (CreativeBrief.officialMascotAllowed(brand)) {
       notes.add(

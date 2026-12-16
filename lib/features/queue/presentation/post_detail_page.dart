@@ -14,17 +14,12 @@ import '../../../core/web_download.dart';
 import '../../generation/data/generation_service.dart';
 import '../../generation/data/media_upload_service.dart';
 import '../../generation/domain/caption_quality.dart';
-import '../../generation/domain/imagineart_credit.dart';
-import '../../generation/domain/motion_error_message.dart';
-import '../../generation/domain/reject_reason_category.dart';
 import '../../generation/domain/still_kit_zip.dart';
 import '../data/social_posts_repository.dart';
 import '../domain/art_engine.dart';
-import '../domain/creative_brief.dart';
 import '../domain/post_flow_step.dart';
 import '../domain/social_post.dart';
 import 'widgets/approve_dialog.dart';
-import 'widgets/didactic_help.dart';
 import 'widgets/flow_outcome_dialog.dart';
 import 'widgets/motion_theme_picker_dialog.dart';
 import 'widgets/post_step_bar.dart';
@@ -64,21 +59,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
   String? _error;
   bool _busy = false;
   ArtEngine? _engineOverride;
-  RejectReasonCategory? _rejectCategory;
-  /// Duração escolhida na revisão de motion (5 / 8 / 15 s).
-  /// Duration chosen on motion review (5 / 8 / 15 s).
-  VideoDurationPreset _videoDuration = VideoDurationPreset.s5;
-  /// Estilo de motion na confirmação da cena final.
-  /// Motion style when confirming the final scene.
-  MotionStyle _motionStyle = MotionStyle.simpleFromStill;
-  String? _motionOptionsBoundKey;
   /// Bytes do still recém-anexado (preview imediato sem CORS).
   /// Bytes of the just-attached still (instant preview without CORS).
   Uint8List? _localStillBytes;
-  /// Evita disparar I2V automático mais de uma vez por post nesta tela.
-  /// Prevents firing auto I2V more than once per post on this screen.
-  String? _autoMotionStartedForPostId;
-  String? _autoVeoStartedForPostId;
   String? _autoCaptionTriedForPostId;
   bool _captionBusy = false;
 
@@ -138,15 +121,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
     });
   }
 
-  /// Auto-Veo desligado — motion só IA externa + anexar MP4.
-  /// Auto-Veo off — motion only via external AI + attach MP4.
-  void _maybeAutoResumeVeo(SocialPost post) {
-    assert(() {
-      post;
-      return true;
-    }());
-  }
-
   @override
   void dispose() {
     _caption.dispose();
@@ -172,62 +146,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
         post.canConfirmArt &&
         post.artEngine.available) {
       _engineOverride = post.artEngine;
-    }
-    // Sincroniza duração/estilo a partir do brief quando o post muda.
-    // Sync duration/style from the brief when the post changes.
-    final motionKey =
-        '${post.id}|${post.creativeBrief.videoDuration.id}|${post.creativeBrief.motionStyle.id}|${post.status.id}';
-    if (_motionOptionsBoundKey != motionKey) {
-      _videoDuration = post.creativeBrief.videoDuration;
-      _motionStyle = post.creativeBrief.motionStyle;
-      _motionOptionsBoundKey = motionKey;
-    }
-  }
-
-  /// Peça estática → flip para animação simples a partir do still.
-  /// Static piece → flip to simple animation from the still.
-  Future<void> _animateStillSimple(SocialPost post) async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await context.read<GenerationService>().enableSimpleStillAnimation(
-            post: post,
-            duration: _videoDuration,
-          );
-      if (mounted) {
-        setState(() {
-          _motionStyle = MotionStyle.simpleFromStill;
-          _engineOverride ??= ArtEngine.imagineArt.available
-              ? ArtEngine.imagineArt
-              : ArtEngine.cursor;
-        });
-        await showFlowOutcomeDialog(
-          context,
-          success: true,
-          title: 'Motion liberado',
-          body:
-              'O still NÃO foi publicado. Agora escolha o motor da cena final '
-              '(ImagineArt ou Cursor) e confirme. Só depois disso dá para aprovar.',
-          primaryLabel: 'Escolher motor neste post',
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _error = e.toString());
-        await showFlowOutcomeDialog(
-          context,
-          success: false,
-          title: 'Falha ao liberar motion',
-          body: '$e',
-          primaryLabel: 'Fechar',
-          secondaryLabel: 'Ir para a fila',
-          secondaryAction: FlowOutcomeAction.goQueue,
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -255,145 +173,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
           context,
           success: false,
           title: 'Não deu para reabrir',
-          body: '$e',
-          primaryLabel: 'Fechar',
-          secondaryLabel: 'Ir para a fila',
-          secondaryAction: FlowOutcomeAction.goQueue,
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  /// Gera motion mudo no Publisher (Veo T2V) — sem anexar MP4.
-  /// Generates silent motion in Publisher (Veo T2V) — no MP4 attach.
-  Future<void> _generateMotionFromStill(
-    SocialPost post, {
-    bool silentStart = true,
-    bool statusRetried = false,
-  }) async {
-    // Parâmetros legados mantidos por callers antigos.
-    // Legacy params kept for older callers.
-    assert(() {
-      silentStart;
-      statusRetried;
-      return true;
-    }());
-    setState(() {
-      _busy = true;
-      _error = null;
-      _motionStyle = MotionStyle.simpleFromStill;
-    });
-    try {
-      await context.read<GenerationService>().generateSilentMotionInPublisher(
-            post: post,
-          );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Motion mudo gerado no Publisher — revise e publique.'),
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      final human = motionErrorMessagePt(e);
-      setState(() => _error = human);
-      try {
-        await context.read<SocialPostsRepository>().updateFields(post.id, {
-          'status': PostStatus.erroGeracao.id,
-          'errorMessage': 'Motion mudo no Publisher falhou: $human',
-        });
-      } catch (_) {}
-      _autoMotionStartedForPostId = post.id;
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _confirmStill(SocialPost post) async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await context.read<GenerationService>().confirmStillGeneration(
-            post: post,
-            caption: _caption.text,
-            imagePrompt: _imagePrompt.text,
-          );
-      // Já estamos no post — a UI sobe sozinha para Arte (sem modal “Continuar”).
-      // Already on this post — UI advances to Art by itself (no “Continue” modal).
-    } catch (e) {
-      if (mounted) {
-        setState(() => _error = e.toString());
-        final action = await showFlowOutcomeDialog(
-          context,
-          success: false,
-          title: 'Falha ao liberar still',
-          body: '$e',
-          primaryLabel: 'Fechar',
-          secondaryLabel: 'Ir para a fila',
-          secondaryAction: FlowOutcomeAction.goQueue,
-        );
-        if (mounted && action != null) await _applyFlowOutcome(action);
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  /// STILL (config): still aprovado = arte final → agenda/publica.
-  /// STILL (config): approved still = final art → schedule/publish.
-  Future<void> _approveStillAsFinal(SocialPost post) async {
-    if (!post.isStaticPiece) {
-      await showFlowOutcomeDialog(
-        context,
-        success: false,
-        title: 'Peça é MOTION',
-        body:
-            'Neste post o still é só referência. Anexe o MP4 gerado na IA '
-            'externa e publique — sem etapa de validar motion no Publisher.',
-        primaryLabel: 'Entendi',
-      );
-      return;
-    }
-
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final gen = context.read<GenerationService>();
-      final repo = context.read<SocialPostsRepository>();
-      // Salva a legenda revisada e libera pendente — sem abrir publicar agora.
-      // Saves the reviewed caption and unlocks pending — does not open publish now.
-      final edited = _caption.text.trim() != post.captionSuggested.trim();
-      await repo.saveCaption(post.id, _caption.text, edited: edited);
-      await gen.approveStillAsFinalArt(
-        post: post,
-        caption: _caption.text,
-      );
-      if (!mounted) return;
-      final stayAction = await showFlowOutcomeDialog(
-        context,
-        success: true,
-        title: 'Still e legenda aprovados',
-        body:
-            'Ainda NÃO foi publicado. Revise se quiser e use '
-            '“Aprovar…” para agendar, publicar ou só baixar.',
-        primaryLabel: 'Continuar neste post',
-      );
-      if (mounted && stayAction != null) {
-        await _applyFlowOutcome(stayAction);
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _error = e.toString());
-        await showFlowOutcomeDialog(
-          context,
-          success: false,
-          title: 'Falha ao finalizar',
           body: '$e',
           primaryLabel: 'Fechar',
           secondaryLabel: 'Ir para a fila',
@@ -443,9 +222,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
       secondaryAction: FlowOutcomeAction.goQueue,
     );
     if (!mounted || action == null) return;
-    if (!isNow &&
-        action == FlowOutcomeAction.goAgenda &&
-        scheduledAt != null) {
+    if (!isNow && action == FlowOutcomeAction.goAgenda) {
       final dayKey =
           '${scheduledAt.year.toString().padLeft(4, '0')}-'
           '${scheduledAt.month.toString().padLeft(2, '0')}-'
@@ -624,101 +401,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
-  Future<void> _confirmArt(SocialPost post) async {
-    final engine = _engineOverride;
-    if (engine == null) {
-      setState(
-        () => _error =
-            'Escolha o motor da cena final (ImagineArt ou Cursor).',
-      );
-      return;
-    }
-    if (!engine.available) {
-      setState(() => _error = '${engine.label} ainda não está ligado.');
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await context.read<GenerationService>().confirmArtGeneration(
-            post: post,
-            caption: _caption.text,
-            imagePrompt: _imagePrompt.text,
-            artEngine: engine,
-            videoDuration: _videoDuration,
-            motionStyle: _motionStyle,
-          );
-      if (!mounted) return;
-      if (engine == ArtEngine.cursor) {
-        await showFlowOutcomeDialog(
-          context,
-          success: true,
-          title: 'Cursor liberado',
-          body:
-              'Gere a cena neste chat e anexe a arte no post. '
-              'Sem crédito ImagineArt.',
-          primaryLabel: 'Continuar neste post',
-        );
-      }
-    } on ArtEngineFallbackException catch (e) {
-      if (!mounted) return;
-      setState(() => _engineOverride = e.toEngine);
-      await showFlowOutcomeDialog(
-        context,
-        success: true,
-        title: 'ImagineArt sem saldo',
-        body: '${e.messagePt}\n\n'
-            'O pedido já está no motor ${e.toEngine.label}. '
-            'Copie o handoff e gere a arte por aqui.',
-        primaryLabel: 'Continuar neste post',
-      );
-    } catch (e) {
-      if (!mounted) return;
-      // Rede/CF antiga: ainda detecta “sem crédito” e tenta o fallback.
-      // Network/old CF: still detects “no credit” and attempts fallback.
-      if (engine == ArtEngine.imagineArt && isImagineArtNoCreditError(e)) {
-        try {
-          await context.read<GenerationService>().confirmArtGeneration(
-                post: post,
-                caption: _caption.text,
-                imagePrompt: _imagePrompt.text,
-                artEngine: ArtEngine.cursor,
-                videoDuration: _videoDuration,
-                motionStyle: _motionStyle,
-              );
-          if (!mounted) return;
-          setState(() => _engineOverride = ArtEngine.cursor);
-          await showFlowOutcomeDialog(
-            context,
-            success: true,
-            title: 'ImagineArt sem saldo',
-            body: '$imagineArtNoCreditFallbackPt\n\n'
-                'Pedido liberado no Cursor.',
-            primaryLabel: 'Continuar neste post',
-          );
-          return;
-        } catch (_) {
-          // segue para erro genérico abaixo
-          // fall through to generic error below
-        }
-      }
-      setState(() => _error = e.toString());
-      await showFlowOutcomeDialog(
-        context,
-        success: false,
-        title: 'Falha na cena final',
-        body: '$e',
-        primaryLabel: 'Fechar',
-        secondaryLabel: 'Ir para a fila',
-        secondaryAction: FlowOutcomeAction.goQueue,
-      );
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
   Future<void> _copyCursorStillHandoff(SocialPost post) async {
     await Clipboard.setData(ClipboardData(text: post.cursorArtHandoffPt));
     if (!mounted) return;
@@ -867,10 +549,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
     setState(() {
       _busy = true;
       _error = null;
-      // Impede auto-motion após o upload manual.
-      // Blocks auto-motion after the manual upload.
-      _autoMotionStartedForPostId = post.id;
-      _autoVeoStartedForPostId = post.id;
     });
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -977,32 +655,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
-  Future<void> _doReject(SocialPost post) async {
-    if (!post.canRejectAndRemount) return;
-    final cat = _rejectCategory;
-    if (cat == null) {
-      setState(() => _error = 'Escolha o tipo de problema na reprovação.');
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await context.read<GenerationService>().rejectAndRotateTextEngine(
-            post: post,
-            reason: cat.toFeedback(_reject.text),
-          );
-      _reject.clear();
-      _rejectCategory = null;
-      _boundEditorsKey = null;
-    } catch (e) {
-      setState(() => _error = e.toString());
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
   /// Salva a legenda; motion vem da IA externa (anexar MP4) — igual still.
   /// Saves caption; motion comes from external AI (attach MP4) — same as still.
   Future<void> _approveCaptionAndGenerateMotion(SocialPost post) async {
@@ -1035,10 +687,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
             );
       }
       if (!mounted) return;
-      // Não dispara I2V interno — operador anexa o vídeo já validado fora.
-      // Do not fire internal I2V — operator attaches the already-validated video.
-      _autoMotionStartedForPostId = post.id;
-      _autoVeoStartedForPostId = post.id;
+      // Não gera vídeo no app — operador anexa o MP4 já validado fora.
+      // Does not generate video in-app — operator attaches the already-validated MP4.
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -1202,25 +852,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
-  Future<void> _doImprove(SocialPost post) async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await context.read<GenerationService>().requestImprovement(
-            post: post,
-            instructions: _improve.text,
-          );
-      _improve.clear();
-      _boundEditorsKey = null;
-    } catch (e) {
-      setState(() => _error = e.toString());
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
   Widget _brandHeader(PostBrand brand) {
     return Container(
       width: double.infinity,
@@ -1292,9 +923,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
               }
               _syncFields(post);
               _maybeGenerateCaptionFromStill(post);
-              // Só retoma Veo se o motion já foi pedido (gerando / preso).
-              // Only resume Veo if motion was already requested (generating / stuck).
-              _maybeAutoResumeVeo(post);
 
               final flowStep = PostFlowStep.fromPost(post);
               final reviewingPrompt = post.status == PostStatus.revisaoPrompt;
@@ -2525,14 +2153,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
       },
     );
   }
-}
-
-/// Motion: só player de vídeo com URL de vídeo real.
-/// Motion: video player only with a real video URL.
-bool _shouldPreviewAsVideo(SocialPost post) {
-  final media = (post.mediaUrl ?? '').trim();
-  if (media.isEmpty) return false;
-  return SocialPost.looksLikeVideoUrl(media);
 }
 
 /// Arte final após agendar/aprovar — img HTML (sem “Prévia indisponível” por CORS).

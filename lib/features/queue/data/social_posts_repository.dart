@@ -80,7 +80,7 @@ class SocialPostsRepository {
     String captionSuggested = '',
     String imagePrompt = '',
     ImagineArtPlan? imagineArtPlan,
-    ArtEngine artEngine = ArtEngine.imagineArt,
+    ArtEngine artEngine = ArtEngine.cursor,
     TextEngine textEngine = TextEngine.gemini,
     String? mediaUrl,
     String? stillUrl,

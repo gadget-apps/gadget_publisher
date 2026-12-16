@@ -98,7 +98,6 @@ class _RequestPostPageState extends State<RequestPostPage> {
   // Optional overrides (point veto).
   PieceKind? _overridePiece;
   bool? _overrideAnjelino;
-  bool? _overrideAvatar;
   AudioPlan? _overrideAudio;
   VoiceCast? _overrideVoiceCast;
   PieceAudience? _overrideAudience;
@@ -168,7 +167,6 @@ class _RequestPostPageState extends State<RequestPostPage> {
     _avoid.text = p.brief.avoidNotes;
     _overridePiece = null;
     _overrideAnjelino = null;
-    _overrideAvatar = null;
     _overrideAudio = null;
     _overrideVoiceCast = null;
     _overrideAudience = null;
@@ -237,16 +235,10 @@ class _RequestPostPageState extends State<RequestPostPage> {
     // Narração exigida + campo vazio → usa padrão da marca (some o bloqueio).
     // Narration required + empty field → brand default (clears the blocker).
     var narration = _narration.text.trim();
-    final needsNarration =
-        audio.needsNarration || (talking && !audio.needsNarration);
-    if (needsNarration && narration.length < 20) {
+    if (audio.needsNarration && narration.length < 20) {
       narration = ImagineArtRouter.defaultNarrationScript(_brand);
     }
-    final resolvedAudio = talking && !audio.needsNarration
-        ? (audio.needsMusic
-            ? AudioPlan.musicAndNarration
-            : AudioPlan.narrationOnly)
-        : audio;
+    final resolvedAudio = audio;
     // Auto: sugerir quem fala; override manual só se o operador escolheu.
     // Auto: suggest who speaks; manual override only if the operator chose.
     final voiceCast = _overrideVoiceCast ??
@@ -361,9 +353,9 @@ class _RequestPostPageState extends State<RequestPostPage> {
           channels: proposal.channels,
           briefing: briefing,
           creativeBrief: brief,
-          // Motor escolhido só no detalhe (seletor único).
-          // Art engine is chosen only on the detail page (single selector).
-          artEngine: ArtEngine.imagineArt,
+          // Arte sempre gerada fora do app (IA externa) e anexada depois.
+          // Art is always generated outside the app (external AI) and attached later.
+          artEngine: ArtEngine.cursor,
           fromWeeklyGrid: !_isAvulso,
           gridScheduleAt: gridAt,
         );
@@ -802,17 +794,6 @@ class _RequestPostPageState extends State<RequestPostPage> {
                               ),
                               if (livePlan != null) ...[
                                 const SizedBox(height: 8),
-                                Text(
-                                  'ImagineArt (${livePlan.confidence.labelPt}): ${livePlan.summaryPt}',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.35,
-                                  ),
-                                ),
-                                Text(
-                                  livePlan.toolsLine,
-                                  style: const TextStyle(height: 1.35),
-                                ),
                                 if (livePlan.blockersPt.isNotEmpty)
                                   Text(
                                     'Bloqueios:\n${livePlan.blockersPt.map((e) => '• $e').join('\n')}',
@@ -997,7 +978,6 @@ class _RequestPostPageState extends State<RequestPostPage> {
                                   );
                                 }
                                 if (!v.needsNarration) {
-                                  _overrideAvatar = false;
                                   _overrideVoiceCast = null;
                                 }
                               });
