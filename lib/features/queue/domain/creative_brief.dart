@@ -518,6 +518,9 @@ class CreativeBrief {
       '${pieceKind.label} · ${audience.label} · '
       'Mascote oficial: ${useAnjelino ? 'sim' : 'não'} · '
       'Avatar falante: ${useTalkingAvatar ? 'sim — fala o roteiro' : 'não'} · '
-      'Áudio: $audioSummaryPt · Quem fala: $whoSpeaksSummaryPt'
+      'Áudio: $audioSummaryPt'
+      // "Quem fala" só faz sentido com narração; sem áudio/narração confunde.
+      // "Who speaks" only makes sense with narration; otherwise it confuses.
+      '${audioPlan.needsNarration ? ' · Quem fala: $whoSpeaksSummaryPt' : ''}'
       '${pieceKind == PieceKind.motionVideo ? ' · ${videoDuration.id} · ${motionStyle.label}' : ''}';
 }

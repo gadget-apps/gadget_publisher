@@ -108,6 +108,21 @@ void main() {
       expect(ok.summaryPt, contains('Áudio'));
     });
 
+    test('summaryPt: "Quem fala" só aparece com narração', () {
+      final mudo = _ok(audio: AudioPlan.none);
+      expect(mudo.summaryPt, isNot(contains('Quem fala')));
+      final musica = _ok(
+        audio: AudioPlan.musicOnly,
+        music: 'instrumento leve sem letra',
+      );
+      expect(musica.summaryPt, isNot(contains('Quem fala')));
+      final narrado = _ok(
+        audio: AudioPlan.narrationOnly,
+        narration: 'Roteiro falado com corpo suficiente',
+      );
+      expect(narrado.summaryPt, contains('Quem fala'));
+    });
+
     test('defaultsFor + asSimpleStillAnimation', () {
       final d = CreativeBrief.defaultsFor(
         brand: PostBrand.angelsCare,
