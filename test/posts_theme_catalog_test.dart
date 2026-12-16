@@ -13,17 +13,17 @@ void main() {
       expect(ids, contains(PostsThemeCatalog.official.id));
     });
 
-    test('forBrand: AGC tem tema próprio; GAT e DS usam o oficial', () {
+    test('forBrand: AGC e DS usam o tema do Angel\'s Care; GAT usa o oficial', () {
       expect(
         PostsThemeCatalog.forBrand(PostBrand.angelsCare).fileName,
         'tema_angels_care.wav',
       );
       expect(
-        PostsThemeCatalog.forBrand(PostBrand.gadgetApps).id,
-        PostsThemeCatalog.official.id,
+        PostsThemeCatalog.forBrand(PostBrand.diariaSegura).fileName,
+        'tema_angels_care.wav',
       );
       expect(
-        PostsThemeCatalog.forBrand(PostBrand.diariaSegura).id,
+        PostsThemeCatalog.forBrand(PostBrand.gadgetApps).id,
         PostsThemeCatalog.official.id,
       );
     });

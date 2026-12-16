@@ -59,10 +59,10 @@ class PostsThemeCatalog {
     gadgetApps,
   ];
 
-  /// Tema padrão da marca: AGC tem o seu; GAT e DS usam o oficial.
-  /// Brand default theme: AGC has its own; GAT and DS use the official one.
+  /// Tema padrão da marca: AGC e DS usam o do Angel's Care; GAT usa o oficial.
+  /// Brand default theme: AGC and DS use Angel's Care's; GAT uses the official one.
   static PostsThemeOption forBrand(PostBrand brand) =>
-      brand == PostBrand.angelsCare ? angelsCare : official;
+      brand == PostBrand.gadgetApps ? official : angelsCare;
 
   /// Resolve opção embutida pelo id/arquivo; default = oficial.
   /// Resolves built-in option by id/file; default = official.
