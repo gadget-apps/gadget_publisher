@@ -166,20 +166,23 @@ abstract final class AngelsCareTipStrategy {
       id: 'ac_pro_registro',
       lens: AngelsCareTipLens.caregiver,
       audience: PieceAudience.caregiver,
-      hookOnArt: 'Registre no app o que aconteceu.',
-      supportOnArt: 'O próximo cuidador lê no mesmo lugar.',
+      hookOnArt: 'Cumpriu? Marque como feito.',
+      supportOnArt: 'A família vê na agenda o que já foi feito.',
       objective:
-          'Orientar o CUIDADOR PROFISSIONAL a registrar no app Angel\'s Care '
-          'o que aconteceu (água, humor, recusa) e passar para quem entra.',
+          'Orientar o CUIDADOR PROFISSIONAL a marcar cada tarefa como feita na agenda '
+          'do Angel\'s Care assim que cumprir — o contratante acompanha o que já foi feito. '
+          'O app NÃO tem diário de ocorrências nem registro de humor/apetite.',
       narration:
-          'Cuidador profissional: registre no app o que deu certo no turno. '
-          'Quem chega lê no mesmo lugar — sem caderno solto.',
+          'Cuidador profissional: cumpriu a tarefa, marque como feita na agenda do app. '
+          'A família vê o que já foi feito.',
       captionSeedHint:
-          'dica: registrar o plantão no app Angel\'s Care',
+          'dica cuidador: marcar a tarefa como feita na agenda do app Angel\'s Care',
       sceneContextEn:
-          'LOCATION: small entry table / kitchen counter at shift end (NOT sofa portrait). '
-          'ONE caregiver updating Angel\'s Care on a phone (APP is the hero); '
-          'Lino (if ON) points at the phone — HARD FAIL: paper notebook as the tip.',
+          'LOCATION: small entry table / kitchen counter right after a care task (NOT sofa portrait). '
+          'ONE caregiver ticking a task as DONE on the Angel\'s Care agenda on a phone '
+          '(task row turns green; no readable names); APP is the hero; '
+          'Lino (if ON) points at the phone — HARD FAIL: paper notebook as the tip; '
+          'any mood / appetite / incident log screen (that feature does not exist).',
     ),
     AngelsCareTipTheme(
       id: 'ac_pro_uniforme',
@@ -297,16 +300,23 @@ abstract final class AngelsCareTipStrategy {
       lens: AngelsCareTipLens.family,
       audience: PieceAudience.family,
       hookOnArt: 'Remédio no horário.',
-      supportOnArt: 'Marque no app quem deu e quando.',
+      supportOnArt: 'Crie o lembrete na agenda do app.',
       objective:
-          'Orientar a FAMÍLIA a registrar remédio no Angel\'s Care — horário e responsável.',
+          'Orientar a FAMÍLIA a criar na Agenda Inteligente do Angel\'s Care uma tarefa '
+          'com o horário do remédio (pode repetir todo dia) — o app avisa antes da hora. '
+          'O app NÃO tem registro de "quem deu e quando" — não prometer isso.',
       narration:
-          'Família: remédio no horário. Marque no Angel\'s Care quem deu e quando.',
-      captionSeedHint: 'dica família: remédio registrado no app',
+          'Família: remédio no horário. Crie uma tarefa na agenda do Angel\'s Care, '
+          'repita todo dia, e o app avisa antes da hora.',
+      captionSeedHint:
+          'dica família: lembrete do remédio na Agenda Inteligente do app, repetindo '
+          'todo dia (sem registro de quem deu)',
       sceneContextEn:
-          'LOCATION: kitchen counter / dining table with phone showing Angel\'s Care '
-          'medication time; caregiver in scrub beside 80+; family observes aside. '
-          'APP is hero — HARD FAIL: paper medicine chart on the wall.',
+          'LOCATION: kitchen counter / dining table with a phone showing the Angel\'s Care '
+          'agenda creating a daily medication REMINDER task (time + simple pill icon; '
+          'no readable names or doses); caregiver in scrub beside 80+; family observes aside. '
+          'APP is hero — HARD FAIL: paper medicine chart on the wall; any '
+          '"who gave / mark as given" log screen (that feature does not exist).',
     ),
     AngelsCareTipTheme(
       id: 'ac_fam_presenca',
@@ -343,16 +353,21 @@ abstract final class AngelsCareTipStrategy {
       id: 'ac_pro_humor',
       lens: AngelsCareTipLens.caregiver,
       audience: PieceAudience.caregiver,
-      hookOnArt: 'Anote o humor do dia.',
-      supportOnArt: 'No app: como acordou, comeu e reagiu.',
+      hookOnArt: 'Deixe o app avisar.',
+      supportOnArt: 'A agenda lembra cada tarefa antes da hora.',
       objective:
-          'Orientar o CUIDADOR a registrar humor/apetite no app para o próximo turno.',
+          'Orientar o CUIDADOR a confiar nos avisos da agenda do Angel\'s Care: '
+          'o app avisa uns minutos antes de cada tarefa e mostra em vermelho a que atrasou. '
+          'O app NÃO tem registro de humor/apetite.',
       narration:
-          'Cuidador: anote o humor do dia no app — como acordou, comeu e reagiu.',
-      captionSeedHint: 'dica cuidador: humor no app',
+          'Cuidador: deixe o app avisar. A agenda lembra cada tarefa antes da hora '
+          'e mostra o que ficou atrasado.',
+      captionSeedHint: 'dica cuidador: avisos da agenda do app antes de cada tarefa',
       sceneContextEn:
-          'LOCATION: counter with phone Angel\'s Care open; caregiver logging mood; '
-          '80+ in soft midground — APP hero. HARD FAIL: paper notebook as tip.',
+          'LOCATION: kitchen counter / hallway during the shift; caregiver glances at a phone '
+          'showing the Angel\'s Care agenda reminder (yellow upcoming task card; no readable names) '
+          'while staying beside the 80+ — APP hero. '
+          'HARD FAIL: paper notebook as tip; mood / appetite log screen (does not exist).',
     ),
     AngelsCareTipTheme(
       id: 'ac_both_combinado',
