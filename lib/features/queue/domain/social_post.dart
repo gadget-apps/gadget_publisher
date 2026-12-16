@@ -1017,8 +1017,8 @@ class SocialPost {
       ..writeln(
         'NO PUBLISHER (depois): ao anexar o MP4, o tema entra sozinho com fade.',
       )
-      ..writeln(PostsThemeAudio.kitFileName)
-      ..writeln(PostsThemeAudio.windowsPath)
+      ..writeln(PostsThemeAudio.kitFileNameFor(brand))
+      ..writeln(PostsThemeAudio.windowsPathFor(brand))
       ..writeln()
       ..writeln(
         'Ação: na IA free, gerar MP4 '

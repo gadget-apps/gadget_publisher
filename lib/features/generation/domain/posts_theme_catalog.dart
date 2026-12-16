@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import '../../queue/domain/social_post.dart';
+
 /// Catálogo de temas musicais disponíveis no mux (lista + upload).
 /// Catalog of music themes available for mux (list + upload).
 class PostsThemeOption {
@@ -35,9 +37,11 @@ class PostsThemeCatalog {
     fileName: 'gadget_apps_posts_theme.wav',
   );
 
+  /// Tema oficial do Angel's Care (export do Sound Lab).
+  /// Angel's Care official theme (Sound Lab export).
   static const angelsCare = PostsThemeOption(
     id: 'tema_angels_care.wav',
-    labelPt: 'Tema Angel\'s Care',
+    labelPt: 'Tema oficial Angel\'s Care',
     fileName: 'tema_angels_care.wav',
   );
 
@@ -54,6 +58,11 @@ class PostsThemeCatalog {
     angelsCare,
     gadgetApps,
   ];
+
+  /// Tema padrão da marca: AGC tem o seu; GAT e DS usam o oficial.
+  /// Brand default theme: AGC has its own; GAT and DS use the official one.
+  static PostsThemeOption forBrand(PostBrand brand) =>
+      brand == PostBrand.angelsCare ? angelsCare : official;
 
   /// Resolve opção embutida pelo id/arquivo; default = oficial.
   /// Resolves built-in option by id/file; default = official.

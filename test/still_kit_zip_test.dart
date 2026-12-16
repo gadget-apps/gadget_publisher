@@ -191,11 +191,15 @@ void main() {
       expect(names, contains('pedido_motion.txt'));
       expect(names, contains('legenda.txt'));
       expect(names, contains('logo.png'));
-      expect(names, contains('gadget_apps_posts_theme.wav'));
+      // AGC usa o tema próprio do Angel's Care (não o oficial GAT/DS).
+      // AGC uses Angel's Care's own theme (not the GAT/DS official one).
+      expect(names, contains('angels_care_theme.wav'));
+      expect(names, isNot(contains('gadget_apps_posts_theme.wav')));
       expect(names.any((n) => n.contains('/')), isFalse);
       final pedido = archive.findFile('pedido_motion.txt')!;
       final pedidoText = utf8.decode(pedido.content as List<int>);
-      expect(pedidoText, contains('gadget_apps_posts_theme.wav'));
+      expect(pedidoText, contains('angels_care_theme.wav'));
+      expect(pedidoText, isNot(contains('gadget_apps_posts_theme.wav')));
       expect(pedidoText.toLowerCase(), contains('mudo'));
     });
   });

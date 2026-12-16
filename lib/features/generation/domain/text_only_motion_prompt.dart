@@ -159,7 +159,7 @@ Props stay blank — tip is overlay type, never handwriting on objects.
         : '\nSTILL CONTEXT (identity only — do not re-stage):\n'
             '${ctx.length > 900 ? ctx.substring(0, 900) : ctx}';
 
-    final audio = PostsThemeAudio.promptLockEn();
+    final audio = PostsThemeAudio.promptLockEn(brand: brand);
 
     if (s.isEmpty) {
       return '''
@@ -445,7 +445,7 @@ Plate + camera KEEP MOVING on every beat — tip swaps must not stutter.
 HARD FAIL: any third line (codes, #…, color names) between or beside the tips.
 ''';
 
-    final audio = PostsThemeAudio.promptLockEn();
+    final audio = PostsThemeAudio.promptLockEn(brand: brand);
     final sceneResolved = scene.isEmpty ? defaultSceneEn(brand) : scene;
     // Strip #hex from scene notes so free AI cannot paint them as tip text.
     // Remove #hex from scene notes so free AI cannot paint them as tip text.

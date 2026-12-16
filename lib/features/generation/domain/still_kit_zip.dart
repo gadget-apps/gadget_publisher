@@ -184,11 +184,11 @@ Future<Uint8List> buildMotionKitZipBytes({
   }
 
   try {
-    final theme = await load(PostsThemeAudio.assetPath);
+    final theme = await load(PostsThemeAudio.assetPathFor(post.brand));
     final bytes = theme.buffer.asUint8List();
     archive.addFile(
       ArchiveFile(
-        PostsThemeAudio.kitFileName,
+        PostsThemeAudio.kitFileNameFor(post.brand),
         bytes.length,
         bytes,
       ),

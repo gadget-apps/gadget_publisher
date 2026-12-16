@@ -25,6 +25,7 @@ import '../domain/image_prompt_builder.dart';
 import '../domain/imagineart_catalog.dart';
 import '../domain/imagineart_router.dart';
 import '../domain/media_upload_rules.dart';
+import '../domain/posts_theme_catalog.dart';
 import '../domain/text_only_motion_prompt.dart';
 import 'media_upload_service.dart';
 
@@ -1449,12 +1450,15 @@ class GenerationService {
     // Lays the chosen theme (list or WAV) onto the silent MP4 via CF + ffmpeg.
     var url = silentUrl;
     String? themeMuxNote;
+    // Sem escolha explícita: tema da marca (AGC = Angel's Care; GAT/DS = oficial).
+    // No explicit choice: brand theme (AGC = Angel's Care; GAT/DS = official).
+    final brandTheme = PostsThemeCatalog.forBrand(post.brand);
     final label = (themeLabelPt ?? '').trim().isNotEmpty
         ? themeLabelPt!.trim()
-        : 'Tema oficial';
+        : brandTheme.labelPt;
     final key = (themeKey ?? '').trim().isNotEmpty
         ? themeKey!.trim()
-        : 'gadget_apps_posts_theme.wav';
+        : brandTheme.fileName;
     final customThemeUrl = (themeUrl ?? '').trim();
     try {
       final callable = _functions.httpsCallable(

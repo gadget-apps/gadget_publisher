@@ -6,19 +6,28 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/app_colors.dart';
 import '../../../generation/domain/posts_theme_catalog.dart';
+import '../../domain/social_post.dart';
 
 /// Diálogo: lista de temas + upload WAV antes de mixar no MP4.
 /// Dialog: theme list + WAV upload before muxing onto the MP4.
-Future<MotionThemeChoice?> showMotionThemePickerDialog(BuildContext context) {
+///
+/// Vem pré-selecionado o tema da marca do post (AGC = tema do Angel's Care).
+/// Comes pre-selected with the post brand's theme (AGC = Angel's Care theme).
+Future<MotionThemeChoice?> showMotionThemePickerDialog(
+  BuildContext context, {
+  required PostBrand brand,
+}) {
   return showDialog<MotionThemeChoice>(
     context: context,
     barrierDismissible: false,
-    builder: (ctx) => const _MotionThemePickerDialog(),
+    builder: (ctx) => _MotionThemePickerDialog(brand: brand),
   );
 }
 
 class _MotionThemePickerDialog extends StatefulWidget {
-  const _MotionThemePickerDialog();
+  const _MotionThemePickerDialog({required this.brand});
+
+  final PostBrand brand;
 
   @override
   State<_MotionThemePickerDialog> createState() =>
@@ -26,7 +35,7 @@ class _MotionThemePickerDialog extends StatefulWidget {
 }
 
 class _MotionThemePickerDialogState extends State<_MotionThemePickerDialog> {
-  String _selectedId = PostsThemeCatalog.official.id;
+  late String _selectedId = PostsThemeCatalog.forBrand(widget.brand).id;
   Uint8List? _customBytes;
   String? _customName;
   String? _error;
