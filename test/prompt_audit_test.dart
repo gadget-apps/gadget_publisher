@@ -42,7 +42,9 @@ void main() {
       // CROSS-POST only in BRAND IDENTITY (1×), not preamble/scene/quality.
       expect(count(p, 'CROSS-POST CONSISTENCY'), lessThanOrEqualTo(1));
       expect(count(p, 'LOGO HARD LOCK'), lessThanOrEqualTo(1));
-      expect(p.length, lessThan(16000));
+      // Teto subiu com os locks de tipografia/logo digital (era 16000).
+      // Ceiling raised with the tip-typography/digital-logo locks (was 16000).
+      expect(p.length, lessThan(21000));
     }
 
     final gat = builder.build(

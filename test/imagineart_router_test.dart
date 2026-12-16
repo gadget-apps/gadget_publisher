@@ -239,16 +239,18 @@ void main() {
     expect(next.pieceKind, PieceKind.motionVideo);
     expect(next.motionStyle, MotionStyle.simpleFromStill);
     expect(next.videoDuration, VideoDurationPreset.s15);
-    expect(next.audioPlan, AudioPlan.musicOnly);
+    // MP4 externo sempre mudo; o tema entra depois no Publisher.
+    // External MP4 is always silent; the theme is added later by the Publisher.
+    expect(next.audioPlan, AudioPlan.none);
     expect(next.useTalkingAvatar, isFalse);
   });
 
-  test('asSimpleStillAnimation preserva narração do brief', () {
+  test('asSimpleStillAnimation zera narração (vídeo mudo)', () {
     final next = _solid(
       audioPlan: AudioPlan.narrationOnly,
       narrationScript: 'Uniforme fixo gera confiança no cuidado.',
     ).asSimpleStillAnimation();
-    expect(next.audioPlan, AudioPlan.narrationOnly);
-    expect(next.narrationScript, contains('Uniforme'));
+    expect(next.audioPlan, AudioPlan.none);
+    expect(next.narrationScript, isEmpty);
   });
 }

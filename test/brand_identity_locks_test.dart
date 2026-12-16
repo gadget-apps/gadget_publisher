@@ -74,7 +74,7 @@ void main() {
       expect(block, contains('45–55%'));
       expect(block, contains('black visor'));
       expect(block, contains('simple white rounded'));
-      expect(block, contains('approved v3 matrices'));
+      expect(block, contains('mascot v3'));
       expect(block, contains('MUST be white'));
     });
 

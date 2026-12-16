@@ -34,11 +34,11 @@ void main() {
       );
     });
 
-    test('motion style palestra = fullScene', () {
+    test('motion style palestra = tipografia animada (simpleFromStill)', () {
       for (var i = 0; i < 6; i++) {
         expect(
           MotionLectureStrategy.motionStyleForLectureSlot(i),
-          MotionStyle.fullScene,
+          MotionStyle.simpleFromStill,
         );
       }
     });
@@ -73,7 +73,7 @@ void main() {
       );
       expect(lock, contains('SIMPLE LECTURE-FORMAT'));
       expect(lock, contains('NEVER speak'));
-      expect(lock, contains('BACKGROUND PLATE'));
+      expect(lock, contains('BACKGROUND plate'));
       expect(lock, contains('blurred'));
       expect(lock, contains('organiza'));
     });

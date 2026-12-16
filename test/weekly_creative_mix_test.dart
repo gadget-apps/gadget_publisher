@@ -25,7 +25,7 @@ void main() {
         expect(p.audioPlan.needsNarration, isTrue);
         expect(p.audioPlan, isNot(AudioPlan.musicOnly));
         expect(p.useTalkingAvatar, isFalse);
-        expect(p.motionStyle, MotionStyle.fullScene);
+        expect(p.motionStyle, MotionStyle.simpleFromStill);
         seen.add(p.audioPlan);
       }
       expect(
@@ -90,8 +90,9 @@ void main() {
       expect(p!.slotCount, 3);
     });
 
-    test('AC semana: 1 família + 1 profissional + 1 ponte', () {
-      final lenses = <AngelsCareTipLens>{};
+    test('AC: dica do banco inteiro por slot; audiência segue a dica', () {
+      // Cada pedido novo varia o conceito (banco inteiro) — a lente não é fixa.
+      // Each new request varies the concept (full bank) — the lens is not fixed.
       for (var i = 0; i < 3; i++) {
         final p = WeeklyCreativeMix.planAt(
           brand: PostBrand.angelsCare,
@@ -101,9 +102,15 @@ void main() {
           weekSalt: 0,
         );
         expect(p.acTip, isNotNull);
-        lenses.add(p.acTip!.lens);
         expect(p.audience, p.acTip!.audience);
       }
+    });
+
+    test('AC lensForSlot rotaciona família → profissional → ponte', () {
+      final lenses = {
+        for (var i = 0; i < 3; i++)
+          AngelsCareTipStrategy.lensForSlot(slotIndex: i, weekSalt: 0),
+      };
       expect(
         lenses,
         containsAll([
