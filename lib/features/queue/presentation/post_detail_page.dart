@@ -505,6 +505,26 @@ class _PostDetailPageState extends State<PostDetailPage> {
     );
   }
 
+  /// Baixa a arte aprovada com feedback (sem mudar o status do post).
+  /// Downloads the approved art with feedback (does not change post status).
+  Future<void> _downloadApprovedArtWithFeedback(SocialPost post) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await _downloadFinalArt(post);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Download iniciado.')),
+      );
+    } catch (e) {
+      if (mounted) setState(() => _error = '$e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _exportForOtherChannels(SocialPost post) async {
     setState(() {
       _busy = true;
@@ -1653,6 +1673,67 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               post.isMotionPiece
                                   ? 'Baixar motion de novo'
                                   : 'Baixar arte de novo',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  // Aprovado / na fila / publicado: baixar a arte final (MP4 ou still).
+                  // Approved / queued / published: download the final art (MP4 or still).
+                  if ((post.status == PostStatus.aprovado ||
+                          post.status == PostStatus.pendente ||
+                          post.status == PostStatus.publicado) &&
+                      (post.mediaUrl ?? '').trim().isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE8F5E9),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.success, width: 2),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.download,
+                                color: AppColors.success,
+                                size: 28,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  post.isMotionPiece
+                                      ? 'Vídeo aprovado'
+                                      : 'Still aprovado',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 17,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Baixe o arquivo final direto daqui — '
+                            'não precisa guardar nas suas pastas.',
+                            style: TextStyle(height: 1.4, fontSize: 14),
+                          ),
+                          const SizedBox(height: 12),
+                          FilledButton.icon(
+                            onPressed: _busy
+                                ? null
+                                : () => _downloadApprovedArtWithFeedback(post),
+                            icon: const Icon(Icons.download),
+                            label: Text(
+                              post.isMotionPiece
+                                  ? 'Baixar vídeo (MP4)'
+                                  : 'Baixar still',
                             ),
                           ),
                         ],
