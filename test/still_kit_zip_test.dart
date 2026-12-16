@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gadget_publisher/features/generation/domain/imagineart_catalog.dart';
 import 'package:gadget_publisher/features/generation/domain/still_kit_zip.dart';
@@ -14,13 +16,16 @@ SocialPost _post({
   PostBrand brand = PostBrand.angelsCare,
   bool mascot = true,
   String id = 'kitZip1',
+  PieceKind pieceKind = PieceKind.staticImage,
+  PostFormat format = PostFormat.feed,
+  PostStatus status = PostStatus.aguardandoStillCursor,
 }) {
   return SocialPost(
     id: id,
     brand: brand,
-    format: PostFormat.feed,
+    format: format,
     channels: const [PostChannel.instagram],
-    status: PostStatus.aguardandoStillCursor,
+    status: status,
     origin: PostOrigin.ia,
     caption: 'Legenda do kit zip com corpo suficiente para o teste.',
     captionSuggested: 'Legenda do kit zip com corpo suficiente para o teste.',
@@ -28,7 +33,7 @@ SocialPost _post({
     mediaUrl: null,
     briefing: 'Brief kit zip',
     creativeBrief: CreativeBrief(
-      pieceKind: PieceKind.staticImage,
+      pieceKind: pieceKind,
       useAnjelino: mascot,
       audioPlan: AudioPlan.none,
       audience: PieceAudience.caregiver,
@@ -201,6 +206,63 @@ void main() {
       expect(pedidoText, contains('angels_care_theme.wav'));
       expect(pedidoText, isNot(contains('gadget_apps_posts_theme.wav')));
       expect(pedidoText.toLowerCase(), contains('mudo'));
+    });
+  });
+
+  // Kit real (assets do bundle, sem fake): cada marca grava o SEU tema no ZIP.
+  // Real kit (bundle assets, no fake): each brand writes ITS OWN theme in the ZIP.
+  group('buildMotionKitZipBytes tema por marca (assets reais)', () {
+    TestWidgetsFlutterBinding.ensureInitialized();
+
+    SocialPost motionPost(PostBrand brand) => _post(
+          brand: brand,
+          mascot: false,
+          id: 'kitTheme_${brand.name}',
+          pieceKind: PieceKind.motionVideo,
+          format: PostFormat.reels,
+          status: PostStatus.revisaoPrompt,
+        );
+
+    Future<Map<String, List<int>>> kitWavs(PostBrand brand) async {
+      final bytes = await buildMotionKitZipBytes(post: motionPost(brand));
+      final archive = ZipDecoder().decodeBytes(bytes);
+      return {
+        for (final f in archive)
+          if (f.name.endsWith('.wav')) f.name: f.content as List<int>,
+      };
+    }
+
+    final agcSource = File('assets/brand_kits/angels_care/angels_care_theme.wav')
+        .readAsBytesSync();
+    final gatSource = File('assets/brand_kits/comum/gadget_apps_posts_theme.wav')
+        .readAsBytesSync();
+
+    test('as duas fontes são trilhas diferentes', () {
+      expect(agcSource.length, isNot(gatSource.length));
+    });
+
+    test('AGC grava o tema do Angel\'s Care (byte a byte) e nenhum outro', () async {
+      final wavs = await kitWavs(PostBrand.angelsCare);
+      expect(wavs.keys.toList(), ['angels_care_theme.wav']);
+      expect(wavs['angels_care_theme.wav'], orderedEquals(agcSource));
+    });
+
+    test('GAT grava o tema Gadget Apps (byte a byte) e nenhum outro', () async {
+      final wavs = await kitWavs(PostBrand.gadgetApps);
+      expect(wavs.keys.toList(), ['gadget_apps_posts_theme.wav']);
+      expect(wavs['gadget_apps_posts_theme.wav'], orderedEquals(gatSource));
+    });
+
+    test('DS grava o tema Gadget Apps (byte a byte) e nenhum outro', () async {
+      final wavs = await kitWavs(PostBrand.diariaSegura);
+      expect(wavs.keys.toList(), ['gadget_apps_posts_theme.wav']);
+      expect(wavs['gadget_apps_posts_theme.wav'], orderedEquals(gatSource));
+    });
+
+    test('asset do tema AGC está registrado no bundle', () async {
+      final data = await rootBundle
+          .load('assets/brand_kits/angels_care/angels_care_theme.wav');
+      expect(data.lengthInBytes, agcSource.length);
     });
   });
 }
