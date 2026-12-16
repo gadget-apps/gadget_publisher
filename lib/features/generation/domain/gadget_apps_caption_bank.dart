@@ -1,5 +1,5 @@
-/// Banco oficial de legendas Gadget Apps (GAT-01…GAT-08).
-/// Official Gadget Apps caption bank (GAT-01…GAT-08).
+/// Banco oficial de legendas Gadget Apps (GAT-01…GAT-09).
+/// Official Gadget Apps caption bank (GAT-01…GAT-09).
 ///
 /// Tom: B2B executivo — gancho forte, argumento, consultoria, fecho.
 /// Tone: executive B2B — strong hook, argument, consulting, close.
@@ -144,6 +144,27 @@ abstract final class GadgetAppsCaptionBank {
         'negócio, processo, construção de solução e Inteligência Artificial — com '
         'ownership, escala e resultado mensurável.\n\n'
         'Se a sua organização busca esse nível, a Gadget Apps Technology está pronta.\n\n'
+        'Acesse nosso site: $siteUrl\n\n'
+        '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
+
+    // GAT-09 — Quatro etapas, nenhum atalho
+    'Quatro etapas. Nenhum atalho entre o problema e a entrega.\n\n'
+        'Na Gadget Apps Technology, método não é discurso: é o caminho que cada '
+        'projeto percorre. Análise do problema, proposta da solução, build e '
+        'implantação — nessa ordem, com critério em cada etapa e foco em '
+        'time-to-market, ROI e melhoria operacional.\n\n'
+        'É assim que desenvolvemos soluções digitais com Inteligência Artificial '
+        'sob práticas internacionais de discovery, product design e engenharia. '
+        'E é o mesmo rigor que aplicamos nas consultorias em Análise de Negócios '
+        'e Processos — mapear, redesenhar e otimizar a operação — e em Orquestração '
+        'de Inteligência Artificial: organizar como as IAs, as ferramentas e os '
+        'processos da empresa trabalham juntos, em vez de cada área usar uma '
+        'ferramenta isolada sem resultado claro.\n\n'
+        'Usamos IA no produto e no próprio desenvolvimento. Isso reduz custo, '
+        'acelera o go-live e torna tecnologia de alto nível acessível a qualquer '
+        'porte e segmento.\n\n'
+        'Se a sua organização busca direcionamento estratégico com execução de '
+        'ponta a ponta, a conversa é com a Gadget Apps Technology.\n\n'
         'Acesse nosso site: $siteUrl\n\n'
         '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
   ];
