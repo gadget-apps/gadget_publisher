@@ -58,7 +58,7 @@ class _QueuePageState extends State<QueuePage> {
           content: Text(
             p.status == PostStatus.publicado
                 ? 'Este item está Publicado (sucesso) e fica no histórico.'
-                : 'Este item tem arte ImagineArt real e não pode ser excluído por aqui.',
+                : 'Este item tem arte gerada por API paga (post antigo) e não pode ser excluído por aqui.',
           ),
         ),
       );
@@ -156,25 +156,14 @@ class _QueuePageState extends State<QueuePage> {
             child: DidacticHelp(
               title: 'O que significam os status?',
               body:
-                  '• Revisar prompt — ajuste texto e gere o still (sem ImagineArt).\n'
-                  '• Gerando still / Revisar still — confira o still; depois escolha ImagineArt ou Cursor.\n'
-                  '• Gerando — o motor final produz a arte.\n'
-                  '• Pendente — arte pronta; espera aprovação (agora ou agendar).\n'
-                  '• Aprovado / Publicado — Meta (agora ou agendado).\n'
+                  '• Revisar prompt — copie o prompt (still ou motion) e gere a arte fora do app.\n'
+                  '• Anexar arte — suba o still ou o MP4 já validado; o app não gera arte.\n'
+                  '• Pendente — arte anexada; espera programar ou publicar.\n'
+                  '• Aprovado / Publicado — Meta (agora ou agendado). No detalhe dá para baixar o vídeo/still final.\n'
                   '• Baixado / outros canais — arte validada só para download (sem Meta).\n'
                   '• Erro / Rascunho — demais estados.\n\n'
-                  'ImagineArt só no final (crédito). Upload pronto pula a proposta.\n'
-                  'Exclusão bloqueada para status Publicado (sucesso) e arte ImagineArt real. Erro não trava.',
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Motor final (ImagineArt | Cursor): no detalhe, status “Revisar still”.',
-                style: TextStyle(fontSize: 12, height: 1.35),
-              ),
+                  'Upload pronto pula a proposta.\n'
+                  'Exclusão bloqueada para status Publicado (sucesso) e para posts antigos com arte gerada por API paga. Erro não trava.',
             ),
           ),
           Padding(
@@ -271,7 +260,7 @@ class _QueuePageState extends State<QueuePage> {
                       foot.write(
                         p.status == PostStatus.publicado
                             ? ' · bloqueado (publicado · sucesso)'
-                            : ' · bloqueado (arte ImagineArt real)',
+                            : ' · bloqueado (arte de API paga · post antigo)',
                       );
                     }
                     if (summary != null && summary.isNotEmpty) {

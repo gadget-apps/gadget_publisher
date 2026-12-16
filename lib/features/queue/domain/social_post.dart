@@ -1169,8 +1169,14 @@ class SocialPost {
   /// Real ImagineArt art spend (stub and Cursor path do not count).
   bool get hasRealImagineArtSpend {
     if (artEngine == ArtEngine.cursor) return false;
-    final provider = generationProvider ?? '';
+    final provider = (generationProvider ?? '').toLowerCase();
     if (provider.contains('cursor')) return false;
+    // Só gasto de API paga conta (ImagineArt/Veo, posts antigos). Anexo externo não.
+    // Only paid-API spend counts (ImagineArt/Veo, old posts). External attach does not.
+    final paidApi = provider.contains('imagineart') ||
+        provider.contains('veo') ||
+        provider.contains('vertex');
+    if (!paidApi) return false;
     if (isStubMedia) return false;
     final url = mediaUrl ?? '';
     if (url.isEmpty) return false;

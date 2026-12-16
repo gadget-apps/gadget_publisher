@@ -75,6 +75,25 @@ void main() {
     );
   });
 
+  test('arte anexada de IA externa (MP4/still) não trava exclusão', () {
+    for (final provider in [
+      'motion→external_attach+theme_mux',
+      'motion→external_attach_silent',
+      'still→attached',
+      null,
+    ]) {
+      expect(
+        _post(
+          status: PostStatus.aprovado,
+          mediaUrl: 'https://firebasestorage.googleapis.com/v0/b/x/o/art.mp4',
+          generationProvider: provider,
+        ).canDeletePermanently,
+        isTrue,
+        reason: 'provider=$provider',
+      );
+    }
+  });
+
   test('publicado (sucesso) nunca pode excluir do histórico', () {
     expect(
       _post(
