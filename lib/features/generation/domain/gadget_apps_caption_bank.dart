@@ -1,5 +1,5 @@
-/// Banco oficial de legendas Gadget Apps (GAT-01…GAT-09).
-/// Official Gadget Apps caption bank (GAT-01…GAT-09).
+/// Banco oficial de legendas Gadget Apps (GAT-01…GAT-10).
+/// Official Gadget Apps caption bank (GAT-01…GAT-10).
 ///
 /// Tom: B2B executivo — gancho forte, argumento, consultoria, fecho.
 /// Tone: executive B2B — strong hook, argument, consulting, close.
@@ -161,6 +161,29 @@ abstract final class GadgetAppsCaptionBank {
         'de Inteligência Artificial: organizar como as IAs, as ferramentas e os '
         'processos da empresa trabalham juntos, em vez de cada área usar uma '
         'ferramenta isolada sem resultado claro.\n\n'
+        'Usamos IA no produto e no próprio desenvolvimento. Isso reduz custo, '
+        'acelera o go-live e torna tecnologia de alto nível acessível a qualquer '
+        'porte e segmento.\n\n'
+        'Se a sua organização busca direcionamento estratégico com execução de '
+        'ponta a ponta, a conversa é com a Gadget Apps Technology.\n\n'
+        'Acesse nosso site: $siteUrl\n\n'
+        '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
+
+    // GAT-10 — Método claro, execução de ponta a ponta
+    'Método claro. Execução de ponta a ponta.\n\n'
+        'Projeto de Inteligência Artificial sem método vira experimento caro. Na '
+        'Gadget Apps Technology, cada entrega segue um caminho definido: entender '
+        'o problema, propor a solução, construir e implantar — com critério em '
+        'cada etapa e responsabilidade pelo resultado final.\n\n'
+        'Desenvolvemos soluções digitais com IA sob práticas internacionais de '
+        'discovery, product design e engenharia. Ciclo completo: análise do '
+        'problema, proposta da solução, desenvolvimento e implantação — com foco '
+        'em time-to-market, ROI e melhoria operacional.\n\n'
+        'Além de construir, oferecemos consultoria em Análise de Negócios e '
+        'Processos — mapear, redesenhar e otimizar a operação — e consultoria em '
+        'Orquestração de Inteligência Artificial: organizar como as IAs, as '
+        'ferramentas e os processos da empresa trabalham juntos, em vez de cada '
+        'área usar uma ferramenta isolada sem resultado claro.\n\n'
         'Usamos IA no produto e no próprio desenvolvimento. Isso reduz custo, '
         'acelera o go-live e torna tecnologia de alto nível acessível a qualquer '
         'porte e segmento.\n\n'
