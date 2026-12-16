@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:file_picker_web/file_picker_web.dart';
@@ -853,7 +853,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
-  Widget _brandHeader(PostBrand brand) {
+  Widget _brandHeader(PostBrand brand, {required bool motion}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
@@ -882,6 +882,25 @@ class _PostDetailPageState extends State<PostDetailPage> {
               fontWeight: FontWeight.w900,
               height: 1.1,
               color: AppColors.text,
+            ),
+          ),
+          const SizedBox(height: 10),
+          // Tipo da peça conforme a origem do post (Feed/Stories = still; Reels/brief motion = motion).
+          // Piece type per the post origin (Feed/Stories = still; Reels/motion brief = motion).
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              motion ? 'MOTION · vídeo MP4' : 'STILL · imagem',
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.4,
+                color: AppColors.text,
+              ),
             ),
           ),
         ],
@@ -1017,7 +1036,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                         ),
                         const SizedBox(height: 12),
                       ],
-                      _brandHeader(post.brand),
+                      _brandHeader(post.brand, motion: post.isMotionPiece),
                       const SizedBox(height: 12),
                   if (post.status == PostStatus.aprovado) ...[
                     const SizedBox(height: 12),
