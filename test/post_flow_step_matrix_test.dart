@@ -84,12 +84,12 @@ void main() {
       expect(PostFlowStep.publicar.labelPt, 'Publicar');
     });
 
-    test('hint Arte/Publicar batem com still→legenda→vídeo→aprovar', () {
-      expect(PostFlowStep.arte.hintPt, contains('Still'));
-      expect(PostFlowStep.arte.hintPt.toLowerCase(), contains('legenda'));
-      expect(PostFlowStep.arte.hintPt.toLowerCase(), contains('vídeo'));
-      expect(PostFlowStep.publicar.hintPt.toLowerCase(), contains('aprovar'));
-      expect(PostFlowStep.texto.hintPt.toLowerCase(), contains('texto'));
+    test('hints batem com o fluxo mínimo: prompt → anexar → programar/baixar', () {
+      expect(PostFlowStep.arte.hintPt.toLowerCase(), contains('still'));
+      expect(PostFlowStep.arte.hintPt, contains('MP4'));
+      expect(PostFlowStep.publicar.hintPt.toLowerCase(), contains('programar'));
+      expect(PostFlowStep.publicar.hintPt.toLowerCase(), contains('baixar'));
+      expect(PostFlowStep.texto.hintPt.toLowerCase(), contains('prompt'));
       expect(PostFlowStep.pedido.hintPt.toLowerCase(), contains('marca'));
     });
   });

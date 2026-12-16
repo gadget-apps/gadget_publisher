@@ -37,7 +37,11 @@ void main() {
       expect(same, isFalse);
     });
 
-    test('grade: mesmo slot → mesmo mix (uniforme estável)', () {
+    test('grade: mesmo slot → mesmo tipo de peça; mascote/dica sorteiam de novo', () {
+      // Cada pedido novo re-sorteia mascote/dica/cena; só o tipo da peça
+      // (still vs motion) e o envelope mudo/sem avatar ficam travados.
+      // Each new request re-rolls mascot/tip/scene; only the piece kind
+      // (still vs motion) and the silent/no-avatar envelope stay locked.
       final day = DateTime(2026, 12, 9); // qua GAT Feed 11:30
       final a = const CreativeDirector().propose(
         brand: PostBrand.gadgetApps,
@@ -51,10 +55,10 @@ void main() {
         gridDay: day,
         gridTime: '11:30',
       );
+      expect(a.brief.pieceKind, b.brief.pieceKind);
       expect(a.brief.audioPlan, b.brief.audioPlan);
-      expect(a.brief.useTalkingAvatar, b.brief.useTalkingAvatar);
-      expect(a.brief.useAnjelino, b.brief.useAnjelino);
-      expect(a.brief.voiceCast, b.brief.voiceCast);
+      expect(a.brief.useTalkingAvatar, isFalse);
+      expect(b.brief.useTalkingAvatar, isFalse);
     });
 
     test('DS ativo pode ligar mascote no mix da semana', () {

@@ -101,7 +101,9 @@ void main() {
       expect(stillLower, isNot(contains('imagineart')));
       expect(stillLower, isNot(contains('neste chat cursor')));
       expect(stillLower, isNot(contains('chatgpt')));
-      expect(stillLower, isNot(contains('gemini')));
+      // AC Lino OFF: Gemini Apps exige @angelscare (estilo na Library).
+      // AC Lino OFF: Gemini Apps requires @angelscare (style in the Library).
+      expect(stillLower, contains('@angelscare'));
       expect(stillLower, isNot(contains('canva')));
       expect(stillLower, isNot(contains('dall')));
       final withLino = _post(mascot: true).cursorStillHandoffPt;
@@ -124,19 +126,21 @@ void main() {
         isTrue,
       );
       expect(_post().wantsYoutube, isFalse);
+      // Fluxo mínimo: sem still→motion no app e sem anexo Cursor legado.
+      // Minimal flow: no in-app still→motion and no legacy Cursor attach.
       expect(
         _post(
           status: PostStatus.aguardandoArteCursor,
           artEngine: ArtEngine.cursor,
         ).canAttachCursorArt,
-        isTrue,
+        isFalse,
       );
       expect(
         _post(
           status: PostStatus.revisaoStill,
           format: PostFormat.feed,
         ).canAnimateStillSimple,
-        isTrue,
+        isFalse,
       );
     });
 

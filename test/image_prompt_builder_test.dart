@@ -113,17 +113,16 @@ void main() {
         motionStyle: MotionStyle.simpleFromStill,
       ),
     );
-    expect(prompt, contains('SIMPLE STILL ANIMATION (5s)'));
-    expect(prompt, contains('short SFX only'));
-    expect(prompt, contains('Image to Video'));
-    expect(prompt, contains('Sound Effects'));
-    expect(prompt, contains('FIRST frame'));
-    expect(prompt, contains('LAST frame'));
-    expect(prompt, contains('MOTION TEXT HOLD'));
+    // Motion = brief universal de IA free: MP4 mudo, sem still intermediário.
+    // Motion = universal free-AI brief: silent MP4, no intermediate still.
+    expect(prompt, contains('UNIVERSAL FREE-AI BRIEF'));
+    expect(prompt, contains('SILENT MP4 (5s)'));
+    expect(prompt, contains('DELIVERABLE LOCK'));
+    expect(prompt, contains('MOUTH LOCK'));
     expect(prompt.toLowerCase(), isNot(contains('text fade')));
   });
 
-  test('motion não-simples: sem text fade; tipografia até o último frame', () {
+  test('motion legado fullScene: sem text fade; tipografia até o último frame', () {
     final prompt = builder.build(
       brand: PostBrand.angelsCare,
       format: PostFormat.reels,
@@ -144,23 +143,14 @@ void main() {
         motionStyle: MotionStyle.fullScene,
       ),
     );
+    // fullScene é legado (o app só gera simpleFromStill): mantém o lock de tip.
+    // fullScene is legacy (the app only builds simpleFromStill): keeps the tip lock.
     expect(prompt, contains('SIMPLE LECTURE-FORMAT MOTION/VIDEO'));
-    expect(prompt, contains('SIMPLE LECTURE-FORMAT VIDEO'));
     expect(prompt, contains('blurred'));
     expect(prompt, contains('off-camera'));
     expect(prompt, contains('FIRST frame'));
     expect(prompt, contains('LAST frame'));
-    expect(prompt, contains('MOTION TEXT HOLD'));
-    expect(
-      prompt,
-      anyOf(
-        contains('Acesse nosso site.'),
-        contains('O link está na bio.'),
-        contains('Links na nossa bio.'),
-        contains('Entre em contato.'),
-        contains("Angel's Care."),
-      ),
-    );
+    expect(prompt, contains('MOUTH LOCK'));
     expect(prompt.toLowerCase(), isNot(contains('text fade')));
   });
 
