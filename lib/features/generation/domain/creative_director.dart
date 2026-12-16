@@ -10,6 +10,7 @@ import 'brand_golden_rule.dart';
 import 'brand_visual_profile.dart';
 import 'diaria_segura_caption_bank.dart';
 import 'gadget_apps_caption_bank.dart';
+import 'hook_rotation.dart';
 import 'imagineart_catalog.dart';
 import 'imagineart_router.dart';
 import 'motion_lecture_strategy.dart';
@@ -106,6 +107,11 @@ class CreativeDirector {
     /// Grid time `HH:mm`.
     String? gridTime,
     math.Random? random,
+    /// Ganchos já usados nos posts recentes da marca (mais novo primeiro) —
+    /// o novo gancho não repete nenhum deles enquanto houver opção.
+    /// Hooks already used in the brand's recent posts (newest first) —
+    /// the new hook does not repeat any of them while there is an option.
+    List<String> recentHooks = const [],
   }) {
     final notes = <String>[];
     final profile = BrandVisualProfile.forBrand(brand);
@@ -125,6 +131,7 @@ class CreativeDirector {
       notes: notes,
       weekly: weekly,
       random: random,
+      recentHooks: recentHooks,
     );
 
     final decision = router.decideAndNormalize(
@@ -155,6 +162,7 @@ class CreativeDirector {
     required List<String> notes,
     WeeklyCreativePlan? weekly,
     math.Random? random,
+    List<String> recentHooks = const [],
   }) {
     final bool motion;
     final bool useOfficialMascot;
@@ -227,21 +235,34 @@ class CreativeDirector {
       roll.nextInt(1 << 30),
       roll.nextInt(1 << 30),
     );
-    // GAT/DS: índice tipográfico (16 pares conectados) por pedido.
-    // GAT/DS: tipography index (16 connected pairs) per request.
+    // GAT/DS: índice tipográfico por pedido, sem repetir gancho recente.
+    // GAT/DS: tipography index per request, never repeating a recent hook.
     final gatBankIndex = brand == PostBrand.gadgetApps
-        ? GadgetAppsCaptionBank.indexFor(seed: varietySalt)
+        ? HookRotation.pickIndex(
+            hooks: [for (final a in GadgetAppsCaptionBank.onArt) a.hook],
+            seed: varietySalt,
+            recentHooksNewestFirst: recentHooks,
+          )
         : 0;
     final dsBankIndex = brand == PostBrand.diariaSegura
-        ? DiariaSeguraCaptionBank.indexFor(seed: varietySalt)
+        ? HookRotation.pickIndex(
+            hooks: [for (final a in DiariaSeguraCaptionBank.onArt) a.hook],
+            seed: varietySalt,
+            recentHooksNewestFirst: recentHooks,
+          )
         : 0;
-    // AC: cada nova proposta sorteia dica/ângulo (não trava no mesmo pedido do dia).
-    // AC: each new proposal rolls tip/angle (does not lock to the same day request).
+    // AC: cada nova proposta sorteia dica/ângulo, sem repetir a dica recente.
+    // AC: each new proposal rolls tip/angle, never repeating a recent tip.
     final AngelsCareTipTheme? acTip;
     if (brand == PostBrand.angelsCare) {
       // Sem forceLens: banco inteiro — conceito novo a cada post.
       // No forceLens: full bank — new concept every post.
-      acTip = AngelsCareTipStrategy.pick(seed: varietySalt);
+      final tipIdx = HookRotation.pickIndex(
+        hooks: [for (final t in AngelsCareTipStrategy.themes) t.hookOnArt],
+        seed: varietySalt,
+        recentHooksNewestFirst: recentHooks,
+      );
+      acTip = AngelsCareTipStrategy.themes[tipIdx];
     } else {
       acTip = null;
     }
@@ -451,7 +472,7 @@ class CreativeDirector {
               'sem redesenhar o mascote oficial; sem legenda infantil ou slogan empilhado; '
               'sem cartaz infantil (void + logo canto + mascote sticker); '
               'sem fundo bokeh vazio; sem repetir a cena/gancho do post GAT anterior; '
-              'legenda deve seguir o banco oficial GAT (índice tipográfico $gatBankIndex/16).',
+              'legenda deve seguir o banco oficial GAT (índice tipográfico $gatBankIndex/${GadgetAppsCaptionBank.onArt.length}).',
         );
       }(),
       PostBrand.diariaSegura => () {
@@ -490,7 +511,7 @@ class CreativeDirector {
               'sem cartaz infantil / void azul com sticker; '
               'sem tipografia desconectada; '
               'sem virar só venda do app sem curiosidade útil; '
-              'legenda deve seguir o banco oficial DS (tipografia $dsBankIndex/16).',
+              'legenda deve seguir o banco oficial DS (tipografia $dsBankIndex/${DiariaSeguraCaptionBank.onArt.length}).',
         );
       }(),
     };

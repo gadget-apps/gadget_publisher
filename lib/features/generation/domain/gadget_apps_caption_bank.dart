@@ -148,8 +148,8 @@ abstract final class GadgetAppsCaptionBank {
         '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
   ];
 
-  /// Tipografia na arte: 16 pares conectados (frase 2 completa a 1).
-  /// On-art tipography: 16 connected pairs (phrase 2 completes phrase 1).
+  /// Tipografia na arte: 24 pares conectados (frase 2 completa a 1).
+  /// On-art tipography: 24 connected pairs (phrase 2 completes phrase 1).
   static const onArt = <({String hook, String support})>[
     (hook: 'Não se prova em slide.', support: 'Se prova em delivery.'),
     (hook: 'Diagnóstico primeiro.', support: 'Depois o go-live com IA.'),
@@ -167,10 +167,18 @@ abstract final class GadgetAppsCaptionBank {
     (hook: 'Escala acessível.', support: 'Padrão internacional, qualquer porte.'),
     (hook: 'Roadmap claro.', support: 'Arquitetura escalável.'),
     (hook: 'Conhecimento aplicado.', support: 'Estratégia e tecnologia no mesmo ciclo.'),
+    (hook: 'Entrega no prazo.', support: 'Escopo claro desde a proposta.'),
+    (hook: 'IA com governança.', support: 'Útil na operação, não só no piloto.'),
+    (hook: 'Cada etapa tem dono.', support: 'Nada fica no meio do caminho.'),
+    (hook: 'Do briefing ao go-live.', support: 'Um time, um método.'),
+    (hook: 'Processo mapeado.', support: 'Automação com propósito.'),
+    (hook: 'Proposta com número.', support: 'Prazo, escopo e resultado esperado.'),
+    (hook: 'Piloto não é produto.', support: 'Produto roda na operação.'),
+    (hook: 'Tecnologia que a equipe usa.', support: 'Adoção vale tanto quanto código.'),
   ];
 
-  /// Cena elaborada do still/motion por índice tipográfico (16 variantes).
-  /// Elaborated still/motion scene by tipography index (16 variants).
+  /// Cena elaborada do still/motion por índice tipográfico (24 variantes).
+  /// Elaborated still/motion scene by tipography index (24 variants).
   /// Locais visualmente distintos — proibido clonar a mesma war-room em todo post.
   /// Visually distinct rooms — forbidden to clone the same war-room every post.
   static const sceneBodies = <String>[
@@ -221,6 +229,34 @@ abstract final class GadgetAppsCaptionBank {
     'CENA ELABORADA (ÚNICA): mesa híbrida split — metade slides impressos, '
         'metade IDE borrada; divisória de vidro no meio; dois ângulos de luz. '
         'Foguete na linha divisória. Visual distinto de desk único.',
+    'CENA ELABORADA (ÚNICA): sala de planejamento de sprint — parede de vidro '
+        'com colunas de backlog em cartões grandes, relógio de parede, laptop '
+        'aberto no piso de madeira; luz lateral de fim de tarde. Foguete sobre '
+        'um banco baixo. Sem mesa war-room.',
+    'CENA ELABORADA (ÚNICA): sala de comitê de governança — mesa oval clara, '
+        'tablets com painel de indicadores (sem texto legível), cadeiras em '
+        'círculo, planta grande; luz difusa de teto. Foguete no centro da mesa. '
+        'Sem monitores duplos.',
+    'CENA ELABORADA (ÚNICA): bancada de entrega com quatro estações marcadas '
+        'por placas de cor (sem texto legível), um profissional diferente em '
+        'cada uma; vista lateral longa. Foguete na primeira estação. Sem desk único.',
+    'CENA ELABORADA (ÚNICA): linha do tempo física no piso de um galpão claro — '
+        'fita colorida marcando marcos, caixas de equipamento e um rack pequeno '
+        'no fim; câmera baixa seguindo a linha. Foguete no marco final. '
+        'Sem escritório fechado.',
+    'CENA ELABORADA (ÚNICA): mesa de mapeamento com fluxograma impresso gigante '
+        'e canetas coloridas, fita no piso, esteira leve ao fundo; luz de galpão. '
+        'Foguete na ponta do fluxograma. Sem sticky notes genéricos.',
+    'CENA ELABORADA (ÚNICA): sala de reunião com cliente — apresentação '
+        'projetada com gráficos de barra (sem texto legível), pasta de proposta '
+        'e calculadora na mesa, café; luz de janela. Foguete ao lado da pasta. '
+        'Sem war-room.',
+    'CENA ELABORADA (ÚNICA): bancada de protótipo à esquerda e sala de operação '
+        'em funcionamento à direita, vidro no meio; câmera atravessa o vidro. '
+        'Foguete na divisória. Sem desk único.',
+    'CENA ELABORADA (ÚNICA): sala de treinamento de equipe — pessoas em '
+        'semicírculo com tablets, instrutor ao fundo desfocado, plantas, luz '
+        'natural. Foguete na mesa do instrutor. Sem war-room noturna.',
   ];
 
   /// Abertura falável da narração (alinhada ao par tipográfico).
@@ -242,10 +278,18 @@ abstract final class GadgetAppsCaptionBank {
     'Escala acessível: padrão internacional para qualquer porte.',
     'Roadmap claro. Arquitetura escalável.',
     'Conhecimento aplicado: estratégia e tecnologia no mesmo ciclo.',
+    'Entrega no prazo começa na proposta: escopo claro desde o primeiro dia.',
+    'Inteligência Artificial com governança: útil na operação, não só no piloto.',
+    'Cada etapa tem dono. Nada fica no meio do caminho.',
+    'Do briefing ao go-live: um time, um método.',
+    'Processo mapeado primeiro. Automação com propósito depois.',
+    'Proposta com número: prazo, escopo e resultado esperado.',
+    'Piloto não é produto. Produto é o que roda na operação.',
+    'Tecnologia que a equipe usa: adoção vale tanto quanto código.',
   ];
 
-  /// Índice tipográfico (gancho + cena + narração) — 16 slots.
-  /// Tipography index (hook + scene + narration) — 16 slots.
+  /// Índice tipográfico (gancho + cena + narração) — 24 slots.
+  /// Tipography index (hook + scene + narration) — 24 slots.
   static int indexFor({int? seed}) {
     final s = seed ?? DateTime.now().microsecondsSinceEpoch;
     return s.abs() % onArt.length;
@@ -274,8 +318,8 @@ abstract final class GadgetAppsCaptionBank {
     return captions[i % captions.length];
   }
 
-  /// Par gancho/suporte do slot tipográfico (16).
-  /// Hook/support pair from the tipography slot (16).
+  /// Par gancho/suporte do slot tipográfico (24).
+  /// Hook/support pair from the tipography slot (24).
   static ({String hook, String support}) pickOnArt({int? seed}) {
     return onArt[indexFor(seed: seed)];
   }
@@ -287,5 +331,5 @@ abstract final class GadgetAppsCaptionBank {
       '(ciclo análise→proposta→desenvolvimento→implantação; consultoria em '
       'Análise de Negócios e Processos + Orquestração de IA; IA no produto e '
       'no desenvolvimento); fecho afiado; CTA com site; sem assinatura CEO '
-      'por padrão; tipografia on-art = 16 pares conectados (frase 2 completa a 1).';
+      'por padrão; tipografia on-art = 24 pares conectados (frase 2 completa a 1).';
 }
