@@ -1,7 +1,7 @@
 import '../../queue/domain/social_post.dart';
 
-/// Tema musical dos posts: Angel's Care tem o seu; GAT e DS usam o oficial.
-/// Posts theme audio: Angel's Care has its own; GAT and DS use the official one.
+/// Tema musical dos posts: AGC e DS usam o do Angel's Care; GAT usa o oficial.
+/// Posts theme audio: AGC and DS use Angel's Care's; GAT uses the official one.
 class PostsThemeAudio {
   const PostsThemeAudio._();
 
@@ -32,7 +32,10 @@ class PostsThemeAudio {
   static const angelsCareAssetPath =
       'assets/brand_kits/angels_care/angels_care_theme.wav';
 
-  static bool _isAc(PostBrand brand) => brand == PostBrand.angelsCare;
+  /// AGC e DiáriaSegura compartilham o tema do Angel's Care; só o GAT usa o dele.
+  /// AGC and DiáriaSegura share Angel's Care's theme; only GAT uses its own.
+  static bool _isAc(PostBrand brand) =>
+      brand == PostBrand.angelsCare || brand == PostBrand.diariaSegura;
 
   /// Nome original do tema da marca.
   /// Original theme file name for the brand.
