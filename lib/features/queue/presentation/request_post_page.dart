@@ -788,7 +788,9 @@ class _RequestPostPageState extends State<RequestPostPage> {
                                 '${CreativeBrief.officialMascotLabelPt(_brand)}: ${(liveBrief?.useAnjelino ?? proposal.brief.useAnjelino) ? 'sim' : 'não'}\n'
                                 'Avatar falante: ${(liveBrief?.useTalkingAvatar ?? false) ? 'sim — ele fala o roteiro' : 'não'}\n'
                                 'Áudio: ${(liveBrief ?? proposal.brief).audioSummaryPt}\n'
-                                'Quem fala: ${(liveBrief ?? proposal.brief).whoSpeaksSummaryPt}\n'
+                                // Só mostra "Quem fala" quando há narração.
+                                // Only shows "Who speaks" when there is narration.
+                                '${(liveBrief ?? proposal.brief).audioPlan.needsNarration ? 'Quem fala: ${(liveBrief ?? proposal.brief).whoSpeaksSummaryPt}\n' : ''}'
                                 'Público: ${liveBrief?.audience.label ?? proposal.brief.audience.label}',
                                 style: const TextStyle(height: 1.4),
                               ),
