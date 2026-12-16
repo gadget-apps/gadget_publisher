@@ -253,10 +253,11 @@ void main() {
       expect(wavs['gadget_apps_posts_theme.wav'], orderedEquals(gatSource));
     });
 
-    test('DS grava o tema Gadget Apps (byte a byte) e nenhum outro', () async {
+    test('DS grava o mesmo tema do Angel\'s Care (byte a byte) e nenhum outro',
+        () async {
       final wavs = await kitWavs(PostBrand.diariaSegura);
-      expect(wavs.keys.toList(), ['gadget_apps_posts_theme.wav']);
-      expect(wavs['gadget_apps_posts_theme.wav'], orderedEquals(gatSource));
+      expect(wavs.keys.toList(), ['angels_care_theme.wav']);
+      expect(wavs['angels_care_theme.wav'], orderedEquals(agcSource));
     });
 
     test('asset do tema AGC está registrado no bundle', () async {
