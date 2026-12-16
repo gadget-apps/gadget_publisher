@@ -203,9 +203,26 @@ class _RequestPostPageState extends State<RequestPostPage> {
               format: format,
               day: gridDay,
             );
+      // Ganchos dos posts recentes da marca (mais novo primeiro): o novo não repete.
+      // Hooks of the brand's recent posts (newest first): the new one does not repeat.
+      var recentHooks = <String>[];
+      try {
+        final recent = await context.read<EditorialStrategyService>().loadRecent(limit: 100);
+        recentHooks = [
+          for (final p in recent)
+            if (p.brand == _brand &&
+                p.creativeBrief.hookOnArt.trim().isNotEmpty)
+              p.creativeBrief.hookOnArt.trim(),
+        ];
+      } catch (_) {
+        // Sem histórico: segue só com o sorteio.
+        // No history: falls back to plain random pick.
+      }
+      if (!mounted) return;
       final proposal = _director.propose(
         brand: _brand,
         format: format,
+        recentHooks: recentHooks,
         userNote: _userNote.text,
         channels: channels,
         // Grade: mix uniforme de avatar/áudio/narrativa na semana.
