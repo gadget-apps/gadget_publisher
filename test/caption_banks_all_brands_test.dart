@@ -35,7 +35,7 @@ void main() {
       expect(GadgetAppsCaptionBank.captions.length, 9);
       expect(
         GadgetAppsCaptionBank.captions,
-        contains(startsWith('Quatro etapas. Nenhum atalho entre o problema e a entrega.')),
+        contains(startsWith('Quatro etapas bem definidas. Nenhum atalho entre o problema e a entrega.')),
       );
       expect(GadgetAppsCaptionBank.onArt.length, 24);
       for (final c in GadgetAppsCaptionBank.captions) {
