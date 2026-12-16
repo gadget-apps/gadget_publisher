@@ -5,9 +5,9 @@ import 'package:gadget_publisher/features/queue/domain/angels_care_tip_strategy.
 
 void main() {
   test('GAT: 16 pares on-art conectados e cenas alinhadas', () {
-    expect(GadgetAppsCaptionBank.onArt.length, 16);
-    expect(GadgetAppsCaptionBank.sceneBodies.length, 16);
-    expect(GadgetAppsCaptionBank.narrationOpenings.length, 16);
+    expect(GadgetAppsCaptionBank.onArt.length, 24);
+    expect(GadgetAppsCaptionBank.sceneBodies.length, 24);
+    expect(GadgetAppsCaptionBank.narrationOpenings.length, 24);
     expect(GadgetAppsCaptionBank.captions.length, 8);
     // Par clássico desconexo removido.
     // Classic disconnected pair removed.
@@ -24,7 +24,7 @@ void main() {
   });
 
   test('DS: 16 pares on-art', () {
-    expect(DiariaSeguraCaptionBank.onArt.length, 16);
+    expect(DiariaSeguraCaptionBank.onArt.length, 24);
     final a = DiariaSeguraCaptionBank.pickOnArt(seed: 3);
     final b = DiariaSeguraCaptionBank.pickOnArt(seed: 3);
     expect(a.hook, b.hook);

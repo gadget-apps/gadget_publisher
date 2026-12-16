@@ -93,8 +93,8 @@ abstract final class DiariaSeguraCaptionBank {
         '#DiariaSegura #Diarista #LimpezaDomestica #Profissionalismo',
   ];
 
-  /// Tipografia na arte: 16 pares conectados (frase 2 completa a 1).
-  /// On-art tipography: 16 connected pairs (phrase 2 completes phrase 1).
+  /// Tipografia na arte: 24 pares conectados (frase 2 completa a 1).
+  /// On-art tipography: 24 connected pairs (phrase 2 completes phrase 1).
   static const onArt = <({String hook, String support})>[
     (hook: 'Limpe de cima para baixo.', support: 'A poeira cai — o chão fica por último.'),
     (hook: 'Pano úmido segura.', support: 'Pano seco só espalha poeira.'),
@@ -112,10 +112,18 @@ abstract final class DiariaSeguraCaptionBank {
     (hook: 'Confirme o próximo encaixe.', support: 'Antes de sair, agenda fechada.'),
     (hook: 'Deixe o caminho de saída limpo.', support: 'Varrer e só então o úmido.'),
     (hook: 'Método simples, casa em ordem.', support: 'Pequeno hábito, resultado visível.'),
+    (hook: 'Luva para cada tarefa.', support: 'Banheiro e cozinha nunca dividem o par.'),
+    (hook: 'Dê tempo ao produto.', support: 'Espere um minuto antes de esfregar.'),
+    (hook: 'Vidro sem marca.', support: 'Flanela limpa e seca no final.'),
+    (hook: 'Não misture produtos.', support: 'Cloro com outros produtos faz mal.'),
+    (hook: 'Abra a janela.', support: 'Ar passando protege você e o cliente.'),
+    (hook: 'Rodo no box ao final.', support: 'Evita mancha de água e mofo.'),
+    (hook: 'Guarde o material seco.', support: 'Balde e pano úmidos criam mau cheiro.'),
+    (hook: 'Registre o combinado.', support: 'Mensagem curta evita mal-entendido.'),
   ];
 
-  /// Índice tipográfico DS (16 slots).
-  /// DS tipography index (16 slots).
+  /// Índice tipográfico DS (24 slots).
+  /// DS tipography index (24 slots).
   static int indexFor({int? seed}) {
     final s = seed ?? DateTime.now().microsecondsSinceEpoch;
     return s.abs() % onArt.length;
@@ -145,7 +153,7 @@ abstract final class DiariaSeguraCaptionBank {
       '2–3 parágrafos práticos; ponte com rotina/agenda/recebimento da diarista; '
       'fecho DiáriaSegura; hashtags #DiariaSegura #Diarista #LimpezaDomestica. '
       'PROIBIDO meta “uma dica simples pode…” sem dizer a curiosidade. '
-      'Tipografia on-art = 16 pares conectados (frase 2 completa a 1).';
+      'Tipografia on-art = 24 pares conectados (frase 2 completa a 1).';
 
   /// Detecta filler meta sem curiosidade concreta.
   /// Detects meta filler without a concrete curiosity.
