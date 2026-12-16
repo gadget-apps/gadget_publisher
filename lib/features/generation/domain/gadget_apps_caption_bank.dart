@@ -147,12 +147,13 @@ abstract final class GadgetAppsCaptionBank {
         'Acesse nosso site: $siteUrl\n\n'
         '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
 
-    // GAT-09 — Quatro etapas, nenhum atalho
-    'Quatro etapas. Nenhum atalho entre o problema e a entrega.\n\n'
+    // GAT-09 — Quatro etapas bem definidas, nenhum atalho
+    'Quatro etapas bem definidas. Nenhum atalho entre o problema e a entrega.\n\n'
         'Na Gadget Apps Technology, método não é discurso: é o caminho que cada '
-        'projeto percorre. Análise do problema, proposta da solução, build e '
-        'implantação — nessa ordem, com critério em cada etapa e foco em '
-        'time-to-market, ROI e melhoria operacional.\n\n'
+        'projeto percorre.\n\n'
+        'Análise do problema, proposta da solução, construção e implantação — '
+        'com critério em cada etapa e foco em time-to-market, ROI e melhoria '
+        'operacional.\n\n'
         'É assim que desenvolvemos soluções digitais com Inteligência Artificial '
         'sob práticas internacionais de discovery, product design e engenharia. '
         'E é o mesmo rigor que aplicamos nas consultorias em Análise de Negócios '
