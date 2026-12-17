@@ -1483,6 +1483,17 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 ),
                               ),
                             ),
+                          // Botão dentro da caixa de falha; reprocessa só os canais escolhidos.
+                          // Button inside the failure box; reprocesses only the chosen channels.
+                          if ((post.mediaUrl ?? '').trim().isNotEmpty) ...[
+                            const SizedBox(height: 14),
+                            FilledButton.icon(
+                              onPressed:
+                                  _busy ? null : () => _reprocessChannels(post),
+                              icon: const Icon(Icons.refresh),
+                              label: const Text('Reprocessar canais com falha'),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -1586,9 +1597,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       ),
                     ),
                   ),
-                  if (post.status == PostStatus.aprovado ||
-                      post.status == PostStatus.erro ||
-                      post.isPublishFailure) ...[
+                  if (post.status == PostStatus.aprovado) ...[
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
@@ -1601,18 +1610,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 : () => _runPublishTick(),
                             icon: const Icon(Icons.cloud_upload_outlined),
                             label: const Text('Rodar publicação agora'),
-                          ),
-                        // Só mostra se houver mídia; reprocessa apenas os canais escolhidos.
-                        // Only with media; reprocesses just the chosen channels.
-                        if ((post.status == PostStatus.erro ||
-                                post.isPublishFailure) &&
-                            (post.mediaUrl ?? '').trim().isNotEmpty)
-                          FilledButton.icon(
-                            onPressed: _busy
-                                ? null
-                                : () => _reprocessChannels(post),
-                            icon: const Icon(Icons.refresh),
-                            label: const Text('Reprocessar canais com falha'),
                           ),
                       ],
                     ),
