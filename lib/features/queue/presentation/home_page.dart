@@ -7,6 +7,7 @@ import '../../../core/app_colors.dart';
 import '../../auth/data/auth_service.dart';
 import '../../settings/data/publisher_settings_service.dart';
 import '../data/social_posts_repository.dart';
+import '../domain/calendar_focus.dart';
 import '../domain/editorial_strategy.dart';
 import '../domain/fixed_weekly_grid.dart';
 import '../domain/grid_slot_post_match.dart';
@@ -46,8 +47,20 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    final focus = FixedWeeklyGrid.tryParseDayKey(widget.focusDay);
+    // ?day= só é respeitado se o app pediu (fim de post). F5 / link → semana de hoje.
+    // ?day= is honored only if the app asked (post finished). F5 / link → today's week.
+    final hadDay = (widget.focusDay ?? '').trim().isNotEmpty;
+    final focus = FixedWeeklyGrid.tryParseDayKey(
+      CalendarFocus.consume(widget.focusDay),
+    );
     _weekStart = _mondayOf(focus ?? DateTime.now());
+    if (hadDay && focus == null) {
+      // Limpa o ?day= antigo da URL para o próximo F5 também cair em hoje.
+      // Clears the stale ?day= from the URL so the next F5 also lands on today.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.go('/');
+      });
+    }
   }
 
   @override
@@ -56,7 +69,9 @@ class _HomePageState extends State<HomePage> {
     // Query ?day= mudou (voltar do post com fromDay) → reabrir essa semana.
     // Query ?day= changed (back from post with fromDay) → reopen that week.
     if (widget.focusDay != oldWidget.focusDay) {
-      final focus = FixedWeeklyGrid.tryParseDayKey(widget.focusDay);
+      final focus = FixedWeeklyGrid.tryParseDayKey(
+        CalendarFocus.consume(widget.focusDay),
+      );
       if (focus != null) {
         setState(() => _weekStart = _mondayOf(focus));
       }

@@ -17,6 +17,7 @@ import '../../generation/domain/caption_quality.dart';
 import '../../generation/domain/still_kit_zip.dart';
 import '../data/social_posts_repository.dart';
 import '../domain/art_engine.dart';
+import '../domain/calendar_focus.dart';
 import '../domain/post_flow_step.dart';
 import '../domain/social_post.dart';
 import 'widgets/approve_dialog.dart';
@@ -192,11 +193,15 @@ class _PostDetailPageState extends State<PostDetailPage> {
       context.pop();
       return;
     }
-    final day = (widget.returnDay ?? '').trim();
-    if (day.isNotEmpty) {
-      context.go('/?day=$day');
+    // Fluxo desta sessão (criou o post para uma semana): volta para ela.
+    // Flow of this session (created the post for a week): back to that week.
+    final flowDay = CalendarFocus.takeFlowDay();
+    if (flowDay != null) {
+      context.go('/?day=$flowDay');
       return;
     }
+    // Sem stack e sem fluxo (F5 no post): volta para a semana de hoje.
+    // No stack and no flow (F5 on the post): back to today's week.
     context.go('/');
   }
 
@@ -228,6 +233,9 @@ class _PostDetailPageState extends State<PostDetailPage> {
           '${scheduledAt.year.toString().padLeft(4, '0')}-'
           '${scheduledAt.month.toString().padLeft(2, '0')}-'
           '${scheduledAt.day.toString().padLeft(2, '0')}';
+      // Post finalizado: permanece na semana desse horário (só aqui).
+      // Post finished: stays on that time's week (only here).
+      CalendarFocus.request();
       context.go('/?day=$dayKey');
       return;
     }
