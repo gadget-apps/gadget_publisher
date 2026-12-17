@@ -16,7 +16,7 @@ class SettingsPage extends StatelessWidget {
       case PostBrand.angelsCare:
         return const Color(0xFFE65100);
       case PostBrand.gadgetApps:
-        return const Color(0xFF7B1FA2);
+        return const Color(0xFF795548);
       case PostBrand.diariaSegura:
         return const Color(0xFF1565C0);
     }
