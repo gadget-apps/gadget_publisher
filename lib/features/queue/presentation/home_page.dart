@@ -907,9 +907,14 @@ class _MacroWeekGrid extends StatelessWidget {
           for (final brand in brands)
             TableRow(
               children: [
-                _BrandLabelCell(
-                  brand: brand,
-                  color: brandColor(brand),
+                // fill: a cor da marca cobre a linha toda (a de baixo igual à de cima).
+                // fill: the brand color covers the whole row (lower matches upper).
+                TableCell(
+                  verticalAlignment: TableCellVerticalAlignment.fill,
+                  child: _BrandLabelCell(
+                    brand: brand,
+                    color: brandColor(brand),
+                  ),
                 ),
                 for (var i = 0; i < 7; i++)
                   () {
