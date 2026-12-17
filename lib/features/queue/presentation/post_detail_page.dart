@@ -1487,12 +1487,29 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           // Button inside the failure box; reprocesses only the chosen channels.
                           if ((post.mediaUrl ?? '').trim().isNotEmpty) ...[
                             const SizedBox(height: 14),
-                            FilledButton.icon(
-                              onPressed:
-                                  _busy ? null : () => _reprocessChannels(post),
-                              icon: const Icon(Icons.refresh),
-                              label: const Text('Reprocessar canais com falha'),
-                            ),
+                            // Todos os canais já no ar: só falta fechar o post como publicado.
+                            // All channels already live: only the post needs closing as published.
+                            if (post.channelPublishInfos.isNotEmpty &&
+                                post.channelPublishInfos.every((i) =>
+                                    i.state == ChannelPublishState.published))
+                              FilledButton.icon(
+                                onPressed:
+                                    _busy ? null : () => _retryPublish(post.id),
+                                icon: const Icon(Icons.check_circle_outline),
+                                label: const Text(
+                                  'Tudo publicado — concluir post',
+                                ),
+                              )
+                            else
+                              FilledButton.icon(
+                                onPressed: _busy
+                                    ? null
+                                    : () => _reprocessChannels(post),
+                                icon: const Icon(Icons.refresh),
+                                label: const Text(
+                                  'Reprocessar canais com falha',
+                                ),
+                              ),
                           ],
                         ],
                       ),
