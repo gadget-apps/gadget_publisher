@@ -16,6 +16,7 @@ import '../../generation/domain/imagineart_router.dart';
 import '../../settings/data/publisher_settings_service.dart';
 import '../data/editorial_strategy_service.dart';
 import '../domain/art_engine.dart';
+import '../domain/calendar_focus.dart';
 import '../domain/creative_brief.dart';
 import '../domain/fixed_weekly_grid.dart';
 import '../domain/post_flow_step.dart';
@@ -357,6 +358,9 @@ class _RequestPostPageState extends State<RequestPostPage> {
             '(ex.: Feed 15/12) — a pasta usa essa data, não a de hoje.',
           );
         }
+        // Fluxo desta semana em andamento: ao finalizar, o calendário fica nela.
+        // This week's flow is in progress: when finished, the calendar stays on it.
+        CalendarFocus.beginFlow(gridAt);
       }
       if (_aiMode) {
         final note = _userNote.text.trim();
