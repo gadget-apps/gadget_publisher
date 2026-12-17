@@ -85,6 +85,35 @@ enum PostChannel {
   }
 }
 
+/// Situação de publicação de um canal.
+/// Publish status of one channel.
+enum ChannelPublishState {
+  /// Já está no ar (não reprocessar).
+  /// Already live (do not reprocess).
+  published,
+
+  /// A rede recusou/falhou (reprocessar).
+  /// The network refused/failed (reprocess).
+  failed,
+
+  /// Envio sem resposta: pode estar no ar — conferir antes.
+  /// Send without answer: may be live — check first.
+  uncertain,
+
+  /// Sem registro.
+  /// No record.
+  unknown,
+}
+
+/// Canal + situação (painel de reprocesso).
+/// Channel + status (reprocess panel).
+class ChannelPublishInfo {
+  const ChannelPublishInfo({required this.channel, required this.state});
+
+  final PostChannel channel;
+  final ChannelPublishState state;
+}
+
 /// Origem do material na fila.
 /// Queue item material origin.
 enum PostOrigin {
@@ -211,6 +240,8 @@ class SocialPost {
     this.postCode,
     this.repostedFromId,
     this.publishDiagnostics,
+    this.publishProgress,
+    this.publishResult,
   });
 
   final String id;
@@ -296,6 +327,77 @@ class SocialPost {
   /// Diagnóstico do worker de publicação (card / “ver detalhes”).
   /// Publish-worker diagnostics (card / “see details”).
   final Map<String, dynamic>? publishDiagnostics;
+
+  /// Andamento por rede gravado pela CF (`publishProgress.<rede>.state`).
+  /// Per-network progress written by the CF (`publishProgress.<network>.state`).
+  final Map<String, dynamic>? publishProgress;
+
+  /// Resultado da última tentativa (meta / youtube / threads).
+  /// Result of the last attempt (meta / youtube / threads).
+  final Map<String, dynamic>? publishResult;
+
+  /// Situação de cada canal pedido, para o painel de reprocesso.
+  /// Status of each requested channel, for the reprocess panel.
+  List<ChannelPublishInfo> get channelPublishInfos {
+    final blob = '${errorMessage ?? ''} ${publishNote ?? ''} '
+            '${'${publishDiagnostics?['summaryPt'] ?? ''}'}'
+        .toLowerCase();
+    Map<String, dynamic>? sub(Map<String, dynamic>? m, String k) {
+      final v = m?[k];
+      return v is Map ? Map<String, dynamic>.from(v) : null;
+    }
+
+    bool hasId(Map<String, dynamic>? m) {
+      if (m == null) return false;
+      return '${m['id'] ?? m['post_id'] ?? m['postId'] ?? m['videoId'] ?? ''}'
+              .trim()
+              .isNotEmpty ||
+          m['alreadyPublished'] == true;
+    }
+
+    final out = <ChannelPublishInfo>[];
+    for (final ch in channels) {
+      final progress = sub(publishProgress, ch.id == 'facebook_page'
+          ? 'facebook'
+          : ch.id);
+      final meta = sub(publishResult, 'meta');
+      Map<String, dynamic>? fromResult;
+      if (ch == PostChannel.facebookPage) {
+        fromResult = sub(meta, 'facebook');
+      } else if (ch == PostChannel.instagram) {
+        fromResult = sub(meta, 'instagram');
+      } else if (ch == PostChannel.threads) {
+        fromResult = sub(publishResult, 'threads');
+      } else {
+        fromResult = sub(publishResult, 'youtube');
+      }
+
+      final state = '${progress?['state'] ?? ''}';
+      var s = ChannelPublishState.unknown;
+      if (ch == PostChannel.youtube &&
+          (youtubeVideoId ?? '').trim().isNotEmpty) {
+        s = ChannelPublishState.published;
+      } else if (state == 'ok' ||
+          hasId(progress) ||
+          (state.isEmpty && hasId(fromResult) && fromResult?['error'] == null)) {
+        s = ChannelPublishState.published;
+      } else if (state == 'sending' || state == 'unknown') {
+        s = ChannelPublishState.uncertain;
+      } else if (state == 'failed' ||
+          (fromResult != null && fromResult['error'] != null)) {
+        s = ChannelPublishState.failed;
+      } else if (status == PostStatus.erro || isPublishFailure) {
+        // Sem registro por rede (post antigo): usa o texto do erro.
+        // No per-network record (legacy post): falls back to the error text.
+        final key = ch == PostChannel.facebookPage
+            ? 'facebook'
+            : ch.id;
+        if (blob.contains(key)) s = ChannelPublishState.failed;
+      }
+      out.add(ChannelPublishInfo(channel: ch, state: s));
+    }
+    return out;
+  }
 
   /// Resumo curto para o rodapé do card da fila.
   /// Short summary for the queue card footer.
@@ -1262,6 +1364,12 @@ class SocialPost {
       }(),
       publishDiagnostics: d['publishDiagnostics'] is Map
           ? Map<String, dynamic>.from(d['publishDiagnostics'] as Map)
+          : null,
+      publishProgress: d['publishProgress'] is Map
+          ? Map<String, dynamic>.from(d['publishProgress'] as Map)
+          : null,
+      publishResult: d['publishResult'] is Map
+          ? Map<String, dynamic>.from(d['publishResult'] as Map)
           : null,
     );
   }

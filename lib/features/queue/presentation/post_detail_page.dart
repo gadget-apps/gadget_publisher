@@ -23,6 +23,7 @@ import 'widgets/approve_dialog.dart';
 import 'widgets/flow_outcome_dialog.dart';
 import 'widgets/motion_theme_picker_dialog.dart';
 import 'widgets/post_step_bar.dart';
+import 'widgets/reprocess_channels_dialog.dart';
 import 'widgets/web_video_player.dart';
 
 /// Detalhe: revisar prompt → gerar arte → aprovar/reprovar / melhoria.
@@ -829,14 +830,26 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
-  Future<void> _retryPublish(String postId) async {
+  /// Reprocessa só os canais escolhidos (os demais não são reenviados).
+  /// Reprocesses only the chosen channels (the others are not resent).
+  Future<void> _reprocessChannels(SocialPost post) async {
+    final chosen = await showReprocessChannelsDialog(
+      context,
+      infos: post.channelPublishInfos,
+    );
+    if (chosen == null || chosen.isEmpty || !mounted) return;
+    await _retryPublish(post.id, channels: chosen);
+  }
+
+  Future<void> _retryPublish(String postId, {List<String>? channels}) async {
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final summary =
-          await context.read<GenerationService>().retryPublish(postId);
+      final summary = await context
+          .read<GenerationService>()
+          .retryPublish(postId, channels: channels);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -1432,6 +1445,36 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                 'Erro sem detalhe. Use “Tentar publicar de novo”.',
                             style: const TextStyle(height: 1.4, fontSize: 14),
                           ),
+                          // Situação por canal: o que saiu e o que falhou.
+                          // Per-channel status: what went out and what failed.
+                          const SizedBox(height: 10),
+                          for (final info in post.channelPublishInfos)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                switch (info.state) {
+                                  ChannelPublishState.published =>
+                                    '✔ ${info.channel.label}: publicado',
+                                  ChannelPublishState.failed =>
+                                    '✖ ${info.channel.label}: falhou',
+                                  ChannelPublishState.uncertain =>
+                                    '? ${info.channel.label}: envio sem confirmação',
+                                  ChannelPublishState.unknown =>
+                                    '• ${info.channel.label}: sem registro',
+                                },
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: info.state ==
+                                          ChannelPublishState.published
+                                      ? AppColors.primary
+                                      : info.state ==
+                                              ChannelPublishState.failed
+                                          ? AppColors.exception
+                                          : AppColors.text,
+                                ),
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -1536,6 +1579,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     ),
                   ),
                   if (post.status == PostStatus.aprovado ||
+                      post.status == PostStatus.erro ||
                       post.isPublishFailure) ...[
                     const SizedBox(height: 8),
                     Wrap(
@@ -1550,13 +1594,17 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             icon: const Icon(Icons.cloud_upload_outlined),
                             label: const Text('Rodar publicação agora'),
                           ),
-                        if (post.isPublishFailure)
+                        // Só mostra se houver mídia; reprocessa apenas os canais escolhidos.
+                        // Only with media; reprocesses just the chosen channels.
+                        if ((post.status == PostStatus.erro ||
+                                post.isPublishFailure) &&
+                            (post.mediaUrl ?? '').trim().isNotEmpty)
                           FilledButton.icon(
                             onPressed: _busy
                                 ? null
-                                : () => _retryPublish(post.id),
+                                : () => _reprocessChannels(post),
                             icon: const Icon(Icons.refresh),
-                            label: const Text('Tentar publicar de novo'),
+                            label: const Text('Reprocessar canais com falha'),
                           ),
                       ],
                     ),
