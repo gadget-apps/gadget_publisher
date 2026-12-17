@@ -1863,12 +1863,23 @@ class GenerationService {
 
   /// Reenfileira post com erro de publicação e tenta de novo.
   /// Requeues a publish-error post and retries.
-  Future<Map<String, dynamic>> retryPublish(String postId) async {
+  ///
+  /// [channels]: redes a reprocessar (`facebook`, `instagram`, `threads`, `youtube`).
+  /// As demais são tratadas como já publicadas e NÃO são enviadas de novo.
+  /// [channels]: networks to reprocess; all others count as already published
+  /// and are NOT sent again.
+  Future<Map<String, dynamic>> retryPublish(
+    String postId, {
+    List<String>? channels,
+  }) async {
     final callable = _functions.httpsCallable(
       'retryPublisherPublish',
       options: HttpsCallableOptions(timeout: const Duration(seconds: 120)),
     );
-    final res = await callable.call(<String, dynamic>{'postId': postId});
+    final res = await callable.call(<String, dynamic>{
+      'postId': postId,
+      if (channels != null) 'channels': channels,
+    });
     final data = res.data;
     if (data is Map) {
       return Map<String, dynamic>.from(data);
