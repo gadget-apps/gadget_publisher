@@ -1487,17 +1487,17 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           // Button inside the failure box; reprocesses only the chosen channels.
                           if ((post.mediaUrl ?? '').trim().isNotEmpty) ...[
                             const SizedBox(height: 14),
-                            // Todos os canais já no ar: só falta fechar o post como publicado.
-                            // All channels already live: only the post needs closing as published.
+                            // Todos os canais já no ar: o worker fecha o post sozinho (sem ação humana).
+                            // All channels already live: the worker closes the post alone (no human action).
                             if (post.channelPublishInfos.isNotEmpty &&
                                 post.channelPublishInfos.every((i) =>
                                     i.state == ChannelPublishState.published))
-                              FilledButton.icon(
-                                onPressed:
-                                    _busy ? null : () => _retryPublish(post.id),
-                                icon: const Icon(Icons.check_circle_outline),
-                                label: const Text(
-                                  'Tudo publicado — concluir post',
+                              const Text(
+                                'Todos os canais já estão no ar. O sistema '
+                                'conclui este post sozinho em até ~5 min.',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.35,
                                 ),
                               )
                             else
