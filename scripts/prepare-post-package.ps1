@@ -107,14 +107,22 @@ if ($CaptionFile -and (Test-Path -LiteralPath $CaptionFile)) {
   Write-Output "OK legenda.txt"
 }
 
-# Tema musical único (GAT/AGC/DS) — obrigatório no kit motion.
-# Single theme bed (GAT/AGC/DS) — required in the motion kit.
+# Tema musical da MARCA — obrigatório no kit motion. AGC e DSG = Angel's Care Theme;
+# GAT = Gadget Apps Posts Theme. Nunca cruzar.
+# Brand music theme — required in the motion kit. AGC and DSG = Angel's Care Theme;
+# GAT = Gadget Apps Posts Theme. Never cross them.
 if ($Motion) {
-  $themeSrc = 'D:\GadgetApps\Marketing\Materiais em comum\Gadget Apps Posts Theme.wav'
-  if (-not (Test-Path -LiteralPath $themeSrc)) {
-    $themeSrc = 'C:\GadgetApps\Marketing\Materiais em comum\Gadget Apps Posts Theme.wav'
+  if ($Brand -eq 'gadget_apps') {
+    $themeSrc = 'D:\GadgetApps\Marketing\Materiais em comum\Gadget Apps Posts Theme.wav'
+    if (-not (Test-Path -LiteralPath $themeSrc)) {
+      $themeSrc = 'C:\GadgetApps\Marketing\Materiais em comum\Gadget Apps Posts Theme.wav'
+    }
+    $themeName = 'gadget_apps_posts_theme.wav'
+  } else {
+    $themeSrc = "C:\Gadget Sound Lab\05-Projects\Angel's Care Theme\Exported\Angel's Care Theme.wav"
+    $themeName = 'angels_care_theme.wav'
   }
-  Copy-Ref $themeSrc 'gadget_apps_posts_theme.wav'
+  Copy-Ref $themeSrc $themeName
 }
 
 Write-Output "PACOTE=$pkg"
