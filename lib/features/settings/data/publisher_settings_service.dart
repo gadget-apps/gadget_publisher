@@ -10,7 +10,12 @@ import '../domain/publisher_settings.dart';
 /// Reads/writes `publisher_settings/app` (enabled brands).
 class PublisherSettingsService extends ChangeNotifier {
   PublisherSettingsService({FirebaseFirestore? db})
-      : _db = db ?? FirebaseFirestore.instance {
+      : _db = db ?? FirebaseFirestore.instance;
+
+  /// Liga a escuta só após login BKF (as rules recusam leitura sem login).
+  /// Starts listening only after BKF login (rules refuse reads without login).
+  void start() {
+    if (_sub != null) return;
     _sub = _doc.snapshots().listen(
       (snap) {
         _settings = snap.exists

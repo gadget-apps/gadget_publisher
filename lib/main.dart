@@ -38,7 +38,13 @@ Future<void> main() async {
   final generation = GenerationService(posts: posts, media: media);
   final strategy = EditorialStrategyService();
   final publisherSettings = PublisherSettingsService();
-  final router = createPublisherRouter();
+  void startSignedInServices() {
+    if (auth.isSignedIn) publisherSettings.start();
+  }
+
+  auth.addListener(startSignedInServices);
+  startSignedInServices();
+  final router = createPublisherRouter(auth);
 
   runApp(
     MultiProvider(
