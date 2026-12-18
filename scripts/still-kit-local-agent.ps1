@@ -1,5 +1,5 @@
-﻿# Agentinho local: escuta 127.0.0.1:7921 e monta Envio_IA\{postId}.
-# Local agent: listens on 127.0.0.1:7921 and builds Envio_IA\{postId}.
+﻿# Agentinho local: escuta 127.0.0.1:7921 e monta {pasta da marca}\{postId}.
+# Local agent: listens on 127.0.0.1:7921 and builds {brand folder}\{postId}.
 # Deixe rodando enquanto usa o Publisher no navegador.
 # Keep it running while using Publisher in the browser.
 # Usa TcpListener (evita conflito de URL ACL do HttpListener no Windows).
@@ -132,7 +132,14 @@ while ($true) {
       $args += @('-PromptFile', $promptFile)
     }
     $out = & powershell.exe @args 2>&1 | Out-String
-    $pkg = "G:\Meu Drive\GadgetApps\Marketing\Posts Redes Sociais\Envio_IA\$postId"
+    # Mesma pasta por marca do prepare-post-package.ps1.
+    # Same per-brand folder as prepare-post-package.ps1.
+    $brandFolder = switch ($brand) {
+      'angels_care' { "Angel's Care" }
+      'gadget_apps' { 'Gadget Apps' }
+      default { "Di{0}ria Segura" -f [char]0x00E1 }
+    }
+    $pkg = "G:\Meu Drive\GadgetApps\Marketing\$brandFolder\Posts Redes Sociais\$postId"
     Write-Host "OK $pkg"
     Write-HttpJson $stream 200 @{ ok = $true; folder = $pkg; log = $out }
   } catch {

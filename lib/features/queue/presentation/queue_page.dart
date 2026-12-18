@@ -145,7 +145,7 @@ class _QueuePageState extends State<QueuePage> {
             child: TipBanner(
               text:
                   'Histórico e itens em andamento. Cada card mostra o código '
-                  'MARCA-AAAAMMDD-NNN (ex.: GAT-20261210-001) — o mesmo da pasta Envio_IA. '
+                  'MARCA-AAAAMMDD-NNN (ex.: GAT-20261210-001) — o mesmo nome da pasta do post na marca. '
                   'A agenda fica no início (☰). Toque no card para editar. '
                   'Cadeado = exclusão bloqueada; lixeira só em rascunho/erro. '
                   'Nada aqui é público ainda.',

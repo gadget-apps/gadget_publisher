@@ -217,8 +217,8 @@ Future<Uint8List> buildArtKitZipBytes({
   return buildStillKitZipBytes(post: post, loadAsset: loadAsset);
 }
 
-/// Nome do ZIP = código do post (ao extrair vira a mesma pasta Envio_IA).
-/// ZIP name = post code (extracts to the same Envio_IA folder name).
+/// Nome do ZIP = código do post (ao extrair vira a mesma pasta do post na marca).
+/// ZIP name = post code (extracts to the same brand post-folder name).
 String stillKitZipFileName(SocialPost post) {
   final code = post.displayCode.trim().isEmpty ? post.id : post.displayCode.trim();
   return '$code.zip';

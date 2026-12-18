@@ -438,7 +438,10 @@ void main() {
 
     test('pasta kit sem \\Video\\', () {
       final post = _post(status: PostStatus.revisaoStill, id: 'abc123');
-      expect(post.stillKitFolderWindows, endsWith(r'\Envio_IA\abc123'));
+      expect(
+        post.stillKitFolderWindows,
+        endsWith(r'\Posts Redes Sociais\abc123'),
+      );
       expect(post.stillKitFolderWindows.contains(r'\Video\'), isFalse);
       expect(post.postsBrandFolderWindows, contains(r'\Marcas\'));
     });
