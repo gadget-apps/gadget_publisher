@@ -166,8 +166,7 @@ class GenerationService {
           'lastTextNotesPt':
               'Prompt do kit local (CF remota falhou: $e). '
               'Copie, gere fora, anexe e programe.',
-          'packageFolderHint':
-              'G:\\Meu Drive\\GadgetApps\\Marketing\\Posts Redes Sociais\\Envio_IA\\$id',
+          'packageFolderHint': SocialPost.postFolderWindowsFor(brand, id),
         });
         await _tryPrepareStillKitForPostId(id);
         return id;
@@ -182,15 +181,14 @@ class GenerationService {
     }
 
     await _posts.updateFields(id, {
-      'packageFolderHint':
-          'G:\\Meu Drive\\GadgetApps\\Marketing\\Posts Redes Sociais\\Envio_IA\\$id',
+      'packageFolderHint': SocialPost.postFolderWindowsFor(brand, id),
     });
     await _tryPrepareStillKitForPostId(id);
     return id;
   }
 
-  /// Grava só o hint Envio_IA\{id} (kit do still baixa em Downloads).
-  /// Only saves Envio_IA\{id} hint (still kit downloads to Downloads).
+  /// Grava só o hint da pasta do post na marca (kit do still baixa em Downloads).
+  /// Only saves the brand post-folder hint (still kit downloads to Downloads).
   Future<bool> _tryPrepareStillKitForPostId(String id) async {
     try {
       final post = await _posts.getById(id);
@@ -397,8 +395,8 @@ class GenerationService {
     }
   }
 
-  /// Hint Envio_IA\{postId} — o kit em si baixa em Downloads (ZIP).
-  /// Envio_IA\{postId} hint — the kit itself downloads to Downloads (ZIP).
+  /// Hint da pasta do post na marca — o kit em si baixa em Downloads (ZIP).
+  /// Brand post-folder hint — the kit itself downloads to Downloads (ZIP).
   Future<String> prepareStillKitFolder(SocialPost post) async {
     final folder = post.stillKitFolderWindows;
     await _posts.updateFields(post.id, {'packageFolderHint': folder});

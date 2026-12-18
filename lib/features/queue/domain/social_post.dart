@@ -647,10 +647,28 @@ class SocialPost {
     return id;
   }
 
-  /// Raiz de envio às IAs (Envio_IA).
-  /// AI handoff root (Envio_IA).
-  String get postsPackageFolderWindows =>
-      '$postsRootWindows\\Envio_IA';
+  /// Pasta de posts de cada marca no Drive (mesmo padrão nas três marcas).
+  /// Each brand's posts folder on Drive (same pattern for all three brands).
+  static String brandPostsFolderWindows(PostBrand brand) {
+    const marketing = r'G:\Meu Drive\GadgetApps\Marketing';
+    switch (brand) {
+      case PostBrand.angelsCare:
+        return "$marketing\\Angel's Care\\Posts Redes Sociais";
+      case PostBrand.gadgetApps:
+        return '$marketing\\Gadget Apps\\Posts Redes Sociais';
+      case PostBrand.diariaSegura:
+        return '$marketing\\Diária Segura\\Posts Redes Sociais';
+    }
+  }
+
+  /// Pasta do post: `{pasta da marca}\{código}` (ex.: `AGC-20261218-003`).
+  /// Post folder: `{brand folder}\{code}` (e.g. `AGC-20261218-003`).
+  static String postFolderWindowsFor(PostBrand brand, String code) =>
+      '${brandPostsFolderWindows(brand)}\\$code';
+
+  /// Raiz de envio às IAs = pasta de posts da marca.
+  /// AI handoff root = the brand's posts folder.
+  String get postsPackageFolderWindows => brandPostsFolderWindows(brand);
 
   /// Pasta do kit deste post — pegue TUDO daqui para gerar o still.
   /// This post's kit folder — take EVERYTHING from here to generate the still.
@@ -823,7 +841,7 @@ class SocialPost {
       ..writeln()
       ..writeln(
         'Caminhos apontam para a biblioteca oficial da marca (sempre no disco). '
-        'Anexe um a um na IA. Envio_IA e so staging opcional via script.',
+        'Anexe um a um na IA. A pasta do post na marca e so staging opcional via script.',
       )
       ..writeln();
     final files = handoffKitFiles;
