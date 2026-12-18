@@ -1,5 +1,5 @@
-# Monta o kit do still em Envio_IA\{PostId}\ (uma pasta = tudo para a IA).
-# Builds the still kit in Envio_IA\{PostId}\ (one folder = everything for the AI).
+# Monta o kit do still em {pasta da marca}\{PostId}\ (uma pasta = tudo para a IA).
+# Builds the still kit in {brand folder}\{PostId}\ (one folder = everything for the AI).
 # PostId = código operacional MARCA-AAAAMMDD-NNN (ex.: GAT-20261210-001).
 # PostId = operational code BRAND-YYYYMMDD-NNN (e.g. GAT-20261210-001).
 # Uso: .\prepare-post-package.ps1 -PostId <id> -Brand angels_care|gadget_apps|diaria_segura [-WithMascot] [-Motion] [-PromptFile path] [-CaptionFile path]
@@ -14,7 +14,14 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $marcasRoot = 'G:\Meu Drive\GadgetApps\Marketing\Posts Redes Sociais\Marcas'
-$pkgRoot = 'G:\Meu Drive\GadgetApps\Marketing\Posts Redes Sociais\Envio_IA'
+# Pasta de posts de cada marca no Drive ([char]0x00E1 = "á", evita erro de acento no PS 5).
+# Each brand's posts folder on Drive ([char]0x00E1 = "á", avoids accent issues on PS 5).
+$marketing = 'G:\Meu Drive\GadgetApps\Marketing'
+$pkgRoot = switch ($Brand) {
+  'angels_care' { Join-Path $marketing "Angel's Care\Posts Redes Sociais" }
+  'gadget_apps' { Join-Path $marketing 'Gadget Apps\Posts Redes Sociais' }
+  'diaria_segura' { Join-Path $marketing ("Di{0}ria Segura\Posts Redes Sociais" -f [char]0x00E1) }
+}
 $histRoot = Join-Path $pkgRoot '_historico'
 $pkg = Join-Path $pkgRoot $PostId
 $brandRoot = Join-Path $marcasRoot $Brand

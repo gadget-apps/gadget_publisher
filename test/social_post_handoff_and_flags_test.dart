@@ -66,10 +66,20 @@ SocialPost _post({
 
 void main() {
   group('SocialPost handoff kit', () {
-    test('pastas Envio_IA / Marcas', () {
+    test('pasta do post na marca / Marcas', () {
       final p = _post();
-      expect(p.stillKitFolderWindows, endsWith(r'\Envio_IA\handoff1'));
-      expect(p.postsPackageFolderWindows, contains(r'\Envio_IA'));
+      expect(
+        p.stillKitFolderWindows,
+        "G:\\Meu Drive\\GadgetApps\\Marketing\\Angel's Care\\Posts Redes Sociais\\handoff1",
+      );
+      expect(
+        SocialPost.brandPostsFolderWindows(PostBrand.gadgetApps),
+        r'G:\Meu Drive\GadgetApps\Marketing\Gadget Apps\Posts Redes Sociais',
+      );
+      expect(
+        SocialPost.brandPostsFolderWindows(PostBrand.diariaSegura),
+        r'G:\Meu Drive\GadgetApps\Marketing\Diária Segura\Posts Redes Sociais',
+      );
       expect(p.postsBrandFolderWindows, contains(r'\Marcas\angels_care'));
       expect(p.postsGeneratedFolderWindows, p.stillKitFolderWindows);
     });

@@ -3,8 +3,8 @@ import 'dart:io';
 import '../domain/still_kit_zip.dart';
 import '../../queue/domain/social_post.dart';
 
-/// Desktop/IO: monta Envio_IA\{postId} com o kit da marca + pedido + legenda.
-/// Desktop/IO: builds Envio_IA\{postId} with brand kit + prompt + caption.
+/// Desktop/IO: monta {pasta da marca}\{código} com o kit da marca + pedido + legenda.
+/// Desktop/IO: builds {brand folder}\{code} with brand kit + prompt + caption.
 Future<String> prepareStillKitFolder(SocialPost post) async {
   final folder = post.stillKitFolderWindows;
   final script = r'c:\GadgetApps\Publisher_web\scripts\prepare-post-package.ps1';

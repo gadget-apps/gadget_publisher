@@ -164,12 +164,12 @@ void main() {
       );
     }
 
-    test('displayCode prefere postCode; pasta Envio_IA usa o código', () {
+    test('displayCode prefere postCode; pasta da marca usa o código', () {
       final p = stub(id: 'GAT-20261210-001', postCode: 'GAT-20261210-001');
       expect(p.displayCode, 'GAT-20261210-001');
       expect(
         p.stillKitFolderWindows,
-        endsWith(r'\Envio_IA\GAT-20261210-001'),
+        endsWith(r'\Posts Redes Sociais\GAT-20261210-001'),
       );
       expect(p.handoffObjectsBlockPt, contains('postCode: GAT-20261210-001'));
     });
@@ -179,7 +179,7 @@ void main() {
       expect(p.displayCode, 'nVHRhlMw6XNzCRvBkhP5');
       expect(
         p.stillKitFolderWindows,
-        endsWith(r'\Envio_IA\nVHRhlMw6XNzCRvBkhP5'),
+        endsWith(r'\Posts Redes Sociais\nVHRhlMw6XNzCRvBkhP5'),
       );
     });
   });
