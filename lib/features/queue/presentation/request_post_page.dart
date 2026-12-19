@@ -71,7 +71,6 @@ class _RequestPostPageState extends State<RequestPostPage> {
   /// Formato escolhido no modo avulso (null = estratégia sugere).
   /// Format chosen in one-off mode (null = strategy suggests).
   PostFormat? _avulsoFormat;
-  final _userNote = TextEditingController();
   final _objective = TextEditingController();
   final _scene = TextEditingController();
   final _hook = TextEditingController();
@@ -148,7 +147,6 @@ class _RequestPostPageState extends State<RequestPostPage> {
 
   @override
   void dispose() {
-    _userNote.dispose();
     _objective.dispose();
     _scene.dispose();
     _hook.dispose();
@@ -225,7 +223,6 @@ class _RequestPostPageState extends State<RequestPostPage> {
         brand: _brand,
         format: format,
         recentHooks: recentHooks,
-        userNote: _userNote.text,
         channels: channels,
         // Grade: mix uniforme de avatar/áudio/narrativa na semana.
         // Grid: uniform avatar/audio/narration mix across the week.
@@ -364,11 +361,8 @@ class _RequestPostPageState extends State<RequestPostPage> {
         CalendarFocus.beginFlow(gridAt);
       }
       if (_aiMode) {
-        final note = _userNote.text.trim();
-        final briefing = note.isEmpty
-            ? '${_isAvulso ? 'Post avulso' : 'Proposta automática'} '
-                'Cursor/Publisher · ${proposal.format.label}'
-            : '${_isAvulso ? '[avulso] ' : ''}$note';
+        final briefing = '${_isAvulso ? 'Post avulso' : 'Proposta automática'} '
+            'Cursor/Publisher · ${proposal.format.label}';
         id = await gen.requestAiGeneration(
           brand: proposal.brand,
           format: proposal.format,
@@ -416,7 +410,7 @@ class _RequestPostPageState extends State<RequestPostPage> {
           brand: proposal.brand,
           format: proposal.format,
           channels: proposal.channels,
-          briefing: _userNote.text,
+          briefing: '',
           creativeBrief: brief,
           mediaUrl: mediaUrl,
           fromWeeklyGrid: !_isAvulso,
@@ -743,27 +737,6 @@ class _RequestPostPageState extends State<RequestPostPage> {
                         ),
                       ],
                       const SizedBox(height: 16),
-                      Text(
-                        'Recado (opcional)',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: _userNote,
-                        maxLines: 2,
-                        decoration: InputDecoration(
-                          labelText: 'O que esta peça precisa comunicar?',
-                          hintText: _isAvulso
-                              ? 'Ex.: campanha pontual / urgência / fora do calendário'
-                              : 'Ex.: reforçar lançamento sem falar de preço',
-                          alignLabelWithHint: true,
-                        ),
-                        onChanged: (_) {},
-                      ),
-                      const SizedBox(height: 8),
                       OutlinedButton.icon(
                         onPressed:
                             _busyPropose || _busy ? null : _rebuildProposal,
