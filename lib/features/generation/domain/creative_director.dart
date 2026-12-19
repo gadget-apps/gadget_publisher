@@ -336,6 +336,16 @@ class CreativeDirector {
         'Familiar NUNCA faz o toque de cuidado (proibido mão no braço/guia/apoio como se fosse o cuidador). '
         '${acBridge || acFamilyOnly ? 'Se houver familiar: fica de lado observando, sem toque de cuidado; '
             'familiar↔profissional ZERO contato. ' : 'Sem familiar na cena. '}';
+    // Post de funcionalidade: o app em uso é o herói (não a cena de cuidado padrão).
+    // Feature post: the app in use is the hero (not the default care scene).
+    final acFeatureScene = acTip != null &&
+            AngelsCareFeaturePosts.isFeatureHook(acTip.hookOnArt)
+        ? _acFeatureScenePt(
+            theme: acTip,
+            lino: anjelino,
+            uniformLine: acCaregiverUniformLine,
+          )
+        : null;
     final seed = switch (brand) {
       PostBrand.angelsCare => (
           // Linha editorial AC: dica pela estratégia (família / profissional / ponte).
@@ -345,7 +355,9 @@ class CreativeDirector {
                   'Publicar uma dica útil e acolhedora de como cuidar melhor, '
                       'sempre na identidade Angel\'s Care — sem tom de medo.')
               : userNote.trim(),
-          scene: anjelino
+          scene: acFeatureScene != null
+              ? acFeatureScene
+              : anjelino
               ? 'ESTRUTURA DA PEÇA (obrigatória): 1) casa/ação de cuidado densa (≥70% quadro); '
                   '2) tipografia da dica no terço inferior (≤25% altura); 3) logo pequeno. '
                   'ESTILO: Lino (mascote 3D oficial, OPCIONAL nesta peça) interagindo com pessoas '
@@ -372,7 +384,7 @@ class CreativeDirector {
                   '${acTip?.sceneContextEn ?? 'cast acting the tip, not posing'}. '
                   'DICA OBRIGATÓRIA: tipografia grande PT-BR na faixa de texto (overlay) '
                   'com o gancho EXATO do brief — NÃO no caderno/mão do Lino; '
-                  '${acTip?.fixedCaption != null ? 'caderno do Lino vazio ou fechado; o celular/tablet da cena mostra o app Angel\'s Care como o CONTEXTO DA DICA descreve (interface simples, sem texto pequeno legível). ' : 'caderno/celular do Lino vazio ou fechado (sem rabisco ilegível). '}'
+                  'caderno/celular do Lino vazio ou fechado (sem rabisco ilegível). '
                   'Lino participa da MESMA ação da dica com CONTATO no cenário '
                   '(mão no móvel e no objeto da dica — celular, xícara, tablet), '
                   'não pose ao lado. '
@@ -525,13 +537,17 @@ class CreativeDirector {
 
     // Motion palestra: overlay de narrador + cena alinhada à narração.
     // Lecture motion: narrator + scene-aligned-to-narration overlay.
-    final lectureScene = motion
-        ? '${MotionLectureStrategy.sceneOverlayPt(
-            brand: brand,
-            mascotOn: useOfficialMascot,
-            narrationOrTip: seed.narration,
-          )} ${seed.scene}'
-        : seed.scene;
+    final lectureScene = !motion
+        ? seed.scene
+        : acFeatureScene != null
+            ? '${MotionLectureStrategy.sceneOverlayFeaturePt(
+                mascotOn: useOfficialMascot,
+              )} ${seed.scene}'
+            : '${MotionLectureStrategy.sceneOverlayPt(
+                brand: brand,
+                mascotOn: useOfficialMascot,
+                narrationOrTip: seed.narration,
+              )} ${seed.scene}';
 
     final seeded = CreativeBrief(
       pieceKind: motion ? PieceKind.motionVideo : PieceKind.staticImage,
@@ -565,4 +581,44 @@ class CreativeDirector {
     );
   }
 
+  /// Cena do post de funcionalidade: o app em uso é o herói; casa só de fundo.
+  /// Feature-post scene: the app in use is the hero; the home is only backdrop.
+  static String _acFeatureScenePt({
+    required AngelsCareTipTheme theme,
+    required bool lino,
+    required String uniformLine,
+  }) {
+    final style = lino
+        ? 'ESTILO: pessoas FOTOREALISTAS brasileiras de casting comercial pele clara/média '
+            '(sem etnia minoritária/Afro default) — NÃO cartoon/CGI. '
+            'Lino (mascote 3D oficial, OPCIONAL) pequeno no quadro, ancorado no móvel/chão '
+            'com a mão no móvel ou no objeto, NUNCA voando nem sticker; '
+            'LINO ROUPA: moletom laranja com logo AC, jeans claro, tênis branco, asas douradas, '
+            'olhos âmbar, cabelo castanho ondulado (Style Reference). '
+            '${BrandGoldenRule.linoSizeLockPt} '
+        : 'ESTILO: mundo 3D CGI estilizado acolhedor — padrão da série sem Lino '
+            '(NÃO fotoreal; pessoas, ambiente e app no mesmo render CGI). '
+            'Gemini Apps: @angelscare. Sem Lino nesta peça. ';
+    return 'PEÇA DE FUNCIONALIDADE DO APP (o APP é o herói — NÃO é uma cena de cuidado genérica): '
+        '1) PLANO PRINCIPAL (≥55% do quadro): a TELA do app Angel\'s Care em uso, '
+        'close/médio POR CIMA DO OMBRO, com a ação do CONTEXTO DA FUNCIONALIDADE; '
+        'a pessoa olha para a TELA e toca nela, em ritmo calmo (a interface reage: cartão '
+        'aparece, bolinha de status muda de cor, balão chega); '
+        'celular/tablet em ângulo 3/4 natural — PROIBIDO virado de frente para a câmera, '
+        'mostrado para a lente, selfie ou segurado "apresentando" ao espectador. '
+        '2) a casa BR acolhedora (creme/laranja) fica só como FUNDO desfocado; '
+        'NÃO virar cena de cuidador olhando para idoso. '
+        '3) tipografia da dica no terço inferior (≤25% altura); 4) logo pequeno com margem. '
+        'INTERFACE: simples e limpa (cartões, ícones, bolinhas de status, balões de chat, '
+        'círculo de mapa), sem texto pequeno legível, sem telas inventadas, sem outras marcas. '
+        'CAST: exatamente o do CONTEXTO DA FUNCIONALIDADE (pode ser 1 só pessoa; não acrescentar '
+        'assistido nem cuidador). Se houver toque de cuidado, SÓ o cuidador de uniforme toca o '
+        'assistido 80+ (cabelo grisalho/branco); familiar NUNCA toca nem guia. '
+        '$uniformLine'
+        '$style'
+        'CONTEXTO DA FUNCIONALIDADE (obrigatório — define cômodo + ação + quem usa o app): '
+        '${theme.sceneContextEn}. '
+        'TIPOGRAFIA: overlay no gancho EXATO do brief — NÃO escrita na tela do app, no caderno '
+        'nem em objetos. Sem jogador/celebridade/hospital.';
+  }
 }

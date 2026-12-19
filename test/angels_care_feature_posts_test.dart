@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gadget_publisher/features/generation/domain/angels_care_caption_bank.dart';
 import 'package:gadget_publisher/features/generation/domain/creative_director.dart';
 import 'package:gadget_publisher/features/generation/domain/image_prompt_builder.dart';
+import 'package:gadget_publisher/features/generation/domain/text_only_motion_prompt.dart';
 import 'package:gadget_publisher/features/queue/domain/angels_care_feature_posts.dart';
 import 'package:gadget_publisher/features/queue/domain/angels_care_tip_strategy.dart';
 import 'package:gadget_publisher/features/queue/domain/social_post.dart';
@@ -136,6 +137,54 @@ void main() {
           )
           .prompt;
       expect(tipPrompt.contains('APP SCREEN EXCEPTION'), isFalse);
+    });
+
+    test('cena de funcionalidade: app é o herói, sem cena de cuidado padrão', () {
+      const director = CreativeDirector();
+      final tipHooks =
+          AngelsCareTipStrategy.themes.map((t) => t.hookOnArt).toList();
+      for (var i = 0; i < 10; i++) {
+        final p = director.propose(
+          brand: PostBrand.angelsCare,
+          format: PostFormat.feed,
+          recentHooks: [tipHooks[0], tipHooks[1]],
+        );
+        expect(p.brief.scene, contains('PEÇA DE FUNCIONALIDADE DO APP'));
+        expect(p.brief.scene, contains('POR CIMA DO OMBRO'));
+        expect(p.brief.scene, contains('PROIBIDO virado de frente para a câmera'));
+        expect(p.brief.scene.contains('casa/ação de cuidado densa'), isFalse);
+        expect(p.brief.scene.contains('apresentação simples sobre organização'),
+            isFalse);
+      }
+    });
+
+    test('motion de funcionalidade: mundo AGC do app e exceção de tela', () {
+      final theme = AngelsCareFeaturePosts.themes.last;
+      final prompt = TextOnlyMotionPrompt.motionDirectEn(
+        brand: PostBrand.angelsCare,
+        hook: theme.hookOnArt,
+        support: theme.supportOnArt,
+        durationSec: 15,
+        sceneEn: 'scene',
+        objectiveEn: 'obj',
+      );
+      expect(prompt, contains('APP-FEATURE POST'));
+      expect(prompt, contains('NEVER turned toward the camera lens'));
+      expect(prompt.contains('Real caregiving moment with cast matching the tip'),
+          isFalse);
+    });
+
+    test('tamanho do texto: padrão único 8–9% / 52–55% em todas as marcas', () {
+      for (final brand in PostBrand.values) {
+        final lock = TextOnlyMotionPrompt.tipStyleLockEn(
+          brand: brand,
+          hook: 'Gancho de teste.',
+          support: 'Apoio de teste.',
+        );
+        expect(lock, contains('8–9%'), reason: brand.id);
+        expect(lock, contains('52–55%'), reason: brand.id);
+        expect(lock.contains('10–12%'), isFalse, reason: brand.id);
+      }
     });
 
     test('diretor: padrão F, T, T com histórico e legenda fixa no brief', () {

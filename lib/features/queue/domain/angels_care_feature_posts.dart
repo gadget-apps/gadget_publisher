@@ -16,6 +16,22 @@ abstract final class AngelsCareFeaturePosts {
   /// Fixed Premium line, repeated in the caption when the feature is paid.
   static const premiumFamilyLine = 'Disponível para famílias com Premium.';
 
+  /// Exceção às travas de "tela/props em branco" só nos posts de funcionalidade.
+  /// Exception to the "screen/blank props" locks, feature posts only.
+  static const appScreenExceptionEn =
+      'APP SCREEN EXCEPTION (APP-FEATURE POST — overrides any earlier ban on screens/UI '
+      'mockups for THIS piece only): the phone/tablet in the scene MUST show the Angel\'s Care '
+      'app as a SIMPLE, clean UI drawn only with shapes, icons, colored status dots, cards, '
+      'a map circle or chat bubbles, exactly as described in the scene context. '
+      'The device is used naturally (over-the-shoulder, 3/4 angle, person looks at the screen) — '
+      'NEVER turned toward the camera lens. '
+      'No readable small text, no invented screens, no other app brands, no code/metrics. '
+      'The tip is still the overlay type — never written on the screen or on other props.';
+
+  /// Gancho exato de um post de funcionalidade?
+  /// Is this the exact hook of a feature post?
+  static bool isFeatureHook(String hookOnArt) => byHook(hookOnArt) != null;
+
   static const themes = <AngelsCareTipTheme>[
     AngelsCareTipTheme(
       id: 'ac_app_match',
@@ -31,7 +47,7 @@ abstract final class AngelsCareFeaturePosts {
           'perto de casa, abre o perfil e filtra por turnos, dias, valor, nota e distância.',
       captionSeedHint: 'função do app: buscar e filtrar cuidadores (match)',
       sceneContextEn:
-          'LOCATION: living room table. Adult family member holds a PHONE showing the '
+          'LOCATION: living room table. Adult family member uses a PHONE (screen angled 3/4, never toward the camera) showing the '
           'Angel\'s Care caregiver search: a list of caregiver cards with photo, star rating, '
           'distance and a filter button (no invented screens). 80+ relative sits nearby. '
           'Phone/app is the hero prop; no care-touch by the family. '
@@ -328,7 +344,7 @@ abstract final class AngelsCareFeaturePosts {
           'comentário. Assim, quem procura um cuidador conhece a experiência de outras famílias.',
       captionSeedHint: 'função do app: avaliações com estrelas e comentário',
       sceneContextEn:
-          'LOCATION: living room. Family member holds a PHONE showing the Angel\'s Care rating '
+          'LOCATION: living room. Family member uses a PHONE (screen angled 3/4, never toward the camera) showing the Angel\'s Care rating '
           'screen: five stars and a comment box. Professional caregiver in scrub smiles nearby; '
           'gap between them, no touch; 80+ relative in the background. '
           'HARD FAIL: public review sites, invented screens.',
@@ -354,7 +370,7 @@ abstract final class AngelsCareFeaturePosts {
           'vídeo de apresentação. Veja as oportunidades perto de você e a média de valores da sua região.',
       captionSeedHint: 'função do app: perfil do profissional e oportunidades',
       sceneContextEn:
-          'LOCATION: professional caregiver in scrub sits at a table at home with a PHONE showing '
+          'LOCATION: professional caregiver in scrub sits at a table at home using a PHONE (screen angled 3/4, never toward the camera) showing '
           'their Angel\'s Care profile: photo, skills, rates, a video thumbnail, and a list of nearby '
           'opportunities. No family member in the scene. '
           'HARD FAIL: job boards of other brands, invented screens.',
