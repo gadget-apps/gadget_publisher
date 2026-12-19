@@ -16,6 +16,7 @@ import '../../generation/data/media_upload_service.dart';
 import '../../generation/domain/caption_quality.dart';
 import '../../generation/domain/still_kit_zip.dart';
 import '../data/social_posts_repository.dart';
+import '../domain/angels_care_feature_posts.dart';
 import '../domain/art_engine.dart';
 import '../domain/calendar_focus.dart';
 import '../domain/post_flow_step.dart';
@@ -874,7 +875,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
-  Widget _brandHeader(PostBrand brand, {required bool motion}) {
+  Widget _brandHeader(
+    PostBrand brand, {
+    required bool motion,
+    String? contentKind,
+  }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
@@ -908,21 +913,34 @@ class _PostDetailPageState extends State<PostDetailPage> {
           const SizedBox(height: 10),
           // Tipo da peça conforme a origem do post (Feed/Stories = still; Reels/brief motion = motion).
           // Piece type per the post origin (Feed/Stories = still; Reels/motion brief = motion).
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              motion ? 'MOTION · vídeo MP4' : 'STILL · imagem',
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.4,
-                color: AppColors.text,
-              ),
-            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final label in [
+                motion ? 'MOTION · vídeo MP4' : 'STILL · imagem',
+                // Angel's Care: deixa claro se é dica ou função do app.
+                // Angel's Care: makes clear whether it is a tip or an app feature.
+                if (contentKind != null) contentKind,
+              ])
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.4,
+                      color: AppColors.text,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -1057,7 +1075,15 @@ class _PostDetailPageState extends State<PostDetailPage> {
                         ),
                         const SizedBox(height: 12),
                       ],
-                      _brandHeader(post.brand, motion: post.isMotionPiece),
+                      _brandHeader(
+                        post.brand,
+                        motion: post.isMotionPiece,
+                        contentKind: post.brand == PostBrand.angelsCare
+                            ? AngelsCareFeaturePosts.kindLabelPt(
+                                post.creativeBrief.hookOnArt,
+                              )
+                            : null,
+                      ),
                       const SizedBox(height: 12),
                   if (post.status == PostStatus.aprovado) ...[
                     const SizedBox(height: 12),

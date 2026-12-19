@@ -133,7 +133,7 @@ $style
 $bandNote
 This still is the FINAL HOLD: both phrases visible together when support exists,
 centered as one tidy block — end state of motion ("as duas no lugar da 2").
-Props stay blank — tip is overlay type, never handwriting on objects.
+Props never carry the tip text — tip is overlay type, never handwriting on objects.
 '''.trim();
   }
 

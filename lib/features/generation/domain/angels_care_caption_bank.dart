@@ -1,3 +1,4 @@
+import '../../queue/domain/angels_care_feature_posts.dart';
 import '../../queue/domain/angels_care_tip_strategy.dart';
 import '../../queue/domain/creative_brief.dart';
 
@@ -310,6 +311,10 @@ abstract final class AngelsCareCaptionBank {
     String? imagePrompt,
     String? briefing,
   }) {
+    // Post de funcionalidade: legenda oficial fixa, sem variação.
+    // Feature post: fixed official caption, no variation.
+    final feature = AngelsCareFeaturePosts.captionForHook(brief.hookOnArt);
+    if (feature != null) return feature;
     final locked = tryMatchLocked(
       brief: brief,
       imagePrompt: imagePrompt,
