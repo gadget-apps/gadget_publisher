@@ -14,7 +14,6 @@ import '../domain/grid_slot_post_match.dart';
 import '../domain/post_code.dart';
 import '../domain/posting_schedule_policy.dart';
 import '../domain/social_post.dart';
-import 'widgets/didactic_help.dart';
 
 /// Home: calendário macro (todas as marcas × dias da semana).
 /// Home: macro calendar (all brands × weekdays).
@@ -557,13 +556,6 @@ class _HomePageState extends State<HomePage> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
             children: [
-              const TipBanner(
-                text:
-                    'Gerar = vazio. Em produção = código + status (abre edição). '
-                    'Aviso laranja: 1 pendência abre a edição; várias abrem a fila. '
-                    'Threads = espelho do Feed; YouTube = espelho do Reels.',
-              ),
-              const SizedBox(height: 10),
               if (publishFails > 0)
                 Card(
                   color: const Color(0xFFFFEBEE),
