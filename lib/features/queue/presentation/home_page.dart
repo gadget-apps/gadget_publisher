@@ -33,15 +33,7 @@ class _HomePageState extends State<HomePage> {
   /// Monday of the visible week (browser-local BRT).
   late DateTime _weekStart;
 
-  static const _weekdayPt = [
-    'Seg',
-    'Ter',
-    'Qua',
-    'Qui',
-    'Sex',
-    'Sáb',
-    'Dom',
-  ];
+  static const _weekdayPt = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
   @override
   void initState() {
@@ -118,7 +110,10 @@ class _HomePageState extends State<HomePage> {
                   subtitle: Text('Escolha só uma opção'),
                 ),
                 ListTile(
-                  leading: Icon(Icons.calendar_month, color: _brandColor(PostBrand.angelsCare)),
+                  leading: Icon(
+                    Icons.calendar_month,
+                    color: _brandColor(PostBrand.angelsCare),
+                  ),
                   title: const Text('Automatizado'),
                   subtitle: const Text(
                     'Próximo horário da grade · texto → still → publicar',
@@ -136,9 +131,7 @@ class _HomePageState extends State<HomePage> {
                 ListTile(
                   leading: const Icon(Icons.replay, color: AppColors.primary),
                   title: const Text('Repostagem'),
-                  subtitle: const Text(
-                    'Reutilizar still e legenda · novo ID',
-                  ),
+                  subtitle: const Text('Reutilizar still e legenda · novo ID'),
                   onTap: () => Navigator.pop(ctx, 'repost'),
                 ),
               ],
@@ -167,7 +160,8 @@ class _HomePageState extends State<HomePage> {
     final all = await repo.watchQueue().first;
     if (!context.mounted) return;
     final now = DateTime.now();
-    final options = <({FixedEditorialSlot slot, DateTime day, DateTime when})>[];
+    final options =
+        <({FixedEditorialSlot slot, DateTime day, DateTime when})>[];
     final activeBrands = settings.settings.enabledBrands;
 
     // Sempre a partir da segunda da semana civil atual — não do foco do panorama.
@@ -282,8 +276,7 @@ class _HomePageState extends State<HomePage> {
           return false;
       }
       return !at.isBefore(_weekStart) && at.isBefore(end);
-    }).toList()
-      ..sort((a, b) => a.calendarAt!.compareTo(b.calendarAt!));
+    }).toList()..sort((a, b) => a.calendarAt!.compareTo(b.calendarAt!));
   }
 
   /// Grade: em produção (não publicado) — não parece “Gerar” vazio nem “Publicado”.
@@ -300,8 +293,7 @@ class _HomePageState extends State<HomePage> {
         return false;
       }
       return !at.isBefore(_weekStart) && at.isBefore(end);
-    }).toList()
-      ..sort((a, b) => a.calendarAt!.compareTo(b.calendarAt!));
+    }).toList()..sort((a, b) => a.calendarAt!.compareTo(b.calendarAt!));
   }
 
   /// Rodapé curto do post-it em produção (antes do Meta).
@@ -397,12 +389,11 @@ class _HomePageState extends State<HomePage> {
 
   List<SocialPost> _actionNeededPosts(List<SocialPost> all) {
     final epoch = DateTime.fromMillisecondsSinceEpoch(0);
-    return all.where(_needsOperatorAction).toList()
-      ..sort((a, b) {
-        final aAt = a.calendarAt ?? a.createdAt ?? epoch;
-        final bAt = b.calendarAt ?? b.createdAt ?? epoch;
-        return bAt.compareTo(aAt);
-      });
+    return all.where(_needsOperatorAction).toList()..sort((a, b) {
+      final aAt = a.calendarAt ?? a.createdAt ?? epoch;
+      final bAt = b.calendarAt ?? b.createdAt ?? epoch;
+      return bAt.compareTo(aAt);
+    });
   }
 
   int _actionNeededCount(List<SocialPost> all) =>
@@ -538,245 +529,260 @@ class _HomePageState extends State<HomePage> {
         builder: (context, settingsSvc, _) {
           final activeBrands = settingsSvc.settings.enabledBrands;
           return StreamBuilder<List<SocialPost>>(
-        stream: repo.watchQueue(),
-        builder: (context, snap) {
-          if (snap.hasError) {
-            return Center(child: Text('Erro: ${snap.error}'));
-          }
-          if (!snap.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final all = snap.data!;
-          final weekPosts = _scheduledInWeek(all);
-          final productionPosts = _productionInWeek(all);
-          final actionCount = _actionNeededCount(all);
-          final publishFails = _publishFailureCount(all);
-          final publishQueued = _publishQueuedCount(all);
+            stream: repo.watchQueue(),
+            builder: (context, snap) {
+              if (snap.hasError) {
+                return Center(child: Text('Erro: ${snap.error}'));
+              }
+              if (!snap.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final all = snap.data!;
+              final weekPosts = _scheduledInWeek(all);
+              final productionPosts = _productionInWeek(all);
+              final actionCount = _actionNeededCount(all);
+              final publishFails = _publishFailureCount(all);
+              final publishQueued = _publishQueuedCount(all);
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-            children: [
-              if (publishFails > 0)
-                Card(
-                  color: const Color(0xFFFFEBEE),
-                  child: ListTile(
-                    leading: const Icon(
-                      Icons.error_outline,
-                      color: AppColors.exception,
-                    ),
-                    title: Text(
-                      '$publishFails falha(s) na publicação Meta',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: const Text(
-                      'Abra o post na fila → “Tentar publicar de novo”.',
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/fila'),
-                  ),
-                ),
-              if (publishQueued > 0) ...[
-                const SizedBox(height: 8),
-                Card(
-                  color: const Color(0xFFE3F2FD),
-                  child: ListTile(
-                    leading: const Icon(Icons.schedule_send),
-                    title: Text(
-                      '$publishQueued na fila / horário vencido',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: const Text(
-                      'O worker publica em até ~5 min (ou no detalhe do post).',
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/fila'),
-                  ),
-                ),
-              ],
-              if (actionCount > 0) ...[
-                const SizedBox(height: 8),
-                Card(
-                  color: const Color(0xFFFFF3E0),
-                  child: ListTile(
-                    leading: const Icon(
-                      Icons.priority_high,
-                      color: Color(0xFFE65100),
-                    ),
-                    title: Text(
-                      '$actionCount item(ns) pedem ação na fila',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: const Text(
-                      'Toque para abrir a edição (Validar legenda / arte / programar).',
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _openActionNeededOrQueue(all),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  IconButton(
-                    tooltip: 'Semana anterior',
-                    onPressed: () => setState(
-                      () => _weekStart =
-                          _weekStart.subtract(const Duration(days: 7)),
-                    ),
-                    icon: const Icon(Icons.chevron_left),
-                  ),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        Text(
-                          'Semana ${rangeFmt.format(_weekStart)} – ${rangeFmt.format(weekEnd)}',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
+              // Conteúdo centralizado com largura máxima (padrão do site Angel's Care).
+              // Content centered with a max width (Angel's Care site standard).
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1100),
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+                    children: [
+                      if (publishFails > 0)
+                        Card(
+                          color: const Color(0xFFFFEBEE),
+                          child: ListTile(
+                            leading: const Icon(
+                              Icons.error_outline,
+                              color: AppColors.exception,
+                            ),
+                            title: Text(
+                              '$publishFails falha(s) na publicação Meta',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            subtitle: const Text(
+                              'Abra o post na fila → “Tentar publicar de novo”.',
+                            ),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => context.push('/fila'),
                           ),
                         ),
-                        Text(
-                          'Todas as marcas · ${PostingSchedulePolicy.timezoneLabel}',
-                          style: const TextStyle(fontSize: 12),
+                      if (publishQueued > 0) ...[
+                        const SizedBox(height: 8),
+                        Card(
+                          color: const Color(0xFFE3F2FD),
+                          child: ListTile(
+                            leading: const Icon(Icons.schedule_send),
+                            title: Text(
+                              '$publishQueued na fila / horário vencido',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            subtitle: const Text(
+                              'O worker publica em até ~5 min (ou no detalhe do post).',
+                            ),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => context.push('/fila'),
+                          ),
                         ),
                       ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Próxima semana',
-                    onPressed: () => setState(
-                      () =>
-                          _weekStart = _weekStart.add(const Duration(days: 7)),
-                    ),
-                    icon: const Icon(Icons.chevron_right),
-                  ),
-                  TextButton(
-                    onPressed: () => setState(
-                      () => _weekStart = _mondayOf(DateTime.now()),
-                    ),
-                    child: const Text('Hoje'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              if (activeBrands.isEmpty)
-                const Card(
-                  color: Color(0xFFFFF3E0),
-                  child: ListTile(
-                    leading: Icon(Icons.pause_circle_outline),
-                    title: Text(
-                      'Todas as marcas pausadas',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: Text(
-                      'Ative pelo menos uma em Configurações para usar a grade.',
-                    ),
-                  ),
-                )
-              else
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 8,
-                  children: [
-                    for (final brand in activeBrands)
-                      _BrandQuotaChip(
-                        brand: brand,
-                        color: _brandColor(brand),
-                        quota: EditorialStrategy.quotaFor(brand),
-                        // Mesmos posts que aparecem na grade desta semana.
-                        // Same posts that appear in this week's grid.
-                        weekPosts: [...weekPosts, ...productionPosts],
+                      if (actionCount > 0) ...[
+                        const SizedBox(height: 8),
+                        Card(
+                          color: const Color(0xFFFFF3E0),
+                          child: ListTile(
+                            leading: const Icon(
+                              Icons.priority_high,
+                              color: Color(0xFFE65100),
+                            ),
+                            title: Text(
+                              '$actionCount item(ns) pedem ação na fila',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            subtitle: const Text(
+                              'Toque para abrir a edição (Validar legenda / arte / programar).',
+                            ),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => _openActionNeededOrQueue(all),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          IconButton(
+                            tooltip: 'Semana anterior',
+                            onPressed: () => setState(
+                              () => _weekStart = _weekStart.subtract(
+                                const Duration(days: 7),
+                              ),
+                            ),
+                            icon: const Icon(Icons.chevron_left),
+                          ),
+                          Expanded(
+                            child: Column(
+                              children: [
+                                Text(
+                                  'Semana ${rangeFmt.format(_weekStart)} – ${rangeFmt.format(weekEnd)}',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                                Text(
+                                  'Todas as marcas · ${PostingSchedulePolicy.timezoneLabel}',
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Próxima semana',
+                            onPressed: () => setState(
+                              () => _weekStart = _weekStart.add(
+                                const Duration(days: 7),
+                              ),
+                            ),
+                            icon: const Icon(Icons.chevron_right),
+                          ),
+                          TextButton(
+                            onPressed: () => setState(
+                              () => _weekStart = _mondayOf(DateTime.now()),
+                            ),
+                            child: const Text('Hoje'),
+                          ),
+                        ],
                       ),
-                  ],
+                      const SizedBox(height: 8),
+                      if (activeBrands.isEmpty)
+                        const Card(
+                          color: Color(0xFFFFF3E0),
+                          child: ListTile(
+                            leading: Icon(Icons.pause_circle_outline),
+                            title: Text(
+                              'Todas as marcas pausadas',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                            subtitle: Text(
+                              'Ative pelo menos uma em Configurações para usar a grade.',
+                            ),
+                          ),
+                        )
+                      else
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 8,
+                          children: [
+                            for (final brand in activeBrands)
+                              _BrandQuotaChip(
+                                brand: brand,
+                                color: _brandColor(brand),
+                                quota: EditorialStrategy.quotaFor(brand),
+                                // Mesmos posts que aparecem na grade desta semana.
+                                // Same posts that appear in this week's grid.
+                                weekPosts: [...weekPosts, ...productionPosts],
+                              ),
+                          ],
+                        ),
+                      const SizedBox(height: 12),
+                      _MacroWeekGrid(
+                        weekStart: _weekStart,
+                        weekdayLabels: _weekdayPt,
+                        today: today,
+                        posts: weekPosts,
+                        productionPosts: productionPosts,
+                        brands: activeBrands,
+                        timeFmt: timeFmt,
+                        brandColor: _brandColor,
+                        sameDay: _sameDay,
+                        onOpen: _openPostKeepingWeek,
+                        onOpenSlot: (slot, day) {
+                          // Em andamento neste slot (Reels/Feed ou espelho YT/Threads) → edição.
+                          // In progress on this slot (Reels/Feed or YT/Threads mirror) → edit.
+                          final occupying = _occupyingForGridSlot(
+                            all: all,
+                            slot: slot,
+                            day: day,
+                          );
+                          if (occupying != null) {
+                            _openPostKeepingWeek(occupying.id);
+                            return;
+                          }
+                          // Dia ou horário do slot já passou → sem geração nova.
+                          // Slot day or time already passed → no new generation.
+                          if (FixedWeeklyGrid.isPastGridScheduleAt(
+                            day: day,
+                            hour: slot.hour,
+                            minute: slot.minute,
+                            now: today,
+                          )) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Horário passado: não dá para gerar material neste slot. '
+                                  'Use um horário ainda futuro da grade.',
+                                ),
+                              ),
+                            );
+                            return;
+                          }
+                          // YouTube/Threads vazios: só avisam se ainda não há peça-fonte.
+                          // Empty YouTube/Threads: only warn when the source piece is missing.
+                          if (slot.youtubeMirror) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'YouTube reusa o vídeo do Reels. '
+                                  'Gere o post-it Reels deste horário primeiro.',
+                                ),
+                              ),
+                            );
+                            return;
+                          }
+                          if (slot.threadsMirror) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Threads reusa a still do Feed. '
+                                  'Gere o post-it Feed deste horário primeiro.',
+                                ),
+                              ),
+                            );
+                            return;
+                          }
+                          final dayKey =
+                              '${day.year.toString().padLeft(4, '0')}-'
+                              '${day.month.toString().padLeft(2, '0')}-'
+                              '${day.day.toString().padLeft(2, '0')}';
+                          // Sempre o dia do post-it (ex. 15/12 → day=2026-12-15).
+                          // Always the post-it day (e.g. 15/12 → day=2026-12-15).
+                          final q = Uri(
+                            path: '/solicitar',
+                            queryParameters: {
+                              'brand': slot.brand.id,
+                              'format': slot.format.id,
+                              'day': dayKey,
+                              'time': slot.timeLabel,
+                            },
+                          );
+                          context.push(q.toString());
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-              const SizedBox(height: 12),
-              _MacroWeekGrid(
-                weekStart: _weekStart,
-                weekdayLabels: _weekdayPt,
-                today: today,
-                posts: weekPosts,
-                productionPosts: productionPosts,
-                brands: activeBrands,
-                timeFmt: timeFmt,
-                brandColor: _brandColor,
-                sameDay: _sameDay,
-                onOpen: _openPostKeepingWeek,
-                onOpenSlot: (slot, day) {
-                  // Em andamento neste slot (Reels/Feed ou espelho YT/Threads) → edição.
-                  // In progress on this slot (Reels/Feed or YT/Threads mirror) → edit.
-                  final occupying = _occupyingForGridSlot(
-                    all: all,
-                    slot: slot,
-                    day: day,
-                  );
-                  if (occupying != null) {
-                    _openPostKeepingWeek(occupying.id);
-                    return;
-                  }
-                  // Dia ou horário do slot já passou → sem geração nova.
-                  // Slot day or time already passed → no new generation.
-                  if (FixedWeeklyGrid.isPastGridScheduleAt(
-                    day: day,
-                    hour: slot.hour,
-                    minute: slot.minute,
-                    now: today,
-                  )) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Horário passado: não dá para gerar material neste slot. '
-                          'Use um horário ainda futuro da grade.',
-                        ),
-                      ),
-                    );
-                    return;
-                  }
-                  // YouTube/Threads vazios: só avisam se ainda não há peça-fonte.
-                  // Empty YouTube/Threads: only warn when the source piece is missing.
-                  if (slot.youtubeMirror) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'YouTube reusa o vídeo do Reels. '
-                          'Gere o post-it Reels deste horário primeiro.',
-                        ),
-                      ),
-                    );
-                    return;
-                  }
-                  if (slot.threadsMirror) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Threads reusa a still do Feed. '
-                          'Gere o post-it Feed deste horário primeiro.',
-                        ),
-                      ),
-                    );
-                    return;
-                  }
-                  final dayKey =
-                      '${day.year.toString().padLeft(4, '0')}-'
-                      '${day.month.toString().padLeft(2, '0')}-'
-                      '${day.day.toString().padLeft(2, '0')}';
-                  // Sempre o dia do post-it (ex. 15/12 → day=2026-12-15).
-                  // Always the post-it day (e.g. 15/12 → day=2026-12-15).
-                  final q = Uri(
-                    path: '/solicitar',
-                    queryParameters: {
-                      'brand': slot.brand.id,
-                      'format': slot.format.id,
-                      'day': dayKey,
-                      'time': slot.timeLabel,
-                    },
-                  );
-                  context.push(q.toString());
-                },
-              ),
-            ],
-          );
-        },
+              );
+            },
           );
         },
       ),
@@ -802,9 +808,8 @@ class _BrandQuotaChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    int count(PostFormat format) => weekPosts
-        .where((p) => p.brand == brand && p.format == format)
-        .length;
+    int count(PostFormat format) =>
+        weekPosts.where((p) => p.brand == brand && p.format == format).length;
     final f = count(PostFormat.feed);
     final r = count(PostFormat.reels);
     final s = count(PostFormat.stories);
@@ -851,9 +856,11 @@ class _MacroWeekGrid extends StatelessWidget {
   final List<String> weekdayLabels;
   final DateTime today;
   final List<SocialPost> posts;
+
   /// Em produção na semana (ainda não publicado).
   /// In production this week (not published yet).
   final List<SocialPost> productionPosts;
+
   /// Só marcas ativas nas Configurações.
   /// Only brands enabled in Settings.
   final List<PostBrand> brands;
@@ -886,10 +893,7 @@ class _MacroWeekGrid extends StatelessWidget {
               for (var i = 0; i < 7; i++)
                 _HeadCell(
                   '${weekdayLabels[i]}\n${DateFormat('dd/MM').format(weekStart.add(Duration(days: i)))}',
-                  highlight: sameDay(
-                    weekStart.add(Duration(days: i)),
-                    today,
-                  ),
+                  highlight: sameDay(weekStart.add(Duration(days: i)), today),
                 ),
             ],
           ),
@@ -1024,7 +1028,8 @@ class _DayBrandCell extends StatelessWidget {
   final void Function(String id) onOpen;
   final void Function(FixedEditorialSlot slot) onOpenSlot;
 
-  bool _slotPast(FixedEditorialSlot slot) => FixedWeeklyGrid.isPastGridScheduleAt(
+  bool _slotPast(FixedEditorialSlot slot) =>
+      FixedWeeklyGrid.isPastGridScheduleAt(
         day: day,
         hour: slot.hour,
         minute: slot.minute,
@@ -1035,12 +1040,11 @@ class _DayBrandCell extends StatelessWidget {
     required bool slotPast,
     required bool hasPost,
     bool publishFailed = false,
-  }) =>
-      FixedWeeklyGrid.spotKind(
-        slotPast: slotPast,
-        hasPost: hasPost,
-        publishFailed: publishFailed,
-      );
+  }) => FixedWeeklyGrid.spotKind(
+    slotPast: slotPast,
+    hasPost: hasPost,
+    publishFailed: publishFailed,
+  );
 
   String _postFooter(SocialPost post) =>
       '${post.displayCode} · ${post.queueStatusLabelPt}';
@@ -1051,8 +1055,8 @@ class _DayBrandCell extends StatelessWidget {
     final format = slot.youtubeMirror
         ? PostFormat.reels
         : slot.threadsMirror
-            ? PostFormat.feed
-            : slot.format;
+        ? PostFormat.feed
+        : slot.format;
     final published = pickPostForGridSlot(
       candidates: dayPosts.where((p) => p.format == format).toList(),
       hour: slot.hour,
@@ -1081,9 +1085,7 @@ class _DayBrandCell extends StatelessWidget {
         child: Center(
           child: Text(
             '·',
-            style: TextStyle(
-              color: AppColors.text.withValues(alpha: 0.25),
-            ),
+            style: TextStyle(color: AppColors.text.withValues(alpha: 0.25)),
           ),
         ),
       );
@@ -1110,8 +1112,8 @@ class _DayBrandCell extends StatelessWidget {
               subtitle: timeFmt.format(reels.calendarAt!),
               footer: published
                   ? (reels.gridPublishFailed
-                      ? _postFooter(reels)
-                      : reels.youtubeGridFooter)
+                        ? _postFooter(reels)
+                        : reels.youtubeGridFooter)
                   : _HomePageState.productionSpotFooter(reels),
               onTap: () => onOpen(reels.id),
             ),
