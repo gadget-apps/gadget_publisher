@@ -62,6 +62,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
   String? _boundEditorsKey;
   String? _error;
   bool _busy = false;
+
+  /// Pedido ao vivo na IA: resumido (8 linhas) ou completo.
+  /// Live AI request: summarized (8 lines) or full.
+  bool _promptExpanded = false;
   ArtEngine? _engineOverride;
   /// Bytes do still recém-anexado (preview imediato sem CORS).
   /// Bytes of the just-attached still (instant preview without CORS).
@@ -2000,23 +2004,39 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               style: const TextStyle(fontSize: 13, height: 1.4),
                             ),
                             const SizedBox(height: 12),
+                            // Sem rolagem interna: a roda do mouse sempre rola a página.
+                            // No inner scroll: the mouse wheel always scrolls the page.
                             Container(
-                              constraints: const BoxConstraints(maxHeight: 220),
+                              width: double.infinity,
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
                                 color: AppColors.pageBg,
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(color: AppColors.border),
                               ),
-                              child: SingleChildScrollView(
-                                child: SelectableText(
-                                  post.cursorArtHandoffPt,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    height: 1.4,
-                                    fontFamily: 'Consolas',
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  SelectableText(
+                                    post.cursorArtHandoffPt,
+                                    maxLines: _promptExpanded ? null : 8,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      height: 1.4,
+                                      fontFamily: 'Consolas',
+                                    ),
                                   ),
-                                ),
+                                  TextButton(
+                                    onPressed: () => setState(
+                                      () => _promptExpanded = !_promptExpanded,
+                                    ),
+                                    child: Text(
+                                      _promptExpanded
+                                          ? 'Recolher pedido'
+                                          : 'Ver pedido completo',
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             const SizedBox(height: 10),
