@@ -839,9 +839,9 @@ class _BrandQuotaChip extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.45)),
       ),
       child: Text(
-        '${brand.label} nesta semana: $total de $target posts · '
-        'Feed $f de ${q.feed} · Reels $r de ${q.reels}'
-        '${q.stories > 0 ? ' · Stories $s de ${q.stories}' : ''}',
+        '${brand.label}: $total/$target · '
+        'Feed $f/${q.feed} · Reels $r/${q.reels}'
+        '${q.stories > 0 ? ' · Stories $s/${q.stories}' : ''}',
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
