@@ -691,11 +691,10 @@ class _HomePageState extends State<HomePage> {
                       _BrandQuotaChip(
                         brand: brand,
                         color: _brandColor(brand),
-                        decision: EditorialStrategy.decide(
-                          brand: brand,
-                          recentPosts: all,
-                          now: today,
-                        ),
+                        quota: EditorialStrategy.quotaFor(brand),
+                        // Mesmos posts que aparecem na grade desta semana.
+                        // Same posts that appear in this week's grid.
+                        weekPosts: [...weekPosts, ...productionPosts],
                       ),
                   ],
                 ),
@@ -809,19 +808,29 @@ class _BrandQuotaChip extends StatelessWidget {
   const _BrandQuotaChip({
     required this.brand,
     required this.color,
-    required this.decision,
+    required this.quota,
+    required this.weekPosts,
   });
 
   final PostBrand brand;
   final Color color;
-  final FormatDecision decision;
+  final BrandWeeklyQuota quota;
+
+  /// Posts da semana exibida (publicados + em produção).
+  /// Posts of the displayed week (published + in production).
+  final List<SocialPost> weekPosts;
 
   @override
   Widget build(BuildContext context) {
-    final f = decision.countsLast7Days[PostFormat.feed] ?? 0;
-    final r = decision.countsLast7Days[PostFormat.reels] ?? 0;
-    final s = decision.countsLast7Days[PostFormat.stories] ?? 0;
-    final q = decision.quota;
+    int count(PostFormat format) => weekPosts
+        .where((p) => p.brand == brand && p.format == format)
+        .length;
+    final f = count(PostFormat.feed);
+    final r = count(PostFormat.reels);
+    final s = count(PostFormat.stories);
+    final q = quota;
+    final total = f + r + s;
+    final target = q.feed + q.reels + q.stories;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
@@ -830,9 +839,9 @@ class _BrandQuotaChip extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.45)),
       ),
       child: Text(
-        '${brand.label}: ${f + r + s}/3 · '
-        'Feed $f/${q.feed} · Reels $r/${q.reels}'
-        '${q.stories > 0 ? ' · Stories $s/${q.stories}' : ''}',
+        '${brand.label} nesta semana: $total de $target posts · '
+        'Feed $f de ${q.feed} · Reels $r de ${q.reels}'
+        '${q.stories > 0 ? ' · Stories $s de ${q.stories}' : ''}',
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
