@@ -698,18 +698,6 @@ class _HomePageState extends State<HomePage> {
                       ),
                   ],
                 ),
-              const SizedBox(height: 10),
-              const DidacticHelp(
-                title: 'Como ler o panorama',
-                body:
-                    'Clique no Feed/Reels do dia = gera aquele slot (ou abre se já estiver em produção).\n'
-                    'Gerar = slot vazio. Em produção = código + agendado/programar/arte (abre edição).\n'
-                    'Publicado/baixado = spot fechado (verde no passado).\n'
-                    'Aviso laranja = 1 item abre a edição; vários abrem a fila.\n'
-                    'FAB Novo post = Automatizado, Avulso ou Repostagem.\n'
-                    'Reels/YouTube=MOTION · Feed/Threads=STILL. Threads espelha Feed; YouTube espelha Reels.\n'
-                    'Cores: laranja AC · azul GAT · verde DS. Marcas pausadas somem (Configurações).',
-              ),
               const SizedBox(height: 12),
               _MacroWeekGrid(
                 weekStart: _weekStart,
