@@ -1,0 +1,177 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gadget_publisher/features/generation/domain/angels_care_caption_bank.dart';
+import 'package:gadget_publisher/features/generation/domain/creative_director.dart';
+import 'package:gadget_publisher/features/generation/domain/image_prompt_builder.dart';
+import 'package:gadget_publisher/features/queue/domain/angels_care_feature_posts.dart';
+import 'package:gadget_publisher/features/queue/domain/angels_care_tip_strategy.dart';
+import 'package:gadget_publisher/features/queue/domain/social_post.dart';
+
+void main() {
+  group('AngelsCareFeaturePosts', () {
+    test('tem 13 temas, ids e ganchos únicos, legenda fixa em todos', () {
+      final themes = AngelsCareFeaturePosts.themes;
+      expect(themes.length, 13);
+      expect(themes.map((t) => t.id).toSet().length, 13);
+      expect(themes.map((t) => t.hookOnArt).toSet().length, 13);
+      for (final t in themes) {
+        expect(t.fixedCaption, isNotNull, reason: t.id);
+        expect(t.fixedCaption!.contains('#AngelsCare'), isTrue, reason: t.id);
+      }
+    });
+
+    test('não colide com as dicas atuais', () {
+      final tipHooks =
+          AngelsCareTipStrategy.themes.map((t) => t.hookOnArt).toSet();
+      for (final t in AngelsCareFeaturePosts.themes) {
+        expect(tipHooks.contains(t.hookOnArt), isFalse, reason: t.id);
+      }
+    });
+
+    test('funções Premium da família levam a linha de Premium', () {
+      const premium = [
+        'ac_app_match',
+        'ac_app_chat',
+        'ac_app_agenda',
+        'ac_app_remedio',
+        'ac_app_avisos',
+        'ac_app_ponto',
+        'ac_app_sos',
+        'ac_app_queda',
+        'ac_app_zona',
+        'ac_app_reembolso',
+      ];
+      for (final t in AngelsCareFeaturePosts.themes) {
+        if (premium.contains(t.id)) {
+          expect(
+            t.fixedCaption!.contains(AngelsCareFeaturePosts.premiumFamilyLine),
+            isTrue,
+            reason: t.id,
+          );
+        }
+      }
+    });
+
+    test('textos sem promessas que o app não confirma', () {
+      for (final t in AngelsCareFeaturePosts.themes) {
+        final c = t.fixedCaption!.toLowerCase();
+        expect(c.contains('quem deu'), isFalse, reason: t.id);
+        expect(c.contains('telefone, e-mail e endereço'), isFalse, reason: t.id);
+        expect(c.contains('pixar'), isFalse, reason: t.id);
+      }
+    });
+
+    test('1 post de funcionalidade a cada 3 posts da marca', () {
+      final feature = AngelsCareFeaturePosts.themes.first.hookOnArt;
+      const tip = 'Antes de cuidar, avise.';
+      // Sem histórico: é a vez da funcionalidade.
+      expect(AngelsCareFeaturePosts.isFeatureTurn(const []), isTrue);
+      // Último foi funcionalidade: não.
+      expect(AngelsCareFeaturePosts.isFeatureTurn([feature, tip]), isFalse);
+      // Penúltimo foi funcionalidade: ainda não (só 1 dica depois).
+      expect(AngelsCareFeaturePosts.isFeatureTurn([tip, feature]), isFalse);
+      // Dois seguidos de dica: é a vez.
+      expect(AngelsCareFeaturePosts.isFeatureTurn([tip, tip, feature]), isTrue);
+    });
+
+    test('legenda oficial sai pelo gancho exato; outro gancho não casa', () {
+      final t = AngelsCareFeaturePosts.themes[3];
+      expect(AngelsCareFeaturePosts.captionForHook(t.hookOnArt), t.fixedCaption);
+      expect(AngelsCareFeaturePosts.captionForHook('Antes de cuidar, avise.'),
+          isNull);
+    });
+
+    test('rótulo claro: funcionalidade com nome ou dica', () {
+      expect(
+        AngelsCareFeaturePosts.kindLabelPt(
+          AngelsCareFeaturePosts.themes[0].hookOnArt,
+        ),
+        'FUNCIONALIDADE DO APP · Match',
+      );
+      expect(
+        AngelsCareFeaturePosts.kindLabelPt('Antes de cuidar, avise.'),
+        'DICA',
+      );
+      for (final t in AngelsCareFeaturePosts.themes) {
+        expect(
+          AngelsCareFeaturePosts.kindLabelPt(t.hookOnArt),
+          startsWith('FUNCIONALIDADE DO APP · '),
+          reason: t.id,
+        );
+      }
+    });
+
+    test('prompt: post de funcionalidade mostra o app; dica não recebe a exceção', () {
+      const director = CreativeDirector();
+      const builder = ImagePromptBuilder();
+      final tipHooks =
+          AngelsCareTipStrategy.themes.map((t) => t.hookOnArt).toList();
+
+      final feature = director.propose(
+        brand: PostBrand.angelsCare,
+        format: PostFormat.feed,
+        recentHooks: [tipHooks[0], tipHooks[1]],
+      );
+      final featurePrompt = builder
+          .buildWithPlan(
+            brand: PostBrand.angelsCare,
+            format: PostFormat.feed,
+            briefing: '',
+            creativeBrief: feature.brief,
+          )
+          .prompt;
+      expect(featurePrompt.contains('APP SCREEN EXCEPTION'), isTrue);
+      expect(featurePrompt.contains(feature.brief.hookOnArt), isTrue);
+
+      final tip = director.propose(
+        brand: PostBrand.angelsCare,
+        format: PostFormat.feed,
+        recentHooks: [AngelsCareFeaturePosts.themes.first.hookOnArt],
+      );
+      final tipPrompt = builder
+          .buildWithPlan(
+            brand: PostBrand.angelsCare,
+            format: PostFormat.feed,
+            briefing: '',
+            creativeBrief: tip.brief,
+          )
+          .prompt;
+      expect(tipPrompt.contains('APP SCREEN EXCEPTION'), isFalse);
+    });
+
+    test('diretor: padrão F, T, T com histórico e legenda fixa no brief', () {
+      const director = CreativeDirector();
+      final feature = AngelsCareFeaturePosts.themes.first.hookOnArt;
+      final tipHooks =
+          AngelsCareTipStrategy.themes.map((t) => t.hookOnArt).toList();
+      final featureHooks =
+          AngelsCareFeaturePosts.themes.map((t) => t.hookOnArt).toSet();
+
+      // Depois de uma funcionalidade, vêm dicas.
+      final afterFeature = director.propose(
+        brand: PostBrand.angelsCare,
+        format: PostFormat.feed,
+        recentHooks: [feature],
+      );
+      expect(tipHooks.contains(afterFeature.brief.hookOnArt), isTrue);
+
+      // Duas dicas seguidas: vem funcionalidade, com legenda oficial.
+      final afterTips = director.propose(
+        brand: PostBrand.angelsCare,
+        format: PostFormat.feed,
+        recentHooks: [tipHooks[0], tipHooks[1]],
+      );
+      expect(featureHooks.contains(afterTips.brief.hookOnArt), isTrue);
+      expect(
+        AngelsCareCaptionBank.pickAligned(brief: afterTips.brief),
+        AngelsCareFeaturePosts.captionForHook(afterTips.brief.hookOnArt),
+      );
+    });
+  });
+}
+
+
+
+
+
+
+

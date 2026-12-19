@@ -29,6 +29,7 @@ class AngelsCareTipTheme {
     required this.narration,
     required this.captionSeedHint,
     required this.sceneContextEn,
+    this.fixedCaption,
   });
 
   final String id;
@@ -46,6 +47,10 @@ class AngelsCareTipTheme {
   /// Ação visual obrigatória da cena (EN) — ilustra a dica, não pose genérica.
   /// Mandatory scene visual beat (EN) — illustrates the tip, not a generic pose.
   final String sceneContextEn;
+
+  /// Legenda oficial pronta (posts de funcionalidade). Null = IA escreve a legenda.
+  /// Ready official caption (feature posts). Null = AI writes the caption.
+  final String? fixedCaption;
 }
 
 /// Estratégia AC: rotaciona dicas para família e para profissionais na semana.
