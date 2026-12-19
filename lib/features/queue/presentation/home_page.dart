@@ -489,15 +489,6 @@ class _HomePageState extends State<HomePage> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.insights_outlined),
-              title: const Text('Metas por marca'),
-              subtitle: const Text('Cotas, déficits e slots'),
-              onTap: () {
-                Navigator.pop(context);
-                context.push('/agenda');
-              },
-            ),
-            ListTile(
               leading: const Icon(Icons.add_circle_outline),
               title: const Text('Novo post'),
               subtitle: const Text('Automatizado, avulso ou repostagem'),

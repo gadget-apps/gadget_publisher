@@ -2,7 +2,6 @@ import 'package:go_router/go_router.dart';
 
 import '../features/auth/data/auth_service.dart';
 import '../features/auth/presentation/login_page.dart';
-import '../features/queue/presentation/agenda_page.dart';
 import '../features/queue/presentation/home_page.dart';
 import '../features/queue/presentation/post_detail_page.dart';
 import '../features/queue/presentation/queue_page.dart';
@@ -40,7 +39,6 @@ GoRouter createPublisherRouter(AuthService auth) {
         ),
       ),
       GoRoute(path: '/fila', builder: (_, __) => const QueuePage()),
-      GoRoute(path: '/agenda', builder: (_, __) => const AgendaPage()),
       GoRoute(
         path: '/configuracoes',
         builder: (_, __) => const SettingsPage(),
