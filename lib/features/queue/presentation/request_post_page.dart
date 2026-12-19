@@ -15,6 +15,7 @@ import '../../generation/domain/creative_director.dart';
 import '../../generation/domain/imagineart_router.dart';
 import '../../settings/data/publisher_settings_service.dart';
 import '../data/editorial_strategy_service.dart';
+import '../domain/angels_care_feature_posts.dart';
 import '../domain/art_engine.dart';
 import '../domain/calendar_focus.dart';
 import '../domain/creative_brief.dart';
@@ -805,6 +806,7 @@ class _RequestPostPageState extends State<RequestPostPage> {
                               ),
                               const SizedBox(height: 6),
                               Text(
+                                '${proposal.brand == PostBrand.angelsCare ? 'Tipo de post: ${AngelsCareFeaturePosts.kindLabelPt((liveBrief ?? proposal.brief).hookOnArt)}\n' : ''}'
                                 'Peça: ${liveBrief?.pieceKind.label ?? proposal.brief.pieceKind.label}\n'
                                 '${CreativeBrief.officialMascotLabelPt(_brand)}: ${(liveBrief?.useAnjelino ?? proposal.brief.useAnjelino) ? 'sim' : 'não'}\n'
                                 'Avatar falante: ${(liveBrief?.useTalkingAvatar ?? false) ? 'sim — ele fala o roteiro' : 'não'}\n'

@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:image/image.dart' as img;
 
 import '../../queue/data/social_posts_repository.dart';
+import '../../queue/domain/angels_care_feature_posts.dart';
 import '../../queue/domain/angels_care_tip_strategy.dart';
 import '../../queue/domain/art_engine.dart';
 import '../../queue/domain/creative_brief.dart';
@@ -656,6 +657,20 @@ class GenerationService {
     Uint8List? stillBytesHint,
     String? captionGuidance,
   }) async {
+    // Post de funcionalidade do app: legenda oficial fixa (a IA não reescreve).
+    // App-feature post: fixed official caption (AI does not rewrite it).
+    if (post.brand == PostBrand.angelsCare &&
+        (captionGuidance ?? '').trim().length < 8) {
+      final fixed =
+          AngelsCareFeaturePosts.captionForHook(post.creativeBrief.hookOnArt);
+      if (fixed != null) {
+        await _posts.updateFields(post.id, {
+          'lastTextNotesPt':
+              'Legenda oficial fixa do post de funcionalidade do app.',
+        });
+        return fixed;
+      }
+    }
     final stillUrl =
         (stillUrlOverride ?? post.stillUrl ?? post.motionKeyframeUrl).trim();
     if (stillUrl.isEmpty &&

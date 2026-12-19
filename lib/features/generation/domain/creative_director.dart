@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../queue/domain/angels_care_feature_posts.dart';
 import '../../queue/domain/angels_care_tip_strategy.dart';
 import '../../queue/domain/creative_brief.dart';
 import '../../queue/domain/scene_direction.dart';
@@ -257,12 +258,18 @@ class CreativeDirector {
     if (brand == PostBrand.angelsCare) {
       // Sem forceLens: banco inteiro — conceito novo a cada post.
       // No forceLens: full bank — new concept every post.
+      // 1 post de funcionalidade a cada 3 posts AC; os outros 2 são dicas.
+      // 1 feature post out of every 3 AC posts; the other 2 are tips.
+      final featureTurn = AngelsCareFeaturePosts.isFeatureTurn(recentHooks);
+      final pool = featureTurn
+          ? AngelsCareFeaturePosts.themes
+          : AngelsCareTipStrategy.themes;
       final tipIdx = HookRotation.pickIndex(
-        hooks: [for (final t in AngelsCareTipStrategy.themes) t.hookOnArt],
+        hooks: [for (final t in pool) t.hookOnArt],
         seed: varietySalt,
         recentHooksNewestFirst: recentHooks,
       );
-      acTip = AngelsCareTipStrategy.themes[tipIdx];
+      acTip = pool[tipIdx];
     } else {
       acTip = null;
     }
@@ -365,7 +372,7 @@ class CreativeDirector {
                   '${acTip?.sceneContextEn ?? 'cast acting the tip, not posing'}. '
                   'DICA OBRIGATÓRIA: tipografia grande PT-BR na faixa de texto (overlay) '
                   'com o gancho EXATO do brief — NÃO no caderno/mão do Lino; '
-                  'caderno/celular do Lino vazio ou fechado (sem rabisco ilegível). '
+                  '${acTip?.fixedCaption != null ? 'caderno do Lino vazio ou fechado; o celular/tablet da cena mostra o app Angel\'s Care como o CONTEXTO DA DICA descreve (interface simples, sem texto pequeno legível). ' : 'caderno/celular do Lino vazio ou fechado (sem rabisco ilegível). '}'
                   'Lino participa da MESMA ação da dica com CONTATO no cenário '
                   '(mão no móvel e no objeto da dica — celular, xícara, tablet), '
                   'não pose ao lado. '
