@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/app_colors.dart';
 import '../../../core/web_download.dart';
+import '../../generation/data/drive_kit_service.dart';
 import '../../generation/data/generation_service.dart';
 import '../../generation/data/media_upload_service.dart';
 import '../../generation/domain/caption_quality.dart';
@@ -424,23 +425,44 @@ class _PostDetailPageState extends State<PostDetailPage> {
     );
   }
 
-  /// Só baixa o ZIP do kit (vai pra Downloads do browser).
-  /// Only downloads the kit ZIP (goes to the browser Downloads folder).
-  Future<void> _downloadStillKitToDownloads(SocialPost post) async {
+  /// Grava o kit direto na pasta do post no Drive da marca. Se o Drive falhar,
+  /// baixa o ZIP no navegador como reserva e avisa.
+  /// Saves the kit straight into the post folder on the brand's Drive. If Drive
+  /// fails, downloads the ZIP in the browser as a fallback and says so.
+  Future<void> _saveKitToDrive(SocialPost post) async {
     setState(() {
       _busy = true;
       _error = null;
     });
+    final messenger = ScaffoldMessenger.of(context);
     try {
-      final zipBytes = await buildArtKitZipBytes(post: post);
-      downloadBytesInBrowser(
-        bytes: zipBytes,
-        fileName: stillKitZipFileName(post),
-        mimeType: 'application/zip',
+      final result = await DriveKitService().saveKit(post);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            'Kit salvo no Drive: ${SocialPost.postFolderWindowsFor(post.brand, post.displayCode)} '
+            '(${result.uploaded.length} arquivos).',
+          ),
+        ),
       );
     } catch (e) {
-      if (mounted) {
-        setState(() => _error = 'Não deu para baixar o kit.\n$e');
+      try {
+        final zipBytes = await buildArtKitZipBytes(post: post);
+        downloadBytesInBrowser(
+          bytes: zipBytes,
+          fileName: stillKitZipFileName(post),
+          mimeType: 'application/zip',
+        );
+        if (mounted) {
+          setState(
+            () => _error = 'Não gravou no Drive; baixei o ZIP em Downloads '
+                'como reserva.\n$e',
+          );
+        }
+      } catch (e2) {
+        if (mounted) {
+          setState(() => _error = 'Não deu para salvar o kit.\n$e\n$e2');
+        }
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -2024,20 +2046,16 @@ class _PostDetailPageState extends State<PostDetailPage> {
                             OutlinedButton.icon(
                               onPressed: _busy
                                   ? null
-                                  : () => _downloadStillKitToDownloads(post),
-                              icon: const Icon(Icons.download_outlined),
-                              label: Text(
-                                post.isMotionPiece
-                                    ? '2 · Baixar kit (ZIP opcional)'
-                                    : '2 · Baixar kit (ZIP opcional)',
-                              ),
+                                  : () => _saveKitToDrive(post),
+                              icon: const Icon(Icons.cloud_upload_outlined),
+                              label: const Text('2 · Salvar kit no Drive'),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               post.isMotionPiece
-                                  ? 'ZIP com pedido, legenda.txt, logo e o tema. '
+                                  ? 'Grava na pasta do post (Drive da marca): pedido, legenda.txt, logo e o tema. '
                                       'A legenda serve para colar depois em grupos do Facebook.'
-                                  : 'ZIP com pedido, legenda.txt e logo/refs da marca '
+                                  : 'Grava na pasta do post (Drive da marca): pedido, legenda.txt e logo/refs '
                                       '(legenda para reuso em grupos do Facebook).',
                               style: TextStyle(
                                 fontSize: 12,

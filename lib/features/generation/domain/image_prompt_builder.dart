@@ -176,13 +176,6 @@ class ImagePromptBuilder {
     // AC app-feature post: the phone/tablet shows the app (exception to the "screen" bans).
     final appFeature = brand == PostBrand.angelsCare &&
         AngelsCareFeaturePosts.byHook(hook) != null;
-    const appScreenExceptionEn =
-        'APP SCREEN EXCEPTION (APP-FEATURE POST — overrides any earlier ban on screens/UI '
-        'mockups for THIS piece only): the phone/tablet in the scene MAY show the Angel\'s Care '
-        'app as a SIMPLE, clean UI drawn only with shapes, icons, colored status dots, cards, '
-        'a map circle or chat bubbles, exactly as described in the scene context. '
-        'No readable small text, no invented screens, no other app brands, no code/metrics. '
-        'The tip is still the overlay type — never written on the screen or on other props.';
     // AC (e peças com gancho): tipografia da dica é obrigatória — cena sem texto = falha.
     // AC (and hooked pieces): tip typography is mandatory — scene without text = fail.
     final tipTypographyLock = hook.isEmpty
@@ -191,7 +184,7 @@ class ImagePromptBuilder {
 ${brand == PostBrand.angelsCare ? "ANGEL'S CARE TIP TYPOGRAPHY LOCK (NON-NEGOTIABLE — HARD FAIL):" : 'ON-IMAGE COPY LOCK (NON-NEGOTIABLE — HARD FAIL):'}
 ${TextOnlyMotionPrompt.stillTypographyLockEn(brand: brand, hook: hook, support: support)}
 HARD FAIL if: lifestyle scene only with NO readable tip; tip missing/cropped/blurry; tip replaced by a vague slogan; tip only as tiny scribble on a notepad/phone/prop; fake handwriting, lorem ipsum, or illegible marks pretending to be the tip; white caption boxes behind tip text.
-${appFeature ? appScreenExceptionEn : 'Props (notebook, phone, clipboard) stay blank/closed — they do NOT carry the tip. The tip is overlay type, not writing on objects.'}
+${appFeature ? AngelsCareFeaturePosts.appScreenExceptionEn : 'Props (notebook, phone, clipboard) stay blank/closed — they do NOT carry the tip. The tip is overlay type, not writing on objects.'}
 ${brand == PostBrand.angelsCare ? '''TIP SCENE CONTEXT LOCK (NON-NEGOTIABLE):
 People (and Lino if ON) must be ACTING this tip — visible cause/effect matching the objective — not a random brand portrait.
 OBJECTIVE CONTEXT: ${brief.objective.trim()}
@@ -304,9 +297,7 @@ $negatives
             support: support,
             durationSec: durationSec,
             format: format,
-            sceneEn: appFeature
-                ? '${brief.scene.trim()} $appScreenExceptionEn'
-                : brief.scene,
+            sceneEn: brief.scene,
             objectiveEn: brief.objective,
           )
         : '';

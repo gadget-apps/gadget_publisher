@@ -1,3 +1,4 @@
+import '../../queue/domain/angels_care_feature_posts.dart';
 import '../../queue/domain/social_post.dart';
 import 'posts_theme_audio.dart';
 
@@ -91,19 +92,30 @@ VISIBLE WORDS ONLY — quoted PT-BR. No hex/#/RGB/color-name glyphs.
 HARD FAIL: tiny tip; P1≈P2 size; same color both lines; tip without cream band;
 outline-only floating type over busy scene; codes on screen.''';
     }
+    // Padrão único de tamanho (igual ao da GAT) para todas as marcas:
+    // frase 1 ≈ 8–9% da altura do quadro, frase 2 ≈ 52–55% da 1.
+    // Single size standard (same as GAT) for every brand:
+    // phrase 1 ≈ 8–9% of frame height, phrase 2 ≈ 52–55% of it.
     final p2 = s.isEmpty
         ? ''
         : '''
-- Phrase 2 fill = $l2 only — BOLD but ~15–20% SMALLER than phrase 1.
-  Exact visible phrase 2: "$s"
+- Phrase 2 fill = $l2 only — BOLD, letter height ≈ 52–55% of phrase 1
+  (clearly smaller, still readable on a phone). Exact visible phrase 2: "$s"
   Never the same hue as phrase 1. Never black/gray/white fill.
   Never write color codes, #RGB, or the color name as letters on screen.''';
+    const sizeGuard = '''
+SIZE GUARD (HARD FAIL if broken): the whole tip stack (both phrases) stays inside the
+LOWER ~22–25% of the frame, ≥8% clear margin left/right. Each phrase on at most 2 lines;
+if a line is long, keep the letter size and let it wrap — NEVER enlarge to fill the frame.
+Type never covers the main subject, faces or the logo.
+''';
     return '''
 TIP TYPE LOCK (NON-NEGOTIABLE — ${brand.label}):
 Centered stack in the LOWER text band (safe margins). Phone-readable hero type.
+$sizeGuard
 VISIBLE WORDS ONLY — the quoted PT-BR lines below. NOTHING else readable on screen.
 FILL HUE (describe the color — NEVER typeset codes):
-- Phrase 1 fill = $l1 — LARGE hero type (~10–12% of frame height).
+- Phrase 1 fill = $l1 — hero type, letter height ≈ 8–9% of FULL frame height.
 $p2
 Phrase 1 and phrase 2 must look like two different brand hues.
 HARD FAIL if any of these appear as readable glyphs: #, hex digits, RGB, "Phrase",
@@ -283,7 +295,23 @@ plate; one PNG exported as "video"; stuttering freeze between tip beats.''';
 
   /// Mundo mínimo obrigatório por marca (motion).
   /// Minimum required world per brand (motion).
-  static String brandMotionWorldEn(PostBrand brand) {
+  static String brandMotionWorldEn(PostBrand brand, {bool appFeature = false}) {
+    // Post de funcionalidade do app AC: o app é o herói, a casa é só fundo.
+    // AC app-feature post: the app is the hero, the home is only the backdrop.
+    if (appFeature && brand == PostBrand.angelsCare) {
+      return '''
+AGC WORLD (APP-FEATURE POST — REQUIRED):
+The HERO is the Angel's Care app screen in natural use, shot over the shoulder / close-medium,
+phone or tablet at a natural 3/4 angle (screen NEVER turned toward the camera lens, never
+"presented" to the viewer). The person looks at the SCREEN and touches it; the UI reacts
+(card appears, status dot changes color, bubble arrives). The warm Brazilian home
+(window daylight, cream/orange palette) is a soft BACKGROUND only.
+NOT a generic "caregiver looking at an elderly person" scene: cast and action are exactly
+the ones in the SCENE block below. If Lino is ON he stays small, anchored on the furniture,
+with a hand on the prop; if OFF keep the stylized 3D CGI home world.
+${digitalLogoLockEn(PostBrand.angelsCare)}
+''';
+    }
     switch (brand) {
       case PostBrand.gadgetApps:
         return '''
@@ -382,14 +410,14 @@ safe margin. Slow parallax dolly. Tip lower third only.''';
     final d = durationSec <= 0 ? 15 : durationSec;
     return '''
 CINEMATIC BAR (${d}s — adult brand commercial, not a child craft project):
-- Frame: dense ENVIRONMENT + action; tip stack sits in the LOWER band as LARGE hero type
-  (readable on a phone — never micro captions).
+- Frame: dense ENVIRONMENT + action; tip stack sits in the LOWER band at the exact SIZE
+  given in the TIP TYPE LOCK (readable on a phone — never micro captions, never oversized).
 - Depth: clear FG / mid / BG; volumetric light; grounded shadows/reflections.
 - Camera: ONE continuous stable move for the WHOLE ${d}s (slow push-in OR gentle
   orbit OR parallax dolly). Motion visible every second — never freeze the world
   while tip text changes.
 - Subject life: continuous micro-motion (breath, hover, gesture, light play).
-- Type hierarchy: Phrase 1 LARGE orange/primary; Phrase 2 slightly smaller brown/copper/navy;
+- Type hierarchy: Phrase 1 primary hue; Phrase 2 clearly smaller brown/copper/navy;
   premium ease-in/out; sharp; centered; never cover faces.
 FORBIDDEN: empty void; corner-logo+hero sticker; shaky zoompan; messy white boxes;
 fake play-button poster; tiny unreadable tip; same color on both tip lines.''';
@@ -416,7 +444,9 @@ fake play-button poster; tiny unreadable tip; same color on both tip lines.''';
     final aspect = aspectLockEn(format);
     final freeAi = freeAiCompatibleLockEn();
     final kidBan = kidPosterBanEn();
-    final world = brandMotionWorldEn(brand);
+    final appFeature = brand == PostBrand.angelsCare &&
+        AngelsCareFeaturePosts.isFeatureHook(h);
+    final world = brandMotionWorldEn(brand, appFeature: appFeature);
     final cinematic = cinematicLockEn(durationSec: d);
     final formatAspectPt = format == PostFormat.feed
         ? 'Feed = 1:1 (1080×1080)'
@@ -457,6 +487,7 @@ HARD FAIL: any third line (codes, #…, color names) between or beside the tips.
 SCENE / COMPOSITION (NON-NEGOTIABLE — shoot THIS):
 Palette cues are visual only — NEVER paint color codes or #… as readable text.
 $sceneClean
+${appFeature ? AngelsCareFeaturePosts.appScreenExceptionEn : ''}
 ${digitalLogoLockEn(brand)}
 ''';
 

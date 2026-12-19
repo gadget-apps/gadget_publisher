@@ -191,6 +191,17 @@ abstract final class MotionLectureStrategy {
         'FORBIDDEN kids-poster: corner logo + hero cutout + tip on empty wallpaper.';
   }
 
+  /// Overlay de motion para post de funcionalidade do app (sem "agenda de cuidado" genérica).
+  /// Motion overlay for an app-feature post (no generic "care agenda" backdrop).
+  static String sceneOverlayFeaturePt({required bool mascotOn}) {
+    return 'FORMATO MOTION (funcionalidade do app): plano principal = a tela do app em uso '
+        '(por cima do ombro); tipografia no terço inferior; só NARRADOR em off — '
+        'atores NÃO falam / sem lip-sync. '
+        'Câmera estável em movimento contínuo (push-in lento ou paralaxe) sobre mãos + tela. '
+        '${mascotOn ? 'Lino participa DENTRO da cena, pequeno (não sticker). ' : ''}'
+        'Proibido cartaz infantil (logo canto + herói colado + tip no vazio).';
+  }
+
   /// Overlay PT para embutir na `scene` do brief (motion).
   /// PT overlay to embed in the brief `scene` (motion).
   static String sceneOverlayPt({
