@@ -36,13 +36,13 @@ class CreativeProposal {
   final List<String> decisionNotesPt;
 
   Map<String, dynamic> toCursorJson() => {
-        'brand': brand.id,
-        'format': format.id,
-        'channels': channels.map((c) => c.id).toList(),
-        'creativeBrief': brief.toMap(),
-        'imagineArtPlan': plan.toMap(),
-        'decisionNotesPt': decisionNotesPt,
-      };
+    'brand': brand.id,
+    'format': format.id,
+    'channels': channels.map((c) => c.id).toList(),
+    'creativeBrief': brief.toMap(),
+    'imagineArtPlan': plan.toMap(),
+    'decisionNotesPt': decisionNotesPt,
+  };
 
   factory CreativeProposal.fromCursorJson(Map<String, dynamic> raw) {
     final brand = PostBrand.fromId('${raw['brand'] ?? ''}');
@@ -73,12 +73,15 @@ class CreativeProposal {
           : channels,
       brief: brief,
       plan: plan.steps.isEmpty
-          ? const ImagineArtRouter()
-              .decide(brand: brand, format: format, creativeBrief: brief)
+          ? const ImagineArtRouter().decide(
+              brand: brand,
+              format: format,
+              creativeBrief: brief,
+            )
           : plan,
       decisionNotesPt:
           (raw['decisionNotesPt'] as List?)?.map((e) => '$e').toList() ??
-              const [],
+          const [],
     );
   }
 }
@@ -86,9 +89,7 @@ class CreativeProposal {
 /// Monta a melhor proposta possível a partir de marca + formato (+ recado opcional).
 /// Builds the best possible proposal from brand + format (+ optional note).
 class CreativeDirector {
-  const CreativeDirector({
-    this.router = const ImagineArtRouter(),
-  });
+  const CreativeDirector({this.router = const ImagineArtRouter()});
 
   final ImagineArtRouter router;
 
@@ -101,13 +102,16 @@ class CreativeDirector {
       PostChannel.instagram,
       PostChannel.threads,
     ],
+
     /// Dia da grade `yyyy-MM-dd` parseado — ativa mix uniforme da semana.
     /// Parsed grid day — enables uniform weekly mix.
     DateTime? gridDay,
+
     /// Horário da grade `HH:mm`.
     /// Grid time `HH:mm`.
     String? gridTime,
     math.Random? random,
+
     /// Ganchos já usados nos posts recentes da marca (mais novo primeiro) —
     /// o novo gancho não repete nenhum deles enquanto houver opção.
     /// Hooks already used in the brand's recent posts (newest first) —
@@ -176,7 +180,8 @@ class CreativeDirector {
 
     // Cada pedido novo: entropy fresca (não reusa o mesmo mix do slot/dia).
     // Every new request: fresh entropy (does not reuse the same slot/day mix).
-    final roll = random ??
+    final roll =
+        random ??
         math.Random(
           Object.hash(
             brand.id,
@@ -194,7 +199,8 @@ class CreativeDirector {
         'dica/cena/mascote/duração sorteados de novo.',
       );
     } else {
-      motion = format == PostFormat.reels ||
+      motion =
+          format == PostFormat.reels ||
           (format == PostFormat.feed && roll.nextInt(100) < 45) ||
           (format == PostFormat.stories && roll.nextInt(100) < 20);
     }
@@ -203,11 +209,11 @@ class CreativeDirector {
     useOfficialMascot = !CreativeBrief.officialMascotAllowed(brand)
         ? false
         : motion
-            ? MotionLectureStrategy.preferMascotForMotionSlot(
-                brand: brand,
-                slotIndex: roll.nextInt(3),
-              )
-            : roll.nextBool();
+        ? MotionLectureStrategy.preferMascotForMotionSlot(
+            brand: brand,
+            slotIndex: roll.nextInt(3),
+          )
+        : roll.nextBool();
     // Envelope travado: motion sempre 15s; tema tech da marca no CF.
     // Locked envelope: motion always 15s; brand tech theme in CF.
     duration = motion ? VideoDurationPreset.s15 : VideoDurationPreset.s5;
@@ -335,11 +341,11 @@ class CreativeDirector {
         'fica perto e toca/apoiar o assistido 80+ (mão no braço/ombro, guia, carinho de cuidado). '
         'Familiar NUNCA faz o toque de cuidado (proibido mão no braço/guia/apoio como se fosse o cuidador). '
         '${acBridge || acFamilyOnly ? 'Se houver familiar: fica de lado observando, sem toque de cuidado; '
-            'familiar↔profissional ZERO contato. ' : 'Sem familiar na cena. '}';
+                  'familiar↔profissional ZERO contato. ' : 'Sem familiar na cena. '}';
     // Post de funcionalidade: o app em uso é o herói (não a cena de cuidado padrão).
     // Feature post: the app in use is the hero (not the default care scene).
-    final acFeatureScene = acTip != null &&
-            AngelsCareFeaturePosts.isFeatureHook(acTip.hookOnArt)
+    final acFeatureScene =
+        acTip != null && AngelsCareFeaturePosts.isFeatureHook(acTip.hookOnArt)
         ? _acFeatureScenePt(
             theme: acTip,
             lino: anjelino,
@@ -348,17 +354,17 @@ class CreativeDirector {
         : null;
     final seed = switch (brand) {
       PostBrand.angelsCare => (
-          // Linha editorial AC: dica pela estratégia (família / profissional / ponte).
-          // AC editorial line: tip from strategy (family / professional / bridge).
-          objective: userNote.trim().isEmpty
-              ? (acTip?.objective ??
+        // Linha editorial AC: dica pela estratégia (família / profissional / ponte).
+        // AC editorial line: tip from strategy (family / professional / bridge).
+        objective: userNote.trim().isEmpty
+            ? (acTip?.objective ??
                   'Publicar uma dica útil e acolhedora de como cuidar melhor, '
                       'sempre na identidade Angel\'s Care — sem tom de medo.')
-              : userNote.trim(),
-          scene: acFeatureScene != null
-              ? acFeatureScene
-              : anjelino
-              ? 'ESTRUTURA DA PEÇA (obrigatória): 1) casa/ação de cuidado densa (≥70% quadro); '
+            : userNote.trim(),
+        scene: acFeatureScene != null
+            ? acFeatureScene
+            : anjelino
+            ? 'ESTRUTURA DA PEÇA (obrigatória): 1) casa/ação de cuidado densa (≥70% quadro); '
                   '2) tipografia da dica no terço inferior (≤25% altura); 3) logo pequeno. '
                   'ESTILO: Lino (mascote 3D oficial, OPCIONAL nesta peça) interagindo com pessoas '
                   'FOTOREALISTAS brasileiras de casting comercial pele clara/média '
@@ -392,7 +398,7 @@ class CreativeDirector {
                   'HARD FAIL: reciclar o template “sala + poltrona + grupo sorrindo + Lino apontando” '
                   'quando a dica pede outro cômodo/ação. '
                   'Sem jogador/celebridade/hospital. Sem auréola/halo extra na cabeça do Lino.'
-              : 'ESTRUTURA DA PEÇA (obrigatória): 1) casa/ação de cuidado densa (≥70% quadro); '
+            : 'ESTRUTURA DA PEÇA (obrigatória): 1) casa/ação de cuidado densa (≥70% quadro); '
                   '2) tipografia da dica no terço inferior; 3) logo pequeno. '
                   'ESTILO: mundo 3D CGI estilizado acolhedor — padrão obrigatório da série sem Lino '
                   '(NÃO fotoreal; humanos + ambiente no mesmo render CGI). '
@@ -409,34 +415,37 @@ class CreativeDirector {
                   'Logo Angel\'s Care digital no topo (overlay); dica tipográfica overlay '
                   'grande em laranja da marca com o gancho EXATO — sem códigos na tela. '
                   'Sem papéis fora do cast.',
-          hook: acTip?.hookOnArt ??
-              (acFamilyOnly
-                  ? 'Rotina no app. Casa mais calma.'
-                  : 'Antes de agir, diga o que vem.'),
-          support: acTip?.supportOnArt ??
-              (acFamilyOnly
-                  ? 'Horário e responsável, na mesma agenda.'
-                  : 'Uma frase calma reduz o medo.'),
-          // Tema sonoro AC fixo (WAV no CF); cast/cena mudam pela dica.
-          // Fixed AC sonic theme (WAV in CF); cast/scene change by tip.
-          music: 'tema Angel\'s Care tech instrumental, sem letra',
-          narration: acTip?.narration ??
-              (acFamilyOnly
-                  ? 'Família: horário fixo para remédio, refeição e descanso '
+        hook:
+            acTip?.hookOnArt ??
+            (acFamilyOnly
+                ? 'Rotina no app. Casa mais calma.'
+                : 'Antes de agir, diga o que vem.'),
+        support:
+            acTip?.supportOnArt ??
+            (acFamilyOnly
+                ? 'Horário e responsável, na mesma agenda.'
+                : 'Uma frase calma reduz o medo.'),
+        // Tema sonoro AC fixo (WAV no CF); cast/cena mudam pela dica.
+        // Fixed AC sonic theme (WAV in CF); cast/scene change by tip.
+        music: 'tema Angel\'s Care tech instrumental, sem letra',
+        narration:
+            acTip?.narration ??
+            (acFamilyOnly
+                ? 'Família: horário fixo para remédio, refeição e descanso '
                       'não é rigidez — é segurança emocional. No Angel\'s Care '
                       'a agenda do app é o quadro automatizado: quem faz o quê fica claro.'
-                  : 'Cuidador profissional: antes de molhar o cabelo ou transferir, '
+                : 'Cuidador profissional: antes de molhar o cabelo ou transferir, '
                       'diga o que vem. Técnica e respeito andam juntos no plantão.'),
-          avoid:
-              'Sem tom de medo; sem redesenhar Lino/Anjelino; sem misturar identidade GAT/DS; '
-              'sem legenda meta “uma dica simples…” sem dizer qual é a dica; '
-              'sem virar só propaganda / lifestyle sem tipografia da dica na arte; '
-              'sem cena genérica sem a ação da dica; '
-              'sem rabisco ilegível no caderno do Lino no lugar da dica; '
-              'sem familiar no papel de cuidador (toque/guia no assistido); '
-              'sem Lino anãozinho (peito/cintura) nem gigante; '
-              'ângulo da dica: ${acTip?.captionSeedHint ?? 'cuidado acolhedor concreto'}.',
-        ),
+        avoid:
+            'Sem tom de medo; sem redesenhar Lino/Anjelino; sem misturar identidade GAT/DS; '
+            'sem legenda meta “uma dica simples…” sem dizer qual é a dica; '
+            'sem virar só propaganda / lifestyle sem tipografia da dica na arte; '
+            'sem cena genérica sem a ação da dica; '
+            'sem rabisco ilegível no caderno do Lino no lugar da dica; '
+            'sem familiar no papel de cuidador (toque/guia no assistido); '
+            'sem Lino anãozinho (peito/cintura) nem gigante; '
+            'ângulo da dica: ${acTip?.captionSeedHint ?? 'cuidado acolhedor concreto'}.',
+      ),
       PostBrand.gadgetApps => () {
         // Índice do banco já sorteado — gancho/cena/narração alinhados.
         // Bank index already rolled — hook/scene/narration aligned.
@@ -446,36 +455,36 @@ class CreativeDirector {
           // GAT editorial line: brand affirmation in the market.
           objective: userNote.trim().isEmpty
               ? 'Afirmar a Gadget Apps Technology no mercado: método, entrega real e orquestração de IA com processos — '
-                  'tom B2B sóbrio, sem hype vazio. Ângulo deste post: ${art.hook}'
+                    'tom B2B sóbrio, sem hype vazio. Ângulo deste post: ${art.hook}'
               : userNote.trim(),
           scene: gatMascot
               ? 'ESTRUTURA DA PEÇA (obrigatória): 1) mundo de entrega B2B denso (≥70% do quadro); '
-                  '2) tipografia do método no terço inferior (≤25% altura); 3) logo pequeno com margem. '
-                  '${GadgetAppsCaptionBank.sceneBodyForIndex(gatBankIndex)} '
-                  'ESTILO: mascote oficial GAT v3 (corpo branco arredondado, viseira preta com dois olhos '
-                  'laranja, foguete oficial no peito, bandeja hover com aro laranja — Style Reference) '
-                  'DENTRO da cena (~45–55% altura): bandeja com contato no cenário — o objeto reage. '
-                  'NUNCA só apontar no vazio nem sticker flutuando em wallpaper. '
-                  'Humanos opcionais: B2B fotorealistas BR pele clara/média (blazer/polo sóbrio de série). '
-                  'NARRATIVA VISUAL: a cena ilustra o gancho "${art.hook}" — local ÚNICO deste índice. '
-                  'TIP (padrão Quatro etapas): faixa creme inferior ~22–25%; frase 1 grande '
-                  '(navy + laranja) ≈ 8–9% da altura do quadro; frase 2 cobre ≈ 52–55% da altura da 1. '
-                  'Mascote: bandeja hover SOB o torso (nunca nas mãos). '
-                  'Paleta laranja GAT / cobre / navy / creme (SEM escrever códigos na arte). '
-                  'LOGO: wordmark digital Gadget Apps top-left (prop foguete na mesa NÃO substitui). '
-                  'Sem Lino/AC, sem azul DS. '
-                  'HARD FAIL: void + mascote sticker; tip miúda; P1≈P2; tip sem faixa creme; '
-                  'hex/# na tipografia; sem logo digital; clonar war-room/desk de outro post GAT.'
+                    '2) tipografia do método no terço inferior (≤25% altura); 3) logo pequeno com margem. '
+                    '${GadgetAppsCaptionBank.sceneBodyForIndex(gatBankIndex)} '
+                    'ESTILO: mascote oficial GAT v3 (corpo branco arredondado, viseira preta com dois olhos '
+                    'laranja, foguete oficial no peito, bandeja hover com aro laranja — Style Reference) '
+                    'DENTRO da cena (~45–55% altura): bandeja com contato no cenário — o objeto reage. '
+                    'NUNCA só apontar no vazio nem sticker flutuando em wallpaper. '
+                    'Humanos opcionais: B2B fotorealistas BR pele clara/média (blazer/polo sóbrio de série). '
+                    'NARRATIVA VISUAL: a cena ilustra o gancho "${art.hook}" — local ÚNICO deste índice. '
+                    'TIP (padrão Quatro etapas): faixa creme inferior ~22–25%; frase 1 grande '
+                    '(navy + laranja) ≈ 8–9% da altura do quadro; frase 2 cobre ≈ 52–55% da altura da 1. '
+                    'Mascote: bandeja hover SOB o torso (nunca nas mãos). '
+                    'Paleta laranja GAT / cobre / navy / creme (SEM escrever códigos na arte). '
+                    'LOGO: wordmark digital Gadget Apps top-left (prop foguete na mesa NÃO substitui). '
+                    'Sem Lino/AC, sem azul DS. '
+                    'HARD FAIL: void + mascote sticker; tip miúda; P1≈P2; tip sem faixa creme; '
+                    'hex/# na tipografia; sem logo digital; clonar war-room/desk de outro post GAT.'
               : 'ESTRUTURA DA PEÇA (obrigatória): 1) local ÚNICO de entrega (≥70% quadro); '
-                  '2) tipografia do método na faixa creme inferior; 3) logo digital + foguete prop. '
-                  '${GadgetAppsCaptionBank.sceneBodyForIndex(gatBankIndex)} '
-                  'TIP: faixa creme ~22–25%; frase 1 grande (navy+laranja); frase 2 cobre bem menor. '
-                  'Paleta laranja GAT / navy / creme (SEM códigos # na tela). '
-                  'LOGO: wordmark digital Gadget Apps top-left obrigatório. '
-                  'Sem pessoas ou no máximo 1 profissional B2B sóbrio. Sem Lino, sem azul DS. '
-                  'NARRATIVA VISUAL: ilustrar o gancho "${art.hook}" — cena deste índice, não a do post anterior. '
-                  'HARD FAIL: tip miúda; P1≈P2; tip sem faixa; hex/#; sem logo digital; '
-                  'clonar a mesma war-room/desk de outro pedido GAT.',
+                    '2) tipografia do método na faixa creme inferior; 3) logo digital + foguete prop. '
+                    '${GadgetAppsCaptionBank.sceneBodyForIndex(gatBankIndex)} '
+                    'TIP: faixa creme ~22–25%; frase 1 grande (navy+laranja); frase 2 cobre bem menor. '
+                    'Paleta laranja GAT / navy / creme (SEM códigos # na tela). '
+                    'LOGO: wordmark digital Gadget Apps top-left obrigatório. '
+                    'Sem pessoas ou no máximo 1 profissional B2B sóbrio. Sem Lino, sem azul DS. '
+                    'NARRATIVA VISUAL: ilustrar o gancho "${art.hook}" — cena deste índice, não a do post anterior. '
+                    'HARD FAIL: tip miúda; P1≈P2; tip sem faixa; hex/#; sem logo digital; '
+                    'clonar a mesma war-room/desk de outro pedido GAT.',
           // Gancho na arte = mesmo índice da cena (GAT-01…08).
           // On-art hook = same scene index (GAT-01…08).
           hook: art.hook,
@@ -501,26 +510,26 @@ class CreativeDirector {
           // DS editorial line: domestic cleaning curiosities.
           objective: userNote.trim().isEmpty
               ? 'Compartilhar uma curiosidade útil sobre limpeza doméstica — '
-                  'ângulo deste post: ${art.hook}'
+                    'ângulo deste post: ${art.hook}'
               : userNote.trim(),
           scene: dsMascot
               ? 'ESTRUTURA DA PEÇA (obrigatória): 1) cena doméstica vivida (≥70% quadro); '
-                  '2) tipografia da curiosidade no terço inferior; 3) logo pequeno com margem. '
-                  'CENA ELABORADA: limiar cozinha/sala de apartamento BR — bancada com pano, '
-                  'balde, produto de limpeza, luz de janela; diarista em AÇÃO de limpeza. '
-                  'Mascote oficial DS (Style Reference) com contato no cenário. '
-                  'NARRATIVA VISUAL: ilustrar "${art.hook}" / "${art.support}". '
-                  'Paleta azul DS / cinza claro / navy (SEM códigos # na tela). Sem Lino/AC, sem foguete GAT. '
-                  'HARD FAIL: fundo azul vazio + logo + mascote colado; '
-                  'HARD FAIL: tipografia desconectada (frase 2 deve completar a 1).'
+                    '2) tipografia da curiosidade no terço inferior; 3) logo pequeno com margem. '
+                    'CENA ELABORADA: limiar cozinha/sala de apartamento BR — bancada com pano, '
+                    'balde, produto de limpeza, luz de janela; diarista em AÇÃO de limpeza. '
+                    'Mascote oficial DS (Style Reference) com contato no cenário. '
+                    'NARRATIVA VISUAL: ilustrar "${art.hook}" / "${art.support}". '
+                    'Paleta azul DS / cinza claro / navy (SEM códigos # na tela). Sem Lino/AC, sem foguete GAT. '
+                    'HARD FAIL: fundo azul vazio + logo + mascote colado; '
+                    'HARD FAIL: tipografia desconectada (frase 2 deve completar a 1).'
               : 'ESTRUTURA DA PEÇA (obrigatória): 1) casa/bairro vividos (≥70% quadro); '
-                  '2) tipografia da curiosidade no terço inferior; 3) logo pequeno. '
-                  'CENA ELABORADA: cômodo BR concreto com props de limpeza e diarista em ação; '
-                  'ilustração azul–cinza DS. '
-                  'NARRATIVA VISUAL: ilustrar "${art.hook}" / "${art.support}". '
-                  'Sem mascote DS (OFF). Sem Lino, sem creme AC, sem foguete GAT. '
-                  'HARD FAIL: void azul + tip sem ação; '
-                  'HARD FAIL: tipografia desconectada (frase 2 deve completar a 1).',
+                    '2) tipografia da curiosidade no terço inferior; 3) logo pequeno. '
+                    'CENA ELABORADA: cômodo BR concreto com props de limpeza e diarista em ação; '
+                    'ilustração azul–cinza DS. '
+                    'NARRATIVA VISUAL: ilustrar "${art.hook}" / "${art.support}". '
+                    'Sem mascote DS (OFF). Sem Lino, sem creme AC, sem foguete GAT. '
+                    'HARD FAIL: void azul + tip sem ação; '
+                    'HARD FAIL: tipografia desconectada (frase 2 deve completar a 1).',
           hook: art.hook,
           support: art.support,
           music: 'instrumento leve, sem letra, energia prática',
@@ -540,14 +549,8 @@ class CreativeDirector {
     final lectureScene = !motion
         ? seed.scene
         : acFeatureScene != null
-            ? '${MotionLectureStrategy.sceneOverlayFeaturePt(
-                mascotOn: useOfficialMascot,
-              )} ${seed.scene}'
-            : '${MotionLectureStrategy.sceneOverlayPt(
-                brand: brand,
-                mascotOn: useOfficialMascot,
-                narrationOrTip: seed.narration,
-              )} ${seed.scene}';
+        ? '${MotionLectureStrategy.sceneOverlayFeaturePt(mascotOn: useOfficialMascot, site: acTip != null && AngelsCareFeaturePosts.isSiteHook(acTip.hookOnArt))} ${seed.scene}'
+        : '${MotionLectureStrategy.sceneOverlayPt(brand: brand, mascotOn: useOfficialMascot, narrationOrTip: seed.narration)} ${seed.scene}';
 
     final seeded = CreativeBrief(
       pieceKind: motion ? PieceKind.motionVideo : PieceKind.staticImage,
@@ -590,22 +593,33 @@ class CreativeDirector {
   }) {
     final style = lino
         ? 'ESTILO: pessoas FOTOREALISTAS brasileiras de casting comercial pele clara/média '
-            '(sem etnia minoritária/Afro default) — NÃO cartoon/CGI. '
-            'Lino (mascote 3D oficial, OPCIONAL) pequeno no quadro, ancorado no móvel/chão '
-            'com a mão no móvel ou no objeto, NUNCA voando nem sticker; '
-            'LINO ROUPA: moletom laranja com logo AC, jeans claro, tênis branco, asas douradas, '
-            'olhos âmbar, cabelo castanho ondulado (Style Reference). '
-            '${BrandGoldenRule.linoSizeLockPt} '
+              '(sem etnia minoritária/Afro default) — NÃO cartoon/CGI. '
+              'Lino (mascote 3D oficial, OPCIONAL) pequeno no quadro, ancorado no móvel/chão '
+              'com a mão no móvel ou no objeto, NUNCA voando nem sticker; '
+              'LINO ROUPA: moletom laranja com logo AC, jeans claro, tênis branco, asas douradas, '
+              'olhos âmbar, cabelo castanho ondulado (Style Reference). '
+              '${BrandGoldenRule.linoSizeLockPt} '
         : 'ESTILO: mundo 3D CGI estilizado acolhedor — padrão da série sem Lino '
-            '(NÃO fotoreal; pessoas, ambiente e app no mesmo render CGI). '
-            'Gemini Apps: @angelscare. Sem Lino nesta peça. ';
-    return 'PEÇA DE FUNCIONALIDADE DO APP (o APP é o herói — NÃO é uma cena de cuidado genérica): '
-        '1) PLANO PRINCIPAL (≥55% do quadro): a TELA do app Angel\'s Care em uso, '
-        'close/médio POR CIMA DO OMBRO, com a ação do CONTEXTO DA FUNCIONALIDADE; '
-        'a pessoa olha para a TELA e toca nela, em ritmo calmo (a interface reage: cartão '
-        'aparece, bolinha de status muda de cor, balão chega); '
-        'celular/tablet em ângulo 3/4 natural — PROIBIDO virado de frente para a câmera, '
-        'mostrado para a lente, selfie ou segurado "apresentando" ao espectador. '
+              '(NÃO fotoreal; pessoas, ambiente e app no mesmo render CGI). '
+              'Gemini Apps: @angelscare. Sem Lino nesta peça. ';
+    final site = theme.id.startsWith('ac_site_');
+    final head = site
+        ? 'PEÇA DE FUNCIONALIDADE DO SITE (o SITE no computador é o herói — NÃO é uma cena de cuidado genérica): '
+              '1) PLANO PRINCIPAL (≥55% do quadro): a TELA do site Angel\'s Care no NOTEBOOK em uso '
+              '(layout largo de computador: menu lateral + conteúdo), '
+              'close/médio POR CIMA DO OMBRO, com a ação do CONTEXTO DA FUNCIONALIDADE; '
+              'a pessoa olha para a TELA e usa o touchpad/mouse, em ritmo calmo (a interface reage: cartão '
+              'aparece, bolinha de status muda de cor, balão chega); '
+              'notebook em ângulo 3/4 natural — PROIBIDO virado de frente para a câmera, '
+              'mostrado para a lente ou "apresentando" ao espectador; sem endereço do site legível. '
+        : 'PEÇA DE FUNCIONALIDADE DO APP (o APP é o herói — NÃO é uma cena de cuidado genérica): '
+              '1) PLANO PRINCIPAL (≥55% do quadro): a TELA do app Angel\'s Care em uso, '
+              'close/médio POR CIMA DO OMBRO, com a ação do CONTEXTO DA FUNCIONALIDADE; '
+              'a pessoa olha para a TELA e toca nela, em ritmo calmo (a interface reage: cartão '
+              'aparece, bolinha de status muda de cor, balão chega); '
+              'celular/tablet em ângulo 3/4 natural — PROIBIDO virado de frente para a câmera, '
+              'mostrado para a lente, selfie ou segurado "apresentando" ao espectador. ';
+    return '$head'
         '2) a casa BR acolhedora (creme/laranja) fica só como FUNDO desfocado; '
         'NÃO virar cena de cuidador olhando para idoso. '
         '3) tipografia da dica no terço inferior (≤25% altura); 4) logo pequeno com margem. '

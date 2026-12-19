@@ -35,9 +35,7 @@ class PromptBuildResult {
 /// Monta prompt técnico EN (kit + brief) — um contrato para todos os motores.
 /// Builds technical EN prompt (kit + brief) — one contract for every engine.
 class ImagePromptBuilder {
-  const ImagePromptBuilder({
-    this.router = const ImagineArtRouter(),
-  });
+  const ImagePromptBuilder({this.router = const ImagineArtRouter()});
 
   final ImagineArtRouter router;
 
@@ -71,44 +69,47 @@ class ImagePromptBuilder {
     }
 
     final profile = BrandVisualProfile.forBrand(brand);
-    final aspect =
-        format == PostFormat.feed ? '1:1 (1080x1080)' : '9:16 (1080x1920)';
+    final aspect = format == PostFormat.feed
+        ? '1:1 (1080x1080)'
+        : '9:16 (1080x1920)';
     // Margem segura: Stories tem chrome IG (topo/base) que corta mais que Reels.
     // Safe margin: Stories has IG chrome (top/bottom) that crops more than Reels.
     final safeZone = format == PostFormat.stories
         ? 'STORIES UI SAFE ZONE (HARD FAIL — IG chrome crops more than Reels): '
-            'keep ALL PT-BR tip text, logo and key faces inside the MIDDLE band '
-            '(≈15%–78% of frame height; ≥12% clear top, ≥20% clear bottom, '
-            '≈8% left/right). FORBIDDEN: tip/logo flush to top or bottom; '
-            'same tight framing as Reels without extra vertical margin; '
-            '1:1 Feed canvas (would be cropped on Stories).'
+              'keep ALL PT-BR tip text, logo and key faces inside the MIDDLE band '
+              '(≈15%–78% of frame height; ≥12% clear top, ≥20% clear bottom, '
+              '≈8% left/right). FORBIDDEN: tip/logo flush to top or bottom; '
+              'same tight framing as Reels without extra vertical margin; '
+              '1:1 Feed canvas (would be cropped on Stories).'
         : 'SAFE ZONE: keep all PT-BR tip text, logo and key faces inside the '
-            'central 84% of the frame (≈8% clear margin on every edge). '
-            'Never place overlay text flush to the crop edge.';
+              'central 84% of the frame (≈8% clear margin on every edge). '
+              'Never place overlay text flush to the crop edge.';
     final durationSec = brief.videoDuration.seconds;
-    final simple = brief.motionStyle == MotionStyle.simpleFromStill &&
+    final simple =
+        brief.motionStyle == MotionStyle.simpleFromStill &&
         brief.pieceKind == PieceKind.motionVideo;
     final pieceLine = brief.pieceKind == PieceKind.staticImage
         ? 'STATIC PIECE (single final frame for Feed/static Stories). No video frames.'
         : simple
-            ? 'EXTERNAL MOTION VIDEO (${durationSec}s) — generate COMPLETE silent MP4 '
-                '(no separate still). Animate ONLY tip typography: phrase1 enters → '
-                'phrase2 replaces it → both hold ("fecha"), centered, brand colors '
-                '(${TextOnlyMotionPrompt.phrase1LabelEn(brand)} '
-                '${TextOnlyMotionPrompt.phrase1Hex(brand)} / '
-                '${TextOnlyMotionPrompt.phrase2LabelEn(brand)} '
-                '${TextOnlyMotionPrompt.phrase2Hex(brand)}). '
-                'Scene/logo/people stay stable.'
-            : 'SIMPLE LECTURE-FORMAT MOTION/VIDEO (${durationSec}s): brand-led presentation '
-                '(logo, palette, tip typography, mascot if ON) sharp in the foreground; '
-                'optional contextual real background motion stays blurred/secondary. '
-                'On-image PT-BR tip/hook text and logo stay identical, sharp and '
-                'readable from the FIRST frame through the LAST frame of the full clip — '
-                'never fade, rewrite, morph, crop out or erase text mid-motion. '
-                'Still describe the key visual frame.';
+        ? 'EXTERNAL MOTION VIDEO (${durationSec}s) — generate COMPLETE silent MP4 '
+              '(no separate still). Animate ONLY tip typography: phrase1 enters → '
+              'phrase2 replaces it → both hold ("fecha"), centered, brand colors '
+              '(${TextOnlyMotionPrompt.phrase1LabelEn(brand)} '
+              '${TextOnlyMotionPrompt.phrase1Hex(brand)} / '
+              '${TextOnlyMotionPrompt.phrase2LabelEn(brand)} '
+              '${TextOnlyMotionPrompt.phrase2Hex(brand)}). '
+              'Scene/logo/people stay stable.'
+        : 'SIMPLE LECTURE-FORMAT MOTION/VIDEO (${durationSec}s): brand-led presentation '
+              '(logo, palette, tip typography, mascot if ON) sharp in the foreground; '
+              'optional contextual real background motion stays blurred/secondary. '
+              'On-image PT-BR tip/hook text and logo stay identical, sharp and '
+              'readable from the FIRST frame through the LAST frame of the full clip — '
+              'never fade, rewrite, morph, crop out or erase text mid-motion. '
+              'Still describe the key visual frame.';
 
     final spoken = SpokenNarration.ensureSigned(brief.narrationScript, brand);
-    final lectureLock = !simple &&
+    final lectureLock =
+        !simple &&
             brief.pieceKind == PieceKind.motionVideo &&
             brief.audioPlan.needsNarration
         ? MotionLectureStrategy.promptLockEn(
@@ -118,7 +119,8 @@ class ImagePromptBuilder {
         : '';
 
     final audioLines = <String>[];
-    final motionNeedsVoice = brief.pieceKind == PieceKind.motionVideo &&
+    final motionNeedsVoice =
+        brief.pieceKind == PieceKind.motionVideo &&
         !simple &&
         spoken.trim().length >= 12;
     if (simple) {
@@ -140,9 +142,9 @@ class ImagePromptBuilder {
           audioLines.add(
             motionNeedsVoice
                 ? 'AUDIO: soft bed (${brief.musicMood.trim()}) + off-camera Brazilian Portuguese NARRATOR '
-                    '(keep exact wording): "$spoken".'
+                      '(keep exact wording): "$spoken".'
                 : 'AUDIO: background music — mood: ${brief.musicMood.trim()}. No narration. '
-                    '(Track is post-production; the art should “breathe” as if music were present.)',
+                      '(Track is post-production; the art should “breathe” as if music were present.)',
           );
         case AudioPlan.narrationOnly:
           audioLines.add(
@@ -174,7 +176,8 @@ class ImagePromptBuilder {
     final support = brief.supportOnArt.trim();
     // Post de funcionalidade do app AC: o celular/tablet mostra o app (exceção às travas de "tela").
     // AC app-feature post: the phone/tablet shows the app (exception to the "screen" bans).
-    final appFeature = brand == PostBrand.angelsCare &&
+    final appFeature =
+        brand == PostBrand.angelsCare &&
         AngelsCareFeaturePosts.byHook(hook) != null;
     // AC (e peças com gancho): tipografia da dica é obrigatória — cena sem texto = falha.
     // AC (and hooked pieces): tip typography is mandatory — scene without text = fail.
@@ -184,14 +187,15 @@ class ImagePromptBuilder {
 ${brand == PostBrand.angelsCare ? "ANGEL'S CARE TIP TYPOGRAPHY LOCK (NON-NEGOTIABLE — HARD FAIL):" : 'ON-IMAGE COPY LOCK (NON-NEGOTIABLE — HARD FAIL):'}
 ${TextOnlyMotionPrompt.stillTypographyLockEn(brand: brand, hook: hook, support: support)}
 HARD FAIL if: lifestyle scene only with NO readable tip; tip missing/cropped/blurry; tip replaced by a vague slogan; tip only as tiny scribble on a notepad/phone/prop; fake handwriting, lorem ipsum, or illegible marks pretending to be the tip; white caption boxes behind tip text.
-${appFeature ? AngelsCareFeaturePosts.appScreenExceptionEn : 'Props (notebook, phone, clipboard) stay blank/closed — they do NOT carry the tip. The tip is overlay type, not writing on objects.'}
+${appFeature ? AngelsCareFeaturePosts.screenExceptionFor(hook) : 'Props (notebook, phone, clipboard) stay blank/closed — they do NOT carry the tip. The tip is overlay type, not writing on objects.'}
 ${brand == PostBrand.angelsCare ? '''TIP SCENE CONTEXT LOCK (NON-NEGOTIABLE):
 People (and Lino if ON) must be ACTING this tip — visible cause/effect matching the objective — not a random brand portrait.
 OBJECTIVE CONTEXT: ${brief.objective.trim()}
 If Lino is ON: Lino joins the SAME tip action with a matching helpful gesture; still no tip text on his props.
 ${BrandGoldenRule.linoSizeLockEn}
 HARD FAIL: smiling group with no tip action / generic living-room pose unrelated to the tip.''' : ''}
-'''.trim();
+'''
+              .trim();
 
     final textOnArt = StringBuffer()
       ..writeln(
@@ -241,19 +245,20 @@ HARD FAIL: smiling group with no tip action / generic living-room pose unrelated
     final captionBlock = caption.isEmpty
         ? 'CAPTION LOCK: (none yet — follow brief only).'
         : 'CAPTION LOCK (NON-NEGOTIABLE — still must illustrate THIS caption):\n'
-            '"$caption"\n'
-            'LANGUAGE SPLIT: the quoted line above is a SHORT Brazilian Portuguese '
-            'hook only (not the full social post). '
-            'All scene/camera/lighting instructions below stay English only — '
-            'never paste Portuguese caption prose into the English scene block. '
-            'The frame must make this hook true/visible. '
-            'Do not invent a second story that ignores the caption.';
+              '"$caption"\n'
+              'LANGUAGE SPLIT: the quoted line above is a SHORT Brazilian Portuguese '
+              'hook only (not the full social post). '
+              'All scene/camera/lighting instructions below stay English only — '
+              'never paste Portuguese caption prose into the English scene block. '
+              'The frame must make this hook true/visible. '
+              'Do not invent a second story that ignores the caption.';
 
     // Contrato único (todos os motores): prefácio curto → tarefa → pipeline →
     // identidade 1× → peça → direção → quotes → áudio → negativos só da marca.
     // Single contract (all engines): short preamble → task → pipeline →
     // identity 1× → piece → direction → quotes → audio → brand-only negatives.
-    final prompt = '''
+    final prompt =
+        '''
 ${BrandGoldenRule.promptPreambleEn(brand)}
 
 LANGUAGE RULE: Instructions in English for every art engine (ImagineArt, Cursor, others).
@@ -288,7 +293,8 @@ AVOID IN THIS PIECE: $avoid
 
 NEGATIVES (${brand.label} only):
 $negatives
-'''.trim();
+'''
+            .trim();
 
     final motionPrompt = simple && hook.isNotEmpty
         ? TextOnlyMotionPrompt.motionDirectEn(
@@ -322,14 +328,13 @@ $negatives
     required String briefing,
     required CreativeBrief creativeBrief,
     String? captionLock,
-  }) =>
-      buildWithPlan(
-        brand: brand,
-        format: format,
-        briefing: briefing,
-        creativeBrief: creativeBrief,
-        captionLock: captionLock,
-      ).prompt;
+  }) => buildWithPlan(
+    brand: brand,
+    format: format,
+    briefing: briefing,
+    creativeBrief: creativeBrief,
+    captionLock: captionLock,
+  ).prompt;
 
   String _audienceEn(PieceAudience audience) {
     switch (audience) {
