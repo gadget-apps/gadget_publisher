@@ -9,11 +9,13 @@ import 'package:gadget_publisher/features/queue/domain/social_post.dart';
 
 void main() {
   group('AngelsCareFeaturePosts', () {
-    test('tem 13 temas, ids e ganchos únicos, legenda fixa em todos', () {
+    test('tem 13 temas do app + 10 do site, ids e ganchos únicos, legenda fixa em todos', () {
       final themes = AngelsCareFeaturePosts.themes;
-      expect(themes.length, 13);
-      expect(themes.map((t) => t.id).toSet().length, 13);
-      expect(themes.map((t) => t.hookOnArt).toSet().length, 13);
+      expect(AngelsCareFeaturePosts.appThemes.length, 13);
+      expect(AngelsCareFeaturePosts.siteThemes.length, 10);
+      expect(themes.length, 23);
+      expect(themes.map((t) => t.id).toSet().length, 23);
+      expect(themes.map((t) => t.hookOnArt).toSet().length, 23);
       for (final t in themes) {
         expect(t.fixedCaption, isNotNull, reason: t.id);
         expect(t.fixedCaption!.contains('#AngelsCare'), isTrue, reason: t.id);
@@ -95,7 +97,7 @@ void main() {
       for (final t in AngelsCareFeaturePosts.themes) {
         expect(
           AngelsCareFeaturePosts.kindLabelPt(t.hookOnArt),
-          startsWith('FUNCIONALIDADE DO APP · '),
+          startsWith(t.id.startsWith('ac_site_') ? 'FUNCIONALIDADE DO SITE · ' : 'FUNCIONALIDADE DO APP · '),
           reason: t.id,
         );
       }
@@ -120,7 +122,7 @@ void main() {
             creativeBrief: feature.brief,
           )
           .prompt;
-      expect(featurePrompt.contains('APP SCREEN EXCEPTION'), isTrue);
+      expect(featurePrompt.contains('SCREEN EXCEPTION'), isTrue);
       expect(featurePrompt.contains(feature.brief.hookOnArt), isTrue);
 
       final tip = director.propose(
@@ -136,7 +138,7 @@ void main() {
             creativeBrief: tip.brief,
           )
           .prompt;
-      expect(tipPrompt.contains('APP SCREEN EXCEPTION'), isFalse);
+      expect(tipPrompt.contains('SCREEN EXCEPTION'), isFalse);
     });
 
     test('cena de funcionalidade: app é o herói, sem cena de cuidado padrão', () {
@@ -149,7 +151,7 @@ void main() {
           format: PostFormat.feed,
           recentHooks: [tipHooks[0], tipHooks[1]],
         );
-        expect(p.brief.scene, contains('PEÇA DE FUNCIONALIDADE DO APP'));
+        expect(p.brief.scene, contains('PEÇA DE FUNCIONALIDADE DO'));
         expect(p.brief.scene, contains('POR CIMA DO OMBRO'));
         expect(p.brief.scene, contains('PROIBIDO virado de frente para a câmera'));
         expect(p.brief.scene.contains('casa/ação de cuidado densa'), isFalse);
@@ -159,7 +161,7 @@ void main() {
     });
 
     test('motion de funcionalidade: mundo AGC do app e exceção de tela', () {
-      final theme = AngelsCareFeaturePosts.themes.last;
+      final theme = AngelsCareFeaturePosts.appThemes.last;
       final prompt = TextOnlyMotionPrompt.motionDirectEn(
         brand: PostBrand.angelsCare,
         hook: theme.hookOnArt,
@@ -215,12 +217,74 @@ void main() {
         AngelsCareFeaturePosts.captionForHook(afterTips.brief.hookOnArt),
       );
     });
+
+    test('site: legenda com chamada do site e Premium onde o app exige', () {
+      const premiumSite = [
+        'ac_site_agenda',
+        'ac_site_chat',
+        'ac_site_ponto',
+        'ac_site_reembolso',
+        'ac_site_mapa',
+        'ac_site_seguranca',
+      ];
+      for (final t in AngelsCareFeaturePosts.siteThemes) {
+        final c = t.fixedCaption!;
+        expect(c, contains(AngelsCareFeaturePosts.siteCtaLine), reason: t.id);
+        expect(
+          c.contains(AngelsCareFeaturePosts.premiumFamilyLine),
+          premiumSite.contains(t.id),
+          reason: t.id,
+        );
+        // O site não tem SOS, detecção de queda nem registro de ponto do profissional.
+        expect(c.toLowerCase().contains('botão de emergência'), isFalse,
+            reason: t.id);
+        expect(t.sceneContextEn, contains('LAPTOP'), reason: t.id);
+      }
+    });
+
+    test('site: prompt still e motion usam notebook, não celular', () {
+      final theme = AngelsCareFeaturePosts.siteThemes.first;
+      expect(AngelsCareFeaturePosts.isSiteHook(theme.hookOnArt), isTrue);
+      expect(
+        AngelsCareFeaturePosts.isSiteHook(
+          AngelsCareFeaturePosts.appThemes.first.hookOnArt,
+        ),
+        isFalse,
+      );
+      final motion = TextOnlyMotionPrompt.motionDirectEn(
+        brand: PostBrand.angelsCare,
+        hook: theme.hookOnArt,
+        support: theme.supportOnArt,
+        durationSec: 15,
+        sceneEn: 'scene',
+        objectiveEn: 'obj',
+      );
+      expect(motion, contains('SITE-FEATURE POST'));
+      expect(motion, contains('SITE SCREEN EXCEPTION'));
+      expect(motion.contains('APP SCREEN EXCEPTION'), isFalse);
+    });
+
+    test('site entra no rodízio: aparece como post de funcionalidade', () {
+      const director = CreativeDirector();
+      final tipHooks =
+          AngelsCareTipStrategy.themes.map((t) => t.hookOnArt).toList();
+      var sawSite = false;
+      var sawApp = false;
+      for (var i = 0; i < 60 && !(sawSite && sawApp); i++) {
+        final p = director.propose(
+          brand: PostBrand.angelsCare,
+          format: PostFormat.feed,
+          recentHooks: [tipHooks[0], tipHooks[1]],
+        );
+        if (AngelsCareFeaturePosts.isSiteHook(p.brief.hookOnArt)) {
+          sawSite = true;
+          expect(p.brief.scene, contains('PEÇA DE FUNCIONALIDADE DO SITE'));
+        } else {
+          sawApp = true;
+        }
+      }
+      expect(sawSite, isTrue);
+      expect(sawApp, isTrue);
+    });
   });
 }
-
-
-
-
-
-
-
