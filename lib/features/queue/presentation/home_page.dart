@@ -452,7 +452,7 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Gadget Publisher · Agenda macro'),
+        title: const Text('Gadget Publisher'),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
@@ -485,7 +485,7 @@ class _HomePageState extends State<HomePage> {
             ),
             ListTile(
               leading: const Icon(Icons.calendar_view_week),
-              title: const Text('Agenda macro (início)'),
+              title: const Text('Início'),
               selected: true,
               onTap: () => Navigator.pop(context),
             ),
