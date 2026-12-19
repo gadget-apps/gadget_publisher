@@ -4,10 +4,10 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/app_colors.dart';
+import '../../../core/content_column.dart';
 import '../../auth/data/auth_service.dart';
 import '../data/social_posts_repository.dart';
 import '../domain/social_post.dart';
-import 'widgets/didactic_help.dart';
 
 /// Fila / histórico: cards, filtros e exclusão (fora do home).
 /// Queue / history: cards, filters and delete (off the home screen).
@@ -104,9 +104,9 @@ class _QueuePageState extends State<QueuePage> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Falha ao excluir: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Falha ao excluir: $e')));
     } finally {
       if (mounted) setState(() => _busyDelete = false);
     }
@@ -138,232 +138,210 @@ class _QueuePageState extends State<QueuePage> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: TipBanner(
-              text:
-                  'Histórico e itens em andamento. Cada card mostra o código '
-                  'MARCA-AAAAMMDD-NNN (ex.: GAT-20261210-001) — o mesmo nome da pasta do post na marca. '
-                  'A agenda fica no início (☰). Toque no card para editar. '
-                  'Cadeado = exclusão bloqueada; lixeira só em rascunho/erro. '
-                  'Nada aqui é público ainda.',
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 10, 16, 0),
-            child: DidacticHelp(
-              title: 'O que significam os status?',
-              body:
-                  '• Revisar prompt — copie o prompt (still ou motion) e gere a arte fora do app.\n'
-                  '• Anexar arte — suba o still ou o MP4 já validado; o app não gera arte.\n'
-                  '• Pendente — arte anexada; espera programar ou publicar.\n'
-                  '• Aprovado / Publicado — Meta (agora ou agendado). No detalhe dá para baixar o vídeo/still final.\n'
-                  '• Baixado / outros canais — arte validada só para download (sem Meta).\n'
-                  '• Erro / Rascunho — demais estados.\n\n'
-                  'Upload pronto pula a proposta.\n'
-                  'Exclusão bloqueada para status Publicado (sucesso) e para posts antigos com arte gerada por API paga. Erro não trava.',
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                _FilterChipWrap<PostStatus?>(
-                  label: 'Status',
-                  value: _status,
-                  items: [
-                    const MapEntry(null, 'Todos'),
-                    ...PostStatus.values.map((s) => MapEntry(s, s.labelPt)),
-                  ],
-                  onChanged: (v) => setState(() => _status = v),
-                ),
-                _FilterChipWrap<PostBrand?>(
-                  label: 'Marca',
-                  value: _brand,
-                  items: [
-                    const MapEntry(null, 'Todas'),
-                    ...PostBrand.values.map((b) => MapEntry(b, b.label)),
-                  ],
-                  onChanged: (v) => setState(() => _brand = v),
-                ),
-                _FilterChipWrap<PostFormat?>(
-                  label: 'Formato',
-                  value: _format,
-                  items: [
-                    const MapEntry(null, 'Todos'),
-                    ...PostFormat.values.map((f) => MapEntry(f, f.label)),
-                  ],
-                  onChanged: (v) => setState(() => _format = v),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: StreamBuilder<List<SocialPost>>(
-              stream: repo.watchQueue(
-                status: _status,
-                brand: _brand,
-                format: _format,
+      body: ContentColumn(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  _FilterChipWrap<PostStatus?>(
+                    label: 'Status',
+                    value: _status,
+                    items: [
+                      const MapEntry(null, 'Todos'),
+                      ...PostStatus.values.map((s) => MapEntry(s, s.labelPt)),
+                    ],
+                    onChanged: (v) => setState(() => _status = v),
+                  ),
+                  _FilterChipWrap<PostBrand?>(
+                    label: 'Marca',
+                    value: _brand,
+                    items: [
+                      const MapEntry(null, 'Todas'),
+                      ...PostBrand.values.map((b) => MapEntry(b, b.label)),
+                    ],
+                    onChanged: (v) => setState(() => _brand = v),
+                  ),
+                  _FilterChipWrap<PostFormat?>(
+                    label: 'Formato',
+                    value: _format,
+                    items: [
+                      const MapEntry(null, 'Todos'),
+                      ...PostFormat.values.map((f) => MapEntry(f, f.label)),
+                    ],
+                    onChanged: (v) => setState(() => _format = v),
+                  ),
+                ],
               ),
-              builder: (context, snap) {
-                if (snap.hasError) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        'Erro ao carregar fila: ${snap.error}',
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  );
-                }
-                if (!snap.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final items = snap.data!;
-                if (items.isEmpty) {
-                  return const Center(
-                    child: Text('Nenhum post neste filtro.'),
-                  );
-                }
-
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
-                  itemCount: items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (context, i) {
-                    final p = items[i];
-                    final canDelete = p.canDeletePermanently;
-                    // Agendado/aprovado/publicado: não parecer “apagar agora”.
-                    // Scheduled/approved/published: must not look like “delete now”.
-                    final protected = !canDelete ||
-                        p.status == PostStatus.aprovado ||
-                        p.status == PostStatus.publicado ||
-                        p.status == PostStatus.usoExterno ||
-                        p.scheduleAt != null ||
-                        p.statusPublishQueued;
-                    final summary = p.publishCardSummary;
-                    final err = (p.errorMessage ?? '').trim();
-                    final foot = StringBuffer(p.queueStatusLabelPt);
-                    if (p.scheduleAt != null) {
-                      foot.write(
-                        ' · agendado ${dateFmt.format(p.scheduleAt!)}',
-                      );
-                    } else if (p.createdAt != null) {
-                      foot.write(' · ${dateFmt.format(p.createdAt!)}');
-                    }
-                    if (!canDelete) {
-                      foot.write(
-                        p.status == PostStatus.publicado
-                            ? ' · bloqueado (publicado · sucesso)'
-                            : ' · bloqueado (arte de API paga · post antigo)',
-                      );
-                    }
-                    if (summary != null && summary.isNotEmpty) {
-                      foot.write(' · $summary');
-                    } else if (err.isNotEmpty) {
-                      foot.write(' · $err');
-                    }
-                    final highlightFoot = p.status == PostStatus.erro ||
-                        p.status == PostStatus.erroGeracao ||
-                        p.hasPublishDiagnostics;
-
-                    return Card(
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.all(14),
-                        leading: protected
-                            ? Icon(
-                                Icons.lock_outline,
-                                color: AppColors.success,
-                              )
-                            : IconButton(
-                                tooltip: 'Excluir ${p.displayCode}',
-                                onPressed: _busyDelete
-                                    ? null
-                                    : () => _confirmAndDeleteOne(p),
-                                icon: const Icon(
-                                  Icons.delete_outline,
-                                  color: AppColors.exception,
-                                ),
-                              ),
-                        trailing: _StatusDot(status: p.status),
-                        title: Text(
-                          p.displayCode,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontFamily: 'Consolas',
-                            fontSize: 15,
-                          ),
+            ),
+            Expanded(
+              child: StreamBuilder<List<SocialPost>>(
+                stream: repo.watchQueue(
+                  status: _status,
+                  brand: _brand,
+                  format: _format,
+                ),
+                builder: (context, snap) {
+                  if (snap.hasError) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          'Erro ao carregar fila: ${snap.error}',
+                          textAlign: TextAlign.center,
                         ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(height: 4),
-                            Text(
-                              '${p.brand.label} · ${p.format.label}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              p.caption.isEmpty
-                                  ? '(sem legenda ainda)'
-                                  : p.caption,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              foot.toString(),
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: highlightFoot
-                                    ? AppColors.exception
-                                    : AppColors.text.withValues(alpha: 0.75),
-                              ),
-                            ),
-                            if (p.hasPublishDiagnostics) ...[
-                              const SizedBox(height: 2),
-                              TextButton(
-                                style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  minimumSize: const Size(0, 28),
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                  foregroundColor: AppColors.exception,
-                                ),
-                                onPressed: () => _showPublishErrorDetails(p),
-                                child: const Text(
-                                  'Ver detalhes do erro',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        onTap: _busyDelete
-                            ? null
-                            : () => context.push('/post/${p.id}'),
                       ),
                     );
-                  },
-                );
-              },
+                  }
+                  if (!snap.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final items = snap.data!;
+                  if (items.isEmpty) {
+                    return const Center(
+                      child: Text('Nenhum post neste filtro.'),
+                    );
+                  }
+
+                  return ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+                    itemCount: items.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    itemBuilder: (context, i) {
+                      final p = items[i];
+                      final canDelete = p.canDeletePermanently;
+                      // Agendado/aprovado/publicado: não parecer “apagar agora”.
+                      // Scheduled/approved/published: must not look like “delete now”.
+                      final protected =
+                          !canDelete ||
+                          p.status == PostStatus.aprovado ||
+                          p.status == PostStatus.publicado ||
+                          p.status == PostStatus.usoExterno ||
+                          p.scheduleAt != null ||
+                          p.statusPublishQueued;
+                      final summary = p.publishCardSummary;
+                      final err = (p.errorMessage ?? '').trim();
+                      final foot = StringBuffer(p.queueStatusLabelPt);
+                      if (p.scheduleAt != null) {
+                        foot.write(
+                          ' · agendado ${dateFmt.format(p.scheduleAt!)}',
+                        );
+                      } else if (p.createdAt != null) {
+                        foot.write(' · ${dateFmt.format(p.createdAt!)}');
+                      }
+                      if (!canDelete) {
+                        foot.write(
+                          p.status == PostStatus.publicado
+                              ? ' · bloqueado (publicado · sucesso)'
+                              : ' · bloqueado (arte de API paga · post antigo)',
+                        );
+                      }
+                      if (summary != null && summary.isNotEmpty) {
+                        foot.write(' · $summary');
+                      } else if (err.isNotEmpty) {
+                        foot.write(' · $err');
+                      }
+                      final highlightFoot =
+                          p.status == PostStatus.erro ||
+                          p.status == PostStatus.erroGeracao ||
+                          p.hasPublishDiagnostics;
+
+                      return Card(
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.all(14),
+                          leading: protected
+                              ? Icon(
+                                  Icons.lock_outline,
+                                  color: AppColors.success,
+                                )
+                              : IconButton(
+                                  tooltip: 'Excluir ${p.displayCode}',
+                                  onPressed: _busyDelete
+                                      ? null
+                                      : () => _confirmAndDeleteOne(p),
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    color: AppColors.exception,
+                                  ),
+                                ),
+                          trailing: _StatusDot(status: p.status),
+                          title: Text(
+                            p.displayCode,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontFamily: 'Consolas',
+                              fontSize: 15,
+                            ),
+                          ),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const SizedBox(height: 4),
+                              Text(
+                                '${p.brand.label} · ${p.format.label}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                p.caption.isEmpty
+                                    ? '(sem legenda ainda)'
+                                    : p.caption,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                foot.toString(),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                  color: highlightFoot
+                                      ? AppColors.exception
+                                      : AppColors.text.withValues(alpha: 0.75),
+                                ),
+                              ),
+                              if (p.hasPublishDiagnostics) ...[
+                                const SizedBox(height: 2),
+                                TextButton(
+                                  style: TextButton.styleFrom(
+                                    padding: EdgeInsets.zero,
+                                    minimumSize: const Size(0, 28),
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                    foregroundColor: AppColors.exception,
+                                  ),
+                                  onPressed: () => _showPublishErrorDetails(p),
+                                  child: const Text(
+                                    'Ver detalhes do erro',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          onTap: _busyDelete
+                              ? null
+                              : () => context.push('/post/${p.id}'),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -423,17 +401,16 @@ class _FilterChipWrap<T> extends StatelessWidget {
           labelText: label,
           floatingLabelBehavior: FloatingLabelBehavior.always,
           isDense: true,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 14,
+          ),
         ),
         items: [
           for (final e in items)
             DropdownMenuItem(
               value: e.key,
-              child: Text(
-                e.value,
-                overflow: TextOverflow.ellipsis,
-              ),
+              child: Text(e.value, overflow: TextOverflow.ellipsis),
             ),
         ],
         onChanged: (v) {
