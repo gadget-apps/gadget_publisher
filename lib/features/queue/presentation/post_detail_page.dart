@@ -368,7 +368,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
       case FlowOutcomeAction.stay:
         return;
       case FlowOutcomeAction.goAgenda:
-        context.go('/agenda');
+        context.go('/');
       case FlowOutcomeAction.goQueue:
         context.go('/fila');
       case FlowOutcomeAction.runPublish:

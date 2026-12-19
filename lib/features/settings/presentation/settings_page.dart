@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/app_colors.dart';
+import '../../../core/content_column.dart';
 import '../../queue/domain/social_post.dart';
 import '../data/publisher_settings_service.dart';
 
@@ -35,55 +36,60 @@ class SettingsPage extends StatelessWidget {
           onPressed: () => context.go('/'),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-        children: [
-          const Text(
-            'Marcas ativas',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Desative marcas ainda em desenvolvimento. '
-            'Elas saem da grade, do automatizado e do avulso — '
-            'posts já criados continuam na fila.',
-            style: TextStyle(height: 1.35),
-          ),
-          const SizedBox(height: 16),
-          if (!svc.ready)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else
-            for (final brand in PostBrand.values)
-              Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: SwitchListTile(
-                  secondary: CircleAvatar(
-                    backgroundColor: _brandColor(brand).withValues(alpha: 0.15),
-                    child: Icon(
-                      Icons.storefront_outlined,
-                      color: _brandColor(brand),
+      body: ContentColumn(
+        maxWidth: 720,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          children: [
+            const Text(
+              'Marcas ativas',
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Desative marcas ainda em desenvolvimento. '
+              'Elas saem da grade, do automatizado e do avulso — '
+              'posts já criados continuam na fila.',
+              style: TextStyle(height: 1.35),
+            ),
+            const SizedBox(height: 16),
+            if (!svc.ready)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else
+              for (final brand in PostBrand.values)
+                Card(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  child: SwitchListTile(
+                    secondary: CircleAvatar(
+                      backgroundColor: _brandColor(
+                        brand,
+                      ).withValues(alpha: 0.15),
+                      child: Icon(
+                        Icons.storefront_outlined,
+                        color: _brandColor(brand),
+                      ),
                     ),
+                    title: Text(
+                      brand.label,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      svc.isBrandEnabled(brand)
+                          ? 'Na grade e no processo automatizado'
+                          : 'Pausada — não gera nem agenda pela estratégia',
+                    ),
+                    value: svc.isBrandEnabled(brand),
+                    activeThumbColor: AppColors.primary,
+                    onChanged: svc.saving
+                        ? null
+                        : (v) => svc.setBrandEnabled(brand, v),
                   ),
-                  title: Text(
-                    brand.label,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(
-                    svc.isBrandEnabled(brand)
-                        ? 'Na grade e no processo automatizado'
-                        : 'Pausada — não gera nem agenda pela estratégia',
-                  ),
-                  value: svc.isBrandEnabled(brand),
-                  activeThumbColor: AppColors.primary,
-                  onChanged: svc.saving
-                      ? null
-                      : (v) => svc.setBrandEnabled(brand, v),
                 ),
-              ),
-        ],
+          ],
+        ),
       ),
     );
   }
