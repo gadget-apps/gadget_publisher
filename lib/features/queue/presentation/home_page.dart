@@ -831,12 +831,16 @@ class _BrandQuotaChip extends StatelessWidget {
     final q = quota;
     final total = f + r + s;
     final target = q.feed + q.reels + q.stories;
+    // Meta da semana batida (Feed, Reels e Stories) → chip verde.
+    // Weekly goal met (Feed, Reels and Stories) → green chip.
+    final goalMet = f >= q.feed && r >= q.reels && s >= q.stories;
+    final tone = goalMet ? const Color(0xFF2E7D32) : color;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: tone.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
+        border: Border.all(color: tone.withValues(alpha: 0.45)),
       ),
       child: Text(
         '${brand.label}: $total/$target · '
@@ -845,7 +849,7 @@ class _BrandQuotaChip extends StatelessWidget {
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
-          color: color,
+          color: tone,
         ),
       ),
     );
