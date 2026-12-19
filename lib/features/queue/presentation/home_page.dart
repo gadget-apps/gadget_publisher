@@ -873,8 +873,65 @@ class _MacroWeekGrid extends StatelessWidget {
   static const _brandColWidth = 118.0;
   static const _dayColWidth = 132.0;
 
+  /// Abaixo disso a semana vira lista de um dia por vez.
+  /// Below this width the week becomes a one-day-at-a-time list.
+  static const _narrowBreakpoint = 800.0;
+
+  /// Célula de uma marca em um dia (usada na grade e na lista do celular).
+  /// One brand's cell for a day (used by the grid and the phone list).
+  Widget _cellFor(PostBrand brand, DateTime day) {
+    final dayKey = DateTime(day.year, day.month, day.day);
+    final dayPosts = posts
+        .where(
+          (p) =>
+              p.brand == brand &&
+              p.calendarAt != null &&
+              sameDay(p.calendarAt!, day),
+        )
+        .toList();
+    final dayProduction = productionPosts
+        .where(
+          (p) =>
+              p.brand == brand &&
+              p.calendarAt != null &&
+              sameDay(p.calendarAt!, day),
+        )
+        .toList();
+    return _DayBrandCell(
+      dayPosts: dayPosts,
+      dayProduction: dayProduction,
+      daySlots: FixedWeeklyGrid.slotsFor(brand: brand, day: dayKey),
+      color: brandColor(brand),
+      timeFmt: timeFmt,
+      isToday: sameDay(day, today),
+      now: today,
+      day: dayKey,
+      onOpen: onOpen,
+      onOpenSlot: (slot) => onOpenSlot(slot, dayKey),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < _narrowBreakpoint) {
+          return _MobileDayView(
+            weekStart: weekStart,
+            weekdayLabels: weekdayLabels,
+            today: today,
+            brands: brands,
+            brandColor: brandColor,
+            sameDay: sameDay,
+            cellFor: _cellFor,
+          );
+        }
+        return _weekTable();
+      },
+    );
+  }
+
+  Widget _weekTable() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Table(
@@ -910,45 +967,175 @@ class _MacroWeekGrid extends StatelessWidget {
                   ),
                 ),
                 for (var i = 0; i < 7; i++)
-                  () {
-                    final day = weekStart.add(Duration(days: i));
-                    final dayKey = DateTime(day.year, day.month, day.day);
-                    final dayPosts = posts
-                        .where(
-                          (p) =>
-                              p.brand == brand &&
-                              p.calendarAt != null &&
-                              sameDay(p.calendarAt!, day),
-                        )
-                        .toList();
-                    final dayProduction = productionPosts
-                        .where(
-                          (p) =>
-                              p.brand == brand &&
-                              p.calendarAt != null &&
-                              sameDay(p.calendarAt!, day),
-                        )
-                        .toList();
-                    final daySlots = FixedWeeklyGrid.slotsFor(
-                      brand: brand,
-                      day: dayKey,
-                    );
-                    return _DayBrandCell(
-                      dayPosts: dayPosts,
-                      dayProduction: dayProduction,
-                      daySlots: daySlots,
-                      color: brandColor(brand),
-                      timeFmt: timeFmt,
-                      isToday: sameDay(day, today),
-                      now: today,
-                      day: dayKey,
-                      onOpen: onOpen,
-                      onOpenSlot: (slot) => onOpenSlot(slot, dayKey),
-                    );
-                  }(),
+                  _cellFor(brand, weekStart.add(Duration(days: i))),
               ],
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Visão de um dia por vez no celular (estilo Google Agenda): faixa de dias
+/// da semana + uma seção por marca com os mesmos post-its da grade.
+/// One-day-at-a-time phone view (Google Calendar style): week day strip plus
+/// one section per brand with the same post-its as the grid.
+class _MobileDayView extends StatefulWidget {
+  const _MobileDayView({
+    required this.weekStart,
+    required this.weekdayLabels,
+    required this.today,
+    required this.brands,
+    required this.brandColor,
+    required this.sameDay,
+    required this.cellFor,
+  });
+
+  final DateTime weekStart;
+  final List<String> weekdayLabels;
+  final DateTime today;
+  final List<PostBrand> brands;
+  final Color Function(PostBrand) brandColor;
+  final bool Function(DateTime, DateTime) sameDay;
+  final Widget Function(PostBrand brand, DateTime day) cellFor;
+
+  @override
+  State<_MobileDayView> createState() => _MobileDayViewState();
+}
+
+class _MobileDayViewState extends State<_MobileDayView> {
+  late int _index = _initialIndex();
+
+  /// Hoje, se estiver na semana mostrada; senão segunda.
+  /// Today when inside the shown week; otherwise Monday.
+  int _initialIndex() {
+    for (var i = 0; i < 7; i++) {
+      if (widget.sameDay(
+        widget.weekStart.add(Duration(days: i)),
+        widget.today,
+      )) {
+        return i;
+      }
+    }
+    return 0;
+  }
+
+  @override
+  void didUpdateWidget(covariant _MobileDayView old) {
+    super.didUpdateWidget(old);
+    if (!widget.sameDay(old.weekStart, widget.weekStart)) {
+      _index = _initialIndex();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final day = widget.weekStart.add(Duration(days: _index));
+    final dayKey = DateTime(day.year, day.month, day.day);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            for (var i = 0; i < 7; i++)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: _DayChip(
+                    label: widget.weekdayLabels[i],
+                    number: widget.weekStart
+                        .add(Duration(days: i))
+                        .day
+                        .toString(),
+                    selected: i == _index,
+                    isToday: widget.sameDay(
+                      widget.weekStart.add(Duration(days: i)),
+                      widget.today,
+                    ),
+                    onTap: () => setState(() => _index = i),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          '${widget.weekdayLabels[_index]} · ${DateFormat('dd/MM').format(dayKey)}',
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+        ),
+        const SizedBox(height: 8),
+        for (final brand in widget.brands) ...[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            color: widget.brandColor(brand).withValues(alpha: 0.08),
+            child: Text(
+              brand.label,
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 13,
+                color: widget.brandColor(brand),
+              ),
+            ),
+          ),
+          Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: AppColors.border),
+            ),
+            child: widget.cellFor(brand, dayKey),
+          ),
+          const SizedBox(height: 12),
+        ],
+      ],
+    );
+  }
+}
+
+class _DayChip extends StatelessWidget {
+  const _DayChip({
+    required this.label,
+    required this.number,
+    required this.selected,
+    required this.isToday,
+    required this.onTap,
+  });
+
+  final String label;
+  final String number;
+  final bool selected;
+  final bool isToday;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(
+          color: selected
+              ? AppColors.accent.withValues(alpha: 0.35)
+              : isToday
+              ? AppColors.muted
+              : Colors.white,
+          border: Border.all(
+            color: selected ? AppColors.text : AppColors.border,
+          ),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+            ),
+            Text(
+              number,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+            ),
+          ],
+        ),
       ),
     );
   }
