@@ -86,7 +86,9 @@ abstract final class MotionLectureStrategy {
       return 'apresentação simples sobre mobilidade segura '
           '(tip card + gesto didático do apresentador)';
     }
-    if (t.contains('uniforme') || t.contains('scrub') || t.contains('plantão')) {
+    if (t.contains('uniforme') ||
+        t.contains('scrub') ||
+        t.contains('plantão')) {
       return 'apresentação simples sobre método/uniforme profissional';
     }
     if (t.contains('água') || t.contains('hidrat') || t.contains('gole')) {
@@ -139,7 +141,9 @@ abstract final class MotionLectureStrategy {
       return 'vídeo real desfocado de mãos no celular/tablet com agenda de cuidado '
           'atrás da apresentação (bokeh suave — app, não quadro na parede)';
     }
-    if (t.contains('uniforme') || t.contains('scrub') || t.contains('plantão')) {
+    if (t.contains('uniforme') ||
+        t.contains('scrub') ||
+        t.contains('plantão')) {
       return 'vídeo real desfocado de ambiente de cuidado domiciliar calmo '
           '(uniforme/gesto só como atmosfera, sem protagonismo)';
     }
@@ -193,8 +197,12 @@ abstract final class MotionLectureStrategy {
 
   /// Overlay de motion para post de funcionalidade do app (sem "agenda de cuidado" genérica).
   /// Motion overlay for an app-feature post (no generic "care agenda" backdrop).
-  static String sceneOverlayFeaturePt({required bool mascotOn}) {
-    return 'FORMATO MOTION (funcionalidade do app): plano principal = a tela do app em uso '
+  static String sceneOverlayFeaturePt({
+    required bool mascotOn,
+    bool site = false,
+  }) {
+    return 'FORMATO MOTION (funcionalidade do ${site ? 'site' : 'app'}): plano principal = a tela do '
+        '${site ? 'site no notebook' : 'app'} em uso '
         '(por cima do ombro); tipografia no terço inferior; só NARRADOR em off — '
         'atores NÃO falam / sem lip-sync. '
         'Câmera estável em movimento contínuo (push-in lento ou paralaxe) sobre mãos + tela. '

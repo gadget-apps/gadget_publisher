@@ -136,9 +136,9 @@ Exact visible phrase 1: "$h"''';
     final style = tipStyleLockEn(brand: brand, hook: h, support: s);
     final bandNote = brand == PostBrand.gadgetApps
         ? 'GAT still = cream tip BAND (full width lower ~22–25%), not a floating pill '
-            'and not tip over busy pixels.'
+              'and not tip over busy pixels.'
         : 'Prefer a soft rounded cream/white pill behind the lower line when both '
-            'are shown (organized card), never a random opaque blotch covering faces/logo.';
+              'are shown (organized card), never a random opaque blotch covering faces/logo.';
     return '''
 TEXT-ONLY TIP LOCK (STILL — FINAL HOLD "fecha" — NON-NEGOTIABLE — ${brand.label}):
 $style
@@ -146,7 +146,8 @@ $bandNote
 This still is the FINAL HOLD: both phrases visible together when support exists,
 centered as one tidy block — end state of motion ("as duas no lugar da 2").
 Props never carry the tip text — tip is overlay type, never handwriting on objects.
-'''.trim();
+'''
+        .trim();
   }
 
   /// Prompt I2V/Veo: 1 entra → 2 no lugar da 1 → ambas no lugar da 2.
@@ -169,7 +170,7 @@ Props never carry the tip text — tip is overlay type, never handwriting on obj
     final ctxClip = ctx.isEmpty
         ? ''
         : '\nSTILL CONTEXT (identity only — do not re-stage):\n'
-            '${ctx.length > 900 ? ctx.substring(0, 900) : ctx}';
+              '${ctx.length > 900 ? ctx.substring(0, 900) : ctx}';
 
     final audio = PostsThemeAudio.promptLockEn(brand: brand);
 
@@ -188,7 +189,8 @@ CHOREOGRAPHY (centered, organized):
 
 $audio
 $ctxClip
-'''.trim();
+'''
+          .trim();
     }
 
     final tipStyle = tipStyleLockEn(brand: brand, hook: h, support: s);
@@ -212,7 +214,8 @@ HARD FAIL: corner drift; tiny tip; same color on both lines; rewritten tip;
 any #… / hex / RGB glyphs painted on screen; moving people/scene;
 inventing music inside the AI clip (silent output only).
 $ctxClip
-'''.trim();
+'''
+        .trim();
   }
 
   /// Aspecto EN obrigatório por formato do post (Feed 1:1 / Reels-Stories 9:16).
@@ -295,7 +298,27 @@ plate; one PNG exported as "video"; stuttering freeze between tip beats.''';
 
   /// Mundo mínimo obrigatório por marca (motion).
   /// Minimum required world per brand (motion).
-  static String brandMotionWorldEn(PostBrand brand, {bool appFeature = false}) {
+  static String brandMotionWorldEn(
+    PostBrand brand, {
+    bool appFeature = false,
+    bool siteFeature = false,
+  }) {
+    // Post de funcionalidade do SITE AC: o site no notebook é o herói, a casa é só fundo.
+    // AC site-feature post: the website on the laptop is the hero, the home is only the backdrop.
+    if (siteFeature && brand == PostBrand.angelsCare) {
+      return '''
+AGC WORLD (SITE-FEATURE POST — REQUIRED):
+The HERO is the Angel's Care WEBSITE on a laptop in natural use, shot over the shoulder /
+close-medium, laptop at a natural 3/4 angle (screen NEVER turned toward the camera lens, never
+"presented" to the viewer). The person looks at the SCREEN and uses the trackpad/mouse; the UI
+reacts (card appears, status dot changes color, bubble arrives). The warm Brazilian home
+(window daylight, cream/orange palette) is a soft BACKGROUND only.
+NOT a generic "caregiver looking at an elderly person" scene: cast and action are exactly
+the ones in the SCENE block below. If Lino is ON he stays small, anchored on the furniture,
+with a hand on the prop; if OFF keep the stylized 3D CGI home world.
+${digitalLogoLockEn(PostBrand.angelsCare)}
+''';
+    }
     // Post de funcionalidade do app AC: o app é o herói, a casa é só fundo.
     // AC app-feature post: the app is the hero, the home is only the backdrop.
     if (appFeature && brand == PostBrand.angelsCare) {
@@ -444,9 +467,14 @@ fake play-button poster; tiny unreadable tip; same color on both tip lines.''';
     final aspect = aspectLockEn(format);
     final freeAi = freeAiCompatibleLockEn();
     final kidBan = kidPosterBanEn();
-    final appFeature = brand == PostBrand.angelsCare &&
+    final appFeature =
+        brand == PostBrand.angelsCare &&
         AngelsCareFeaturePosts.isFeatureHook(h);
-    final world = brandMotionWorldEn(brand, appFeature: appFeature);
+    final world = brandMotionWorldEn(
+      brand,
+      appFeature: appFeature,
+      siteFeature: appFeature && AngelsCareFeaturePosts.isSiteHook(h),
+    );
     final cinematic = cinematicLockEn(durationSec: d);
     final formatAspectPt = format == PostFormat.feed
         ? 'Feed = 1:1 (1080×1080)'
@@ -483,11 +511,12 @@ HARD FAIL: any third line (codes, #…, color names) between or beside the tips.
         .replaceAll(RegExp(r'#[0-9A-Fa-f]{3,8}\b'), '')
         .replaceAll(RegExp(r'\s{2,}'), ' ')
         .trim();
-    final sceneBlock = '''
+    final sceneBlock =
+        '''
 SCENE / COMPOSITION (NON-NEGOTIABLE — shoot THIS):
 Palette cues are visual only — NEVER paint color codes or #… as readable text.
 $sceneClean
-${appFeature ? AngelsCareFeaturePosts.appScreenExceptionEn : ''}
+${appFeature ? AngelsCareFeaturePosts.screenExceptionFor(h) : ''}
 ${digitalLogoLockEn(brand)}
 ''';
 
@@ -541,6 +570,7 @@ phrase-1 and phrase-2 same size; tip without cream band (GAT); cloned war-room
 scene; same color for phrase 1 and 2; empty bokeh wallpaper; talking mouth /
 lip-sync / talking avatar; any #… / hex / RGB / color-name glyphs painted on screen;
 missing digital logo overlay (desk prop alone is not enough); mascot holding tray.
-'''.trim();
+'''
+        .trim();
   }
 }
