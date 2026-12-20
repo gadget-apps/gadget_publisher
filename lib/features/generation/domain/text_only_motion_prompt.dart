@@ -16,7 +16,7 @@ class TextOnlyMotionPrompt {
       case PostBrand.gadgetApps:
         return '#E67E22'; // primary GAT
       case PostBrand.diariaSegura:
-        return '#1B6CA8'; // blue DS
+        return '#0077C8'; // azul profundo DS / DS deep blue
     }
   }
 
@@ -29,7 +29,7 @@ class TextOnlyMotionPrompt {
       case PostBrand.gadgetApps:
         return '#AA6523'; // copper GAT
       case PostBrand.diariaSegura:
-        return '#1A334C'; // navy DS
+        return '#0A2E5C'; // azul noite DS / DS night blue
     }
   }
 
@@ -40,7 +40,7 @@ class TextOnlyMotionPrompt {
       case PostBrand.gadgetApps:
         return 'GAT primary orange';
       case PostBrand.diariaSegura:
-        return 'DiáriaSegura blue';
+        return 'DiáriaSegura bright deep blue';
     }
   }
 
@@ -51,7 +51,7 @@ class TextOnlyMotionPrompt {
       case PostBrand.gadgetApps:
         return 'GAT copper-brown';
       case PostBrand.diariaSegura:
-        return 'DiáriaSegura navy';
+        return 'DiáriaSegura night blue';
     }
   }
 
@@ -103,6 +103,15 @@ outline-only floating type over busy scene; codes on screen.''';
   (clearly smaller, still readable on a phone). Exact visible phrase 2: "$s"
   Never the same hue as phrase 1. Never black/gray/white fill.
   Never write color codes, #RGB, or the color name as letters on screen.''';
+    // DS: marcador amarelo canário atrás das palavras-chave da frase 1.
+    // DS: canary-yellow marker behind the key words of phrase 1.
+    final dsMarker = brand == PostBrand.diariaSegura
+        ? '''
+- CANARY MARKER: a bright canary-yellow rounded highlight bar sits BEHIND the key
+  word(s) of phrase 1 (letters stay deep blue / night blue on top of it). Canary is
+  never used as letter fill on a light band (unreadable).
+'''
+        : '';
     const sizeGuard = '''
 SIZE GUARD (HARD FAIL if broken): the whole tip stack (both phrases) stays inside the
 LOWER ~22–25% of the frame, ≥8% clear margin left/right. Each phrase on at most 2 lines;
@@ -117,6 +126,7 @@ VISIBLE WORDS ONLY — the quoted PT-BR lines below. NOTHING else readable on sc
 FILL HUE (describe the color — NEVER typeset codes):
 - Phrase 1 fill = $l1 — hero type, letter height ≈ 8–9% of FULL frame height.
 $p2
+$dsMarker
 Phrase 1 and phrase 2 must look like two different brand hues.
 HARD FAIL if any of these appear as readable glyphs: #, hex digits, RGB, "Phrase",
 px, timing labels, prompt words, or a color name painted as text.
@@ -363,7 +373,8 @@ ${digitalLogoLockEn(PostBrand.angelsCare)}
       case PostBrand.diariaSegura:
         return '''
 DS WORLD (REQUIRED — fill the frame):
-Brazilian home / soft neighborhood cleaning world in DiáriaSegura blue–gray.
+Brazilian home / soft neighborhood cleaning world in DiáriaSegura bright sky blue
+with canary-yellow accents (cleaning props, light, small highlights).
 Show a useful cleaning curiosity as a lived scene (room, tools, diarista action).
 If the DS mascot is ON, they wipe or hold the cloth/bucket with the diarista —
 not a mascot sticker on empty blue void.
@@ -418,7 +429,7 @@ on the table and the other guiding the phone/tablet with the caregiver.
 Small Angel's Care wing+heart mark top-safe. Slow gentle camera push. Tip lower third.''';
       case PostBrand.diariaSegura:
         return '''
-Bright Brazilian apartment kitchen/living threshold in blue–gray illustration world:
+Bright Brazilian apartment kitchen/living threshold in sky-blue + canary-yellow illustration world:
 diarista in practical clothes wiping a counter, bucket and cloth visible, soft
 neighborhood houses through the window. If the DS mascot is in frame, they share
 the cloth or steady the bucket on the floor — contact with the counter, not a pose.

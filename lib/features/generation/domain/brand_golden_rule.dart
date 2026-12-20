@@ -283,7 +283,7 @@ Obey BRAND IDENTITY + SCENE DIRECTION below (stated once) — do not reinvent id
         ]);
       case PostBrand.diariaSegura:
         common.addAll([
-          'Blue–gray illustrated home/neighborhood only.',
+          'Sky-blue + canary-yellow illustrated home/neighborhood only.',
           'Diarista wardrobe family consistent across posts (apron/solid practical top).',
           'House-shield + split wordmark (Diária navy / Segura sky) as transparent cutout.',
           if (mascotOn)

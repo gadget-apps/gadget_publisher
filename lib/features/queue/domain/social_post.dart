@@ -934,7 +934,7 @@ class SocialPost {
         '- Diarista: avental ou top sólido prático (mesmo guarda-roupa familiar na série)',
       );
       buf.writeln(
-        '- Mundo azul–cinza ilustrado; logo casa/escudo transparente (Diária navy / Segura sky)',
+        '- Mundo azul-céu com amarelo canário ilustrado; logo casa/escudo transparente (Diária navy / Segura sky)',
       );
       buf.writeln(
         '- Mascote DS: OPCIONAL (só se o brief ligar). Com ON: Style Reference '
