@@ -194,9 +194,9 @@ void main() {
     });
 
     test('legenda de plantão NÃO alinha com hook de uniforme', () {
-      const wrong = 'Plantão sem registro vira achismo no próximo. Informação clara '
-          'é continuidade do cuidado, não burocracia vazia. Anote o turno '
-          'e passe para a família com método. #AngelsCare #CuidadoIdoso';
+      const wrong = 'Plantão sem conversa vira achismo no próximo turno. Duas frases claras '
+          'dão continuidade ao cuidado. Fale com quem chega antes de sair. '
+          '#AngelsCare #CuidadoIdoso';
       expect(
         captionAlignsWithStillHook(
           caption: wrong,

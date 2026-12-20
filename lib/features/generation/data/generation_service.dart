@@ -657,8 +657,8 @@ class GenerationService {
     Uint8List? stillBytesHint,
     String? captionGuidance,
   }) async {
-    // Post de funcionalidade do app: legenda oficial fixa (a IA não reescreve).
-    // App-feature post: fixed official caption (AI does not rewrite it).
+    // Post de funcionalidade (app ou site): legenda oficial fixa (a IA não reescreve).
+    // Feature post (app or site): fixed official caption (AI does not rewrite it).
     if (post.brand == PostBrand.angelsCare &&
         (captionGuidance ?? '').trim().length < 8) {
       final fixed =
@@ -666,7 +666,7 @@ class GenerationService {
       if (fixed != null) {
         await _posts.updateFields(post.id, {
           'lastTextNotesPt':
-              'Legenda oficial fixa do post de funcionalidade do app.',
+              'Legenda oficial fixa do post de funcionalidade (app ou site).',
         });
         return fixed;
       }
