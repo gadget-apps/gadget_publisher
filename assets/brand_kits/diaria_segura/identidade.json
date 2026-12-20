@@ -1,7 +1,7 @@
 {
   "brandId": "diaria_segura",
   "label": "DiáriaSegura",
-  "version": "1.1",
+  "version": "1.2",
   "essencePt": "Clareza no bolso da diarista: locais, valores, agenda e a receber — sem drama.",
   "essenceEn": "Clarity in the domestic worker's pocket: places, rates, schedule and amounts due — no drama.",
   "positioningPt": "Ferramenta prática de ordem e controle; benefício concreto, linguagem direta.",
@@ -9,35 +9,38 @@
   "mascot": {
     "officialName": null,
     "nickname": null,
-    "role": "none — brand is logo + blue world + benefit copy",
+    "role": "none — brand is logo + sky-blue/canary world + benefit copy",
     "usage": "forbidden to use Anjelino/Lino or any AC character"
   },
   "palette": {
-    "primary": "#1B6CA8",
-    "primaryDark": "#0F4F7F",
-    "primarySoft": "#6FA8D0",
-    "navy": "#1A334C",
-    "secondary": "#5C6B7A",
-    "background": "#EEF2F6",
-    "muted": "#F5F7F9",
+    "sky": "#22A7F0",
+    "primary": "#0077C8",
+    "primaryDark": "#0066B3",
+    "primarySoft": "#B9DDF3",
+    "navy": "#0A2E5C",
+    "accent": "#FFEF00",
+    "accentSoft": "#FFF9B3",
+    "secondary": "#4F6D8A",
+    "background": "#E8F6FE",
     "white": "#FFFFFF",
-    "success": "#2F8A72",
-    "exception": "#B85A5A",
-    "wordmarkDiaria": "navy/dark blue",
-    "wordmarkSegura": "sky/light blue"
+    "success": "#1E9E6A",
+    "exception": "#D64545",
+    "wordmarkDiaria": "navy/night blue",
+    "wordmarkSegura": "sky/bright light blue",
+    "notes": "yellow = highlight/CTA with night-blue text on top; success/exception are universal semantic tones kept as-is"
   },
   "typography": {
     "style": "modern clean sans-serif; Diária bold / Segura lighter weight contrast",
-    "onArt": "benefit-first headline; short support; optional feature pills"
+    "onArt": "benefit-first headline; short support; optional feature pills; canary highlight bar behind key words"
   },
   "visualLanguage": {
-    "world": "institutional blue–gray; soft neighborhood/house illustrations; glass-soft UI depth",
+    "world": "bright sky blue with canary-yellow accents; soft neighborhood/house illustrations; glass-soft UI depth",
     "subjects": "agenda, recebimentos, lembretes; diarista organizing work and money",
     "diaristaWardrobePt": "Avental ou top sólido prático + calça de trabalho; mesmo guarda-roupa familiar em todos os posts.",
     "diaristaWardrobeEn": "Apron or plain solid top + work pants; same practical wardrobe family across all posts.",
-    "seriesConsistencyEn": "DS posts form one series: same blue–gray world, same diarista wardrobe family, same transparent house-shield + split wordmark.",
+    "seriesConsistencyEn": "DS posts form one series: same sky-blue + canary world, same diarista wardrobe family, same transparent house-shield + split wordmark.",
     "composition": "logo transparent cutout with ≥6% margin; one clear benefit; pill/chip features allowed for interaction; series-consistent",
-    "symbol": "house-shield + worker silhouette + check + DIA/$ badge; Diária=navy / Segura=sky"
+    "symbol": "blue house-shield + worker silhouette + canary check + DIA/$ coin; Diária=navy / Segura=sky"
   },
   "voiceTone": {
     "words": ["curiosidade", "limpeza", "casa", "organizado", "prático", "claro"],
@@ -50,7 +53,7 @@
     "hooksSeed": ["Curiosidade de limpeza."]
   },
   "do": [
-    "official blue palette only",
+    "official sky-blue + canary-yellow palette only",
     "plainspoken concrete benefit",
     "official logo (icon + wordmark split color) as transparent cutout",
     "same diarista practical wardrobe across posts",
@@ -62,7 +65,8 @@
     "Angel's Care orange/cream world",
     "GAT rocket / copper tech look",
     "hype or fear",
-    "colors outside blue–gray family",
+    "colors outside the sky-blue/canary family (old gray-blue, orange, brown)",
+    "yellow flood or yellow text on light background",
     "reinventing diarista outfit every post",
     "photoreal hospital or AC cream rooms"
   ],

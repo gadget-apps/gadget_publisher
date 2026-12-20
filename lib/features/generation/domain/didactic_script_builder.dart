@@ -173,7 +173,7 @@ class DidacticScriptBuilder {
         ];
       case PostBrand.diariaSegura:
         return [
-          'Série visual: mesmo guarda-roupa prático e mundo azul–cinza em todos os posts DS',
+          'Série visual: mesmo guarda-roupa prático e mundo azul-céu com amarelo canário em todos os posts DS',
           'Diarista e/ou contexto doméstico simples',
           'Diarista: avental ou top sólido prático + calça de trabalho',
           'Logo: casa/escudo transparente (Diária navy / Segura sky)',
