@@ -105,7 +105,7 @@ class BrandVisualProfile {
           'Welcoming/guiding pose toward the tip or method focus.';
     } else if (brand == PostBrand.diariaSegura && brief.useAnjelino) {
       styleLock =
-          'STYLE LOCK (DS mascot ON — NON-NEGOTIABLE): DiáriaSegura blue–gray world '
+          'STYLE LOCK (DS mascot ON — NON-NEGOTIABLE): DiáriaSegura sky-blue + canary-yellow world '
           'with the official DS mascot via Style Reference only when kit matrices exist. '
           'Diarista remains practical wardrobe lock; mascot participates in the cleaning tip. '
           'FORBIDDEN: Lino/Anjelino; GAT rocket robot; inventing a new mascot design.';
@@ -294,14 +294,16 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
   static const _ds = BrandVisualProfile(
     brand: PostBrand.diariaSegura,
     paletteLine:
-        'blue #1B6CA8 / dark #0F4F7F / soft #6FA8D0; navy #1A334C; '
-        'secondary #5C6B7A; background #EEF2F6; muted #F5F7F9; white; '
-        'success #2F8A72; exception #B85A5A; wordmark Diária=navy / Segura=sky',
+        'sky blue #22A7F0 / deep blue #0077C8 (action) / night blue #0A2E5C (text); '
+        'canary yellow #FFEF00 (highlights/CTA, night-blue text on top) / soft canary #FFF9B3; '
+        'mist blue background #E8F6FE; ice blue #B9DDF3; white; '
+        'success green #1E9E6A; exception red #D64545 (universal semantic tones kept); '
+        'wordmark Diária=navy / Segura=sky',
     toneLine:
-        'institutional blue–gray; domestic cleaning CURIOSITIES content; '
+        'bright sky blue + canary yellow; domestic cleaning CURIOSITIES content; '
         'soft neighborhood/house illustration world; useful fact first, no drama',
     ambientLockEn:
-        'Dense Brazilian home cleaning scene in blue–gray illustration world '
+        'Dense Brazilian home cleaning scene in bright sky-blue + canary-yellow illustration world '
         '(kitchen/bath/living with real cleaning props and action). Soft neighborhood '
         'only as window/context. FORBIDDEN: empty blue void; Angel\'s Care cream/orange '
         'care rooms; GAT dark tech workspace; stadiums; hospitals.',
@@ -318,12 +320,13 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'agenda / recebimentos / lembretes; house-shield logo + official wordmark '
         '(Diária navy / Segura sky) small with safe margin',
     doLine:
-        'official blue palette only; structure: dense world ≥70% + tip ≤25% + small logo; '
+        'official blue + canary-yellow palette only (yellow as highlight, never large flood); '
+        'structure: dense world ≥70% + tip ≤25% + small logo; '
         'plainspoken concrete benefit; clean readable piece; match prior DS posts',
     dontLine:
         'Lino/Anjelino; Angel\'s Care orange/cream world; GAT rocket/copper tech look; '
         'kids-poster (blue void + logo + sticker mascot + tip); hype or fear; '
-        'colors outside the blue–gray family; Korean/East-Asian default humans; '
+        'colors outside the sky-blue/canary family (old gray-blue, orange, brown); Korean/East-Asian default humans; '
         'Black/Afro or dark-skin diversity casting; '
         'photoreal hospital; reinventing diarista outfit every post; off-cast roles',
     anjelinoRule: 'FORBIDDEN: Anjelino (Lino) — Angel\'s Care mascot only.',
