@@ -16,12 +16,11 @@ void main() {
   });
 
   test('detecta cópia literal do banco (ex.: AC-P02 plantão)', () {
-    const bankP02 = 'Cuidador profissional: o que funcionou no turno, anote e passe — '
-        'hidratação, humor, recusa, o que acalmou.\n\n'
-        'Plantão sem registro vira achismo no próximo. Informação clara é continuidade '
-        'do cuidado, não burocracia vazia.\n\n'
-        'Use um bloco simples: horário, o que observou, o que fez, o que a família '
-        'precisa saber. Entregue no fim do turno — oral e escrito.';
+    const bankP02 = 'Cuidador profissional: no fim do turno, conte ao colega o que funcionou — '
+        'se bebeu água, se recusou algo, o que acalmou.\n\n'
+        'Plantão sem conversa vira achismo no próximo turno. Duas frases claras '
+        'dão continuidade ao cuidado.\n\n'
+        'Fale com quem chega antes de sair.';
     expect(AngelsCareCaptionBank.looksLikeBankCaption(bankP02), isTrue);
     expect(
       AngelsCareCaptionBank.looksLikeBankCaption(
