@@ -8,8 +8,9 @@ void main() {
       final feeds = FixedWeeklyGrid.slots
           .where((s) => s.format == PostFormat.feed && !s.isChannelMirror)
           .toList();
-      final threads =
-          FixedWeeklyGrid.slots.where((s) => s.threadsMirror).toList();
+      final threads = FixedWeeklyGrid.slots
+          .where((s) => s.threadsMirror)
+          .toList();
       expect(threads, hasLength(feeds.length));
       for (final f in feeds) {
         expect(
@@ -41,13 +42,27 @@ void main() {
     test('slotsFor no dia de Feed do AGC lista Feed + Threads + LinkedIn', () {
       final slots = FixedWeeklyGrid.slotsFor(
         brand: PostBrand.angelsCare,
-        day: DateTime(2026, 12, 8), // ter Feed
+        day: DateTime(2027, 1, 5), // ter Feed
       );
       expect(slots, hasLength(3));
       expect(slots.where((s) => !s.isChannelMirror), hasLength(1));
       expect(slots.where((s) => s.threadsMirror), hasLength(1));
       expect(slots.where((s) => s.linkedinMirror), hasLength(1));
       expect(slots.map((s) => s.timeLabel).toSet(), hasLength(1));
+    });
+
+    test('LinkedIn não aparece em dias antes de 21/12/2026', () {
+      final before = FixedWeeklyGrid.slotsFor(
+        brand: PostBrand.angelsCare,
+        day: DateTime(2026, 12, 8), // ter Feed, antes do início
+      );
+      expect(before.where((s) => s.linkedinMirror), isEmpty);
+      expect(before.where((s) => s.threadsMirror), hasLength(1));
+      final from = FixedWeeklyGrid.slotsFor(
+        brand: PostBrand.angelsCare,
+        day: DateTime(2026, 12, 22), // ter Feed, depois do início
+      );
+      expect(from.where((s) => s.linkedinMirror), hasLength(1));
     });
 
     test('LinkedIn só espelha o Feed do AGC (GAT não tem)', () {
