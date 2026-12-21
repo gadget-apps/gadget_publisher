@@ -223,6 +223,21 @@ abstract final class AngelsCareCaptionBank {
           '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #RotinaDeCuidado',
     ),
     AngelsCareCaptionEntry(
+      id: 'AC-B04',
+      lens: AngelsCareTipLens.both,
+      text: 'Família e cuidador: mudou alguma coisa? Avise na hora, não no fim da semana.\n\n'
+          'Remédio novo, consulta marcada, a pessoa recusou o almoço: quanto antes '
+          'o outro lado souber, melhor fica o cuidado do dia seguinte.\n\n'
+          'No Angel\'s Care, família e cuidador conversam pelo chat do app. Se a '
+          'mudança tem horário, vira tarefa na agenda, com aviso antes da hora. '
+          'O chat e a agenda compartilhada são recursos Premium.\n\n'
+          'Avisar cedo evita esquecimento e evita discussão.\n\n'
+          'Na Angel\'s Care, família e cuidador ficam no mesmo time, com conversa '
+          'clara e cuidado contínuo.\n\n'
+          'Angel\'s Care — cuidado combinado.\n\n'
+          '#AngelsCare #CuidadoComCarinho #CuidadoIdoso #CuidadorProfissional',
+    ),
+    AngelsCareCaptionEntry(
       id: 'AC-B03',
       lens: AngelsCareTipLens.caregiver,
       text: 'Na troca de plantão, passe o que aconteceu.\n\n'

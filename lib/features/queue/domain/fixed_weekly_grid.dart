@@ -262,7 +262,7 @@ abstract final class FixedWeeklyGrid {
         isYoutubeDualReelsDay(brand: brand, day: day)) {
       base.add(PostChannel.youtube);
     }
-    return base;
+    return PostingSchedulePolicy.withLinkedin(brand, format, base);
   }
 
   /// Dia civil já passou (antes de hoje) — não gera material novo nesse slot.
@@ -329,10 +329,7 @@ abstract final class FixedWeeklyGrid {
 
   /// Monta data/hora do slot da grade a partir de `day` + `HH:mm`.
   /// Builds grid slot DateTime from `day` + `HH:mm`.
-  static DateTime? tryParseGridScheduleAt({
-    String? dayKey,
-    String? timeLabel,
-  }) {
+  static DateTime? tryParseGridScheduleAt({String? dayKey, String? timeLabel}) {
     final day = tryParseDayKey(dayKey);
     if (day == null) return null;
     final parts = (timeLabel ?? '').trim().split(RegExp(r'[:\-.]'));

@@ -57,8 +57,8 @@ class TextOnlyMotionPrompt {
 
   /// Tamanho + cor das frases — SÓ nomes de cor (nunca hex no prompt).
   /// Phrase size + color — color NAMES only (never hex in the prompt).
-  /// Padrão visual GAT (modelos Quatro etapas / faixa tip): faixa limpa + P1 >> P2.
-  /// GAT visual standard (Quatro etapas / tip band models): clean band + P1 >> P2.
+  /// Padrão visual GAT (faixa tip aprovada): faixa limpa + P1 >> P2.
+  /// GAT visual standard (approved tip band): clean band + P1 >> P2.
   static String tipStyleLockEn({
     required PostBrand brand,
     required String hook,
@@ -78,14 +78,14 @@ class TextOnlyMotionPrompt {
   (subordinate but phone-readable — never tiny; never near phrase-1 size). Exact: "$s"
   Never same hue as phrase 1. Never black/gray/white fill for phrase 2.''';
       return '''
-TIP TYPE LOCK (NON-NEGOTIABLE — Gadget Apps — MATCH "Quatro etapas." MODELS):
+TIP TYPE LOCK (NON-NEGOTIABLE — Gadget Apps — MATCH THE APPROVED TIP-BAND MODELS):
 LAYOUT: solid cream/off-white LOWER tip BAND (~22–25% of frame height) under the
 living scene. Tip sits ON that band only — never raw over busy desk/pixels.
 SIZE LOCK (phone hero — non-negotiable):
 - Phrase 1 letter height ≈ 8–9% of FULL frame height (large hero in the band).
 - Phrase 2 letter height ≈ 52–55% of phrase 1 (clearly smaller, still readable).
 STACK: centered; phrase 1 on top; phrase 2 under on final hold.
-Phrase 1 COLORS: two-tone like approved "Quatro etapas." — first word(s) navy/ink,
+Phrase 1 COLORS: two-tone like the approved models — first word(s) navy/ink,
 last key word GAT primary orange. Exact: "$h"
 $p2
 VISIBLE WORDS ONLY — quoted PT-BR. No hex/#/RGB/color-name glyphs.

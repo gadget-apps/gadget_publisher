@@ -1,5 +1,5 @@
-/// Banco oficial de legendas DiáriaSegura (DS-01…DS-08) — curiosidades úteis.
-/// Official DiáriaSegura caption bank (DS-01…DS-08) — useful curiosities.
+/// Banco oficial de legendas DiáriaSegura (DS-01…DS-15) — curiosidades úteis.
+/// Official DiáriaSegura caption bank (DS-01…DS-15) — useful curiosities.
 ///
 /// Tom: prático e azul — curiosidade (o quê + por quê) → dica → benefício → marca.
 /// Tone: practical blue — curiosity (what + why) → tip → benefit → brand.
@@ -91,6 +91,100 @@ abstract final class DiariaSeguraCaptionBank {
         'contratação — e indicam. Método + respeito = agenda cheia com menos atrito.\n\n'
         'DiáriaSegura — clareza no trabalho e no bolso.\n\n'
         '#DiariaSegura #Diarista #LimpezaDomestica #Profissionalismo',
+
+    // DS-09 — valor combinado antes
+    'Valor da diária se combina antes, não na porta.\n\n'
+        'Defina o valor e o que ele inclui antes do dia marcado. Passar roupa, '
+        'limpar a geladeira por dentro ou lavar janelas por fora são extras: '
+        'tenha um preço separado para cada um.\n\n'
+        'Confirme tudo por mensagem. Fica registrado para você e para a cliente, '
+        'e ninguém precisa lembrar "de cabeça" o que foi combinado.\n\n'
+        'Combinado claro evita conversa difícil na hora de receber.\n\n'
+        'DiáriaSegura — agenda, clientes e recebimentos no mesmo lugar.\n\n'
+        '#DiariaSegura #Diarista #Organizacao #Recebimentos',
+
+    // DS-10 — fechar a semana
+    'Fechar a semana leva cinco minutos e evita surpresa no fim do mês.\n\n'
+        'Na sexta, confira três coisas: quem já pagou, quem ficou devendo e '
+        'quais diárias da próxima semana estão confirmadas.\n\n'
+        'Diária que ficou para "depois eu te pago" e não foi anotada costuma '
+        'ser esquecida. Um olhar rápido por semana mostra o buraco antes que ele '
+        'cresça.\n\n'
+        'Organizar o próprio dinheiro também é parte do trabalho.\n\n'
+        'DiáriaSegura — clareza no bolso de quem trabalha com diárias.\n\n'
+        '#DiariaSegura #Diarista #Organizacao #Recebimentos',
+
+    // DS-11 — avise o que encontrou quebrado
+    'Chegou e encontrou algo quebrado ou manchado? Avise antes de começar.\n\n'
+        'Uma mensagem curta para a cliente ("o vaso da sala já estava trincado") '
+        'protege você de ser culpada por algo que já estava assim. Se a cliente '
+        'autorizar, mande uma foto junto.\n\n'
+        'Fazer isso no começo da diária é muito mais fácil do que explicar no '
+        'final.\n\n'
+        'Transparência constrói confiança, e confiança traz indicação.\n\n'
+        'DiáriaSegura — clareza no trabalho e no bolso.\n\n'
+        '#DiariaSegura #Diarista #LimpezaDomestica #Profissionalismo',
+
+    // DS-12 — primeira diária na casa nova
+    'Cliente nova? Cinco minutos de conversa antes de começar valem a diária inteira.\n\n'
+        'Pergunte o que é prioridade, quais produtos a casa usa, onde ficam as '
+        'coisas e o que não pode ser mexido. Peça para mostrar os cômodos.\n\n'
+        'Essa conversa evita retrabalho, evita produto errado em superfície '
+        'sensível e mostra à cliente que você trabalha com método.\n\n'
+        'Primeira impressão boa vira contratação repetida.\n\n'
+        'DiáriaSegura — método no dia a dia, bolso no controle.\n\n'
+        '#DiariaSegura #Diarista #LimpezaDomestica #Profissionalismo',
+
+    // DS-13 — não misturar produtos
+    'Água sanitária não se mistura com outros produtos. Nunca.\n\n'
+        'Misturar água sanitária com produtos à base de amônia ou com ácidos '
+        'libera gases que irritam olhos, nariz e pulmões, mesmo em pouca '
+        'quantidade.\n\n'
+        'Use um produto por vez, enxágue bem antes de passar outro e mantenha a '
+        'janela aberta. Cheiro forte não é sinal de limpeza melhor.\n\n'
+        'Cuidar da própria saúde é o que garante a diária de amanhã.\n\n'
+        'DiáriaSegura — prática que cabe na sua rotina.\n\n'
+        '#DiariaSegura #Diarista #LimpezaDomestica #Seguranca',
+
+    // DS-14 — luvas separadas
+    'Um par de luvas para o banheiro, outro para a cozinha.\n\n'
+        'A mesma luva que limpou o vaso não deve encostar na pia onde se lava '
+        'louça. Usar cores diferentes ajuda a não confundir na correria.\n\n'
+        'Ao terminar, lave as luvas por fora, deixe secar e guarde cada par no '
+        'seu lugar. Luva furada vai para o lixo, não para o próximo cômodo.\n\n'
+        'Pequeno hábito, menos sujeira levada de um cômodo para outro.\n\n'
+        'DiáriaSegura — organização que protege o seu tempo.\n\n'
+        '#DiariaSegura #Diarista #LimpezaDomestica #Seguranca',
+
+    // DS-15 — altura com segurança
+    'Limpar no alto? Primeiro a firmeza, depois a altura.\n\n'
+        'Use escada firme, nunca cadeira de rodinha ou banquinho bambo. Suba '
+        'com as mãos livres: deixe o balde e o pano ao alcance, não na mão.\n\n'
+        'Se o lugar for alto demais ou a escada não for segura, combine com a '
+        'cliente outra solução. Nenhum ventilador limpo vale uma queda.\n\n'
+        'Trabalhar com segurança também é trabalhar com método.\n\n'
+        'DiáriaSegura — clareza prática para quem vive de diária.\n\n'
+        '#DiariaSegura #Diarista #LimpezaDomestica #Seguranca',
+  ];
+
+  /// Tipo de cada legenda (mesma ordem de [captions]); mínimo 3 por tipo.
+  /// Type of each caption (same order as [captions]); at least 3 per type.
+  static const captionTypes = <String>[
+    'Curiosidade de limpeza',
+    'Curiosidade de limpeza',
+    'Curiosidade de limpeza',
+    'Curiosidade de limpeza',
+    'Curiosidade de limpeza',
+    'Organização e recebimentos',
+    'Curiosidade de limpeza',
+    'Relação com a cliente',
+    'Organização e recebimentos',
+    'Organização e recebimentos',
+    'Relação com a cliente',
+    'Relação com a cliente',
+    'Segurança na limpeza',
+    'Segurança na limpeza',
+    'Segurança na limpeza',
   ];
 
   /// Tipografia na arte: 24 pares conectados (frase 2 completa a 1).

@@ -451,15 +451,16 @@ class CreativeDirector {
         // Bank index already rolled — hook/scene/narration aligned.
         final art = GadgetAppsCaptionBank.onArt[gatBankIndex];
         return (
-          // Linha editorial GAT: afirmação da marca perante o mercado.
-          // GAT editorial line: brand affirmation in the market.
+          // Linha editorial GAT: conteúdo útil para gestores, um pilar por post.
+          // GAT editorial line: useful content for managers, one pillar per post.
           objective: userNote.trim().isEmpty
-              ? 'Afirmar a Gadget Apps Technology no mercado: método, entrega real e orquestração de IA com processos — '
-                    'tom B2B sóbrio, sem hype vazio. Ângulo deste post: ${art.hook}'
+              ? 'Gadget Apps Technology — pilar "${GadgetAppsCaptionBank.onArtPillars[gatBankIndex].labelPt}": '
+                    'conteúdo útil e claro para gestores sobre IA e processos — tom B2B sóbrio, sem hype vazio. '
+                    'Ângulo deste post: ${art.hook} ${art.support}'
               : userNote.trim(),
           scene: gatMascot
               ? 'ESTRUTURA DA PEÇA (obrigatória): 1) mundo de entrega B2B denso (≥70% do quadro); '
-                    '2) tipografia do método no terço inferior (≤25% altura); 3) logo pequeno com margem. '
+                    '2) tipografia do gancho no terço inferior (≤25% altura); 3) logo pequeno com margem. '
                     '${GadgetAppsCaptionBank.sceneBodyForIndex(gatBankIndex)} '
                     'ESTILO: mascote oficial GAT v3 (corpo branco arredondado, viseira preta com dois olhos '
                     'laranja, foguete oficial no peito, bandeja hover com aro laranja — Style Reference) '
@@ -467,7 +468,7 @@ class CreativeDirector {
                     'NUNCA só apontar no vazio nem sticker flutuando em wallpaper. '
                     'Humanos opcionais: B2B fotorealistas BR pele clara/média (blazer/polo sóbrio de série). '
                     'NARRATIVA VISUAL: a cena ilustra o gancho "${art.hook}" — local ÚNICO deste índice. '
-                    'TIP (padrão Quatro etapas): faixa creme inferior ~22–25%; frase 1 grande '
+                    'TIP (padrão GAT aprovado): faixa creme inferior ~22–25%; frase 1 grande '
                     '(navy + laranja) ≈ 8–9% da altura do quadro; frase 2 cobre ≈ 52–55% da altura da 1. '
                     'Mascote: bandeja hover SOB o torso (nunca nas mãos). '
                     'Paleta laranja GAT / cobre / navy / creme (SEM escrever códigos na arte). '
@@ -476,7 +477,7 @@ class CreativeDirector {
                     'HARD FAIL: void + mascote sticker; tip miúda; P1≈P2; tip sem faixa creme; '
                     'hex/# na tipografia; sem logo digital; clonar war-room/desk de outro post GAT.'
               : 'ESTRUTURA DA PEÇA (obrigatória): 1) local ÚNICO de entrega (≥70% quadro); '
-                    '2) tipografia do método na faixa creme inferior; 3) logo digital + foguete prop. '
+                    '2) tipografia do gancho na faixa creme inferior; 3) logo digital + foguete prop. '
                     '${GadgetAppsCaptionBank.sceneBodyForIndex(gatBankIndex)} '
                     'TIP: faixa creme ~22–25%; frase 1 grande (navy+laranja); frase 2 cobre bem menor. '
                     'Paleta laranja GAT / navy / creme (SEM códigos # na tela). '
@@ -485,8 +486,8 @@ class CreativeDirector {
                     'NARRATIVA VISUAL: ilustrar o gancho "${art.hook}" — cena deste índice, não a do post anterior. '
                     'HARD FAIL: tip miúda; P1≈P2; tip sem faixa; hex/#; sem logo digital; '
                     'clonar a mesma war-room/desk de outro pedido GAT.',
-          // Gancho na arte = mesmo índice da cena (GAT-01…08).
-          // On-art hook = same scene index (GAT-01…08).
+          // Gancho na arte = mesmo índice da cena e do pilar.
+          // On-art hook = same scene and pillar index.
           hook: art.hook,
           support: art.support,
           // Tema sonoro GAT fixo (WAV no CF); cena muda pelo índice do banco.
