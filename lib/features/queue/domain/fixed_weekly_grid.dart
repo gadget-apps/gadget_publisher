@@ -228,6 +228,14 @@ abstract final class FixedWeeklyGrid {
     ),
     FixedEditorialSlot(
       brand: PostBrand.diariaSegura,
+      format: PostFormat.feed,
+      weekday: DateTime.thursday,
+      hour: 11,
+      minute: 30,
+      linkedinMirror: true,
+    ),
+    FixedEditorialSlot(
+      brand: PostBrand.diariaSegura,
       format: PostFormat.reels,
       weekday: DateTime.friday,
       hour: 19,
@@ -310,7 +318,7 @@ abstract final class FixedWeeklyGrid {
         isYoutubeDualReelsDay(brand: brand, day: day)) {
       base.add(PostChannel.youtube);
     }
-    return PostingSchedulePolicy.withLinkedin(brand, format, base);
+    return PostingSchedulePolicy.withLinkedin(format, base);
   }
 
   /// Dia civil já passou (antes de hoje) — não gera material novo nesse slot.

@@ -195,7 +195,6 @@ class _RequestPostPageState extends State<RequestPostPage> {
       final gridDay = FixedWeeklyGrid.tryParseDayKey(widget.suggestedDay);
       final channels = _isAvulso
           ? PostingSchedulePolicy.withLinkedin(
-              _brand,
               format,
               PostingSchedulePolicy.normalizeChannels(
                 PostingSchedulePolicy.defaultChannels,
@@ -211,7 +210,9 @@ class _RequestPostPageState extends State<RequestPostPage> {
       // Hooks of the brand's recent posts (newest first): the new one does not repeat.
       var recentHooks = <String>[];
       try {
-        final recent = await context.read<EditorialStrategyService>().loadRecent(limit: 100);
+        final recent = await context
+            .read<EditorialStrategyService>()
+            .loadRecent(limit: 100);
         recentHooks = [
           for (final p in recent)
             if (p.brand == _brand &&
@@ -261,7 +262,8 @@ class _RequestPostPageState extends State<RequestPostPage> {
     final resolvedAudio = audio;
     // Auto: sugerir quem fala; override manual só se o operador escolheu.
     // Auto: suggest who speaks; manual override only if the operator chose.
-    final voiceCast = _overrideVoiceCast ??
+    final voiceCast =
+        _overrideVoiceCast ??
         VoiceCast.suggest(
           brand: _brand,
           officialMascotOn: mascot,
@@ -270,8 +272,9 @@ class _RequestPostPageState extends State<RequestPostPage> {
         );
     // Reels da grade = sempre motion; Feed/Stories = proposta do diretor (ou override).
     // Grid Reels = always motion; Feed/Stories = director proposal (or override).
-    final pieceKind = _overridePiece ??
-        ( (!_isAvulso && base.format == PostFormat.reels)
+    final pieceKind =
+        _overridePiece ??
+        ((!_isAvulso && base.format == PostFormat.reels)
             ? PieceKind.motionVideo
             : b.pieceKind);
     return CreativeBrief(
@@ -298,7 +301,9 @@ class _RequestPostPageState extends State<RequestPostPage> {
       final data = await Clipboard.getData(Clipboard.kTextPlain);
       final raw = data?.text?.trim() ?? '';
       if (raw.isEmpty) {
-        throw StateError('Clipboard vazio. Copie o JSON da proposta do Cursor.');
+        throw StateError(
+          'Clipboard vazio. Copie o JSON da proposta do Cursor.',
+        );
       }
       final map = jsonDecode(raw);
       if (map is! Map) {
@@ -365,7 +370,8 @@ class _RequestPostPageState extends State<RequestPostPage> {
         CalendarFocus.beginFlow(gridAt);
       }
       if (_aiMode) {
-        final briefing = '${_isAvulso ? 'Post avulso' : 'Proposta automática'} '
+        final briefing =
+            '${_isAvulso ? 'Post avulso' : 'Proposta automática'} '
             'Cursor/Publisher · ${proposal.format.label}';
         id = await gen.requestAiGeneration(
           brand: proposal.brand,
@@ -394,15 +400,15 @@ class _RequestPostPageState extends State<RequestPostPage> {
             contentType: _picked!.extension == 'png'
                 ? 'image/png'
                 : _picked!.extension == 'jpg' || _picked!.extension == 'jpeg'
-                    ? 'image/jpeg'
-                    : 'application/octet-stream',
+                ? 'image/jpeg'
+                : 'application/octet-stream',
           );
         } catch (_) {
           final mime = _picked!.extension == 'png'
               ? 'image/png'
               : _picked!.extension == 'jpg' || _picked!.extension == 'jpeg'
-                  ? 'image/jpeg'
-                  : 'application/octet-stream';
+              ? 'image/jpeg'
+              : 'application/octet-stream';
           if (bytes.lengthInBytes > 1_500_000) {
             throw StateError(
               'Firebase Storage ainda não está ativo. Use imagem menor ou modo IA.',
@@ -448,9 +454,7 @@ class _RequestPostPageState extends State<RequestPostPage> {
     // 2) cancelUploadOnWindowBlur:false — otherwise the dialog cancels on blur.
     final files = await FilePicker.pickFiles(
       type: FileType.media,
-      webOptions: const FilePickerWebOptions(
-        cancelUploadOnWindowBlur: false,
-      ),
+      webOptions: const FilePickerWebOptions(cancelUploadOnWindowBlur: false),
     );
     if (files.isEmpty) {
       if (!mounted) return;
@@ -461,7 +465,9 @@ class _RequestPostPageState extends State<RequestPostPage> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Seleção cancelada ou vazia — tente Escolher arquivo de novo.'),
+          content: Text(
+            'Seleção cancelada ou vazia — tente Escolher arquivo de novo.',
+          ),
         ),
       );
       return;
@@ -472,8 +478,7 @@ class _RequestPostPageState extends State<RequestPostPage> {
     if (ext.isNotEmpty && !ok.contains(ext)) {
       if (!mounted) return;
       setState(() {
-        _error =
-            'Formato .$ext não suportado. Use png, jpg, webp, mp4 ou mov.';
+        _error = 'Formato .$ext não suportado. Use png, jpg, webp, mp4 ou mov.';
         _picked = null;
         _pickedPreviewBytes = null;
         _pickedSizeText = null;
@@ -515,7 +520,9 @@ class _RequestPostPageState extends State<RequestPostPage> {
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Arquivo pronto: ${file.name}. Agora clique em Enviar upload.'),
+        content: Text(
+          'Arquivo pronto: ${file.name}. Agora clique em Enviar upload.',
+        ),
       ),
     );
   }
@@ -575,8 +582,7 @@ class _RequestPostPageState extends State<RequestPostPage> {
   @override
   Widget build(BuildContext context) {
     final proposal = _proposal;
-    final liveBrief =
-        proposal == null ? null : _briefFromFields(proposal);
+    final liveBrief = proposal == null ? null : _briefFromFields(proposal);
     final livePlan = proposal == null || liveBrief == null
         ? null
         : _director.router.decide(
@@ -678,7 +684,8 @@ class _RequestPostPageState extends State<RequestPostPage> {
                         const SizedBox(height: 12),
                         DropdownButtonFormField<PostFormat>(
                           // ignore: deprecated_member_use
-                          value: _avulsoFormat ??
+                          value:
+                              _avulsoFormat ??
                               _proposal?.format ??
                               PostFormat.feed,
                           decoration: const InputDecoration(
@@ -686,10 +693,7 @@ class _RequestPostPageState extends State<RequestPostPage> {
                           ),
                           items: [
                             for (final f in PostFormat.values)
-                              DropdownMenuItem(
-                                value: f,
-                                child: Text(f.label),
-                              ),
+                              DropdownMenuItem(value: f, child: Text(f.label)),
                           ],
                           onChanged: (v) {
                             if (v == null) return;
@@ -742,14 +746,16 @@ class _RequestPostPageState extends State<RequestPostPage> {
                       ],
                       const SizedBox(height: 16),
                       OutlinedButton.icon(
-                        onPressed:
-                            _busyPropose || _busy ? null : _rebuildProposal,
+                        onPressed: _busyPropose || _busy
+                            ? null
+                            : _rebuildProposal,
                         icon: _busyPropose
                             ? const SizedBox(
                                 width: 16,
                                 height: 16,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               )
                             : const Icon(Icons.refresh),
                         label: const Text('Gerar proposta'),
@@ -808,11 +814,13 @@ class _RequestPostPageState extends State<RequestPostPage> {
                               ],
                               const SizedBox(height: 8),
                               for (final n in proposal.decisionNotesPt)
-                                Text('· $n',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      height: 1.35,
-                                    )),
+                                Text(
+                                  '· $n',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    height: 1.35,
+                                  ),
+                                ),
                             ],
                           ),
                         ),
@@ -858,13 +866,13 @@ class _RequestPostPageState extends State<RequestPostPage> {
                                 ),
                               ),
                             ),
-                          if ((liveBrief?.pieceKind ??
-                                  PieceKind.staticImage) ==
+                          if ((liveBrief?.pieceKind ?? PieceKind.staticImage) ==
                               PieceKind.motionVideo) ...[
                             const SizedBox(height: 8),
                             DropdownButtonFormField<VideoDurationPreset>(
                               // ignore: deprecated_member_use
-                              value: liveBrief?.videoDuration ??
+                              value:
+                                  liveBrief?.videoDuration ??
                                   VideoDurationPreset.s5,
                               decoration: const InputDecoration(
                                 labelText: 'Duração do vídeo',
@@ -883,7 +891,8 @@ class _RequestPostPageState extends State<RequestPostPage> {
                             DropdownButtonFormField<MotionStyle>(
                               // ignore: deprecated_member_use
                               value:
-                                  liveBrief?.motionStyle ?? MotionStyle.fullScene,
+                                  liveBrief?.motionStyle ??
+                                  MotionStyle.fullScene,
                               decoration: const InputDecoration(
                                 labelText: 'Estilo de motion',
                               ),
@@ -902,8 +911,9 @@ class _RequestPostPageState extends State<RequestPostPage> {
                           DropdownButtonFormField<PieceAudience>(
                             // ignore: deprecated_member_use
                             value: liveBrief?.audience,
-                            decoration:
-                                const InputDecoration(labelText: 'Público'),
+                            decoration: const InputDecoration(
+                              labelText: 'Público',
+                            ),
                             items: [
                               for (final a in PieceAudience.forBrand(_brand))
                                 DropdownMenuItem(
@@ -919,8 +929,8 @@ class _RequestPostPageState extends State<RequestPostPage> {
                             title: Text(
                               CreativeBrief.officialMascotLabelPt(_brand),
                             ),
-                            subtitle: CreativeBrief.officialMascotAllowed(
-                                    _brand)
+                            subtitle:
+                                CreativeBrief.officialMascotAllowed(_brand)
                                 ? Text(
                                     _brand == PostBrand.angelsCare
                                         ? 'Mascote oficial AC (Lino)'
@@ -930,21 +940,20 @@ class _RequestPostPageState extends State<RequestPostPage> {
                             value: liveBrief?.useAnjelino ?? false,
                             onChanged:
                                 CreativeBrief.officialMascotAllowed(_brand)
-                                    ? (v) => setState(() {
-                                          _overrideAnjelino = v;
-                                          // Sem veto manual: auto recalcula quem fala.
-                                          // Without manual veto: auto recalculates who speaks.
-                                          if (_overrideVoiceCast == null) {
-                                            return;
-                                          }
-                                          if (!v &&
-                                              _overrideVoiceCast!
-                                                  .usesMascotVoice) {
-                                            _overrideVoiceCast =
-                                                VoiceCast.narratorOnly;
-                                          }
-                                        })
-                                    : null,
+                                ? (v) => setState(() {
+                                    _overrideAnjelino = v;
+                                    // Sem veto manual: auto recalcula quem fala.
+                                    // Without manual veto: auto recalculates who speaks.
+                                    if (_overrideVoiceCast == null) {
+                                      return;
+                                    }
+                                    if (!v &&
+                                        _overrideVoiceCast!.usesMascotVoice) {
+                                      _overrideVoiceCast =
+                                          VoiceCast.narratorOnly;
+                                    }
+                                  })
+                                : null,
                           ),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
@@ -959,8 +968,9 @@ class _RequestPostPageState extends State<RequestPostPage> {
                           DropdownButtonFormField<AudioPlan>(
                             // ignore: deprecated_member_use
                             value: liveBrief?.audioPlan,
-                            decoration:
-                                const InputDecoration(labelText: 'Áudio'),
+                            decoration: const InputDecoration(
+                              labelText: 'Áudio',
+                            ),
                             items: [
                               for (final a in AudioPlan.values)
                                 DropdownMenuItem(
@@ -976,8 +986,8 @@ class _RequestPostPageState extends State<RequestPostPage> {
                                     _narration.text.trim().length < 20) {
                                   _narration.text =
                                       ImagineArtRouter.defaultNarrationScript(
-                                    _brand,
-                                  );
+                                        _brand,
+                                      );
                                 }
                                 if (!v.needsNarration) {
                                   _overrideVoiceCast = null;
@@ -1050,8 +1060,9 @@ class _RequestPostPageState extends State<RequestPostPage> {
                           const SizedBox(height: 8),
                           TextField(
                             controller: _hook,
-                            decoration:
-                                const InputDecoration(labelText: 'Gancho'),
+                            decoration: const InputDecoration(
+                              labelText: 'Gancho',
+                            ),
                           ),
                           const SizedBox(height: 8),
                           TextField(
@@ -1190,8 +1201,8 @@ class _RequestPostPageState extends State<RequestPostPage> {
                                 onPressed: _uploadedPostId == null
                                     ? null
                                     : () => context.go(
-                                          '/post/${_uploadedPostId!}?uploaded=1',
-                                        ),
+                                        '/post/${_uploadedPostId!}?uploaded=1',
+                                      ),
                                 icon: const Icon(Icons.open_in_new),
                                 label: const Text('Abrir post com a arte'),
                               ),
@@ -1271,8 +1282,9 @@ class _RequestPostPageState extends State<RequestPostPage> {
                                             _pickedSizeText!,
                                             style: TextStyle(
                                               fontSize: 12,
-                                              color: AppColors.text
-                                                  .withValues(alpha: 0.7),
+                                              color: AppColors.text.withValues(
+                                                alpha: 0.7,
+                                              ),
                                             ),
                                           ),
                                       ],
@@ -1300,7 +1312,8 @@ class _RequestPostPageState extends State<RequestPostPage> {
                         ],
                         const SizedBox(height: 20),
                         FilledButton(
-                          onPressed: _busy ||
+                          onPressed:
+                              _busy ||
                                   _busyPropose ||
                                   proposal == null ||
                                   _isPastGridSlot ||
@@ -1330,11 +1343,7 @@ class _RequestPostPageState extends State<RequestPostPage> {
                                     ),
                                   ],
                                 )
-                              : Text(
-                                  _aiMode
-                                      ? 'Continuar'
-                                      : 'Enviar upload',
-                                ),
+                              : Text(_aiMode ? 'Continuar' : 'Enviar upload'),
                         ),
                         const SizedBox(height: 8),
                         Text(

@@ -65,15 +65,12 @@ void main() {
       expect(from.where((s) => s.linkedinMirror), hasLength(1));
     });
 
-    test('LinkedIn só espelha o Feed do AGC e da GAT (DS não tem)', () {
+    test('LinkedIn espelha só o Feed, nas três marcas', () {
       final linkedin = FixedWeeklyGrid.slots.where((s) => s.linkedinMirror);
-      expect(linkedin, isNotEmpty);
-      expect(linkedin.every((s) => s.brand != PostBrand.diariaSegura), isTrue);
-      expect(
-        linkedin.where((s) => s.brand == PostBrand.gadgetApps),
-        isNotEmpty,
-      );
       expect(linkedin.every((s) => s.format == PostFormat.feed), isTrue);
+      for (final brand in PostBrand.values) {
+        expect(linkedin.where((s) => s.brand == brand), isNotEmpty);
+      }
     });
   });
 }
