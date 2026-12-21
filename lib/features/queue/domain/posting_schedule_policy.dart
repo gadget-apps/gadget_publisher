@@ -48,10 +48,11 @@ abstract final class PostingSchedulePolicy {
     PostChannel.threads,
   ];
 
-  /// LinkedIn: só posts do Angel's Care (na página da Gadget Apps) e só no Feed.
-  /// LinkedIn: only Angel's Care posts (on the Gadget Apps page) and only on Feed.
+  /// LinkedIn: posts do Angel's Care e da Gadget Apps (na página da Gadget Apps), só Feed.
+  /// LinkedIn: Angel's Care and Gadget Apps posts (on the Gadget Apps page), Feed only.
   static bool brandUsesLinkedin(PostBrand brand, PostFormat format) =>
-      brand == PostBrand.angelsCare && format == PostFormat.feed;
+      (brand == PostBrand.angelsCare || brand == PostBrand.gadgetApps) &&
+      format == PostFormat.feed;
 
   /// Acrescenta o LinkedIn quando a marca/formato usa a página (sem duplicar).
   /// Adds LinkedIn when the brand/format uses the page (no duplicates).
