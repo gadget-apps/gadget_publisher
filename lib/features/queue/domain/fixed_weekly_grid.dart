@@ -70,6 +70,10 @@ abstract final class FixedWeeklyGrid {
   /// Generation cap: 3 new pieces per brand per week (YT does not regenerate).
   static const maxPostsPerBrandPerWeek = 3;
 
+  /// Primeiro dia com o canal LinkedIn (21/12/2026); antes disso não há spot.
+  /// First day with the LinkedIn channel (2026-12-21); no spot before it.
+  static final linkedinStartDay = DateTime(2026, 12, 21);
+
   /// Stories ficam manuais (fase 1) — fora desta grade.
   /// Stories stay manual (phase 1) — outside this grid.
   static const slots = <FixedEditorialSlot>[
@@ -230,9 +234,15 @@ abstract final class FixedWeeklyGrid {
     required DateTime day,
   }) {
     final wd = day.weekday;
+    final dayOnly = DateTime(day.year, day.month, day.day);
     return [
       for (final s in slots)
-        if (s.brand == brand && s.weekday == wd) s,
+        if (s.brand == brand &&
+            s.weekday == wd &&
+            // LinkedIn só existe a partir do início; antes disso não houve post.
+            // LinkedIn only exists from its start date; no posts happened before.
+            !(s.linkedinMirror && dayOnly.isBefore(linkedinStartDay)))
+          s,
     ];
   }
 
