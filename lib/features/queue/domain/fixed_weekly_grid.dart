@@ -74,9 +74,15 @@ abstract final class FixedWeeklyGrid {
   /// First day with the LinkedIn channel (2026-12-21); no spot before it.
   static final linkedinStartDay = DateTime(2026, 12, 21);
 
+  /// Início da grade balanceada (segunda 28/12/2026); antes dela vale a antiga.
+  /// Start of the balanced grid (Monday 2026-12-28); the old one applies before it.
+  static final balancedGridStartDay = DateTime(2026, 12, 28);
+
+  /// Grade antiga (até 27/12/2026): terça a domingo, sem segunda nem sábado.
+  /// Old grid (until 2026-12-27): Tuesday to Sunday, no Monday or Saturday.
   /// Stories ficam manuais (fase 1) — fora desta grade.
   /// Stories stay manual (phase 1) — outside this grid.
-  static const slots = <FixedEditorialSlot>[
+  static const legacySlots = <FixedEditorialSlot>[
     // —— Angel's Care: 2 Feed (+Threads) + 1 Reels (+YT) ——
     FixedEditorialSlot(
       brand: PostBrand.angelsCare,
@@ -251,6 +257,79 @@ abstract final class FixedWeeklyGrid {
     ),
   ];
 
+  /// Feed 11:30 + espelhos Threads e LinkedIn (mesmo horário, reusam a still).
+  /// Feed 11:30 + Threads and LinkedIn mirrors (same time, reuse the still).
+  static List<FixedEditorialSlot> _feedWithMirrors(
+    PostBrand brand,
+    int weekday,
+  ) {
+    FixedEditorialSlot at({bool threads = false, bool linkedin = false}) =>
+        FixedEditorialSlot(
+          brand: brand,
+          format: PostFormat.feed,
+          weekday: weekday,
+          hour: 11,
+          minute: 30,
+          threadsMirror: threads,
+          linkedinMirror: linkedin,
+        );
+    return [at(), at(threads: true), at(linkedin: true)];
+  }
+
+  /// Reels 19:00, com espelho YouTube quando for o Reels dual da marca.
+  /// Reels 19:00, with a YouTube mirror when it is the brand's dual Reels.
+  static List<FixedEditorialSlot> _reels(
+    PostBrand brand,
+    int weekday, {
+    bool youtube = false,
+  }) {
+    FixedEditorialSlot at({bool yt = false}) => FixedEditorialSlot(
+      brand: brand,
+      format: PostFormat.reels,
+      weekday: weekday,
+      hour: 19,
+      minute: 0,
+      youtubeMirror: yt,
+    );
+    return [at(), if (youtube) at(yt: true)];
+  }
+
+  /// Grade balanceada (todas as semanas a partir de 28/12/2026): todo dia tem
+  /// post; cada marca posta 3x com 2–3 dias entre posts (AGC ter/qui/sáb, GAT
+  /// qua/sex/dom, DSG seg/qua/sex); dia com 2 marcas = 1 Feed 11:30 + 1 Reels
+  /// 19:00, então o LinkedIn recebe no máximo 1 post por dia. Reels espalhados
+  /// (seg, qua, sex, sáb), cada marca com 1 Reels dual no YouTube.
+  /// Balanced grid (every week from 2026-12-28): every day has a post; each
+  /// brand posts 3x with 2–3 days between posts (AGC Tue/Thu/Sat, GAT
+  /// Wed/Fri/Sun, DSG Mon/Wed/Fri); a day with 2 brands = 1 Feed 11:30 + 1
+  /// Reels 19:00, so LinkedIn gets at most 1 post per day. Reels spread out
+  /// (Mon, Wed, Fri, Sat), each brand with 1 dual Reels on YouTube.
+  static final slots = <FixedEditorialSlot>[
+    // Seg: DSG Reels (YouTube)
+    ..._reels(PostBrand.diariaSegura, DateTime.monday, youtube: true),
+    // Ter: AGC Feed
+    ..._feedWithMirrors(PostBrand.angelsCare, DateTime.tuesday),
+    // Qua: GAT Feed + DSG Reels
+    ..._feedWithMirrors(PostBrand.gadgetApps, DateTime.wednesday),
+    ..._reels(PostBrand.diariaSegura, DateTime.wednesday),
+    // Qui: AGC Feed
+    ..._feedWithMirrors(PostBrand.angelsCare, DateTime.thursday),
+    // Sex: DSG Feed + GAT Reels (YouTube)
+    ..._feedWithMirrors(PostBrand.diariaSegura, DateTime.friday),
+    ..._reels(PostBrand.gadgetApps, DateTime.friday, youtube: true),
+    // Sáb: AGC Reels (YouTube)
+    ..._reels(PostBrand.angelsCare, DateTime.saturday, youtube: true),
+    // Dom: GAT Feed
+    ..._feedWithMirrors(PostBrand.gadgetApps, DateTime.sunday),
+  ];
+
+  /// Grade vigente para o dia: antiga antes de 28/12/2026, balanceada depois.
+  /// Grid in force for the day: old before 2026-12-28, balanced after.
+  static List<FixedEditorialSlot> slotsOn(DateTime day) {
+    final dayOnly = DateTime(day.year, day.month, day.day);
+    return dayOnly.isBefore(balancedGridStartDay) ? legacySlots : slots;
+  }
+
   /// Slots da marca naquele dia civil (Meta / Threads / YouTube).
   /// Brand slots on that calendar day (Meta / Threads / YouTube).
   static List<FixedEditorialSlot> slotsFor({
@@ -260,7 +339,7 @@ abstract final class FixedWeeklyGrid {
     final wd = day.weekday;
     final dayOnly = DateTime(day.year, day.month, day.day);
     return [
-      for (final s in slots)
+      for (final s in slotsOn(dayOnly))
         if (s.brand == brand &&
             s.weekday == wd &&
             // LinkedIn só existe a partir do início; antes disso não houve post.
@@ -277,7 +356,7 @@ abstract final class FixedWeeklyGrid {
     required DateTime day,
   }) {
     final wd = day.weekday;
-    return slots.any(
+    return slotsOn(day).any(
       (s) =>
           s.youtubeMirror &&
           s.brand == brand &&
