@@ -4,23 +4,46 @@ import 'package:gadget_publisher/features/generation/domain/gadget_apps_caption_
 import 'package:gadget_publisher/features/queue/domain/angels_care_tip_strategy.dart';
 
 void main() {
-  test('GAT: 16 pares on-art conectados e cenas alinhadas', () {
+  test('GAT: 24 pares on-art conectados e cenas alinhadas', () {
     expect(GadgetAppsCaptionBank.onArt.length, 24);
     expect(GadgetAppsCaptionBank.sceneBodies.length, 24);
     expect(GadgetAppsCaptionBank.narrationOpenings.length, 24);
-    expect(GadgetAppsCaptionBank.captions.length, 10);
-    // Par clássico desconexo removido.
-    // Classic disconnected pair removed.
+    expect(GadgetAppsCaptionBank.onArtPillars.length, 24);
+    expect(GadgetAppsCaptionBank.captions.length, 15);
+    expect(GadgetAppsCaptionBank.captionPillars.length, 15);
     final hooks = GadgetAppsCaptionBank.onArt.map((e) => e.hook).toSet();
-    expect(hooks, isNot(contains('Se prova em delivery.')));
-    expect(
-      GadgetAppsCaptionBank.onArt.first.hook,
-      'Não se prova em slide.',
-    );
-    expect(
-      GadgetAppsCaptionBank.onArt.first.support,
-      'Se prova em delivery.',
-    );
+    expect(hooks.length, 24);
+  });
+
+  test('GAT: pelo menos 3 legendas por pilar e todo pilar tem gancho', () {
+    for (final p in GatPillar.values) {
+      final captions =
+          GadgetAppsCaptionBank.captionPillars.where((x) => x == p).length;
+      final hooks =
+          GadgetAppsCaptionBank.onArtPillars.where((x) => x == p).length;
+      expect(captions, greaterThanOrEqualTo(3), reason: p.labelPt);
+      expect(hooks, greaterThanOrEqualTo(3), reason: p.labelPt);
+    }
+  });
+
+  test('GAT: legenda sorteada segue o pilar do gancho da arte', () {
+    for (var i = 0; i < GadgetAppsCaptionBank.onArt.length; i++) {
+      final hook = GadgetAppsCaptionBank.onArt[i].hook;
+      final pillar = GadgetAppsCaptionBank.onArtPillars[i];
+      for (var seed = 0; seed < 6; seed++) {
+        final c = GadgetAppsCaptionBank.pick(seed: seed, hook: hook);
+        final idx = GadgetAppsCaptionBank.captions.indexOf(c);
+        expect(GadgetAppsCaptionBank.captionPillars[idx], pillar);
+      }
+    }
+  });
+
+  test('GAT: ciclo de quatro etapas no máximo em uma legenda', () {
+    final withCycle = GadgetAppsCaptionBank.captions
+        .where((c) => c.contains('desenvolver e implantar') ||
+            c.contains('desenvolvimento e implantação'))
+        .length;
+    expect(withCycle, lessThanOrEqualTo(1));
   });
 
   test('DS: 16 pares on-art', () {

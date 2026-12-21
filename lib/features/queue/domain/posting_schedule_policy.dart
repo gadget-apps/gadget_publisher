@@ -48,11 +48,28 @@ abstract final class PostingSchedulePolicy {
     PostChannel.threads,
   ];
 
+  /// LinkedIn: só posts do Angel's Care (na página da Gadget Apps) e só no Feed.
+  /// LinkedIn: only Angel's Care posts (on the Gadget Apps page) and only on Feed.
+  static bool brandUsesLinkedin(PostBrand brand, PostFormat format) =>
+      brand == PostBrand.angelsCare && format == PostFormat.feed;
+
+  /// Acrescenta o LinkedIn quando a marca/formato usa a página (sem duplicar).
+  /// Adds LinkedIn when the brand/format uses the page (no duplicates).
+  static List<PostChannel> withLinkedin(
+    PostBrand brand,
+    PostFormat format,
+    List<PostChannel> channels,
+  ) {
+    if (!brandUsesLinkedin(brand, format) ||
+        channels.contains(PostChannel.linkedin)) {
+      return channels;
+    }
+    return [...channels, PostChannel.linkedin];
+  }
+
   /// Stories (Graph): só Instagram Stories — sem Feed FB, Threads ou YouTube.
   /// Stories (Graph): Instagram Stories only — no FB Feed, Threads, or YouTube.
-  static const storiesChannels = <PostChannel>[
-    PostChannel.instagram,
-  ];
+  static const storiesChannels = <PostChannel>[PostChannel.instagram];
 
   /// Canais incompatíveis com Stories (não publicam como Story no Graph atual).
   /// Channels incompatible with Stories (do not publish as Story on current Graph).
@@ -121,8 +138,7 @@ abstract final class PostingSchedulePolicy {
     // Meta grid slots only (YouTube mirror does not add an extra time).
     final gridSlots = FixedWeeklyGrid.slots
         .where(
-          (s) =>
-              s.brand == brand && s.format == format && !s.isChannelMirror,
+          (s) => s.brand == brand && s.format == format && !s.isChannelMirror,
         )
         .toList();
 
@@ -159,8 +175,11 @@ abstract final class PostingSchedulePolicy {
     // Fallback: peak windows (Stories / no DVI slot).
     final windows = peakWindows[format] ?? peakWindows[PostFormat.feed]!;
     for (var day = 0; day < 21 && out.length < count; day++) {
-      final base = DateTime(clock.year, clock.month, clock.day)
-          .add(Duration(days: day));
+      final base = DateTime(
+        clock.year,
+        clock.month,
+        clock.day,
+      ).add(Duration(days: day));
       for (final (start, end) in windows) {
         for (var hour = start; hour < end && out.length < count; hour++) {
           for (final minute in const [0, 30]) {
@@ -222,15 +241,14 @@ abstract final class PostingSchedulePolicy {
     required List<PostChannel> channels,
     required Iterable<SocialPost> recentSameBrand,
     DateTime? now,
-  }) =>
-      suggestOptions(
-        brand: brand,
-        format: format,
-        channels: channels,
-        recentSameBrand: recentSameBrand,
-        now: now,
-        count: 1,
-      ).first;
+  }) => suggestOptions(
+    brand: brand,
+    format: format,
+    channels: channels,
+    recentSameBrand: recentSameBrand,
+    now: now,
+    count: 1,
+  ).first;
 
   static List<DateTime> _occupiedSlots(
     Iterable<SocialPost> posts,
@@ -254,5 +272,4 @@ abstract final class PostingSchedulePolicy {
     }
     return false;
   }
-
 }

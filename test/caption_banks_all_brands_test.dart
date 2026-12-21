@@ -31,15 +31,11 @@ void main() {
   });
 
   group('GadgetAppsCaptionBank API', () {
-    test('banco tem 10 legendas longas com site e 24 tipografias', () {
-      expect(GadgetAppsCaptionBank.captions.length, 10);
+    test('banco tem 15 legendas longas com site e 24 tipografias', () {
+      expect(GadgetAppsCaptionBank.captions.length, 15);
       expect(
         GadgetAppsCaptionBank.captions,
-        contains(startsWith('Método claro. Execução de ponta a ponta.')),
-      );
-      expect(
-        GadgetAppsCaptionBank.captions,
-        contains(startsWith('Quatro etapas bem definidas. Nenhum atalho entre o problema e a entrega.')),
+        contains(startsWith('Ter várias IAs não é o mesmo que usar IA bem.')),
       );
       expect(GadgetAppsCaptionBank.onArt.length, 24);
       for (final c in GadgetAppsCaptionBank.captions) {

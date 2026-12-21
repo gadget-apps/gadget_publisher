@@ -68,14 +68,14 @@
   },
   "voiceTone": {
     "words": ["método", "análise", "proposta", "desenvolvimento", "implantação", "entrega", "mercado", "processo", "disciplina"],
-    "editorialLinePt": "Afirmação da marca perante o mercado (método + entrega real).",
-    "editorialLineEn": "Brand affirmation in the market (method + real delivery).",
-    "captionTonePt": "Usar banco oficial GAT-01…GAT-08: gancho forte, 2–4 parágrafos (ciclo + consultoria processos + orquestração IA), fecho + CTA site. Proibido slogan infantil empilhado. Sem CEO por padrão.",
-    "captionToneEn": "Use official bank GAT-01…GAT-08: strong hook, 2–4 paragraphs (cycle + process consulting + AI orchestration), close + site CTA. Forbid childish slogan stacks. No CEO by default.",
+    "editorialLinePt": "Conteúdo útil para gestores em 5 pilares: dor do cliente, dica prática de IA, orquestração de IA, processos (antes e depois), mitos e verdades. Ciclo de entrega só como menção curta e rara.",
+    "editorialLineEn": "Useful content for managers in 5 pillars: client pain, practical AI tip, AI orchestration, processes (before and after), myths and truths. Delivery cycle only as a short, rare mention.",
+    "captionTonePt": "Usar banco oficial GAT-01…GAT-15 (3 por pilar): gancho forte, 2–4 parágrafos curtos em linguagem clara, pergunta final + CTA site. Proibido slogan infantil empilhado. Sem CEO por padrão.",
+    "captionToneEn": "Use official bank GAT-01…GAT-15 (3 per pillar): strong hook, 2–4 short plain paragraphs, closing question + site CTA. Forbid childish slogan stacks. No CEO by default.",
     "captionBank": "lib/features/generation/domain/gadget_apps_caption_bank.dart",
     "siteUrl": "https://gadgetapps-portal.web.app/",
     "editorialRefs": ["tom_apresentacao_site_background.mp4"],
-    "hooksSeed": ["Método. Entrega.", "Se prova em delivery.", "Discovery, delivery e ownership."]
+    "hooksSeed": ["Copia e cola o dia todo?", "Processo primeiro.", "Várias IAs soltas?"]
   },
   "do": [
     "official rocket/wordmark colors",
