@@ -158,6 +158,14 @@ abstract final class FixedWeeklyGrid {
     ),
     FixedEditorialSlot(
       brand: PostBrand.gadgetApps,
+      format: PostFormat.feed,
+      weekday: DateTime.wednesday,
+      hour: 11,
+      minute: 30,
+      linkedinMirror: true,
+    ),
+    FixedEditorialSlot(
+      brand: PostBrand.gadgetApps,
       format: PostFormat.reels,
       weekday: DateTime.thursday,
       hour: 19,
@@ -185,6 +193,14 @@ abstract final class FixedWeeklyGrid {
       hour: 11,
       minute: 30,
       threadsMirror: true,
+    ),
+    FixedEditorialSlot(
+      brand: PostBrand.gadgetApps,
+      format: PostFormat.feed,
+      weekday: DateTime.sunday,
+      hour: 11,
+      minute: 30,
+      linkedinMirror: true,
     ),
 
     // —— DiáriaSegura: 1 Feed (+Threads) + 2 Reels; YT no Reels de sexta ——
