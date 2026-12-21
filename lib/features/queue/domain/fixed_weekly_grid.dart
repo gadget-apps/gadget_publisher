@@ -13,6 +13,7 @@ class FixedEditorialSlot {
     required this.minute,
     this.youtubeMirror = false,
     this.threadsMirror = false,
+    this.linkedinMirror = false,
   });
 
   final PostBrand brand;
@@ -35,9 +36,13 @@ class FixedEditorialSlot {
   /// Separate Threads post-it, same time — reuses the Feed still.
   final bool threadsMirror;
 
+  /// Post-it LinkedIn separado, mesmo horário — reusa a still do Feed (só AGC).
+  /// Separate LinkedIn post-it, same time — reuses the Feed still (AGC only).
+  final bool linkedinMirror;
+
   /// Espelho de canal (não gera peça nova).
   /// Channel mirror (does not generate a new piece).
-  bool get isChannelMirror => youtubeMirror || threadsMirror;
+  bool get isChannelMirror => youtubeMirror || threadsMirror || linkedinMirror;
 
   DateTime atOnWeek(DateTime weekMonday) {
     final start = DateTime(weekMonday.year, weekMonday.month, weekMonday.day);
@@ -53,6 +58,7 @@ class FixedEditorialSlot {
   String get gridLabel {
     if (youtubeMirror) return 'YouTube';
     if (threadsMirror) return 'Threads';
+    if (linkedinMirror) return 'LinkedIn';
     return format.label;
   }
 }
@@ -85,6 +91,14 @@ abstract final class FixedWeeklyGrid {
     ),
     FixedEditorialSlot(
       brand: PostBrand.angelsCare,
+      format: PostFormat.feed,
+      weekday: DateTime.tuesday,
+      hour: 11,
+      minute: 30,
+      linkedinMirror: true,
+    ),
+    FixedEditorialSlot(
+      brand: PostBrand.angelsCare,
       format: PostFormat.reels,
       weekday: DateTime.wednesday,
       hour: 19,
@@ -112,6 +126,14 @@ abstract final class FixedWeeklyGrid {
       hour: 11,
       minute: 30,
       threadsMirror: true,
+    ),
+    FixedEditorialSlot(
+      brand: PostBrand.angelsCare,
+      format: PostFormat.feed,
+      weekday: DateTime.friday,
+      hour: 11,
+      minute: 30,
+      linkedinMirror: true,
     ),
 
     // —— Gadget Apps: 2 Feed (+Threads) + 1 Reels (+YT) ——
