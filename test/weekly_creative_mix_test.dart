@@ -7,9 +7,21 @@ import 'package:gadget_publisher/features/queue/domain/weekly_creative_mix.dart'
 void main() {
   group('WeeklyCreativeMix', () {
     test('3 slots Meta por marca AC/GAT/DS', () {
-      expect(WeeklyCreativeMix.metaSlots(PostBrand.angelsCare), hasLength(3));
-      expect(WeeklyCreativeMix.metaSlots(PostBrand.gadgetApps), hasLength(3));
-      expect(WeeklyCreativeMix.metaSlots(PostBrand.diariaSegura), hasLength(3));
+      expect(
+        WeeklyCreativeMix.metaSlots(PostBrand.angelsCare, DateTime(2027, 1, 5)),
+        hasLength(3),
+      );
+      expect(
+        WeeklyCreativeMix.metaSlots(PostBrand.gadgetApps, DateTime(2027, 1, 5)),
+        hasLength(3),
+      );
+      expect(
+        WeeklyCreativeMix.metaSlots(
+          PostBrand.diariaSegura,
+          DateTime(2027, 1, 5),
+        ),
+        hasLength(3),
+      );
     });
 
     test('áudio motion palestra: narrador sempre (± cama); sem musicOnly', () {
@@ -30,10 +42,7 @@ void main() {
       }
       expect(
         seen,
-        containsAll([
-          AudioPlan.narrationOnly,
-          AudioPlan.musicAndNarration,
-        ]),
+        containsAll([AudioPlan.narrationOnly, AudioPlan.musicAndNarration]),
       );
     });
 

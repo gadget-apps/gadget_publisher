@@ -37,11 +37,11 @@ class WeeklyCreativePlan {
   final AngelsCareTipTheme? acTip;
 
   VoiceCast get voiceCast => VoiceCast.suggest(
-        brand: brand,
-        officialMascotOn: useOfficialMascot,
-        audioPlan: audioPlan,
-        duration: duration,
-      );
+    brand: brand,
+    officialMascotOn: useOfficialMascot,
+    audioPlan: audioPlan,
+    duration: duration,
+  );
 }
 
 /// Distribuição uniforme de avatar, áudio e narrativa nos posts Meta da semana.
@@ -49,10 +49,10 @@ class WeeklyCreativePlan {
 abstract final class WeeklyCreativeMix {
   /// Slots Meta da marca (sem espelho YouTube), ordem da semana.
   /// Brand Meta slots (no YouTube mirror), week order.
-  static List<FixedEditorialSlot> metaSlots(PostBrand brand) {
-    final list = FixedWeeklyGrid.slots
-        .where((s) => s.brand == brand && !s.isChannelMirror)
-        .toList();
+  static List<FixedEditorialSlot> metaSlots(PostBrand brand, DateTime day) {
+    final list = FixedWeeklyGrid.slotsOn(
+      day,
+    ).where((s) => s.brand == brand && !s.isChannelMirror).toList();
     list.sort((a, b) {
       final byDay = a.weekday.compareTo(b.weekday);
       if (byDay != 0) return byDay;
@@ -76,7 +76,7 @@ abstract final class WeeklyCreativeMix {
     final h = int.tryParse(parts[0]);
     final m = int.tryParse(parts[1]);
     if (h == null || m == null) return -1;
-    final list = metaSlots(brand);
+    final list = metaSlots(brand, day);
     return list.indexWhere(
       (s) =>
           s.format == format &&
@@ -89,8 +89,11 @@ abstract final class WeeklyCreativeMix {
   /// Sal da semana — gira o padrão a cada semana sem perder uniformidade.
   /// Week salt — rotates the pattern each week without losing uniformity.
   static int weekSalt(DateTime day) {
-    final monday = DateTime(day.year, day.month, day.day)
-        .subtract(Duration(days: day.weekday - DateTime.monday));
+    final monday = DateTime(
+      day.year,
+      day.month,
+      day.day,
+    ).subtract(Duration(days: day.weekday - DateTime.monday));
     final anchor = DateTime(2024, 1, 1);
     return monday.difference(anchor).inDays ~/ 7;
   }
@@ -103,7 +106,7 @@ abstract final class WeeklyCreativeMix {
     required DateTime day,
     required String timeLabel,
   }) {
-    final slots = metaSlots(brand);
+    final slots = metaSlots(brand, day);
     if (slots.isEmpty) return null;
     final n = slots.length;
     final rawIndex = slotIndexFor(
@@ -156,11 +159,11 @@ abstract final class WeeklyCreativeMix {
     final useOfficialMascot = !CreativeBrief.officialMascotAllowed(brand)
         ? false
         : motion
-            ? MotionLectureStrategy.preferMascotForMotionSlot(
-                brand: brand,
-                slotIndex: i,
-              )
-            : (i % 2 == 0);
+        ? MotionLectureStrategy.preferMascotForMotionSlot(
+            brand: brand,
+            slotIndex: i,
+          )
+        : (i % 2 == 0);
 
     // Áudio: estático = nenhum; motion palestra = sempre narrador (± cama musical).
     // Audio: static = none; lecture motion = always narrator (± music bed).
@@ -169,8 +172,9 @@ abstract final class WeeklyCreativeMix {
         : MotionLectureStrategy.audioForMotionSlot(i);
 
     final durations = VideoDurationPreset.values;
-    final duration =
-        motion ? durations[i % durations.length] : VideoDurationPreset.s5;
+    final duration = motion
+        ? durations[i % durations.length]
+        : VideoDurationPreset.s5;
 
     // Avatar falante OFF — só narrador; atores mudos na cena.
     // Talking avatar OFF — narrator only; silent actors in scene.
