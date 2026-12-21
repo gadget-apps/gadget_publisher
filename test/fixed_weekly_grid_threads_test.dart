@@ -38,15 +38,23 @@ void main() {
       expect(feed, isNot(contains(PostChannel.youtube)));
     });
 
-    test('slotsFor no dia de Feed lista Feed + Threads', () {
+    test('slotsFor no dia de Feed do AGC lista Feed + Threads + LinkedIn', () {
       final slots = FixedWeeklyGrid.slotsFor(
         brand: PostBrand.angelsCare,
         day: DateTime(2026, 12, 8), // ter Feed
       );
-      expect(slots, hasLength(2));
+      expect(slots, hasLength(3));
       expect(slots.where((s) => !s.isChannelMirror), hasLength(1));
       expect(slots.where((s) => s.threadsMirror), hasLength(1));
-      expect(slots[0].timeLabel, slots[1].timeLabel);
+      expect(slots.where((s) => s.linkedinMirror), hasLength(1));
+      expect(slots.map((s) => s.timeLabel).toSet(), hasLength(1));
+    });
+
+    test('LinkedIn só espelha o Feed do AGC (GAT não tem)', () {
+      final linkedin = FixedWeeklyGrid.slots.where((s) => s.linkedinMirror);
+      expect(linkedin, isNotEmpty);
+      expect(linkedin.every((s) => s.brand == PostBrand.angelsCare), isTrue);
+      expect(linkedin.every((s) => s.format == PostFormat.feed), isTrue);
     });
   });
 }

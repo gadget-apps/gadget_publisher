@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -354,7 +354,7 @@ class _HomePageState extends State<HomePage> {
   /// Real format for the slot (YouTube→Reels, Threads→Feed).
   PostFormat _productionFormatForSlot(FixedEditorialSlot slot) {
     if (slot.youtubeMirror) return PostFormat.reels;
-    if (slot.threadsMirror) return PostFormat.feed;
+    if (slot.threadsMirror || slot.linkedinMirror) return PostFormat.feed;
     return slot.format;
   }
 
@@ -740,11 +740,11 @@ class _HomePageState extends State<HomePage> {
                                 );
                                 return;
                               }
-                              if (slot.threadsMirror) {
+                              if (slot.threadsMirror || slot.linkedinMirror) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
+                                  SnackBar(
                                     content: Text(
-                                      'Threads reusa a still do Feed. '
+                                      '${slot.gridLabel} reusa a still do Feed. '
                                       'Gere o post-it Feed deste horário primeiro.',
                                     ),
                                   ),
@@ -1245,7 +1245,7 @@ class _DayBrandCell extends StatelessWidget {
   SocialPost? _slotPost(FixedEditorialSlot slot) {
     final format = slot.youtubeMirror
         ? PostFormat.reels
-        : slot.threadsMirror
+        : (slot.threadsMirror || slot.linkedinMirror)
         ? PostFormat.feed
         : slot.format;
     final published = pickPostForGridSlot(
@@ -1322,7 +1322,7 @@ class _DayBrandCell extends StatelessWidget {
             ),
           );
         }
-      } else if (slot.threadsMirror) {
+      } else if (slot.threadsMirror || slot.linkedinMirror) {
         final feed = _slotPost(slot);
         final published = feed != null && _isPublishedOutcome(feed);
         final kind = _kind(
@@ -1336,7 +1336,7 @@ class _DayBrandCell extends StatelessWidget {
               color: color,
               kind: published ? kind : GridSpotKind.brandActive,
               filled: true,
-              title: 'Threads',
+              title: slot.gridLabel,
               subtitle: timeFmt.format(feed.calendarAt!),
               footer: published
                   ? _postFooter(feed)
@@ -1350,7 +1350,7 @@ class _DayBrandCell extends StatelessWidget {
               color: color,
               kind: kind,
               filled: false,
-              title: 'Threads',
+              title: slot.gridLabel,
               subtitle: slot.timeLabel,
               footer: kind == GridSpotKind.brandActive ? 'segue Feed' : '',
               onTap: () => onOpenSlot(slot),
