@@ -1,225 +1,357 @@
 /// Banco oficial de legendas Gadget Apps (GAT-01…GAT-10).
 /// Official Gadget Apps caption bank (GAT-01…GAT-10).
 ///
-/// Tom: B2B executivo — gancho forte, argumento, consultoria, fecho.
-/// Tone: executive B2B — strong hook, argument, consulting, close.
+/// Pilares: dor real do cliente, dica prática de IA, orquestração de IA,
+/// processos (antes e depois) e mitos e verdades. O ciclo de entrega aparece
+/// só como menção curta e ocasional.
+/// Pillars: real client pain, practical AI tip, AI orchestration,
+/// processes (before and after), and myths and truths. The delivery cycle
+/// appears only as a short, occasional mention.
+/// Pilares editoriais GAT (legenda e gancho da arte usam o mesmo pilar).
+/// GAT editorial pillars (caption and on-art hook share the same pillar).
+enum GatPillar {
+  /// Dor real do cliente e como a IA resolve.
+  /// Real client pain and how AI solves it.
+  dor('Dor do cliente'),
+
+  /// Dica prática de IA para gestor/empresa.
+  /// Practical AI tip for managers/companies.
+  dica('Dica prática de IA'),
+
+  /// Orquestração de IA explicada com exemplo.
+  /// AI orchestration explained with an example.
+  orquestracao('Orquestração de IA'),
+
+  /// Consultoria de processos: antes e depois.
+  /// Process consulting: before and after.
+  processos('Processos: antes e depois'),
+
+  /// Mitos e verdades sobre IA nas empresas.
+  /// Myths and truths about AI in companies.
+  mitos('Mitos e verdades');
+
+  const GatPillar(this.labelPt);
+  final String labelPt;
+}
+
 abstract final class GadgetAppsCaptionBank {
   static const siteUrl = 'https://gadgetapps-portal.web.app/';
 
   static const captions = <String>[
-    // GAT-01
-    'Startup de Inteligência Artificial não se prova em slide. Se prova em delivery.\n\n'
-        'A Gadget Apps Technology desenvolve soluções digitais com IA sob práticas '
-        'internacionais de discovery, product design e engenharia. Ciclo completo: '
-        'análise do problema, proposta da solução, desenvolvimento e implantação — '
-        'com foco em time-to-market, ROI e melhoria operacional.\n\n'
-        'Além de construir, oferecemos consultoria em Análise de Negócios e Processos — '
-        'mapear, redesenhar e otimizar a operação — e consultoria em Orquestração de '
-        'Inteligência Artificial: organizar como as IAs, as ferramentas e os processos '
-        'da empresa trabalham juntos, em vez de cada área usar uma ferramenta isolada '
-        'sem resultado claro.\n\n'
-        'Usamos IA no produto e no próprio desenvolvimento. Isso reduz custo, acelera '
-        'o go-live e torna tecnologia de alto nível acessível a qualquer porte e segmento.\n\n'
-        'Se a sua organização busca direcionamento estratégico com execução de ponta '
-        'a ponta, a conversa é com a Gadget Apps Technology.\n\n'
+    // GAT-01 — Dor do cliente
+    'Sua equipe passa horas copiando dados de um sistema para outro?\n\n'
+        'Isso é mais comum do que parece. Planilha que alimenta outra planilha, '
+        'e-mail que vira pedido, pedido que alguém digita de novo no sistema. '
+        'Cada passo manual é tempo perdido e uma chance a mais de erro.\n\n'
+        'A Inteligência Artificial já resolve boa parte disso: lê o e-mail ou o '
+        'documento, separa o que importa e lança no lugar certo. A pessoa só '
+        'confere o que foge do padrão.\n\n'
+        'Na Gadget Apps Technology, começamos entendendo onde o seu time perde '
+        'mais tempo. Depois colocamos a IA para trabalhar exatamente ali, sem '
+        'precisar trocar tudo de uma vez.\n\n'
+        'Qual tarefa repetitiva mais consome o tempo da sua equipe hoje?\n\n'
         'Acesse nosso site: $siteUrl\n\n'
         '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
 
-    // GAT-02
-    'Inteligência Artificial aplicada. Padrão internacional. Escala para qualquer negócio.\n\n'
-        'A Gadget Apps Technology é uma startup moderna construída para competir no '
-        'mercado brasileiro de soluções com IA. Trabalhamos com roadmap claro, '
-        'arquitetura escalável e delivery end-to-end: do diagnóstico ao go-live.\n\n'
-        'Análise do problema. Proposta da solução. Desenvolvimento. Implantação. '
-        'Em cada etapa, IA e melhores práticas internacionais para gerar eficiência '
-        'operacional, governança e vantagem competitiva.\n\n'
-        'Nossa consultoria cobre Análise de Negócios e Processos — do fluxo operacional '
-        'ao modelo de decisão — e Orquestração de IA: desenhar e coordenar o uso '
-        'inteligente da Inteligência Artificial — quem usa o quê, em qual processo, '
-        'com qual objetivo — para a tecnologia gerar valor de verdade.\n\n'
-        'Quem busca preço encontra fornecedor. Quem busca valor encontra parceiro de solução.\n\n'
+    // GAT-02 — Dica prática de IA
+    'Dica para gestores: comece a IA pela tarefa mais chata, não pela mais bonita.\n\n'
+        'Muita empresa começa por um chatbot no site porque chama atenção. Mas o '
+        'ganho real costuma estar escondido no dia a dia: resumo de reuniões, '
+        'triagem de e-mails, conferência de notas, respostas padrão do atendimento.\n\n'
+        'Um teste simples: liste cinco tarefas que a sua equipe repete toda semana. '
+        'Marque as que seguem sempre a mesma lógica. Essas são as primeiras '
+        'candidatas para a IA.\n\n'
+        'Pequeno, fácil de medir e rápido de testar. É assim que a IA ganha a '
+        'confiança do time.\n\n'
+        'Se quiser ajuda para escolher por onde começar, a Gadget Apps Technology '
+        'faz esse mapeamento com você.\n\n'
+        'E na sua empresa, qual seria a primeira tarefa da lista?\n\n'
         'Acesse nosso site: $siteUrl\n\n'
         '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
 
-    // GAT-03
-    'Transformação digital de verdade começa no problema — não na ferramenta.\n\n'
-        'Muitas empresas compram software e chamam isso de inovação. A Gadget Apps '
-        'Technology faz o caminho inverso: discovery do problema, business case da '
-        'solução, desenvolvimento com Inteligência Artificial e implantação com '
-        'gestão de mudança.\n\n'
-        'Entregamos direcionamento estratégico e ganhos operacionais mensuráveis. '
-        'Usamos IA para construir soluções que usam IA — acelerando o ciclo e tornando '
-        'o investimento acessível.\n\n'
-        'Na consultoria, unimos Análise de Negócios e Processos com Orquestração de '
-        'Inteligência Artificial: primeiro entendemos e melhoramos o processo; depois '
-        'alinhamos pessoas, rotinas e modelos de IA para a operação fluir com menos '
-        'atrito e mais controle.\n\n'
-        'Práticas internacionais. Mentalidade de produto. Resultado no core business.\n\n'
+    // GAT-03 — Orquestração de IA
+    'Ter várias IAs não é o mesmo que usar IA bem.\n\n'
+        'O marketing usa uma ferramenta, o comercial usa outra, o atendimento usa '
+        'uma terceira. Nenhuma conversa com a outra, e o cliente repete a mesma '
+        'informação três vezes.\n\n'
+        'Orquestrar a IA é organizar esse time: quem faz o quê, em que ordem e '
+        'com quais dados.\n\n'
+        'Um exemplo simples: o cliente manda uma mensagem; uma IA entende o '
+        'pedido; outra consulta o estoque; o sistema monta o orçamento; e uma '
+        'pessoa aprova com um clique. Cada ferramenta faz a sua parte, e o '
+        'processo anda sem ninguém digitar nada duas vezes.\n\n'
+        'Essa é a consultoria em Orquestração de Inteligência Artificial da '
+        'Gadget Apps Technology.\n\n'
+        'Quantas ferramentas de IA a sua empresa usa hoje sem que uma converse '
+        'com a outra?\n\n'
         'Acesse nosso site: $siteUrl\n\n'
         '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
 
-    // GAT-04
-    'Solução de verdade tem discovery, delivery e ownership.\n\n'
-        'Começo: analisar o problema com rigor — negócio e processo.\n'
-        'Meio: propor a solução com critério, IA e visão de produto.\n'
-        'Fim: desenvolver, implantar e acompanhar KPIs de operação.\n\n'
-        'A Gadget Apps Technology coloca no Brasil um padrão internacional de '
-        'construção de soluções digitais. Full cycle: análise, proposta, '
-        'desenvolvimento e go-live. Tecnologia de alto nível, acessível a qualquer '
-        'público, aplicável a qualquer vertical.\n\n'
-        'Completamos com consultoria em Análise de Negócios e Processos — operação, '
-        'fluxo e decisão — e consultoria em Orquestração de Inteligência Artificial: '
-        'coordenar ferramentas, dados e rotinas para a IA trabalhar a favor do '
-        'negócio, de ponta a ponta.\n\n'
-        'Empresa séria não compra hype. Compra método, execução e retorno.\n\n'
+    // GAT-04 — Processos: antes e depois
+    'Automatizar um processo bagunçado só faz a bagunça andar mais rápido.\n\n'
+        'Um cenário comum: o pedido chega pelo WhatsApp, alguém anota, passa para '
+        'o financeiro, que confere e devolve para o comercial. O cliente espera '
+        'dias por um orçamento.\n\n'
+        'Depois de organizar: o pedido entra em um único fluxo, os dados são '
+        'conferidos automaticamente e o orçamento sai no mesmo dia.\n\n'
+        'A diferença não foi só a tecnologia. Foi olhar o processo primeiro: '
+        'tirar etapas repetidas, definir quem decide o quê e só então automatizar.\n\n'
+        'Na Gadget Apps Technology, a consultoria em Análise de Negócios e '
+        'Processos vem antes de qualquer linha de código.\n\n'
+        'Qual processo da sua empresa você gostaria de ver no "depois"?\n\n'
         'Acesse nosso site: $siteUrl\n\n'
         '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
 
-    // GAT-05
-    'Não procuramos cliente. Procuramos organização pronta para escalar com Inteligência Artificial.\n\n'
-        'Processo lento, dado espalhado, decisão sem base e operação cara não se '
-        'resolvem com ferramenta genérica. Se resolvem com análise do problema, '
-        'proposta da solução e delivery ponta a ponta — data-driven, com IA no centro.\n\n'
-        'A Gadget Apps Technology é startup moderna, com práticas internacionais e '
-        'ambição de liderança: acessível a todos os portes porque usa IA no '
-        'desenvolvimento de soluções com IA; capaz de atuar em qualquer segmento com '
-        'direcionamento estratégico e melhoria operacional.\n\n'
-        'Nossa consultoria em Análise de Negócios e Processos atua em qualquer frente '
-        'do negócio. Se a empresa já tem (ou quer ter) várias iniciativas de IA, a '
-        'Orquestração de Inteligência Artificial organiza esse cenário: conecta o que '
-        'está solto, evita retrabalho e transforma esforço isolado em sistema que rende.\n\n'
-        'Esse é o padrão que o mercado exige. O resto é discurso.\n\n'
+    // GAT-05 — Mitos e verdades
+    'Três frases sobre IA que todo gestor já ouviu.\n\n'
+        'Mito: "IA é só para empresa grande."\n'
+        'Verdade: hoje uma empresa pequena consegue usar IA com custo baixo e '
+        'resultado rápido, desde que comece por um problema claro.\n\n'
+        'Mito: "A IA vai substituir a minha equipe."\n'
+        'Verdade: na prática, ela tira o trabalho repetitivo das pessoas e libera '
+        'tempo para o que exige conversa, julgamento e decisão.\n\n'
+        'Mito: "É só contratar uma ferramenta e pronto."\n'
+        'Verdade: sem processo organizado e sem preparar a equipe, a ferramenta '
+        'vira mais uma assinatura esquecida.\n\n'
+        'A Gadget Apps Technology ajuda empresas de qualquer porte a separar o '
+        'que é promessa do que gera resultado.\n\n'
+        'Qual desses mitos você já ouviu na sua empresa?\n\n'
         'Acesse nosso site: $siteUrl\n\n'
         '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
 
-    // GAT-06
-    'Quatro etapas. Uma startup. Inteligência Artificial de ponta a ponta.\n\n'
-        'Análise do problema.\n'
-        'Proposta da solução.\n'
-        'Desenvolvimento.\n'
-        'Implantação.\n\n'
-        'A Gadget Apps Technology organiza o trabalho nessa ordem e eleva cada fase '
-        'com IA, engenharia moderna e práticas internacionais. Sem discovery, a '
-        'proposta falha. Sem proposta clara, o desenvolvimento vira retrabalho. Sem '
-        'implantação e adoção, não há ROI.\n\n'
-        'A consultoria reforça o ciclo: Análise de Negócios e Processos — entender e '
-        'melhorar como a empresa funciona — e Orquestração de IA — colocar a '
-        'Inteligência Artificial para operar de forma coordenada, com papéis claros, '
-        'processos definidos e resultado mensurável.\n\n'
-        'Vendemos conhecimento aplicado: estratégia, operação e tecnologia no mesmo ciclo.\n'
-        'Se você quer moda, há mercado. Se você quer performance, há a Gadget Apps.\n\n'
+    // GAT-06 — Dor do cliente
+    'O relatório do mês leva uma semana para ficar pronto?\n\n'
+        'Quando o gestor recebe os números, a decisão já ficou para trás. E quem '
+        'monta o relatório passa dias juntando planilhas em vez de analisar o que '
+        'elas mostram.\n\n'
+        'Com IA, os dados podem ser reunidos e resumidos automaticamente, com '
+        'alerta quando algo sai do esperado. O time deixa de montar o relatório e '
+        'passa a discutir o que fazer com ele.\n\n'
+        'A Gadget Apps Technology desenha esse caminho com você: quais números '
+        'importam, de onde vêm e quem precisa recebê-los.\n\n'
+        'Quanto tempo a sua equipe gasta hoje para fechar os números do mês?\n\n'
         'Acesse nosso site: $siteUrl\n\n'
         '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
 
-    // GAT-07
-    'Conhecimento de verdade se prova no go-live. E na Inteligência Artificial que '
-        'sustenta a operação depois dele.\n\n'
-        'A Gadget Apps Technology posiciona-se como referência em soluções digitais '
-        'com IA no Brasil. Startup moderna, padrão internacional de organização, '
-        'acessível a todos os públicos e preparada para qualquer vertical — com '
-        'direcionamento estratégico e melhorias operacionais reais.\n\n'
-        'Primeiro o problema. Depois a solução. Só então o build e a entrada em '
-        'produção. Com IA no desenvolvimento e IA incorporada ao produto.\n\n'
-        'Antes, durante e depois do go-live, a consultoria em Análise de Negócios e '
-        'Processos sustenta o entendimento da operação; a Orquestração de Inteligência '
-        'Artificial garante que a IA continue integrada à rotina — não como experimento '
-        'solto, mas como parte da operação: coordenada, governada e útil.\n\n'
-        'Organizações exigentes reconhecem método. E contratam por isso.\n\n'
+    // GAT-07 — Dica prática de IA
+    'Peça para a IA como você explicaria para um funcionário novo.\n\n'
+        'Diga o objetivo, dê o contexto, mostre um exemplo do resultado que você '
+        'espera e diga o que não pode acontecer.\n\n'
+        '"Resuma este contrato" gera um texto genérico.\n'
+        '"Resuma este contrato em cinco pontos para o diretor financeiro, '
+        'destacando prazos, multas e reajustes" gera algo que dá para usar.\n\n'
+        'A qualidade da resposta depende da clareza do pedido. Vale para uma '
+        'pessoa e vale para a IA.\n\n'
+        'Na Gadget Apps Technology, preparamos equipes para usar a IA no dia a '
+        'dia com esse tipo de método.\n\n'
+        'Qual pedido para a IA mais te surpreendeu, para o bem ou para o mal?\n\n'
         'Acesse nosso site: $siteUrl\n\n'
         '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
 
-    // GAT-08
-    'Quem só "faz app" compete por preço. Quem entrega solução com Inteligência '
-        'Artificial compete por valor.\n\n'
-        'A Gadget Apps Technology compete no segundo grupo — com ambição clara de '
-        'estar entre as melhores do Brasil. Ciclo completo: análise do problema, '
-        'proposta da solução, desenvolvimento e implantação. Best practices '
-        'internacionais. Acessibilidade via IA. Atuação cross-industry. '
-        'Direcionamento estratégico. Eficiência operacional.\n\n'
-        'Somamos a isso consultoria em Análise de Negócios e Processos e consultoria '
-        'em Orquestração de Inteligência Artificial: organizar, conectar e conduzir '
-        'o uso da IA na empresa, para a tecnologia deixar de ser peça isolada e virar '
-        'capacidade de negócio.\n\n'
-        'Empresas de sucesso não contratam discurso. Contratam quem une análise de '
-        'negócio, processo, construção de solução e Inteligência Artificial — com '
-        'ownership, escala e resultado mensurável.\n\n'
-        'Se a sua organização busca esse nível, a Gadget Apps Technology está pronta.\n\n'
+    // GAT-08 — Orquestração de IA
+    'Orquestrar IA é parecido com organizar a cozinha de um restaurante.\n\n'
+        'Cada um tem o seu posto: um prepara, outro cozinha, outro confere antes '
+        'de o prato sair. Se todo mundo fizer tudo ao mesmo tempo, o pedido '
+        'atrasa e sai errado.\n\n'
+        'Com a IA é igual. Uma ferramenta lê documentos, outra responde clientes, '
+        'outra organiza a agenda. Sem um fluxo combinado, cada uma trabalha '
+        'sozinha e o resultado não aparece.\n\n'
+        'A orquestração define a ordem, as regras e o momento em que uma pessoa '
+        'revisa antes da decisão final.\n\n'
+        'É isso que a Gadget Apps Technology faz na consultoria em Orquestração '
+        'de Inteligência Artificial: fazer as ferramentas trabalharem como um time.\n\n'
+        'Na sua empresa, as ferramentas de IA trabalham juntas ou cada uma no '
+        'seu canto?\n\n'
         'Acesse nosso site: $siteUrl\n\n'
         '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
 
-    // GAT-09 — Quatro etapas bem definidas, nenhum atalho
-    'Quatro etapas bem definidas. Nenhum atalho entre o problema e a entrega.\n\n'
-        'Na Gadget Apps Technology, método não é discurso: é o caminho que cada '
-        'projeto percorre.\n\n'
-        'Análise do problema, proposta da solução, construção e implantação — '
-        'com critério em cada etapa e foco em time-to-market, ROI e melhoria '
-        'operacional.\n\n'
-        'É assim que desenvolvemos soluções digitais com Inteligência Artificial '
-        'sob práticas internacionais de discovery, product design e engenharia. '
-        'E é o mesmo rigor que aplicamos nas consultorias em Análise de Negócios '
-        'e Processos — mapear, redesenhar e otimizar a operação — e em Orquestração '
-        'de Inteligência Artificial: organizar como as IAs, as ferramentas e os '
-        'processos da empresa trabalham juntos, em vez de cada área usar uma '
-        'ferramenta isolada sem resultado claro.\n\n'
-        'Usamos IA no produto e no próprio desenvolvimento. Isso reduz custo, '
-        'acelera o go-live e torna tecnologia de alto nível acessível a qualquer '
-        'porte e segmento.\n\n'
-        'Se a sua organização busca direcionamento estratégico com execução de '
-        'ponta a ponta, a conversa é com a Gadget Apps Technology.\n\n'
+    // GAT-09 — Processos: antes e depois (única menção curta ao ciclo)
+    'Onde as informações se perdem na sua empresa?\n\n'
+        'Um cenário comum em equipes comerciais: cada vendedor tem a própria '
+        'planilha de clientes. Ninguém sabe quem já foi atendido, e oportunidades '
+        'ficam pelo caminho.\n\n'
+        'Depois de organizar: um único fluxo, com a IA lembrando o próximo '
+        'contato e resumindo cada conversa para quem assumir o cliente.\n\n'
+        'O que mudou? Primeiro entendemos como o time realmente trabalha. Depois '
+        'desenhamos o processo novo junto com ele. Só então entra a tecnologia.\n\n'
+        'Quando é preciso construir uma solução, a Gadget Apps Technology segue '
+        'esse mesmo caminho: entender o problema, propor, desenvolver e implantar, '
+        'com a equipe junto desde o começo.\n\n'
+        'Qual etapa do seu processo comercial mais perde informação hoje?\n\n'
         'Acesse nosso site: $siteUrl\n\n'
         '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
 
-    // GAT-10 — Método claro, execução de ponta a ponta
-    'Método claro. Execução de ponta a ponta.\n\n'
-        'Projeto de Inteligência Artificial sem método vira experimento caro. Na '
-        'Gadget Apps Technology, cada entrega segue um caminho definido: entender '
-        'o problema, propor a solução, construir e implantar — com critério em '
-        'cada etapa e responsabilidade pelo resultado final.\n\n'
-        'Desenvolvemos soluções digitais com IA sob práticas internacionais de '
-        'discovery, product design e engenharia. Ciclo completo: análise do '
-        'problema, proposta da solução, desenvolvimento e implantação — com foco '
-        'em time-to-market, ROI e melhoria operacional.\n\n'
-        'Além de construir, oferecemos consultoria em Análise de Negócios e '
-        'Processos — mapear, redesenhar e otimizar a operação — e consultoria em '
-        'Orquestração de Inteligência Artificial: organizar como as IAs, as '
-        'ferramentas e os processos da empresa trabalham juntos, em vez de cada '
-        'área usar uma ferramenta isolada sem resultado claro.\n\n'
-        'Usamos IA no produto e no próprio desenvolvimento. Isso reduz custo, '
-        'acelera o go-live e torna tecnologia de alto nível acessível a qualquer '
-        'porte e segmento.\n\n'
-        'Se a sua organização busca direcionamento estratégico com execução de '
-        'ponta a ponta, a conversa é com a Gadget Apps Technology.\n\n'
+    // GAT-10 — Mitos e verdades
+    'Mais três frases que travam projetos de IA.\n\n'
+        'Mito: "Precisamos ter todos os dados perfeitos antes de usar IA."\n'
+        'Verdade: dá para começar com o que já existe e melhorar no caminho. '
+        'Esperar a perfeição costuma significar nunca começar.\n\n'
+        'Mito: "A IA erra, então não serve para a minha empresa."\n'
+        'Verdade: pessoas também erram. Por isso, um bom projeto define onde a IA '
+        'age sozinha e onde uma pessoa confere.\n\n'
+        'Mito: "Projeto de IA leva anos."\n'
+        'Verdade: um primeiro resultado pode aparecer em poucas semanas quando o '
+        'foco é um problema bem escolhido.\n\n'
+        'A Gadget Apps Technology ajuda a sair da dúvida para um primeiro passo '
+        'concreto e fácil de medir.\n\n'
+        'Qual dúvida sobre IA ainda trava as decisões na sua empresa?\n\n'
         'Acesse nosso site: $siteUrl\n\n'
         '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
+
+    // GAT-11 — Dor do cliente
+    'Sua equipe responde as mesmas perguntas todos os dias?\n\n'
+        '"Qual o prazo?", "Tem em estoque?", "Como faço para trocar?". Cada '
+        'resposta leva poucos minutos, mas somadas ocupam horas da semana, e o '
+        'cliente ainda espera na fila.\n\n'
+        'A Inteligência Artificial pode responder o que é padrão, usando as '
+        'informações da própria empresa, e passar para uma pessoa só o que foge '
+        'do comum. O cliente é atendido na hora e a equipe cuida dos casos que '
+        'precisam de atenção.\n\n'
+        'Na Gadget Apps Technology, começamos levantando quais perguntas se '
+        'repetem e quais respostas a empresa já tem prontas.\n\n'
+        'Quais perguntas a sua equipe mais responde repetidamente?\n\n'
+        'Acesse nosso site: $siteUrl\n\n'
+        '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
+
+    // GAT-12 — Dica prática de IA
+    'Antes de contratar uma ferramenta de IA, faça três perguntas.\n\n'
+        '1. Qual problema ela resolve, e quanto tempo esse problema custa hoje?\n'
+        '2. Quem vai usar no dia a dia, e quem confere o resultado?\n'
+        '3. Como vamos saber, em 30 dias, se funcionou?\n\n'
+        'Se alguma resposta não estiver clara, a ferramenta pode esperar. '
+        'Primeiro vem o problema bem definido; depois, a escolha da tecnologia.\n\n'
+        'A Gadget Apps Technology ajuda gestores a responder essas perguntas '
+        'antes de investir, para a IA entrar com objetivo e com forma de medir.\n\n'
+        'Qual dessas perguntas costuma ficar sem resposta na sua empresa?\n\n'
+        'Acesse nosso site: $siteUrl\n\n'
+        '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
+
+    // GAT-13 — Orquestração de IA
+    'Um exemplo de orquestração de IA no financeiro.\n\n'
+        'A nota fiscal chega por e-mail. Uma IA lê o documento e separa os '
+        'dados. O sistema confere com o pedido de compra. Se estiver tudo certo, '
+        'o pagamento é agendado. Se algo não bater, o responsável recebe um '
+        'aviso com o motivo.\n\n'
+        'Ninguém precisa conferir nota por nota. A equipe só cuida das exceções, '
+        'que é onde o olhar de uma pessoa faz diferença.\n\n'
+        'Orquestrar é isso: cada ferramenta com sua tarefa, em uma ordem '
+        'combinada, e uma pessoa no ponto certo do caminho.\n\n'
+        'Essa é a consultoria em Orquestração de Inteligência Artificial da '
+        'Gadget Apps Technology.\n\n'
+        'Quanto do trabalho do seu financeiro é conferir o que já está certo?\n\n'
+        'Acesse nosso site: $siteUrl\n\n'
+        '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
+
+    // GAT-14 — Processos: antes e depois
+    'O cliente reclama duas vezes porque a primeira reclamação se perdeu?\n\n'
+        'Um cenário comum no pós-venda: a reclamação chega por telefone, e-mail '
+        'e redes sociais, e cada canal é anotado em um lugar diferente. Ninguém '
+        'vê o histórico completo.\n\n'
+        'Depois de organizar: todos os canais entram em uma fila só, a IA '
+        'separa por assunto e urgência, e o responsável certo recebe o caso.\n\n'
+        'O ponto de virada não foi a ferramenta. Foi combinar antes quem '
+        'responde o quê e em quanto tempo. A tecnologia só seguiu esse acordo.\n\n'
+        'Na Gadget Apps Technology, a consultoria em Análise de Negócios e '
+        'Processos começa exatamente por esse combinado.\n\n'
+        'Por quantos canais o seu cliente fala com a empresa hoje, e eles '
+        'chegam no mesmo lugar?\n\n'
+        'Acesse nosso site: $siteUrl\n\n'
+        '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
+
+    // GAT-15 — Mitos e verdades
+    'Três ideias sobre IA que confundem muita empresa.\n\n'
+        'Mito: "IA é assunto só do pessoal de TI."\n'
+        'Verdade: quem conhece o processo é quem mais ajuda a IA a dar certo.\n\n'
+        'Mito: "Se a IA escreveu, está certo."\n'
+        'Verdade: ela pode errar com muita segurança. Informação importante '
+        'sempre passa por conferência.\n\n'
+        'Mito: "Usar IA é deixar os dados da empresa expostos."\n'
+        'Verdade: o risco aparece quando não há regras. Com ferramentas '
+        'adequadas e uma política clara do que pode ou não ser enviado, dá para '
+        'usar com segurança.\n\n'
+        'A Gadget Apps Technology ajuda a colocar essas regras no papel antes '
+        'de a IA entrar na rotina.\n\n'
+        'Qual dessas dúvidas aparece mais na sua empresa?\n\n'
+        'Acesse nosso site: $siteUrl\n\n'
+        '#GadgetApps #InteligenciaArtificial #TransformacaoDigital',
+  ];
+
+  /// Pilar de cada legenda (mesma ordem de [captions]).
+  /// Pillar of each caption (same order as [captions]).
+  static const captionPillars = <GatPillar>[
+    GatPillar.dor,
+    GatPillar.dica,
+    GatPillar.orquestracao,
+    GatPillar.processos,
+    GatPillar.mitos,
+    GatPillar.dor,
+    GatPillar.dica,
+    GatPillar.orquestracao,
+    GatPillar.processos,
+    GatPillar.mitos,
+    GatPillar.dor,
+    GatPillar.dica,
+    GatPillar.orquestracao,
+    GatPillar.processos,
+    GatPillar.mitos,
+  ];
+
+  /// Pilar de cada par tipográfico (mesma ordem de [onArt]).
+  /// Pillar of each tipography pair (same order as [onArt]).
+  static const onArtPillars = <GatPillar>[
+    GatPillar.dor,
+    GatPillar.dor,
+    GatPillar.dica,
+    GatPillar.processos,
+    GatPillar.dor,
+    GatPillar.orquestracao,
+    GatPillar.mitos,
+    GatPillar.processos,
+    GatPillar.processos,
+    GatPillar.orquestracao,
+    GatPillar.dica,
+    GatPillar.dor,
+    GatPillar.mitos,
+    GatPillar.mitos,
+    GatPillar.dica,
+    GatPillar.mitos,
+    GatPillar.processos,
+    GatPillar.orquestracao,
+    GatPillar.orquestracao,
+    GatPillar.mitos,
+    GatPillar.processos,
+    GatPillar.mitos,
+    GatPillar.dica,
+    GatPillar.dica,
   ];
 
   /// Tipografia na arte: 24 pares conectados (frase 2 completa a 1).
   /// On-art tipography: 24 connected pairs (phrase 2 completes phrase 1).
   static const onArt = <({String hook, String support})>[
-    (hook: 'Não se prova em slide.', support: 'Se prova em delivery.'),
-    (hook: 'Diagnóstico primeiro.', support: 'Depois o go-live com IA.'),
-    (hook: 'Começa no problema.', support: 'Só então a solução e o build.'),
-    (hook: 'Discovery sem pressa.', support: 'Delivery com ownership.'),
-    (hook: 'Método claro.', support: 'Execução de ponta a ponta.'),
-    (hook: 'Quatro etapas.', support: 'Análise, proposta, build e implantação.'),
-    (hook: 'Prova no go-live.', support: 'E na operação que vem depois.'),
-    (hook: 'Não compete por preço.', support: 'Compete por valor com IA.'),
-    (hook: 'Processo antes da ferramenta.', support: 'IA a serviço do negócio.'),
-    (hook: 'Orquestra a IA.', support: 'Para o processo render de verdade.'),
-    (hook: 'Análise de verdade.', support: 'Proposta que vira produto.'),
-    (hook: 'Menos hype.', support: 'Mais entrega mensurável.'),
-    (hook: 'Parceiro de solução.', support: 'Não só fornecedor de código.'),
-    (hook: 'Escala acessível.', support: 'Padrão internacional, qualquer porte.'),
-    (hook: 'Roadmap claro.', support: 'Arquitetura escalável.'),
-    (hook: 'Conhecimento aplicado.', support: 'Estratégia e tecnologia no mesmo ciclo.'),
-    (hook: 'Entrega no prazo.', support: 'Escopo claro desde a proposta.'),
-    (hook: 'IA com governança.', support: 'Útil na operação, não só no piloto.'),
-    (hook: 'Cada etapa tem dono.', support: 'Nada fica no meio do caminho.'),
-    (hook: 'Do briefing ao go-live.', support: 'Um time, um método.'),
-    (hook: 'Processo mapeado.', support: 'Automação com propósito.'),
-    (hook: 'Proposta com número.', support: 'Prazo, escopo e resultado esperado.'),
+    (hook: 'Mesma pergunta todo dia?', support: 'A IA responde o que é padrão.'),
+    (hook: 'Copia e cola o dia todo?', support: 'A IA lança no lugar certo.'),
+    (hook: 'Comece pela dor.', support: 'Não pela ferramenta da moda.'),
+    (hook: 'Processo primeiro.', support: 'Automação depois.'),
+    (hook: 'Relatório de uma semana?', support: 'A IA resume em minutos.'),
+    (hook: 'Várias IAs soltas?', support: 'Orquestre como um time.'),
+    (hook: 'Mito: IA é cara.', support: 'Verdade: dá para começar pequeno.'),
+    (hook: 'Orçamento leva dias?', support: 'Um fluxo único resolve no mesmo dia.'),
+    (hook: 'Processo bagunçado?', support: 'Automatizar só acelera a bagunça.'),
+    (hook: 'Orquestrar IA.', support: 'Cada ferramenta no seu posto.'),
+    (hook: 'Peça como a um colega novo.', support: 'Objetivo, contexto e exemplo.'),
+    (hook: 'Números em cinco planilhas?', support: 'A IA junta e avisa o que mudou.'),
+    (hook: 'Mito: IA substitui a equipe.', support: 'Verdade: ela tira o repetitivo.'),
+    (hook: 'Mito: só para empresa grande.', support: 'Verdade: serve a qualquer porte.'),
+    (hook: 'Liste 5 tarefas repetidas.', support: 'Comece a IA por elas.'),
+    (hook: 'A IA erra?', support: 'Defina onde uma pessoa confere.'),
+    (hook: 'Uma planilha por vendedor?', support: 'Um fluxo para o time todo.'),
+    (hook: 'IA com regras claras.', support: 'Uma pessoa revisa a decisão final.'),
+    (hook: 'Como numa cozinha.', support: 'Cada ferramenta faz a sua parte.'),
+    (hook: 'Primeiro resultado.', support: 'Em semanas, não em anos.'),
+    (hook: 'Mapeie antes.', support: 'Automatize com propósito.'),
+    (hook: 'Dados perfeitos?', support: 'Comece com o que já existe.'),
     (hook: 'Piloto não é produto.', support: 'Produto roda na operação.'),
-    (hook: 'Tecnologia que a equipe usa.', support: 'Adoção vale tanto quanto código.'),
+    (hook: 'Tecnologia que a equipe usa.', support: 'Adoção vale tanto quanto ferramenta.'),
   ];
 
   /// Cena elaborada do still/motion por índice tipográfico (24 variantes).
@@ -242,9 +374,10 @@ abstract final class GadgetAppsCaptionBank {
     'CENA ELABORADA (ÚNICA): sala de diretoria com TV 85" de roadmap + maquete '
         '3D na mesa de reunião longa; luz de janela. Foguete no centro da mesa '
         'executiva. Sem war-room escura.',
-    'CENA ELABORADA (ÚNICA): atelier de quatro estações no chão (análise / '
-        'proposta / build / implantação) com cones e placas; vista ampla. '
-        'Foguete no centro do círculo. Sem desk único.',
+    'CENA ELABORADA (ÚNICA): central de atendimento clara — três estações com '
+        'headset, tablet e notebook, cada tela com um ícone diferente ligado às '
+        'outras por linhas de luz no ar (sem texto legível); vista ampla. '
+        'Foguete no centro da bancada. Sem desk único.',
     'CENA ELABORADA (ÚNICA): data-center aisle — racks, LEDs, técnico com tablet; '
         'profundidade de corredor. Foguete no carrinho de ferramentas. Sem office desk.',
     'CENA ELABORADA (ÚNICA): lounge de proposta comercial — sofá, TV com '
@@ -307,30 +440,30 @@ abstract final class GadgetAppsCaptionBank {
   /// Abertura falável da narração (alinhada ao par tipográfico).
   /// Speakable narration opening (aligned to the tipography pair).
   static const narrationOpenings = <String>[
-    'Startup de Inteligência Artificial não se prova em slide. Se prova em delivery.',
-    'Diagnóstico primeiro. Depois o go-live com Inteligência Artificial.',
-    'Transformação digital começa no problema — só então a solução e o build.',
-    'Discovery sem pressa. Delivery com ownership.',
-    'Método claro. Execução de ponta a ponta.',
-    'Quatro etapas: análise, proposta, build e implantação.',
-    'A prova está no go-live — e na operação que vem depois.',
-    'Não compete por preço. Compete por valor com Inteligência Artificial.',
-    'Processo antes da ferramenta. IA a serviço do negócio.',
-    'Orquestra a Inteligência Artificial para o processo render de verdade.',
-    'Análise de verdade. Proposta que vira produto.',
-    'Menos hype. Mais entrega mensurável.',
-    'Parceiro de solução — não só fornecedor de código.',
-    'Escala acessível: padrão internacional para qualquer porte.',
-    'Roadmap claro. Arquitetura escalável.',
-    'Conhecimento aplicado: estratégia e tecnologia no mesmo ciclo.',
-    'Entrega no prazo começa na proposta: escopo claro desde o primeiro dia.',
-    'Inteligência Artificial com governança: útil na operação, não só no piloto.',
-    'Cada etapa tem dono. Nada fica no meio do caminho.',
-    'Do briefing ao go-live: um time, um método.',
-    'Processo mapeado primeiro. Automação com propósito depois.',
-    'Proposta com número: prazo, escopo e resultado esperado.',
+    'Sua equipe responde a mesma pergunta todo dia? A Inteligência Artificial responde o que é padrão.',
+    'Sua equipe copia e cola dados o dia todo? A Inteligência Artificial lança tudo no lugar certo.',
+    'Comece a Inteligência Artificial pela dor do negócio, não pela ferramenta da moda.',
+    'Primeiro organize o processo. Depois automatize.',
+    'O relatório do mês leva uma semana? Com Inteligência Artificial, sai resumido em minutos.',
+    'Várias ferramentas de Inteligência Artificial soltas? Faça todas trabalharem como um time.',
+    'Mito: Inteligência Artificial é cara. Verdade: dá para começar pequeno e medir o resultado.',
+    'O orçamento leva dias? Um fluxo único resolve no mesmo dia.',
+    'Automatizar um processo bagunçado só faz a bagunça andar mais rápido.',
+    'Orquestrar Inteligência Artificial é colocar cada ferramenta no seu posto.',
+    'Peça para a Inteligência Artificial como pediria a um colega novo: objetivo, contexto e exemplo.',
+    'Números espalhados em cinco planilhas? A Inteligência Artificial junta tudo e avisa o que mudou.',
+    'Mito: a Inteligência Artificial substitui a equipe. Verdade: ela tira o trabalho repetitivo.',
+    'Mito: Inteligência Artificial é só para empresa grande. Verdade: serve a qualquer porte.',
+    'Liste cinco tarefas que a equipe repete toda semana. Comece a Inteligência Artificial por elas.',
+    'A Inteligência Artificial erra? Pessoas também. Defina onde uma pessoa confere.',
+    'Cada vendedor com a própria planilha? Um fluxo único organiza o time todo.',
+    'Inteligência Artificial com regras claras: uma pessoa revisa a decisão final.',
+    'Como numa cozinha de restaurante: cada ferramenta faz a sua parte.',
+    'Um primeiro resultado com Inteligência Artificial aparece em semanas, não em anos.',
+    'Mapeie o processo antes. Depois automatize com propósito.',
+    'Não espere ter dados perfeitos. Comece com o que já existe.',
     'Piloto não é produto. Produto é o que roda na operação.',
-    'Tecnologia que a equipe usa: adoção vale tanto quanto código.',
+    'Tecnologia que a equipe usa: adoção vale tanto quanto a ferramenta.',
   ];
 
   /// Índice tipográfico (gancho + cena + narração) — 24 slots.
@@ -352,15 +485,30 @@ abstract final class GadgetAppsCaptionBank {
   static String narrationForIndex(int index) {
     final i = index.abs() % narrationOpenings.length;
     return '${narrationOpenings[i]} '
-        'Ciclo completo: consultoria em processos e orquestração de IA. '
+        'Consultoria em processos e orquestração de Inteligência Artificial. '
         'Gadget Apps.';
   }
 
-  /// Escolhe legenda longa (8 textos) alinhada ao slot tipográfico.
-  /// Picks long caption (8 texts) aligned to the tipography slot.
-  static String pick({DateTime? now, int? seed}) {
-    final i = indexFor(seed: seed ?? (now ?? DateTime.now()).microsecondsSinceEpoch);
-    return captions[i % captions.length];
+  /// Pilar do gancho da arte (null se o gancho não for do banco).
+  /// Pillar of the on-art hook (null when the hook is not from the bank).
+  static GatPillar? pillarForHook(String hook) {
+    final h = hook.trim();
+    if (h.isEmpty) return null;
+    final i = onArt.indexWhere((p) => p.hook == h);
+    return i < 0 ? null : onArtPillars[i];
+  }
+
+  /// Escolhe legenda longa; com gancho do banco, sorteia dentro do mesmo pilar.
+  /// Picks a long caption; with a bank hook, draws within the same pillar.
+  static String pick({DateTime? now, int? seed, String hook = ''}) {
+    final s = (seed ?? (now ?? DateTime.now()).microsecondsSinceEpoch).abs();
+    final pillar = pillarForHook(hook);
+    if (pillar == null) return captions[s % captions.length];
+    final pool = [
+      for (var i = 0; i < captions.length; i++)
+        if (captionPillars[i] == pillar) captions[i],
+    ];
+    return pool[s % pool.length];
   }
 
   /// Par gancho/suporte do slot tipográfico (24).
@@ -372,9 +520,13 @@ abstract final class GadgetAppsCaptionBank {
   /// Resumo de estilo para prompts de IA (não é a legenda final).
   /// Style summary for AI prompts (not the final caption).
   static const styleGuidePt =
-      'Legendas GAT oficiais: gancho forte na 1ª linha; 2–4 parágrafos B2B '
-      '(ciclo análise→proposta→desenvolvimento→implantação; consultoria em '
-      'Análise de Negócios e Processos + Orquestração de IA; IA no produto e '
-      'no desenvolvimento); fecho afiado; CTA com site; sem assinatura CEO '
-      'por padrão; tipografia on-art = 24 pares conectados (frase 2 completa a 1).';
+      'Legendas GAT oficiais: gancho forte na 1ª linha (pergunta de dor, dica, '
+      'mito ou comparação simples); 2–4 parágrafos curtos em linguagem clara '
+      'para gestores, num destes pilares: dor real do cliente e como a IA '
+      'resolve; dica prática de IA; orquestração de IA explicada com exemplo; '
+      'processo antes e depois; mitos e verdades sobre IA nas empresas. '
+      'Ciclo análise→proposta→desenvolvimento→implantação só como menção curta '
+      'e rara, nunca como tema. Fecha com pergunta que convide a comentar; '
+      'CTA com site; sem assinatura CEO por padrão; tipografia on-art = 24 '
+      'pares conectados (frase 2 completa a 1).';
 }

@@ -58,13 +58,14 @@ enum PostFormat {
       );
 }
 
-/// Canais de publicação (Meta + Threads + YouTube Shorts no Reels dual).
-/// Publish channels (Meta + Threads + YouTube Shorts on dual Reels).
+/// Canais de publicação (Meta + Threads + YouTube Shorts no Reels dual + LinkedIn).
+/// Publish channels (Meta + Threads + YouTube Shorts on dual Reels + LinkedIn).
 enum PostChannel {
   facebookPage('facebook_page', 'Facebook Página'),
   instagram('instagram', 'Instagram'),
   threads('threads', 'Threads'),
-  youtube('youtube', 'YouTube');
+  youtube('youtube', 'YouTube'),
+  linkedin('linkedin', 'LinkedIn');
 
   const PostChannel(this.id, this.label);
   final String id;
@@ -368,6 +369,8 @@ class SocialPost {
         fromResult = sub(meta, 'instagram');
       } else if (ch == PostChannel.threads) {
         fromResult = sub(publishResult, 'threads');
+      } else if (ch == PostChannel.linkedin) {
+        fromResult = sub(publishResult, 'linkedin');
       } else {
         fromResult = sub(publishResult, 'youtube');
       }

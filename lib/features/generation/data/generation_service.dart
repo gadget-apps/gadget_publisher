@@ -269,7 +269,10 @@ class GenerationService {
 
     final seed = DateTime.now().millisecondsSinceEpoch;
     final caption = switch (post.brand) {
-      PostBrand.gadgetApps => GadgetAppsCaptionBank.pick(seed: seed),
+      PostBrand.gadgetApps => GadgetAppsCaptionBank.pick(
+          seed: seed,
+          hook: built.brief.hookOnArt,
+        ),
       PostBrand.diariaSegura => DiariaSeguraCaptionBank.pick(seed: seed),
       PostBrand.angelsCare => AngelsCareCaptionBank.pickAligned(
           brief: built.brief,
@@ -1010,7 +1013,7 @@ class GenerationService {
             excludeText: excludeText,
           );
         case PostBrand.gadgetApps:
-          return GadgetAppsCaptionBank.pick(seed: seed);
+          return GadgetAppsCaptionBank.pick(seed: seed, hook: hook);
         case PostBrand.diariaSegura:
           return DiariaSeguraCaptionBank.pick(seed: seed);
       }
@@ -1546,7 +1549,10 @@ class GenerationService {
           fields['captionEdited'] = false;
         }
       } else if (post.brand == PostBrand.gadgetApps) {
-        final bank = GadgetAppsCaptionBank.pick(seed: bankSeed);
+        final bank = GadgetAppsCaptionBank.pick(
+          seed: bankSeed,
+          hook: post.creativeBrief.hookOnArt,
+        );
         fields['caption'] = bank;
         fields['captionSuggested'] = bank;
         fields['captionEdited'] = false;

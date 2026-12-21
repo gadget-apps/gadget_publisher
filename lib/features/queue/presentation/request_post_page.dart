@@ -194,9 +194,13 @@ class _RequestPostPageState extends State<RequestPostPage> {
       if (!mounted) return;
       final gridDay = FixedWeeklyGrid.tryParseDayKey(widget.suggestedDay);
       final channels = _isAvulso
-          ? PostingSchedulePolicy.normalizeChannels(
-              PostingSchedulePolicy.defaultChannels,
-              format: format,
+          ? PostingSchedulePolicy.withLinkedin(
+              _brand,
+              format,
+              PostingSchedulePolicy.normalizeChannels(
+                PostingSchedulePolicy.defaultChannels,
+                format: format,
+              ),
             )
           : FixedWeeklyGrid.channelsForGridSlot(
               brand: _brand,
