@@ -10,69 +10,36 @@ void main() {
       expect(PostChannel.linkedin.label, 'LinkedIn');
     });
 
-    test('AGC e GAT no Feed usam LinkedIn', () {
-      expect(
-        PostingSchedulePolicy.brandUsesLinkedin(
-          PostBrand.angelsCare,
-          PostFormat.feed,
-        ),
-        isTrue,
-      );
-      expect(
-        PostingSchedulePolicy.brandUsesLinkedin(
-          PostBrand.gadgetApps,
-          PostFormat.feed,
-        ),
-        isTrue,
-      );
-      for (final b in [PostBrand.diariaSegura]) {
-        expect(
-          PostingSchedulePolicy.brandUsesLinkedin(b, PostFormat.feed),
-          isFalse,
-        );
-      }
-      for (final f in [PostFormat.reels, PostFormat.stories]) {
-        expect(
-          PostingSchedulePolicy.brandUsesLinkedin(PostBrand.angelsCare, f),
-          isFalse,
-        );
-      }
+    test('só o Feed usa LinkedIn', () {
+      expect(PostingSchedulePolicy.usesLinkedin(PostFormat.feed), isTrue);
+      expect(PostingSchedulePolicy.usesLinkedin(PostFormat.reels), isFalse);
+      expect(PostingSchedulePolicy.usesLinkedin(PostFormat.stories), isFalse);
     });
 
-    test('grade: AGC e GAT Feed ganham LinkedIn uma vez; DS e Reels não', () {
-      final agcFeed = FixedWeeklyGrid.channelsForGridSlot(
-        brand: PostBrand.angelsCare,
-        format: PostFormat.feed,
-      );
-      expect(agcFeed.where((c) => c == PostChannel.linkedin).length, 1);
-      final gatFeed = FixedWeeklyGrid.channelsForGridSlot(
-        brand: PostBrand.gadgetApps,
-        format: PostFormat.feed,
-      );
-      expect(gatFeed.where((c) => c == PostChannel.linkedin).length, 1);
-      final dsFeed = FixedWeeklyGrid.channelsForGridSlot(
-        brand: PostBrand.diariaSegura,
-        format: PostFormat.feed,
-      );
-      expect(dsFeed, isNot(contains(PostChannel.linkedin)));
-      final agcReels = FixedWeeklyGrid.channelsForGridSlot(
-        brand: PostBrand.angelsCare,
-        format: PostFormat.reels,
-      );
-      expect(agcReels, isNot(contains(PostChannel.linkedin)));
+    test('grade: Feed das três marcas ganha LinkedIn uma vez; Reels não', () {
+      for (final brand in PostBrand.values) {
+        final feed = FixedWeeklyGrid.channelsForGridSlot(
+          brand: brand,
+          format: PostFormat.feed,
+        );
+        expect(
+          feed.where((c) => c == PostChannel.linkedin).length,
+          1,
+          reason: brand.code,
+        );
+        final reels = FixedWeeklyGrid.channelsForGridSlot(
+          brand: brand,
+          format: PostFormat.reels,
+        );
+        expect(reels, isNot(contains(PostChannel.linkedin)));
+      }
     });
 
     test('withLinkedin não duplica', () {
-      final once = PostingSchedulePolicy.withLinkedin(
-        PostBrand.angelsCare,
-        PostFormat.feed,
-        const [PostChannel.facebookPage],
-      );
-      final twice = PostingSchedulePolicy.withLinkedin(
-        PostBrand.angelsCare,
-        PostFormat.feed,
-        once,
-      );
+      final once = PostingSchedulePolicy.withLinkedin(PostFormat.feed, const [
+        PostChannel.facebookPage,
+      ]);
+      final twice = PostingSchedulePolicy.withLinkedin(PostFormat.feed, once);
       expect(twice, once);
     });
 
