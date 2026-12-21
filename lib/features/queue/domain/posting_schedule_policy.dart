@@ -133,20 +133,27 @@ abstract final class PostingSchedulePolicy {
     // Stories (and off-grid formats) fall back to peak windows.
     // Só slots Meta da grade (espelho YouTube não gera horário extra).
     // Meta grid slots only (YouTube mirror does not add an extra time).
-    final gridSlots = FixedWeeklyGrid.slots
-        .where(
-          (s) => s.brand == brand && s.format == format && !s.isChannelMirror,
-        )
-        .toList();
+    // A grade muda com a data (antiga → balanceada), então escolhe por semana.
+    // The grid changes with the date (old → balanced), so pick it per week.
+    List<FixedEditorialSlot> gridSlotsOf(DateTime weekMonday) =>
+        FixedWeeklyGrid.slotsOn(weekMonday)
+            .where(
+              (s) =>
+                  s.brand == brand && s.format == format && !s.isChannelMirror,
+            )
+            .toList();
+    final hasGrid =
+        gridSlotsOf(clock).isNotEmpty ||
+        gridSlotsOf(FixedWeeklyGrid.balancedGridStartDay).isNotEmpty;
 
-    if (gridSlots.isNotEmpty) {
+    if (hasGrid) {
       final today = DateTime(clock.year, clock.month, clock.day);
       final monday = today.subtract(
         Duration(days: today.weekday - DateTime.monday),
       );
       for (var week = 0; week < 8 && out.length < count; week++) {
         final weekMonday = monday.add(Duration(days: week * 7));
-        for (final slot in gridSlots) {
+        for (final slot in gridSlotsOf(weekMonday)) {
           if (out.length >= count) break;
           final candidate = slot.atOnWeek(weekMonday);
           if (!candidate.isAfter(clock)) continue;
