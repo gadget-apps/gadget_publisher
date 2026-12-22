@@ -1,3 +1,4 @@
+import '../../generation/domain/caption_quality.dart';
 import 'social_post.dart';
 
 /// Roteiro falado: só texto que a voz consegue ler sem distorcer.
@@ -57,6 +58,7 @@ class SpokenNarration {
     // Drop odd quote glyphs; keep plain " '.
     t = t.replaceAll(RegExp(r'[“”„«»]'), '"');
     t = t.replaceAll(RegExp(r"[‘’`]"), "'");
+    t = expandAiAbbreviationPt(t);
     return t.trim();
   }
 

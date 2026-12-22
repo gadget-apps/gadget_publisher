@@ -105,12 +105,13 @@ abstract final class AngelsCareTipStrategy {
       captionSeedHint:
           'dica: organizar rotina no app Angel\'s Care (substitui quadro na parede)',
       sceneContextEn:
-          'LOCATION: kitchen / dining table with a PHONE or tablet showing Angel\'s Care '
-          'shared agenda UI (NOT a cork wall board as the hero tip). '
-          'Professional caregiver in scrub beside 80+ updating the app (care-touch OK); '
-          'family if present observes aside — NO care-touch. '
-          'Lino (if ON) points at the phone — APP is the hero prop. '
-          'HARD FAIL: wall chart tip; family as the caregiver next to the elderly.',
+          'LOCATION: sunlit kitchen / dining table (front-3/4 shot of the people — NO cork wall '
+          'board, NO tablet on a stand). Professional caregiver in scrub beside 80+ holds a '
+          'smartphone naturally in hand with ONLY THE MATTE REAR CASE / BACK COVER visible to '
+          'the camera (front screen faces the caregiver only, 100% hidden from the camera lens — '
+          'ZERO visible screen or UI); family if present observes aside — NO care-touch. '
+          'Lino (if ON) rests a hand on the table. '
+          'HARD FAIL: visible phone/tablet screen or fake app icons; wall chart; family as caregiver.',
     ),
     AngelsCareTipTheme(
       id: 'ac_fam_queda',
@@ -194,11 +195,12 @@ abstract final class AngelsCareTipStrategy {
       captionSeedHint:
           'dica cuidador: marcar a tarefa como feita na agenda do app Angel\'s Care',
       sceneContextEn:
-          'LOCATION: small entry table / kitchen counter right after a care task (NOT sofa portrait). '
-          'ONE caregiver ticking a task as DONE on the Angel\'s Care agenda on a phone '
-          '(task row turns green; no readable names); APP is the hero; '
-          'Lino (if ON) points at the phone — HARD FAIL: paper notebook as the tip; '
-          'any mood / appetite / incident log screen (that feature does not exist).',
+          'LOCATION: small entry table / kitchen counter right after a care task (front-3/4 shot '
+          'of the caregiver — NOT sofa portrait, NO paper notebook, NO tablet). '
+          'ONE caregiver in scrub holds a smartphone in hand checking off the routine, with ONLY '
+          'THE BACK COVER / REAR SHELL of the phone visible to the camera (front screen faces the '
+          'caregiver, 100% hidden from the camera lens — ZERO visible UI/screen); '
+          'Lino (if ON) beside the counter. HARD FAIL: visible phone screen; paper notebook.',
     ),
     AngelsCareTipTheme(
       id: 'ac_pro_uniforme',
@@ -258,10 +260,12 @@ abstract final class AngelsCareTipStrategy {
           'dica de alinhamento família+cuidador na agenda do app Angel\'s Care',
       sceneContextEn:
           'LOCATION: airy sunlit veranda / balcony nook on the first day of a shift '
-          '(NOT a dining-table paper meeting, NOT cork wall board, NOT armchair hug). '
-          'Family member and caregiver in scrub stand with a clear respectful gap sharing '
-          'daily preferences on the Angel\'s Care app while 80+ enjoys tea in a rattan chair nearby; '
-          'Lino (if ON) gestures toward the phone — calm alignment moment.',
+          '(front-3/4 shot — NOT dining-table paper meeting, NOT cork wall board, NO tablet). '
+          'Family member and caregiver in scrub stand with a clear respectful gap aligning '
+          'daily preferences while caregiver holds a smartphone with ONLY THE BACK COVER visible '
+          'to the camera (front screen 100% hidden from the camera lens); 80+ enjoys tea in a '
+          'rattan chair nearby; Lino (if ON) rests a hand on the chair/railing. '
+          'HARD FAIL: visible phone/tablet screen or fake app UI.',
     ),
     AngelsCareTipTheme(
       id: 'ac_both_quadro',
@@ -282,12 +286,14 @@ abstract final class AngelsCareTipStrategy {
           'dica: rotina compartilhada no app Angel\'s Care '
           '(app = quadro automatizado; NUNCA recomendar quadro na parede)',
       sceneContextEn:
-          'LOCATION: dining table / kitchen counter with PHONE or tablet showing '
-          'Angel\'s Care shared agenda (two roles visible). '
-          'Family AND caregiver update the SAME app (space between adults, no touch); '
-          'Lino (if ON) points at the screen — APP is hero. '
-          'HARD FAIL: cork/magnetic wall board as the tip solution; '
-          'caption/scene that tells people to hang a routine chart on the wall.',
+          'LOCATION: warm sunlit dining table / kitchen counter (front-3/4 shot of the people — '
+          'NO tablet propped on the table, NO cork/magnetic wall board, NO paper chart). '
+          'Caregiver in scrub beside 80+ and family member across with a respectful gap each hold '
+          'their own smartphone in hand with ONLY THE MATTE REAR CASE / BACK COVER visible to the '
+          'camera (front screen faces each person\'s eyes, 100% HIDDEN from the camera lens — '
+          'ZERO visible screen, tiles, or icons). Lino (if ON) stands beside the table. '
+          'HARD FAIL: tablet on a stand facing the viewer; visible phone/tablet screen or fake UI; '
+          'cork/magnetic wall board as the tip solution.',
     ),
     // Passagem de plantão: 2 CUIDADORES (quem sai → quem entra). Não é cena família+cuidador.
     // Shift handoff: 2 CAREGIVERS (outgoing → incoming). Not a family+caregiver scene.
@@ -336,11 +342,12 @@ abstract final class AngelsCareTipStrategy {
           'dica família: lembrete do remédio na Agenda Inteligente do app, repetindo '
           'todo dia (sem registro de quem deu)',
       sceneContextEn:
-          'LOCATION: kitchen counter / dining table with a phone showing the Angel\'s Care '
-          'agenda creating a daily medication REMINDER task (time + simple pill icon; '
-          'no readable names or doses); caregiver in scrub beside 80+; family observes aside. '
-          'APP is hero — HARD FAIL: paper medicine chart on the wall; any '
-          '"who gave / mark as given" log screen (that feature does not exist).',
+          'LOCATION: kitchen counter / dining table with a closed pill box and water glass '
+          '(front-3/4 shot — NO tablet on stand, NO paper wall chart). Caregiver in scrub beside '
+          '80+; family member aside holds a smartphone in hand setting the daily reminder with '
+          'ONLY THE MATTE REAR CASE / BACK COVER of the phone visible to the camera (front screen '
+          '100% hidden from the camera lens — ZERO visible UI, icons, or text). '
+          'HARD FAIL: visible phone/tablet screen; paper medicine chart on the wall.',
     ),
     AngelsCareTipTheme(
       id: 'ac_fam_presenca',
@@ -393,10 +400,11 @@ abstract final class AngelsCareTipStrategy {
           'e mostra o que ficou atrasado.',
       captionSeedHint: 'dica cuidador: avisos da agenda do app antes de cada tarefa',
       sceneContextEn:
-          'LOCATION: bright residential hallway / sideboard with wall clock during the shift; '
-          'caregiver glances at a phone showing the Angel\'s Care push reminder '
-          '(yellow upcoming task card; no readable names) while staying beside the 80+ — APP hero. '
-          'HARD FAIL: paper notebook as tip; mood / appetite log screen (does not exist).',
+          'LOCATION: bright residential hallway / sideboard with wall clock during the shift '
+          '(front-3/4 shot — NO tablet, NO paper notebook); caregiver in scrub stays beside the '
+          '80+ and glances calmly at a smartphone held in hand with ONLY THE REAR CASE / BACK '
+          'COVER visible to the camera (front screen 100% hidden from the camera lens — ZERO '
+          'visible UI or cards). HARD FAIL: visible phone screen; paper notebook as tip.',
     ),
     AngelsCareTipTheme(
       id: 'ac_both_combinado',
@@ -413,11 +421,12 @@ abstract final class AngelsCareTipStrategy {
       captionSeedHint:
           'dica ponte: avisar mudanças na hora pelo chat do app Angel\'s Care (recurso Premium)',
       sceneContextEn:
-          'LOCATION: bright home entrance / hallway doorway (NOT dining-table agenda clone). '
-          'Caregiver in scrub beside 80+ sends a quick update in the Angel\'s Care chat on a phone '
-          '(simple message bubbles, no WhatsApp/third-party UI), while family member at a respectful '
-          'gap reads the update on their own phone — Lino (if ON) between the phones. '
-          'HARD FAIL: paper sticky notes on fridge/wall.',
+          'LOCATION: bright home entrance / hallway doorway (front-3/4 shot — NOT dining-table '
+          'clone, NO tablet on stand). Caregiver in scrub beside 80+ holds a smartphone sending '
+          'a quick update, while family member at a respectful gap checks their own smartphone — '
+          'BOTH phones seen ONLY FROM THEIR REAR CASE / BACK COVER (front screens facing the '
+          'people only, 100% hidden from the camera lens — ZERO visible chat bubbles or UI). '
+          'HARD FAIL: visible phone/tablet screens; paper sticky notes on fridge/wall.',
     ),
   ];
 

@@ -249,7 +249,9 @@ Obey BRAND IDENTITY + SCENE DIRECTION below (stated once) — do not reinvent id
       'Match prior posts of this brand (series): wardrobe, mascot scale, logo, casting ages.',
       'Text never covers faces or the main interaction; logo never covers text or mascot face.',
       'If the frame is tight: remove props first, never compress people.',
-      'PLAIN LANGUAGE: no technical jargon, English acronyms, or pipeline/tool names on the still.',
+      'PLAIN LANGUAGE: no technical jargon, English acronyms, or pipeline/tool names on the still; NEVER write the abbreviation "IA" or "IAs" — always write "Inteligência Artificial" in full.',
+      'FOOTER GRADIENT LOCK (HARD FAIL): full-bleed scene melting into the lower typography footer via a smooth, gradual vertical alpha gradient — NEVER a sharp straight horizontal razor-cut line or solid rectangular banner slicing props/people.',
+      'DEVICE SCREEN BAN (HARD FAIL): NEVER show the front screen or UI of any phone, tablet, or laptop to the camera — show ONLY the matte rear case / back cover of a smartphone in hand (or outer back lid of an open laptop), screen 100% hidden from viewer; NEVER prop a tablet/iPad on a table stand; ZERO fake app icons/tiles/cards.',
     ];
     switch (brand) {
       case PostBrand.angelsCare:
@@ -263,7 +265,9 @@ Obey BRAND IDENTITY + SCENE DIRECTION below (stated once) — do not reinvent id
           // App = quadro automatizado — still/cena não vendem cartaz na parede.
           // App = automated board — still/scene must not sell a wall chart.
           'APP LOCK (HARD FAIL): for rotina/agenda/papéis família+cuidador, the hero tool is '
-              'the Angel\'s Care app (phone/tablet agenda UI). FORBIDDEN as the tip solution: '
+              'the Angel\'s Care app on a smartphone held in hand (seen ONLY from its rear back '
+              'cover — screen 100% hidden from the camera, NEVER a tablet on a stand, NEVER '
+              'visible screen/icons). FORBIDDEN as the tip solution: '
               'cork/magnetic wall board, fridge paper chart, printed two-column chore list sold '
               'as “install on the wall”. Physical board may appear only as metaphor that the '
               'APP replaces — never as the instruction to hang a chart.',

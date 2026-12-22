@@ -209,7 +209,7 @@ Prior ${brand.label} posts define the series look — match wardrobe, scale, log
         'ALWAYS: professional caregiver in SAME scrub/polo next to + touching elderly; '
         'care recipient looks 80+; family never plays caregiver; '
         'bridge/family-with-observer: never family↔professional touch; '
-        'when Lino ON: ${BrandGoldenRule.linoSizeLockEn} + '
+        'when Lino ON: ~1.50 m scale (head at adult shoulder/chin) + '
         'SAME wardrobe every post; grounded contextual gesture; '
         'max 3 personas + LINO; match prior AC posts (series consistency); '
         'clean hierarchy; avoid heavy white cards',
