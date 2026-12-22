@@ -325,6 +325,35 @@ abstract final class GadgetAppsCaptionBank {
     GatPillar.dica,
   ];
 
+  /// Cluster semântico/visual de cada par [onArt] (evita cenas/metáforas parecidas seguidas).
+  /// Semantic/visual cluster for each [onArt] pair (avoids similar scenes/metaphors in a row).
+  static const onArtClusters = <String>[
+    'atendimento_perguntas', // 0
+    'copia_cola_sistemas', // 1
+    'priorizar_dor', // 2
+    'fluxo_antes_automacao', // 3
+    'relatorio_metricas', // 4
+    'orquestracao_time', // 5
+    'mito_custo_porte', // 6
+    'orcamento_comercial', // 7
+    'fluxo_antes_automacao', // 8
+    'orquestracao_time', // 9
+    'briefing_pedido_claro', // 10
+    'relatorio_metricas', // 11
+    'mito_substituir_equipe', // 12
+    'mito_custo_porte', // 13
+    'priorizar_dor', // 14
+    'governanca_revisao_humana', // 15
+    'orcamento_comercial', // 16
+    'governanca_revisao_humana', // 17
+    'orquestracao_time', // 18
+    'prazo_resultado_rapido', // 19
+    'fluxo_antes_automacao', // 20
+    'dados_imperfeitos', // 21
+    'adocao_operacao', // 22
+    'adocao_operacao', // 23
+  ];
+
   /// Tipografia na arte: 24 pares conectados (frase 2 completa a 1).
   /// On-art tipography: 24 connected pairs (phrase 2 completes phrase 1).
   static const onArt = <({String hook, String support})>[

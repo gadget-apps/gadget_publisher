@@ -110,13 +110,49 @@ abstract final class MotionLectureStrategy {
         t.contains('diarista')) {
       return 'apresentação simples sobre limpeza prática';
     }
+    if (t.contains('mito') || t.contains('verdade')) {
+      return 'contraste visual claro entre mito e prática real de negócio';
+    }
+    if (t.contains('pergunta') ||
+        t.contains('copia e cola') ||
+        t.contains('relatório') ||
+        t.contains('planilha')) {
+      return 'cena concreta eliminando retrabalho operacional com IA';
+    }
+    if (t.contains('colega novo') ||
+        t.contains('5 tarefas') ||
+        t.contains('cinco tarefas') ||
+        t.contains('revis') ||
+        t.contains('confer') ||
+        t.contains('adoção')) {
+      return 'dica prática aplicada pela equipe no dia a dia';
+    }
+    if (t.contains('orquestr') ||
+        t.contains('cozinha') ||
+        t.contains('posto') ||
+        t.contains('ias soltas')) {
+      return 'ferramentas conectadas trabalhando em sequência coordenada';
+    }
     if (t.contains('método') ||
         t.contains('entrega') ||
         t.contains('processo') ||
-        t.contains('orquestra')) {
-      return 'apresentação simples sobre método/entrega (diagrama limpo da marca)';
+        t.contains('mapeie') ||
+        t.contains('fluxo')) {
+      return 'apresentação simples sobre método/entrega (fluxo limpo antes da automação)';
     }
-    return 'apresentação simples da dica, na identidade visual da marca';
+    if (t.contains('luva') ||
+        t.contains('misture') ||
+        t.contains('janela') ||
+        t.contains('eletrônico')) {
+      return 'hábito prático de segurança e proteção na limpeza';
+    }
+    if (t.contains('cliente') ||
+        t.contains('encaixe') ||
+        t.contains('combinado') ||
+        t.contains('guardar')) {
+      return 'alinhamento claro de agenda, valor e combinado da diária';
+    }
+    return 'ação concreta específica deste post na identidade visual da marca';
   }
 
   /// Placa de fundo contextual (opcional), sempre secundária e desfocada.
@@ -166,12 +202,54 @@ abstract final class MotionLectureStrategy {
       return 'vídeo real desfocado de limpeza doméstica prática '
           '(panos/superfície em bokeh)';
     }
+    if (t.contains('mito') || t.contains('verdade')) {
+      return 'ambiente de operação real desfocado ao fundo '
+          '(contraste entre discurso e rotina prática, sem dashboard legível)';
+    }
+    if (t.contains('pergunta') ||
+        t.contains('copia e cola') ||
+        t.contains('relatório') ||
+        t.contains('planilha')) {
+      return 'mesa operacional real desfocada ao fundo '
+          '(atendimento/backoffice em ação silenciosa, sem texto pequeno legível)';
+    }
+    if (t.contains('colega novo') ||
+        t.contains('5 tarefas') ||
+        t.contains('cinco tarefas') ||
+        t.contains('revis') ||
+        t.contains('confer') ||
+        t.contains('adoção')) {
+      return 'dupla ou equipe em reunião rápida desfocada ao fundo '
+          '(colaboração humana em bokeh suave)';
+    }
+    if (t.contains('orquestr') ||
+        t.contains('cozinha') ||
+        t.contains('posto') ||
+        t.contains('ias soltas')) {
+      return 'estações de trabalho conectadas em profundidade desfocada '
+          '(passagem fluida de etapa em bokeh)';
+    }
     if (t.contains('método') ||
         t.contains('entrega') ||
         t.contains('processo') ||
-        t.contains('orquestra')) {
+        t.contains('mapeie') ||
+        t.contains('fluxo')) {
       return 'vídeo real desfocado de workspace / fluxo de trabalho sóbrio '
           '(bokeh corporativo, sem dashboard legível)';
+    }
+    if (t.contains('luva') ||
+        t.contains('misture') ||
+        t.contains('janela') ||
+        t.contains('eletrônico')) {
+      return 'ambiente doméstico ventilado e iluminado em bokeh suave '
+          '(proteção e cuidado prático)';
+    }
+    if (t.contains('cliente') ||
+        t.contains('encaixe') ||
+        t.contains('combinado') ||
+        t.contains('guardar')) {
+      return 'entrada/sala de apartamento BR clara em bokeh suave '
+          '(organização da rotina da diária)';
     }
     return 'vídeo real contextual desfocado alinhado à dica '
         '(atmosfera só — nunca mais nítido que a apresentação)';

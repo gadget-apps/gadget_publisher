@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:file_picker_web/file_picker_web.dart';
@@ -12,10 +11,10 @@ import '../../../core/app_colors.dart';
 import '../../generation/data/generation_service.dart';
 import '../../generation/data/media_upload_service.dart';
 import '../../generation/domain/creative_director.dart';
+import '../../generation/domain/hook_rotation.dart';
 import '../../generation/domain/imagineart_router.dart';
 import '../../settings/data/publisher_settings_service.dart';
 import '../data/editorial_strategy_service.dart';
-import '../domain/angels_care_feature_posts.dart';
 import '../domain/art_engine.dart';
 import '../domain/calendar_focus.dart';
 import '../domain/creative_brief.dart';
@@ -80,6 +79,10 @@ class _RequestPostPageState extends State<RequestPostPage> {
   final _avoid = TextEditingController();
 
   CreativeProposal? _proposal;
+
+  /// Ganchos já exibidos nesta sessão para avançar o contexto a cada "Gerar proposta".
+  /// Hooks already shown in this session so every "Generate proposal" advances context.
+  final _sessionSeenHooks = <String>[];
   bool _showAdjust = false;
   bool _aiMode = true;
   bool _busy = false;
@@ -175,6 +178,13 @@ class _RequestPostPageState extends State<RequestPostPage> {
   }
 
   Future<void> _rebuildProposal() async {
+    final previousHook = _proposal?.brief.hookOnArt.trim() ?? '';
+    if (previousHook.isNotEmpty) {
+      _sessionSeenHooks.removeWhere(
+        (h) => HookRotation.normalize(h) == HookRotation.normalize(previousHook),
+      );
+      _sessionSeenHooks.insert(0, previousHook);
+    }
     setState(() {
       _busyPropose = true;
       _error = null;
@@ -207,21 +217,22 @@ class _RequestPostPageState extends State<RequestPostPage> {
               day: gridDay,
             );
       // Ganchos dos posts recentes da marca (mais novo primeiro): o novo não repete.
-      // Hooks of the brand's recent posts (newest first): the new one does not repeat.
-      var recentHooks = <String>[];
+      // Prioriza posts da mesma semana da grade + cliques de "Gerar proposta" nesta tela.
+      // Prioritizes posts in the same target grid week + "Generate proposal" clicks on screen.
+      var recentHooks = List<String>.of(_sessionSeenHooks);
       try {
         final recent = await context
             .read<EditorialStrategyService>()
             .loadRecent(limit: 100);
-        recentHooks = [
-          for (final p in recent)
-            if (p.brand == _brand &&
-                p.creativeBrief.hookOnArt.trim().isNotEmpty)
-              p.creativeBrief.hookOnArt.trim(),
-        ];
+        recentHooks = HookRotation.orderedRecentHooksForSlot(
+          posts: recent,
+          brand: _brand,
+          gridDay: gridDay,
+          sessionHooksNewestFirst: _sessionSeenHooks,
+        );
       } catch (_) {
-        // Sem histórico: segue só com o sorteio.
-        // No history: falls back to plain random pick.
+        // Sem histórico: segue com a memória da sessão + sorteio rotativo.
+        // No history: falls back to session memory + rotating pick.
       }
       if (!mounted) return;
       final proposal = _director.propose(
@@ -674,6 +685,8 @@ class _RequestPostPageState extends State<RequestPostPage> {
                                     setState(() {
                                       _brand = v;
                                       _avulsoFormat = null;
+                                      _proposal = null;
+                                      _sessionSeenHooks.clear();
                                     });
                                     _rebuildProposal();
                                   },
@@ -789,7 +802,7 @@ class _RequestPostPageState extends State<RequestPostPage> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                '${proposal.brand == PostBrand.angelsCare ? 'Tipo de post: ${AngelsCareFeaturePosts.kindLabelPt((liveBrief ?? proposal.brief).hookOnArt)}\n' : ''}'
+                                'Contexto: ${CreativeDirector.contextLabelPt(proposal.brand, (liveBrief ?? proposal.brief).hookOnArt)}\n'
                                 'Peça: ${liveBrief?.pieceKind.label ?? proposal.brief.pieceKind.label}\n'
                                 '${CreativeBrief.officialMascotLabelPt(_brand)}: ${(liveBrief?.useAnjelino ?? proposal.brief.useAnjelino) ? 'sim' : 'não'}\n'
                                 'Avatar falante: ${(liveBrief?.useTalkingAvatar ?? false) ? 'sim — ele fala o roteiro' : 'não'}\n'
