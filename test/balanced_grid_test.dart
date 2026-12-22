@@ -52,12 +52,23 @@ void main() {
       }
     });
 
-    test('cada marca tem 1 Reels dual no YouTube', () {
+    test('cada marca tem 2 Reels (ambos duais no YouTube) e 1 Feed', () {
       for (final brand in PostBrand.values) {
         final yt = FixedWeeklyGrid.slots.where(
           (s) => s.youtubeMirror && s.brand == brand,
         );
-        expect(yt, hasLength(1), reason: brand.code);
+        expect(yt, hasLength(2), reason: brand.code);
+        final mine = pieces.where((s) => s.brand == brand);
+        expect(
+          mine.where((s) => s.format == PostFormat.reels),
+          hasLength(2),
+          reason: brand.code,
+        );
+        expect(
+          mine.where((s) => s.format == PostFormat.feed),
+          hasLength(1),
+          reason: brand.code,
+        );
       }
     });
 
