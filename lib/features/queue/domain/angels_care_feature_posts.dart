@@ -764,6 +764,71 @@ abstract final class AngelsCareFeaturePosts {
   static String? captionForHook(String hookOnArt) =>
       byHook(hookOnArt)?.fixedCaption;
 
+  /// Cluster visual/semântico de cada funcionalidade (evita colidir com dicas do mesmo tema).
+  /// Visual/semantic cluster for each feature (avoids colliding with tips on the same subject).
+  static const _featureClusters = <String, String>{
+    'ac_app_match': 'busca_match',
+    'ac_app_chat': 'chat_conversa',
+    'ac_app_proposta': 'contrato_proposta',
+    'ac_app_agenda': 'agenda_rotina',
+    'ac_app_remedio': 'remedio',
+    'ac_app_avisos': 'avisos_push',
+    'ac_app_ponto': 'ponto_jornada',
+    'ac_app_sos': 'sos_emergencia',
+    'ac_app_queda': 'queda_seguranca',
+    'ac_app_zona': 'zona_mapa',
+    'ac_app_reembolso': 'reembolso_despesas',
+    'ac_app_avaliacao': 'avaliacao_estrelas',
+    'ac_app_profissional': 'perfil_profissional',
+    'ac_site_busca': 'busca_match',
+    'ac_site_agenda': 'agenda_rotina',
+    'ac_site_chat': 'chat_conversa',
+    'ac_site_contrato': 'contrato_proposta',
+    'ac_site_ponto': 'ponto_jornada',
+    'ac_site_reembolso': 'reembolso_despesas',
+    'ac_site_mapa': 'zona_mapa',
+    'ac_site_seguranca': 'queda_seguranca',
+    'ac_site_cadastro': 'perfil_profissional',
+    'ac_site_ajuda': 'ajuda_suporte',
+  };
+
+  /// Cluster visual/semântico de qualquer gancho AC (dica ou funcionalidade).
+  /// Visual/semantic cluster of any AC hook (tip or feature).
+  static String conceptClusterForHook(String hookOnArt) {
+    final feat = byHook(hookOnArt);
+    if (feat != null) return _featureClusters[feat.id] ?? feat.id;
+    final tip = AngelsCareTipStrategy.byHook(hookOnArt);
+    if (tip != null) {
+      return tip.conceptCluster.isNotEmpty ? tip.conceptCluster : tip.id;
+    }
+    return '';
+  }
+
+  /// Lente editorial de qualquer gancho AC (dica ou funcionalidade).
+  /// Editorial lens of any AC hook (tip or feature).
+  static AngelsCareTipLens? lensForAnyHook(String hookOnArt) =>
+      byHook(hookOnArt)?.lens ?? AngelsCareTipStrategy.byHook(hookOnArt)?.lens;
+
+  /// Alterna estritamente funcionalidades do APP numa vez e do SITE na seguinte.
+  /// Strictly alternates APP features on one turn and SITE features on the next.
+  static List<AngelsCareTipTheme> pickFeaturePool({
+    required Iterable<String> recentHooksNewestFirst,
+    required int seed,
+    int? weekSalt,
+  }) {
+    for (final h in recentHooksNewestFirst) {
+      final prev = byHook(h);
+      if (prev == null) continue;
+      // Última funcionalidade foi do site → agora é vez do app, e vice-versa.
+      // Latest feature was site → now it is app's turn, and vice versa.
+      return prev.id.startsWith('ac_site_') ? appThemes : siteThemes;
+    }
+    if (weekSalt != null) {
+      return weekSalt.isEven ? appThemes : siteThemes;
+    }
+    return seed.isEven ? appThemes : siteThemes;
+  }
+
   /// É a vez de um post de funcionalidade? Sim se nenhum dos últimos
   /// [cycleLength] − 1 ganchos da marca (mais novo primeiro) é de funcionalidade.
   /// Is it a feature post's turn? Yes if none of the last [cycleLength] − 1 brand

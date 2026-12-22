@@ -93,6 +93,32 @@ class CreativeDirector {
 
   final ImagineArtRouter router;
 
+  /// Rótulo legível do contexto/tipo editorial para exibir na tela (todas as marcas).
+  /// Readable editorial context/type label for UI display (all brands).
+  static String contextLabelPt(PostBrand brand, String hookOnArt) {
+    switch (brand) {
+      case PostBrand.angelsCare:
+        final feat = AngelsCareFeaturePosts.byHook(hookOnArt);
+        if (feat != null) {
+          return AngelsCareFeaturePosts.kindLabelPt(hookOnArt);
+        }
+        final tip = AngelsCareTipStrategy.byHook(hookOnArt);
+        if (tip == null) return 'DICA';
+        final lensLabel = switch (tip.lens) {
+          AngelsCareTipLens.family => 'Família',
+          AngelsCareTipLens.caregiver => 'Cuidador profissional',
+          AngelsCareTipLens.both => 'Família + cuidador',
+        };
+        return 'DICA · $lensLabel';
+      case PostBrand.gadgetApps:
+        final p = GadgetAppsCaptionBank.pillarForHook(hookOnArt);
+        return p == null ? 'Pilar B2B' : p.labelPt;
+      case PostBrand.diariaSegura:
+        final t = DiariaSeguraCaptionBank.topicForHook(hookOnArt);
+        return t == null ? 'Dica prática' : t.labelPt;
+    }
+  }
+
   CreativeProposal propose({
     required PostBrand brand,
     required PostFormat format,
@@ -135,8 +161,14 @@ class CreativeDirector {
       profile: profile,
       notes: notes,
       weekly: weekly,
+      gridDay: gridDay,
       random: random,
       recentHooks: recentHooks,
+    );
+    notes.insert(
+      0,
+      'Rodízio de contexto (${brand.label}): '
+      '${contextLabelPt(brand, draft.hookOnArt)}.',
     );
 
     final decision = router.decideAndNormalize(
@@ -166,6 +198,7 @@ class CreativeDirector {
     required BrandVisualProfile profile,
     required List<String> notes,
     WeeklyCreativePlan? weekly,
+    DateTime? gridDay,
     math.Random? random,
     List<String> recentHooks = const [],
   }) {
@@ -242,40 +275,87 @@ class CreativeDirector {
       roll.nextInt(1 << 30),
       roll.nextInt(1 << 30),
     );
-    // GAT/DS: índice tipográfico por pedido, sem repetir gancho recente.
-    // GAT/DS: tipography index per request, never repeating a recent hook.
+    // GAT/DS: rodízio em ordem fixa de contexto/pilar + anti-repetição de cluster.
+    // GAT/DS: fixed-order context/pillar rotation + cluster anti-repetition.
     final gatBankIndex = brand == PostBrand.gadgetApps
-        ? HookRotation.pickIndex(
+        ? HookRotation.pickIndexInFixedCycle<GatPillar>(
             hooks: [for (final a in GadgetAppsCaptionBank.onArt) a.hook],
+            categories: GadgetAppsCaptionBank.onArtPillars,
+            cycleOrder: GatPillar.values,
             seed: varietySalt,
             recentHooksNewestFirst: recentHooks,
+            conceptClusters: GadgetAppsCaptionBank.onArtClusters,
           )
         : 0;
     final dsBankIndex = brand == PostBrand.diariaSegura
-        ? HookRotation.pickIndex(
+        ? HookRotation.pickIndexInFixedCycle<DsgTopic>(
             hooks: [for (final a in DiariaSeguraCaptionBank.onArt) a.hook],
+            categories: DiariaSeguraCaptionBank.onArtTopics,
+            cycleOrder: DsgTopic.values,
             seed: varietySalt,
             recentHooksNewestFirst: recentHooks,
+            conceptClusters: DiariaSeguraCaptionBank.onArtClusters,
           )
         : 0;
-    // AC: cada nova proposta sorteia dica/ângulo, sem repetir a dica recente.
-    // AC: each new proposal rolls tip/angle, never repeating a recent tip.
+    // AC: rodízio fixo de contexto (família → cuidador → ponte + 1 funcionalidade
+    // alternando app e site) + bloqueio de cluster visual parecido em sequência.
+    // AC: fixed context rotation (family → caregiver → bridge + 1 feature
+    // alternating app and site) + anti-collision of similar visual clusters.
     final AngelsCareTipTheme? acTip;
     if (brand == PostBrand.angelsCare) {
-      // Sem forceLens: banco inteiro — conceito novo a cada post.
-      // No forceLens: full bank — new concept every post.
-      // 1 post de funcionalidade a cada 3 posts AC; os outros 2 são dicas.
-      // 1 feature post out of every 3 AC posts; the other 2 are tips.
+      final recentAcClusters = <String>[
+        for (final h in recentHooks.take(4))
+          if (AngelsCareFeaturePosts.conceptClusterForHook(h).isNotEmpty)
+            AngelsCareFeaturePosts.conceptClusterForHook(h),
+      ];
+      final immediateLens = recentHooks.isEmpty
+          ? null
+          : AngelsCareFeaturePosts.lensForAnyHook(recentHooks.first);
       final featureTurn = AngelsCareFeaturePosts.isFeatureTurn(recentHooks);
-      final pool = featureTurn
-          ? AngelsCareFeaturePosts.themes
-          : AngelsCareTipStrategy.themes;
-      final tipIdx = HookRotation.pickIndex(
-        hooks: [for (final t in pool) t.hookOnArt],
-        seed: varietySalt,
-        recentHooksNewestFirst: recentHooks,
-      );
-      acTip = pool[tipIdx];
+      if (featureTurn) {
+        final basePool = AngelsCareFeaturePosts.pickFeaturePool(
+          recentHooksNewestFirst: recentHooks,
+          seed: varietySalt,
+          weekSalt: gridDay != null ? WeeklyCreativeMix.weekSalt(gridDay) : null,
+        );
+        // Prefere funcionalidade cuja audiência difira do post imediatamente anterior.
+        // Prefers a feature whose audience differs from the immediately preceding post.
+        final diffLensPool = immediateLens == null
+            ? basePool
+            : [
+                for (final t in basePool)
+                  if (t.lens != immediateLens) t,
+              ];
+        final pool = diffLensPool.isNotEmpty ? diffLensPool : basePool;
+        final tipIdx = HookRotation.pickIndex(
+          hooks: [for (final t in pool) t.hookOnArt],
+          seed: varietySalt,
+          recentHooksNewestFirst: recentHooks,
+          conceptClusters: [
+            for (final t in pool)
+              AngelsCareFeaturePosts.conceptClusterForHook(t.hookOnArt),
+          ],
+          recentClustersNewestFirst: recentAcClusters,
+        );
+        acTip = pool[tipIdx];
+      } else {
+        final pool = AngelsCareTipStrategy.themes;
+        final tipIdx = HookRotation.pickIndexInFixedCycle<AngelsCareTipLens>(
+          hooks: [for (final t in pool) t.hookOnArt],
+          categories: [for (final t in pool) t.lens],
+          cycleOrder: AngelsCareTipStrategy.lensCycleOrder,
+          seed: varietySalt,
+          recentHooksNewestFirst: recentHooks,
+          conceptClusters: [
+            for (final t in pool)
+              AngelsCareFeaturePosts.conceptClusterForHook(t.hookOnArt),
+          ],
+          extraRecentClusters: recentAcClusters,
+          avoidImmediateCategories:
+              immediateLens == null ? const {} : {immediateLens},
+        );
+        acTip = pool[tipIdx];
+      }
     } else {
       acTip = null;
     }
@@ -361,9 +441,8 @@ class CreativeDirector {
                   'Publicar uma dica útil e acolhedora de como cuidar melhor, '
                       'sempre na identidade Angel\'s Care — sem tom de medo.')
             : userNote.trim(),
-        scene: acFeatureScene != null
-            ? acFeatureScene
-            : anjelino
+        scene: acFeatureScene ??
+            (anjelino
             ? 'ESTRUTURA DA PEÇA (obrigatória): 1) casa/ação de cuidado densa (≥70% quadro); '
                   '2) tipografia da dica no terço inferior (≤25% altura); 3) logo pequeno. '
                   'ESTILO: Lino (mascote 3D oficial, OPCIONAL nesta peça) interagindo com pessoas '
@@ -414,7 +493,7 @@ class CreativeDirector {
                   '${acTip?.sceneContextEn ?? 'cast acting the tip, not posing'}. '
                   'Logo Angel\'s Care digital no topo (overlay); dica tipográfica overlay '
                   'grande em laranja da marca com o gancho EXATO — sem códigos na tela. '
-                  'Sem papéis fora do cast.',
+                  'Sem papéis fora do cast.'),
         hook:
             acTip?.hookOnArt ??
             (acFamilyOnly
@@ -506,30 +585,34 @@ class CreativeDirector {
       }(),
       PostBrand.diariaSegura => () {
         final art = DiariaSeguraCaptionBank.onArt[dsBankIndex];
+        final topic = DiariaSeguraCaptionBank.onArtTopics[dsBankIndex];
+        final dsSceneBody = DiariaSeguraCaptionBank.sceneBodyForIndex(
+          dsBankIndex,
+        );
         return (
-          // Linha editorial DS: curiosidades sobre limpeza doméstica.
-          // DS editorial line: domestic cleaning curiosities.
+          // Linha editorial DS: contexto rotativo semanal (curiosidade / organização / cliente / segurança).
+          // DS editorial line: weekly rotating context (curiosity / organization / client / safety).
           objective: userNote.trim().isEmpty
-              ? 'Compartilhar uma curiosidade útil sobre limpeza doméstica — '
-                    'ângulo deste post: ${art.hook}'
+              ? 'DiáriaSegura — contexto "${topic.labelPt}": '
+                    'conteúdo prático e direto para diaristas — '
+                    'ângulo deste post: ${art.hook} ${art.support}'
               : userNote.trim(),
           scene: dsMascot
               ? 'ESTRUTURA DA PEÇA (obrigatória): 1) cena doméstica vivida (≥70% quadro); '
-                    '2) tipografia da curiosidade no terço inferior; 3) logo pequeno com margem. '
-                    'CENA ELABORADA: limiar cozinha/sala de apartamento BR — bancada com pano, '
-                    'balde, produto de limpeza, luz de janela; diarista em AÇÃO de limpeza. '
-                    'Mascote oficial DS (Style Reference) com contato no cenário. '
-                    'NARRATIVA VISUAL: ilustrar "${art.hook}" / "${art.support}". '
+                    '2) tipografia no terço inferior; 3) logo pequeno com margem. '
+                    '$dsSceneBody '
+                    'Mascote oficial DS (Style Reference) com contato físico no cenário. '
+                    'NARRATIVA VISUAL: ilustrar "${art.hook}" / "${art.support}" — local ÚNICO deste índice. '
                     'Paleta azul-céu DS / amarelo canário (destaques) / azul noite (SEM códigos # na tela). Sem Lino/AC, sem foguete GAT. '
-                    'HARD FAIL: fundo azul vazio + logo + mascote colado; '
+                    'HARD FAIL: fundo azul vazio + logo + mascote colado; repetir sempre a mesma bancada de cozinha; '
                     'HARD FAIL: tipografia desconectada (frase 2 deve completar a 1).'
-              : 'ESTRUTURA DA PEÇA (obrigatória): 1) casa/bairro vividos (≥70% quadro); '
-                    '2) tipografia da curiosidade no terço inferior; 3) logo pequeno. '
-                    'CENA ELABORADA: cômodo BR concreto com props de limpeza e diarista em ação; '
-                    'ilustração azul-céu com amarelo canário DS. '
-                    'NARRATIVA VISUAL: ilustrar "${art.hook}" / "${art.support}". '
+              : 'ESTRUTURA DA PEÇA (obrigatória): 1) cômodo/ação únicos deste índice (≥70% quadro); '
+                    '2) tipografia no terço inferior; 3) logo pequeno. '
+                    '$dsSceneBody '
+                    'Ilustração azul-céu com amarelo canário DS. '
+                    'NARRATIVA VISUAL: ilustrar "${art.hook}" / "${art.support}" — local ÚNICO deste índice. '
                     'Sem mascote DS (OFF). Sem Lino, sem creme AC, sem foguete GAT. '
-                    'HARD FAIL: void azul + tip sem ação; '
+                    'HARD FAIL: void azul + tip sem ação; repetir sempre a mesma cozinha; '
                     'HARD FAIL: tipografia desconectada (frase 2 deve completar a 1).',
           hook: art.hook,
           support: art.support,
@@ -539,19 +622,19 @@ class CreativeDirector {
               'Sem Lino/Anjelino; sem laranja AC; sem misturar identidade GAT; '
               'sem cartaz infantil / void azul com sticker; '
               'sem tipografia desconectada; '
-              'sem virar só venda do app sem curiosidade útil; '
-              'legenda deve seguir o banco oficial DS (tipografia $dsBankIndex/${DiariaSeguraCaptionBank.onArt.length}).',
+              'sem repetir o mesmo cômodo/cena do post DS anterior; '
+              'legenda deve seguir o banco oficial DS (contexto ${topic.labelPt}, tipografia $dsBankIndex/${DiariaSeguraCaptionBank.onArt.length}).',
         );
       }(),
     };
 
-    // Motion palestra: overlay de narrador + cena alinhada à narração.
-    // Lecture motion: narrator + scene-aligned-to-narration overlay.
+    // Motion palestra: usa gancho+apoio específicos (nunca a assinatura genérica da narração).
+    // Lecture motion: uses specific hook+support (never the generic narration sign-off).
     final lectureScene = !motion
         ? seed.scene
         : acFeatureScene != null
         ? '${MotionLectureStrategy.sceneOverlayFeaturePt(mascotOn: useOfficialMascot, site: acTip != null && AngelsCareFeaturePosts.isSiteHook(acTip.hookOnArt))} ${seed.scene}'
-        : '${MotionLectureStrategy.sceneOverlayPt(brand: brand, mascotOn: useOfficialMascot, narrationOrTip: seed.narration)} ${seed.scene}';
+        : '${MotionLectureStrategy.sceneOverlayPt(brand: brand, mascotOn: useOfficialMascot, narrationOrTip: '${seed.hook} ${seed.support}')} ${seed.scene}';
 
     final seeded = CreativeBrief(
       pieceKind: motion ? PieceKind.motionVideo : PieceKind.staticImage,

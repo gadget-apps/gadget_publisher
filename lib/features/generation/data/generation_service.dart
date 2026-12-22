@@ -118,70 +118,32 @@ class GenerationService {
       gridScheduleAt: gridScheduleAt,
     );
 
+    final effectivePrompt = brief.pieceKind == PieceKind.motionVideo &&
+            pack.motionPrompt.trim().length >= 80
+        ? pack.motionPrompt
+        : pack.imagePrompt;
+
+    // Usa direto o prompt rico do kit local (ImagePromptBuilder + TextOnlyMotionPrompt)
+    // sem chamar a CF de texto no Passo 1 (que descartava a legenda e sobrescrevia o still
+    // com uma cena genérica repetitiva do Gemini).
+    // Directly uses the rich local kit prompt without calling the text CF in Step 1
+    // (which discarded the caption and overwrote the still with a generic Gemini scene).
     await _posts.updateFields(id, {
+      'status': PostStatus.revisaoPrompt.id,
       'imagineArtPlan': pack.imagineArtPlan.toMap(),
       'creativeBrief': pack.brief.toMap(),
       'textEngine': textEngine.id,
+      'generationProvider': 'text_local_kit',
+      'imagePrompt': effectivePrompt,
       if (pack.motionPrompt.trim().isNotEmpty)
         'motionPrompt': pack.motionPrompt,
-    });
-
-    try {
-      await _callTextProposal(postId: id, advance: false);
-      // Motion: a CF de texto não pode sobrescrever o pedido de MP4 por still.
-      // Motion: text CF must not overwrite the MP4 request with a still prompt.
-      if (brief.pieceKind == PieceKind.motionVideo &&
-          pack.motionPrompt.trim().length >= 80) {
-        await _posts.updateFields(id, {
-          'imagePrompt': pack.motionPrompt,
-          'motionPrompt': pack.motionPrompt,
-        });
-      }
-      // Legenda final depois da arte — placeholder no Passo 1.
-      // Final caption after art — placeholder in Step 1.
-      await _posts.updateFields(id, {
-        'caption': captionPendingStillPlaceholder(brand.label),
-        'captionSuggested': captionPendingStillPlaceholder(brand.label),
-        'captionEdited': false,
-        'lastTextNotesPt': brief.pieceKind == PieceKind.motionVideo
-            ? 'Copie o prompt MOTION, gere o MP4 fora, anexe e programe.'
-            : 'Copie o prompt do still, gere fora, anexe e programe.',
-      });
-    } catch (e) {
-      // Pack local já veio do ImagePromptBuilder (kit + brief) — abre revisão
-      // em vez de travar o operador em erro eterno se a CF de texto cair.
-      // Local pack already comes from ImagePromptBuilder (kit + brief) — open
-      // review instead of trapping the operator in endless CF text errors.
-      if (pack.imagePrompt.trim().length >= 80) {
-        // Kit local é caminho válido de revisão — sem banner vermelho de falha.
-        // Local kit is a valid review path — no red failure banner.
-        await _posts.updateFields(id, {
-          'status': PostStatus.revisaoPrompt.id,
-          'caption': captionPendingStillPlaceholder(brand.label),
-          'captionSuggested': captionPendingStillPlaceholder(brand.label),
-          'imagePrompt': pack.imagePrompt,
-          'imagineArtPlan': pack.imagineArtPlan.toMap(),
-          'generationProvider': 'text_local_kit',
-          'textEngine': TextEngine.gemini.id,
-          'errorMessage': null,
-          'lastTextNotesPt':
-              'Prompt do kit local (CF remota falhou: $e). '
-              'Copie, gere fora, anexe e programe.',
-          'packageFolderHint': SocialPost.postFolderWindowsFor(brand, id),
-        });
-        await _tryPrepareStillKitForPostId(id);
-        return id;
-      }
-      await _posts.updateFields(id, {
-        'status': PostStatus.erroGeracao.id,
-        'generationProvider': 'text_cf_failed',
-        'errorMessage':
-            'Texto da CF falhou e o pack local ficou incompleto. Detalhe: $e',
-      });
-      rethrow;
-    }
-
-    await _posts.updateFields(id, {
+      'caption': captionPendingStillPlaceholder(brand.label),
+      'captionSuggested': captionPendingStillPlaceholder(brand.label),
+      'captionEdited': false,
+      'errorMessage': null,
+      'lastTextNotesPt': brief.pieceKind == PieceKind.motionVideo
+          ? 'Copie o prompt MOTION, gere o MP4 fora, anexe e programe.'
+          : 'Copie o prompt do still, gere fora, anexe e programe.',
       'packageFolderHint': SocialPost.postFolderWindowsFor(brand, id),
     });
     await _tryPrepareStillKitForPostId(id);
@@ -273,7 +235,10 @@ class GenerationService {
           seed: seed,
           hook: built.brief.hookOnArt,
         ),
-      PostBrand.diariaSegura => DiariaSeguraCaptionBank.pick(seed: seed),
+      PostBrand.diariaSegura => DiariaSeguraCaptionBank.pick(
+          seed: seed,
+          hook: built.brief.hookOnArt,
+        ),
       PostBrand.angelsCare => AngelsCareCaptionBank.pickAligned(
           brief: built.brief,
           seed: seed,
@@ -1015,7 +980,7 @@ class GenerationService {
         case PostBrand.gadgetApps:
           return GadgetAppsCaptionBank.pick(seed: seed, hook: hook);
         case PostBrand.diariaSegura:
-          return DiariaSeguraCaptionBank.pick(seed: seed);
+          return DiariaSeguraCaptionBank.pick(seed: seed, hook: hook);
       }
     } catch (_) {
       return seedText;
@@ -1557,7 +1522,10 @@ class GenerationService {
         fields['captionSuggested'] = bank;
         fields['captionEdited'] = false;
       } else if (post.brand == PostBrand.diariaSegura) {
-        final bank = DiariaSeguraCaptionBank.pick(seed: bankSeed);
+        final bank = DiariaSeguraCaptionBank.pick(
+          seed: bankSeed,
+          hook: post.creativeBrief.hookOnArt,
+        );
         fields['caption'] = bank;
         fields['captionSuggested'] = bank;
         fields['captionEdited'] = false;

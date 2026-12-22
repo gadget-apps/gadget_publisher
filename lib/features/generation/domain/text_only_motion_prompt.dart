@@ -362,21 +362,23 @@ ${digitalLogoLockEn(PostBrand.gadgetApps)}
       case PostBrand.angelsCare:
         return '''
 AGC WORLD (REQUIRED — fill the frame):
-Warm Brazilian home care scene (living room / soft residential room, window daylight,
-cream/orange palette). Real caregiving moment with cast matching the tip — people and
-space fill the frame; tip overlays the living scene.
-If Lino is ON he handles the tip prop (phone/tablet/cup) with both the cast and the furniture
-(hand on table, feet on floor); if OFF keep
-stylized 3D CGI home world.
+Warm Brazilian residential care scene in the EXACT room, lighting and time of day
+specified in SCENE / COMPOSITION below (bathroom doorway ≠ night hallway ≠ entry foyer ≠
+sunlit veranda ≠ corridor with walker ≠ kitchen counter ≠ bedroom — NEVER default every clip
+to the same living-room armchair). Real caregiving moment with cast matching the tip — people
+and space fill the frame; tip overlays the living scene.
+If Lino is ON he handles the tip prop with both the cast and the furniture
+(hand on table/counter/rail, feet on floor); if OFF keep stylized 3D CGI home world.
 ${digitalLogoLockEn(PostBrand.angelsCare)}
 ''';
       case PostBrand.diariaSegura:
         return '''
 DS WORLD (REQUIRED — fill the frame):
-Brazilian home / soft neighborhood cleaning world in DiáriaSegura bright sky blue
-with canary-yellow accents (cleaning props, light, small highlights).
-Show a useful cleaning curiosity as a lived scene (room, tools, diarista action).
-If the DS mascot is ON, they wipe or hold the cloth/bucket with the diarista —
+UNIQUE domestic location for THIS post — shoot the brief's CENA ELABORADA exactly
+(high shelf ≠ dining sideboard ≠ bathroom ≠ sunlit laundry ≠ apartment hallway ≠ home entryway ≠
+varanda glass door — HARD FAIL: recycling the same kitchen counter in every DS clip).
+DiáriaSegura bright sky-blue + canary-yellow illustration world with real props and action.
+If the DS mascot is ON, they interact physically with the tool/surface alongside the diarista —
 not a mascot sticker on empty blue void.
 ${digitalLogoLockEn(PostBrand.diariaSegura)}
 ''';

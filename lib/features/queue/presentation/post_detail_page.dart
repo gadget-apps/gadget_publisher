@@ -15,9 +15,9 @@ import '../../generation/data/drive_kit_service.dart';
 import '../../generation/data/generation_service.dart';
 import '../../generation/data/media_upload_service.dart';
 import '../../generation/domain/caption_quality.dart';
+import '../../generation/domain/creative_director.dart';
 import '../../generation/domain/still_kit_zip.dart';
 import '../data/social_posts_repository.dart';
-import '../domain/angels_care_feature_posts.dart';
 import '../domain/art_engine.dart';
 import '../domain/calendar_focus.dart';
 import '../domain/post_flow_step.dart';
@@ -1104,11 +1104,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
                       _brandHeader(
                         post.brand,
                         motion: post.isMotionPiece,
-                        contentKind: post.brand == PostBrand.angelsCare
-                            ? AngelsCareFeaturePosts.kindLabelPt(
-                                post.creativeBrief.hookOnArt,
-                              )
-                            : null,
+                        contentKind: CreativeDirector.contextLabelPt(
+                          post.brand,
+                          post.creativeBrief.hookOnArt,
+                        ),
                       ),
                       const SizedBox(height: 12),
                   if (post.status == PostStatus.aprovado) ...[
