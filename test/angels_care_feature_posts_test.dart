@@ -296,6 +296,33 @@ void main() {
       }
     });
 
+    test('personagens não falam: só se movimentam, com sinal de vida, nas 3 marcas', () {
+      final allThemes = [
+        ...AngelsCareTipStrategy.themes,
+        ...AngelsCareFeaturePosts.themes,
+      ];
+      final speech = RegExp(r'\b(speaking|speaks|talking|announcing)\b');
+      for (final t in allThemes) {
+        expect(speech.hasMatch(t.sceneContextEn.toLowerCase()), isFalse, reason: t.id);
+      }
+      for (final brand in PostBrand.values) {
+        final motion = TextOnlyMotionPrompt.motionDirectEn(
+          brand: brand,
+          hook: 'Gancho.',
+          support: 'Apoio.',
+          durationSec: 8,
+        );
+        expect(motion, contains('CHARACTERS NEVER SPEAK, THEY ONLY MOVE'), reason: brand.id);
+        expect(motion, contains('NO lip-sync'), reason: brand.id);
+        expect(motion, contains('PERFORMANCE LOCK'), reason: brand.id);
+        expect(motion, contains('AT LEAST ONE visible sign of life'), reason: brand.id);
+        expect(motion, contains('frozen statue actors'), reason: brand.id);
+      }
+      const post = 'ATUAÇÃO: personagens NÃO FALAM';
+      expect(TextOnlyMotionPrompt.performanceLockPt, startsWith(post));
+      expect(TextOnlyMotionPrompt.performanceLockPt, contains('sem lip-sync'));
+    });
+
     test('site entra no rodízio: aparece como post de funcionalidade', () {
       const director = CreativeDirector();
       final tipHooks =

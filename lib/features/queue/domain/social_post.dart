@@ -1131,10 +1131,7 @@ class SocialPost {
         'CORES: só como tinta da tipografia — proibido aparecerem códigos '
         'ou nomes de cor escritos no vídeo.',
       )
-      ..writeln(
-        'BOCA: pessoas e mascote podem se mover, mas a boca fica FECHADA '
-        '(sem fala, sem lip-sync, sem avatar falante).',
-      )
+      ..writeln(TextOnlyMotionPrompt.performanceLockPt)
       ..writeln(TextOnlyMotionPrompt.footerTransitionLockPt)
       ..writeln(TextOnlyMotionPrompt.deviceScreenBanLockPt)
       ..writeln(
