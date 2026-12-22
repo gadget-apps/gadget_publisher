@@ -5,9 +5,9 @@ import 'package:gadget_publisher/features/queue/domain/social_post.dart';
 
 void main() {
   group('FixedWeeklyGrid YouTube mirror', () {
-    test('AC/GAT/DS têm 1 slot YouTube no mesmo horário do Reels dual', () {
+    test('AC/GAT/DS têm 2 slots YouTube (um por Reels) no mesmo horário', () {
       final yt = FixedWeeklyGrid.slots.where((s) => s.youtubeMirror).toList();
-      expect(yt, hasLength(3));
+      expect(yt, hasLength(6));
       for (final s in yt) {
         expect(s.format, PostFormat.reels);
         expect(s.hour, 19);
