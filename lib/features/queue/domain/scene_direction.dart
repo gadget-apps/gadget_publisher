@@ -128,6 +128,18 @@ class SceneDirection {
     final acProps = brand == PostBrand.angelsCare
         ? _acPropsForBackground(acBg, salt)
         : const <String>[];
+    final gatBg = brand == PostBrand.gadgetApps
+        ? _gatBackgroundFromScene(brief.scene, salt)
+        : '';
+    final gatProps = brand == PostBrand.gadgetApps
+        ? _gatPropsForBackground(gatBg, salt, withGatMascot)
+        : const <String>[];
+    final dsBg = brand == PostBrand.diariaSegura
+        ? _dsBackgroundFromScene(brief.scene, salt)
+        : '';
+    final dsProps = brand == PostBrand.diariaSegura
+        ? _dsPropsForBackground(dsBg, salt, withDsMascot)
+        : const <String>[];
     final camDist = _pickConst(
       const ['medium_shot', 'medium_wide', 'close_two_shot', 'wide_establishing'],
       salt,
@@ -158,9 +170,25 @@ class SceneDirection {
         primaryInteraction: 'objects_subtle_float',
         secondaryInteraction: 'light_shimmer_pulse',
         lighting: brand == PostBrand.diariaSegura
-            ? 'cool_clean_daylight'
+            ? _pickConst(
+                const [
+                  'cool_clean_daylight',
+                  'bright_window_crosslight',
+                  'morning_veranda_breeze_light',
+                ],
+                salt,
+                2,
+              )
             : brand == PostBrand.gadgetApps
-                ? 'neutral_studio_even'
+                ? _pickConst(
+                    const [
+                      'neutral_studio_even',
+                      'warm_practical_desk_lamp',
+                      'soft_window_side_light',
+                    ],
+                    salt,
+                    2,
+                  )
                 : _pickConst(
                     const [
                       'soft_window_daylight',
@@ -173,25 +201,13 @@ class SceneDirection {
         backgroundType: brand == PostBrand.angelsCare
             ? acBg
             : brand == PostBrand.gadgetApps
-                ? _pickConst(
-                    const [
-                      'clean_tech_workspace',
-                      'neutral_dark_studio',
-                      'minimal_desk_overhead',
-                    ],
-                    salt,
-                    3,
-                  )
-                : _pickConst(
-                    const [
-                      'simple_home_interior_bluegray',
-                      'kitchen_counter_bluegray',
-                      'laundry_nook_bluegray',
-                    ],
-                    salt,
-                    3,
-                  ),
-        requiredProps: acProps,
+                ? gatBg
+                : dsBg,
+        requiredProps: brand == PostBrand.angelsCare
+            ? acProps
+            : brand == PostBrand.gadgetApps
+                ? gatProps
+                : dsProps,
         environmentDensity: 'sparse_clean',
         motionPace: 'subtle_object_float',
         logoZone: 'logo_top_left',
@@ -339,9 +355,7 @@ class SceneDirection {
           ),
           // Fundo/props seguem a dica — não travar sempre na sala com poltrona.
           // Background/props follow the tip — never lock every post to armchair living room.
-          backgroundType: lectureMotion
-              ? 'brand_presentation_over_soft_real_bokeh'
-              : acBg,
+          backgroundType: acBg,
           requiredProps: [
             ...acProps,
             if (lectureMotion) 'tip_visual_prop_or_checklist',
@@ -425,52 +439,10 @@ class SceneDirection {
             salt,
             4,
           ),
-          // Still GAT: fundo muda com o salt (não trava em clean_tech_workspace).
-          // GAT still: background changes with salt (not locked to clean_tech_workspace).
-          backgroundType: motion
-              ? 'brand_presentation_over_soft_real_bokeh'
-              : _pickConst(
-                  const [
-                    'clean_tech_workspace',
-                    'product_war_room_dusk',
-                    'go_live_ops_desk',
-                    'discovery_round_table',
-                    'commercial_tech_meeting',
-                  ],
-                  salt,
-                  5,
-                ),
-          requiredProps: withGatMascot
-              ? [
-                  'rocket_logo_mark',
-                  'mascot_official_ref',
-                  'minimal_desk',
-                  _pickConst(
-                    const [
-                      'process_board_or_cards',
-                      'dual_monitors_kanban',
-                      'release_checklist',
-                      'proposal_wireframes',
-                    ],
-                    salt,
-                    6,
-                  ),
-                ]
-              : [
-                  'rocket_logo_mark',
-                  'minimal_desk',
-                  _pickConst(
-                    const [
-                      'process_board_or_cards',
-                      'dual_monitors_kanban',
-                      'release_checklist',
-                      'proposal_wireframes',
-                      'ops_runbook_headset',
-                    ],
-                    salt,
-                    6,
-                  ),
-                ],
+          // GAT still/motion: fundo e props seguem a CENA ELABORADA única do índice.
+          // GAT still/motion: background and props follow the index's unique CENA ELABORADA.
+          backgroundType: gatBg,
+          requiredProps: gatProps,
           environmentDensity: motion ? 'sparse_clean' : 'dense_task_led',
           motionPace: motion ? 'lecture_didactic' : 'still_hold',
           logoZone: 'logo_top_left',
@@ -536,22 +508,17 @@ class SceneDirection {
               : (withDsMascot
                   ? 'shared_attention_on_routine'
                   : 'task_handoff'),
-          lighting: 'cool_clean_daylight',
-          backgroundType: motion
-              ? 'brand_presentation_over_soft_real_bokeh'
-              : 'simple_home_interior_bluegray',
-          requiredProps: withDsMascot
-              ? const [
-                  'mascot_official_ref',
-                  'cleaning_caddy',
-                  'checklist_or_agenda',
-                  'organized_shelf',
-                ]
-              : const [
-                  'cleaning_caddy',
-                  'checklist_or_agenda',
-                  'organized_shelf',
-                ],
+          lighting: _pickConst(
+            const [
+              'cool_clean_daylight',
+              'bright_window_crosslight',
+              'morning_veranda_breeze_light',
+            ],
+            salt,
+            4,
+          ),
+          backgroundType: dsBg,
+          requiredProps: dsProps,
           environmentDensity:
               motion ? 'sparse_clean' : 'balanced_lived_in',
           motionPace: motion ? 'lecture_didactic' : 'still_hold',
@@ -581,40 +548,64 @@ class SceneDirection {
     return options[(salt + lane * 17).abs() % options.length];
   }
 
-  /// Fundo AC pela LOCATION da dica; senão roda cômodos diferentes da sala default.
-  /// AC background from tip LOCATION; else rolls rooms other than default living room.
+  /// Fundo AC pela LOCATION específica da dica; senão roda cômodos distintos.
+  /// AC background from tip's specific LOCATION; else rolls distinct rooms.
   static String _acBackgroundFromScene(String scene, int salt) {
-    final s = scene.toLowerCase();
+    // Isola o trecho LOCATION / CONTEXTO DA DICA para não bater em instruções fixas do Lino.
+    // Isolates LOCATION / CONTEXTO DA DICA so fixed Lino instructions do not false-match.
+    final full = scene.toLowerCase();
+    final locIdx = full.indexOf('location:');
+    final s = locIdx >= 0 ? full.substring(locIdx) : full;
+
+    if (s.contains('laptop') || s.contains('home office')) {
+      return 'brazilian_home_office_laptop';
+    }
     if (s.contains('bathroom') ||
         s.contains('washbasin') ||
         s.contains('banho')) {
       return 'brazilian_bathroom_doorway';
     }
-    if (s.contains('kitchen') ||
-        s.contains('dining') ||
-        s.contains('tablet') ||
-        s.contains('phone') ||
-        s.contains('agenda')) {
-      return 'brazilian_kitchen_table_with_phone';
-    }
-    if (s.contains('hallway') ||
-        s.contains('night') ||
+    if (s.contains('night hallway') ||
         s.contains('slipper') ||
         s.contains('queda')) {
       return 'brazilian_night_hallway';
     }
-    if (s.contains('bedroom') || s.contains('bedside') || s.contains('escuta')) {
-      return 'brazilian_bedroom_edge';
-    }
-    if (s.contains('handoff') ||
-        s.contains('entry') ||
-        s.contains('bags') ||
-        s.contains('keys') ||
+    if (s.contains('foyer') ||
+        s.contains('front-door') ||
+        s.contains('shift change') ||
+        s.contains('bags/keys') ||
         s.contains('plantão')) {
       return 'brazilian_entry_handoff';
     }
-    if (s.contains('water') || s.contains('hydrat') || s.contains('copo')) {
+    if (s.contains('veranda') ||
+        s.contains('balcony') ||
+        s.contains('sunroom') ||
+        s.contains('garden') ||
+        s.contains('porch')) {
+      return 'brazilian_sunroom_window';
+    }
+    if (s.contains('walker') || s.contains('corridor')) {
+      return 'brazilian_hallway_walker';
+    }
+    if (s.contains('water') ||
+        s.contains('hydrat') ||
+        s.contains('pitcher') ||
+        s.contains('copo')) {
       return 'brazilian_kitchen_hydration_nook';
+    }
+    if (s.contains('bedroom') ||
+        s.contains('bedside') ||
+        s.contains('transfer belt') ||
+        s.contains('escuta')) {
+      return 'brazilian_bedroom_edge';
+    }
+    if (s.contains('entrance') || s.contains('hallway doorway')) {
+      return 'brazilian_entry_handoff';
+    }
+    if (s.contains('kitchen') ||
+        s.contains('dining') ||
+        s.contains('shared agenda')) {
+      return 'brazilian_kitchen_table_with_phone';
     }
     const rooms = <String>[
       'brazilian_kitchen_table',
@@ -632,6 +623,8 @@ class SceneDirection {
   /// Props aligned to background — avoids always sofa/armchair.
   static List<String> _acPropsForBackground(String bg, int salt) {
     switch (bg) {
+      case 'brazilian_home_office_laptop':
+        return const ['wood_desk', 'laptop_3_4_angle', 'coffee_mug'];
       case 'brazilian_bathroom_doorway':
         return const ['washbasin', 'towel', 'doorway_frame'];
       case 'brazilian_kitchen_table_with_phone':
@@ -643,10 +636,12 @@ class SceneDirection {
         return const ['bedside_chairs', 'soft_lamp', 'blanket'];
       case 'brazilian_entry_handoff':
         return const ['side_table', 'keys_or_bag', 'doorway'];
+      case 'brazilian_hallway_walker':
+        return const ['walker_frame', 'corridor_handrail', 'bright_runner_free_floor'];
       case 'brazilian_kitchen_hydration_nook':
-        return const ['water_glass', 'countertop', 'pitcher'];
+        return const ['water_glass', 'sunlit_table', 'pitcher'];
       case 'brazilian_sunroom_window':
-        return const ['window_with_sheer_curtain', 'plant', 'reading_chair'];
+        return const ['veranda_armchair', 'potted_plants', 'sheer_breeze_curtain'];
       case 'brazilian_dining_nook':
         return const ['dining_nook_table', 'napkin', 'eyeglasses'];
       default:
@@ -687,6 +682,157 @@ class SceneDirection {
       (['warm_pads', 'gentle_bell'], 66),
     ];
     return packs[salt % packs.length];
+  }
+
+  /// Fundo GAT derivado da CENA ELABORADA única do índice.
+  /// GAT background derived from the index's unique CENA ELABORADA.
+  static String _gatBackgroundFromScene(String scene, int salt) {
+    final s = scene.toLowerCase();
+    if (s.contains('galpão') || s.contains('expedição') || s.contains('leitor')) {
+      return 'gat_logistics_dispatch_bay';
+    }
+    if (s.contains('cafeteria') || s.contains('bistrô')) {
+      return 'gat_executive_cafe_table';
+    }
+    if (s.contains('auditório') || s.contains('palco') || s.contains('workshop')) {
+      return 'gat_training_auditorium_stage';
+    }
+    if (s.contains('quadro de vidro') || s.contains('post-its') || s.contains('fluxograma')) {
+      return 'gat_glass_board_mapping_room';
+    }
+    if (s.contains('cozinha') || s.contains('bancadas conectadas') || s.contains('estações')) {
+      return 'gat_connected_stations_studio';
+    }
+    if (s.contains('recepção') || s.contains('balcão de atendimento') || s.contains('headset')) {
+      return 'gat_customer_ops_frontdesk';
+    }
+    if (s.contains('sala de reunião') || s.contains('mesa redonda') || s.contains('board')) {
+      return 'gat_executive_roundtable_room';
+    }
+    if (s.contains('sofá') || s.contains('lounge') || s.contains('poltrona')) {
+      return 'gat_modern_office_lounge';
+    }
+    const rooms = <String>[
+      'gat_clean_tech_workspace',
+      'gat_product_war_room_dusk',
+      'gat_go_live_ops_desk',
+      'gat_discovery_round_table',
+      'gat_commercial_tech_meeting',
+      'gat_glass_board_mapping_room',
+      'gat_customer_ops_frontdesk',
+    ];
+    return rooms[salt % rooms.length];
+  }
+
+  static List<String> _gatPropsForBackground(
+    String bg,
+    int salt,
+    bool withMascot,
+  ) {
+    final specific = switch (bg) {
+      'gat_logistics_dispatch_bay' => const ['dispatch_counter', 'barcode_scanner', 'clean_tablet'],
+      'gat_executive_cafe_table' => const ['wood_bistro_table', 'espresso_cup', 'slim_laptop'],
+      'gat_training_auditorium_stage' => const ['speaker_lectern', 'projection_screen', 'notebook'],
+      'gat_glass_board_mapping_room' => const ['glass_flow_board', 'sticky_cards', 'markers'],
+      'gat_connected_stations_studio' => const ['linked_workstations', 'status_cards', 'clean_monitors'],
+      'gat_customer_ops_frontdesk' => const ['headset', 'service_counter', 'clean_screen'],
+      'gat_executive_roundtable_room' => const ['round_meeting_table', 'printed_brief', 'laptop_3_4'],
+      'gat_modern_office_lounge' => const ['lounge_armchair', 'tablet', 'side_lamp'],
+      _ => <String>[
+          'minimal_desk',
+          _pickConst(
+            const [
+              'process_board_or_cards',
+              'dual_monitors_kanban',
+              'release_checklist',
+              'proposal_wireframes',
+              'ops_runbook_headset',
+            ],
+            salt,
+            6,
+          ),
+        ],
+    };
+    return [
+      'rocket_logo_mark',
+      if (withMascot) 'mascot_official_ref',
+      ...specific,
+    ];
+  }
+
+  /// Fundo DS derivado da CENA ELABORADA única do índice (24 ambientes domésticos).
+  /// DS background derived from the index's unique CENA ELABORADA (24 domestic settings).
+  static String _dsBackgroundFromScene(String scene, int salt) {
+    final s = scene.toLowerCase();
+    if (s.contains('estante alta')) return 'ds_living_high_bookshelf';
+    if (s.contains('aparador de madeira') || s.contains('sala de jantar')) {
+      return 'ds_dining_wood_sideboard';
+    }
+    if (s.contains('box de vidro') || s.contains('banheiro')) {
+      return 'ds_bright_bathroom_vanity';
+    }
+    if (s.contains('lavanderia') || s.contains('varal')) {
+      return 'ds_sunlit_laundry_veranda';
+    }
+    if (s.contains('corredor de apartamento') || s.contains('piso')) {
+      return 'ds_apartment_hallway_floor';
+    }
+    if (s.contains('mesa da copa') || s.contains('calendário')) {
+      return 'ds_breakfast_nook_planning';
+    }
+    if (s.contains('porta de entrada') || s.contains('hall de entrada')) {
+      return 'ds_home_entryway_arrival';
+    }
+    if (s.contains('varanda') || s.contains('porta de correr')) {
+      return 'ds_balcony_sliding_glass';
+    }
+    if (s.contains('home office') || s.contains('monitor') || s.contains('teclado')) {
+      return 'ds_home_office_desk_care';
+    }
+    if (s.contains('closet') || s.contains('quarto claro') || s.contains('cabeceira')) {
+      return 'ds_bright_bedroom_organizer';
+    }
+    const rooms = <String>[
+      'ds_living_high_bookshelf',
+      'ds_bright_bathroom_vanity',
+      'ds_sunlit_laundry_veranda',
+      'ds_home_entryway_arrival',
+      'ds_balcony_sliding_glass',
+      'ds_dining_wood_sideboard',
+      'ds_bright_bedroom_organizer',
+    ];
+    return rooms[salt % rooms.length];
+  }
+
+  static List<String> _dsPropsForBackground(
+    String bg,
+    int salt,
+    bool withMascot,
+  ) {
+    final specific = switch (bg) {
+      'ds_living_high_bookshelf' => const ['high_wood_shelf', 'microfiber_duster', 'step_stool'],
+      'ds_dining_wood_sideboard' => const ['wood_sideboard', 'folded_microfiber', 'spray_bottle'],
+      'ds_bright_bathroom_vanity' => const ['glass_shower_frame', 'squeegee', 'nitrile_gloves'],
+      'ds_sunlit_laundry_veranda' => const ['organized_caddy', 'labeled_bottles', 'airy_window'],
+      'ds_apartment_hallway_floor' => const ['flat_mop', 'bucket_side', 'bright_floorboard'],
+      'ds_breakfast_nook_planning' => const ['nook_table', 'smartphone_schedule', 'coffee_cup'],
+      'ds_home_entryway_arrival' => const ['entry_console', 'work_tote_bag', 'keys_tray'],
+      'ds_balcony_sliding_glass' => const ['sliding_glass_panel', 'lint_free_cloth', 'potted_fern'],
+      'ds_home_office_desk_care' => const ['unplugged_monitor_desk', 'dry_microfiber', 'desk_lamp'],
+      'ds_bright_bedroom_organizer' => const ['linen_basket', 'neat_bedside', 'open_curtains'],
+      _ => <String>[
+          'cleaning_caddy',
+          _pickConst(
+            const ['microfiber_cloth', 'squeegee', 'smartphone_schedule', 'nitrile_gloves'],
+            salt,
+            5,
+          ),
+        ],
+    };
+    return [
+      if (withMascot) 'mascot_official_ref',
+      ...specific,
+    ];
   }
 
   Map<String, dynamic> toMap() => {

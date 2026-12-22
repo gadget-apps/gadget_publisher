@@ -3,6 +3,29 @@
 ///
 /// Tom: prático e azul — curiosidade (o quê + por quê) → dica → benefício → marca.
 /// Tone: practical blue — curiosity (what + why) → tip → benefit → brand.
+/// Contextos editoriais DiáriaSegura (rodízio semanal em ordem fixa).
+/// DiáriaSegura editorial contexts (weekly fixed-order rotation).
+enum DsgTopic {
+  /// Curiosidade prática de limpeza doméstica.
+  /// Practical domestic cleaning curiosity.
+  curiosidade('Curiosidade de limpeza'),
+
+  /// Agenda, rotina e controle de recebimentos.
+  /// Schedule, routine and payment tracking.
+  organizacao('Organização e recebimentos'),
+
+  /// Alinhamento, transparência e respeito com a cliente.
+  /// Alignment, transparency and respect with the client.
+  cliente('Relação com a cliente'),
+
+  /// Saúde, EPI, ventilação e segurança na faxina.
+  /// Health, PPE, ventilation and cleaning safety.
+  seguranca('Segurança na limpeza');
+
+  const DsgTopic(this.labelPt);
+  final String labelPt;
+}
+
 abstract final class DiariaSeguraCaptionBank {
   static const captions = <String>[
     // DS-01 — ordem de limpeza
@@ -216,6 +239,93 @@ abstract final class DiariaSeguraCaptionBank {
     (hook: 'Registre o combinado.', support: 'Mensagem curta evita mal-entendido.'),
   ];
 
+  /// Contexto editorial de cada par [onArt] (mesma ordem de [onArt]).
+  /// Editorial context for each [onArt] pair (same order as [onArt]).
+  static const onArtTopics = <DsgTopic>[
+    DsgTopic.curiosidade, // 0 cima para baixo
+    DsgTopic.curiosidade, // 1 pano úmido
+    DsgTopic.curiosidade, // 2 banheiro no começo
+    DsgTopic.seguranca, // 3 separe os panos
+    DsgTopic.curiosidade, // 4 microfibra
+    DsgTopic.curiosidade, // 5 chão por último
+    DsgTopic.cliente, // 6 pergunte antes de guardar
+    DsgTopic.organizacao, // 7 anote cliente e valor
+    DsgTopic.curiosidade, // 8 vinagre ajuda
+    DsgTopic.curiosidade, // 9 troque o lado do pano
+    DsgTopic.cliente, // 10 combine o que entra na diária
+    DsgTopic.seguranca, // 11 menos água no eletrônico
+    DsgTopic.organizacao, // 12 lave as flanelas
+    DsgTopic.organizacao, // 13 confirme o próximo encaixe
+    DsgTopic.curiosidade, // 14 caminho de saída limpo
+    DsgTopic.organizacao, // 15 método simples, casa em ordem
+    DsgTopic.seguranca, // 16 luva para cada tarefa
+    DsgTopic.curiosidade, // 17 dê tempo ao produto
+    DsgTopic.curiosidade, // 18 vidro sem marca
+    DsgTopic.seguranca, // 19 não misture produtos
+    DsgTopic.seguranca, // 20 abra a janela
+    DsgTopic.cliente, // 21 rodo no box ao final
+    DsgTopic.organizacao, // 22 guarde o material seco
+    DsgTopic.cliente, // 23 registre o combinado
+  ];
+
+  /// Cluster visual/semântico de cada par [onArt] (evita cenas parecidas seguidas).
+  /// Visual/semantic cluster for each [onArt] pair (avoids similar consecutive scenes).
+  static const onArtClusters = <String>[
+    'ordem_cima_baixo', // 0
+    'pano_poeira', // 1
+    'banheiro_ritmo', // 2
+    'contaminacao_panos_luvas', // 3
+    'pano_poeira', // 4
+    'piso_saida', // 5
+    'espaco_cliente', // 6
+    'agenda_valor', // 7
+    'produto_certo', // 8
+    'pano_poeira', // 9
+    'combinado_cliente', // 10
+    'eletronico_delicado', // 11
+    'cuidado_material', // 12
+    'agenda_valor', // 13
+    'piso_saida', // 14
+    'rotina_metodo', // 15
+    'contaminacao_panos_luvas', // 16
+    'produto_certo', // 17
+    'vidro_box', // 18
+    'quimicos_ventilacao', // 19
+    'quimicos_ventilacao', // 20
+    'vidro_box', // 21
+    'cuidado_material', // 22
+    'combinado_cliente', // 23
+  ];
+
+  /// Cena elaborada única por índice [onArt] (24 cômodos/ações distintos).
+  /// Unique elaborated scene per [onArt] index (24 distinct rooms/actions).
+  static const sceneBodies = <String>[
+    'CENA ELABORADA (ÚNICA): sala clara com estante alta — diarista alcança a prateleira superior com espanador de microfibra antes de tocar no piso; luz de manhã.',
+    'CENA ELABORADA (ÚNICA): aparador de madeira na sala de jantar — diarista passa pano levemente úmido recolhendo poeira sem levantar pó no sol da janela.',
+    'CENA ELABORADA (ÚNICA): banheiro residencial claro e ventilado — pia e bancada organizadas enquanto o produto age, cesto separado na porta.',
+    'CENA ELABORADA (ÚNICA): lavanderia ensolarada — bancada com dois jogos de panos dobrados por cor (azul x amarelo) em cestos separados, sem misturar.',
+    'CENA ELABORADA (ÚNICA): ilha de cozinha iluminada — flanela de microfibra limpa deslizando sobre pedra lisa, borrifador neutro ao lado.',
+    'CENA ELABORADA (ÚNICA): corredor de apartamento visto da porta — diarista finaliza o piso recuando em direção à saída com mop limpo, sala já impecável ao fundo.',
+    'CENA ELABORADA (ÚNICA): escritório doméstico / penteadeira organizada — diarista aponta com respeito para objetos pessoais na bandeja enquanto conversa com a cliente à porta.',
+    'CENA ELABORADA (ÚNICA): mesa de café da manhã antes de sair — diarista confere no celular a agenda de clientes e valores recebidos da semana, bolsa de trabalho pronta.',
+    'CENA ELABORADA (ÚNICA): bancada de inox na cozinha — teste cuidadoso num cantinho discreto com pano limpo, rótulos neutros organizados na bandeja.',
+    'CENA ELABORADA (ÚNICA): mesa de vidro em sala iluminada — diarista dobra o pano em quatro partes exibindo a face limpa antes de passar na superfície.',
+    'CENA ELABORADA (ÚNICA): hall de entrada de casa brasileira — chegada cordial, diarista e cliente alinham prioridades do dia com checklist simples no celular (sem aperto de mão stock).',
+    'CENA ELABORADA (ÚNICA): rack de TV e notebook em home office — diarista limpa a borda da tela desligada com flanela seca macia, zero borrifada direta.',
+    'CENA ELABORADA (ÚNICA): tanque de área de serviço arejada — flanelas recém-lavadas estendidas por cor no varal curto sob luz natural.',
+    'CENA ELABORADA (ÚNICA): portaria / jardim de entrada de prédio residencial ao fim da tarde — diarista confirma no celular o próximo encaixe da semana.',
+    'CENA ELABORADA (ÚNICA): varanda integrada à sala — vassoura macia recolhendo o último resíduo perto da porta, balde já guardado ao lado da saída.',
+    'CENA ELABORADA (ÚNICA): armário de utilidades aberto e impecável — cesto organizador azul-céu com escovas, panos dobrados e checklist do dia.',
+    'CENA ELABORADA (ÚNICA): pia de apoio na área de serviço — dois pares de luvas de cores distintas pendurados em ganchos separados e identificados.',
+    'CENA ELABORADA (ÚNICA): cooktop e azulejo de cozinha — espuma leve agindo na superfície enquanto a diarista aguarda calmamente com esponja macia na mão.',
+    'CENA ELABORADA (ÚNICA): porta de vidro ampla da varanda — diarista finaliza o vidro sem marcas com flanela seca sob luz lateral suave.',
+    'CENA ELABORADA (ÚNICA): banheiro com basculante aberto — diarista usa apenas UM frasco neutro por vez, demais produtos fechados no cesto.',
+    'CENA ELABORADA (ÚNICA): janela grande de sala aberta com cortina leve ao vento — ar circulando enquanto a diarista higieniza o peitoril.',
+    'CENA ELABORADA (ÚNICA): box de vidro de banheiro claro — puxada reta de rodo deixando o vidro cristalino ao final da limpeza.',
+    'CENA ELABORADA (ÚNICA): varanda de serviço ensolarada ao fim do expediente — balde emborcado secando e panos limpos esticados, tudo sem umidade presa.',
+    'CENA ELABORADA (ÚNICA): bancada de entrada iluminada — diarista envia mensagem curta no celular confirmando o combinado da diária antes de iniciar.',
+  ];
+
   /// Índice tipográfico DS (24 slots).
   /// DS tipography index (24 slots).
   static int indexFor({int? seed}) {
@@ -229,15 +339,39 @@ abstract final class DiariaSeguraCaptionBank {
     return onArt[indexFor(seed: seed)];
   }
 
-  /// Escolhe legenda do banco (rotação estável por semente).
-  /// Picks a bank caption (stable rotation by seed).
-  static String pick({DateTime? now, int? seed}) {
-    final i = indexFor(
-      seed: seed ??
-          (now ?? DateTime.now()).millisecondsSinceEpoch ~/
-              Duration.millisecondsPerHour,
-    );
-    return captions[i % captions.length];
+  /// Cena elaborada alinhada ao índice [onArt].
+  /// Elaborated scene aligned to the [onArt] index.
+  static String sceneBodyForIndex(int index) {
+    final i = index.abs() % sceneBodies.length;
+    return sceneBodies[i];
+  }
+
+  /// Tópico editorial do gancho da arte (null se o gancho não for do banco).
+  /// Editorial topic of the on-art hook (null when hook is not from the bank).
+  static DsgTopic? topicForHook(String hook) {
+    final h = hook.trim();
+    if (h.isEmpty) return null;
+    final i = onArt.indexWhere((p) => p.hook == h);
+    return i < 0 ? null : onArtTopics[i];
+  }
+
+  /// Escolhe legenda do banco; com gancho do banco, sorteia dentro do mesmo tópico.
+  /// Picks a bank caption; with a bank hook, draws within the same topic.
+  static String pick({DateTime? now, int? seed, String hook = ''}) {
+    final s = (seed ??
+            (now ?? DateTime.now()).millisecondsSinceEpoch ~/
+                Duration.millisecondsPerHour)
+        .abs();
+    final topic = topicForHook(hook);
+    if (topic != null) {
+      final pool = <String>[
+        for (var i = 0; i < captions.length; i++)
+          if (i < captionTypes.length && captionTypes[i] == topic.labelPt)
+            captions[i],
+      ];
+      if (pool.isNotEmpty) return pool[s % pool.length];
+    }
+    return captions[s % captions.length];
   }
 
   /// Resumo de estilo para prompts de IA (não é a legenda final).

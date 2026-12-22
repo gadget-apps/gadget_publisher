@@ -5,8 +5,13 @@ import 'package:gadget_publisher/features/generation/domain/creative_director.da
 import 'package:gadget_publisher/features/generation/domain/diaria_segura_caption_bank.dart';
 import 'package:gadget_publisher/features/generation/domain/gadget_apps_caption_bank.dart';
 import 'package:gadget_publisher/features/generation/domain/hook_rotation.dart';
+import 'package:gadget_publisher/features/generation/domain/imagineart_catalog.dart';
+import 'package:gadget_publisher/features/queue/domain/angels_care_feature_posts.dart';
 import 'package:gadget_publisher/features/queue/domain/angels_care_tip_strategy.dart';
+import 'package:gadget_publisher/features/queue/domain/art_engine.dart';
+import 'package:gadget_publisher/features/queue/domain/creative_brief.dart';
 import 'package:gadget_publisher/features/queue/domain/social_post.dart';
+import 'package:gadget_publisher/features/queue/domain/text_engine.dart';
 
 void main() {
   group('HookRotation.pickIndex', () {
@@ -91,6 +96,167 @@ void main() {
         expect(seen.add(h), isTrue, reason: 'repetiu "$h" no post ${s + 1}');
         recent.insert(0, h);
       }
+    });
+
+    test('GAT avança em ordem fixa dos 5 pilares sem repetir contexto seguido', () {
+      final recent = <String>[];
+      GatPillar? prevPillar;
+      for (var s = 0; s < 15; s++) {
+        final p = director.propose(
+          brand: PostBrand.gadgetApps,
+          format: PostFormat.reels,
+          recentHooks: List.of(recent),
+          random: math.Random(100 + s * 13),
+        );
+        final pillar = GadgetAppsCaptionBank.pillarForHook(p.brief.hookOnArt);
+        expect(pillar, isNotNull);
+        if (prevPillar != null) {
+          final expectedNext = GatPillar
+              .values[(GatPillar.values.indexOf(prevPillar) + 1) %
+                  GatPillar.values.length];
+          expect(pillar, expectedNext, reason: 'post ${s + 1} fora da ordem');
+        }
+        prevPillar = pillar;
+        recent.insert(0, p.brief.hookOnArt);
+      }
+    });
+
+    test('DSG avança em ordem fixa dos 4 tópicos com cenas distintas', () {
+      final recent = <String>[];
+      final scenes = <String>{};
+      DsgTopic? prevTopic;
+      for (var s = 0; s < 16; s++) {
+        final p = director.propose(
+          brand: PostBrand.diariaSegura,
+          format: PostFormat.reels,
+          recentHooks: List.of(recent),
+          random: math.Random(200 + s * 11),
+        );
+        final topic = DiariaSeguraCaptionBank.topicForHook(p.brief.hookOnArt);
+        expect(topic, isNotNull);
+        if (prevTopic != null) {
+          final expectedNext = DsgTopic
+              .values[(DsgTopic.values.indexOf(prevTopic) + 1) %
+                  DsgTopic.values.length];
+          expect(topic, expectedNext, reason: 'post DS ${s + 1} fora da ordem');
+        }
+        prevTopic = topic;
+        scenes.add(p.brief.scene);
+        recent.insert(0, p.brief.hookOnArt);
+      }
+      expect(scenes.length, 16);
+    });
+
+    test('AGC alterna contextos, evita colisão de cluster e alterna app ↔ site', () {
+      final recent = <String>[];
+      final featureSites = <bool>[];
+      String? prevCluster;
+      AngelsCareTipLens? prevTipLens;
+      for (var s = 0; s < 12; s++) {
+        final p = director.propose(
+          brand: PostBrand.angelsCare,
+          format: s.isEven ? PostFormat.reels : PostFormat.feed,
+          recentHooks: List.of(recent),
+          random: math.Random(300 + s * 19),
+        );
+        final hook = p.brief.hookOnArt;
+        final cluster = AngelsCareFeaturePosts.conceptClusterForHook(hook);
+        expect(cluster, isNotEmpty);
+        if (prevCluster != null) {
+          expect(
+            cluster,
+            isNot(prevCluster),
+            reason: 'repetiu cluster "$cluster" no post AC ${s + 1}',
+          );
+        }
+        final isFeat = AngelsCareFeaturePosts.byHook(hook) != null;
+        if (isFeat) {
+          featureSites.add(AngelsCareFeaturePosts.isSiteHook(hook));
+        } else {
+          final lens = AngelsCareTipStrategy.byHook(hook)?.lens;
+          expect(lens, isNotNull);
+          if (prevTipLens != null &&
+              AngelsCareFeaturePosts.byHook(recent.first) == null) {
+            expect(lens, isNot(prevTipLens));
+          }
+          prevTipLens = lens;
+        }
+        prevCluster = cluster;
+        recent.insert(0, hook);
+      }
+      // 4 ciclos de 3 posts = 4 funcionalidades, alternando estritamente app e site.
+      // 4 cycles of 3 posts = 4 features, strictly alternating app and site.
+      expect(featureSites.length, 4);
+      for (var i = 1; i < featureSites.length; i++) {
+        expect(
+          featureSites[i],
+          isNot(featureSites[i - 1]),
+          reason: 'não alternou app e site na funcionalidade ${i + 1}',
+        );
+      }
+    });
+
+    test('orderedRecentHooksForSlot prioriza mesma semana e cliques da sessão', () {
+      SocialPost fakePost(String id, String hook, DateTime scheduled) {
+        return SocialPost(
+          id: id,
+          brand: PostBrand.angelsCare,
+          format: PostFormat.feed,
+          channels: const [PostChannel.instagram],
+          origin: PostOrigin.ia,
+          status: PostStatus.aprovado,
+          artEngine: ArtEngine.cursor,
+          textEngine: TextEngine.gemini,
+          briefing: '',
+          caption: '',
+          captionSuggested: '',
+          captionEdited: false,
+          mediaUrl: 'https://example.com/a.jpg',
+          imagePrompt: '',
+          imagineArtPlan: const ImagineArtPlan(
+            steps: [],
+            summaryPt: '',
+            creditWarningPt: '',
+          ),
+          creativeBrief: CreativeBrief(
+            pieceKind: PieceKind.staticImage,
+            useAnjelino: false,
+            audioPlan: AudioPlan.none,
+            audience: PieceAudience.family,
+            objective: 'obj',
+            scene: 'scene',
+            hookOnArt: hook,
+          ),
+          improvementCount: 0,
+          createdByUid: 'u',
+          createdByEmail: 'u@test.com',
+          createdAt: DateTime(2026, 12, 22, 10),
+          scheduleAt: scheduled,
+        );
+      }
+
+      final posts = [
+        // Criado depois para duas semanas à frente
+        fakePost('future', 'Gancho futuro', DateTime(2027, 1, 14, 12)),
+        // Já agendado na MESMA semana do slot alvo (28/12/2026)
+        fakePost('same_week', 'Gancho mesma semana', DateTime(2026, 12, 29, 12)),
+      ];
+
+      final ordered = HookRotation.orderedRecentHooksForSlot(
+        posts: posts,
+        brand: PostBrand.angelsCare,
+        gridDay: DateTime(2026, 12, 31),
+        sessionHooksNewestFirst: const ['Gancho clicado agora'],
+      );
+
+      expect(
+        ordered,
+        equals([
+          'Gancho clicado agora',
+          'Gancho mesma semana',
+          'Gancho futuro',
+        ]),
+      );
     });
   });
 }

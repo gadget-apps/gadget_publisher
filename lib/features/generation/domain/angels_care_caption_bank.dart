@@ -277,12 +277,15 @@ abstract final class AngelsCareCaptionBank {
     'ac_fam_rotina': 'AC-F02',
     'ac_fam_queda': 'AC-F03',
     'ac_fam_escuta': 'AC-F04',
+    'ac_fam_presenca': 'AC-F05',
     'ac_pro_comunicar': 'AC-P01',
     'ac_pro_hidratacao': 'AC-P03',
+    'ac_pro_toque': 'AC-P04',
     'ac_pro_uniforme': 'AC-P05',
     'ac_both_alinhar': 'AC-B01',
     'ac_both_quadro': 'AC-B02',
     'ac_both_respeito': 'AC-B03',
+    'ac_both_combinado': 'AC-B04',
   };
 
   /// Tenta travar a legenda no tip do brief — null se não houver match.
