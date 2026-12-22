@@ -174,25 +174,28 @@ class ImagePromptBuilder {
 
     final hook = brief.hookOnArt.trim();
     final support = brief.supportOnArt.trim();
-    // Post de funcionalidade do app AC: o celular/tablet mostra o app (exceção às travas de "tela").
-    // AC app-feature post: the phone/tablet shows the app (exception to the "screen" bans).
+    // Post de funcionalidade AC: celular visto só por trás (app) ou notebook visto pela tampa (site).
+    // AC feature post: phone seen from back only (app) or laptop seen by rear lid (site).
     final appFeature =
         brand == PostBrand.angelsCare &&
         AngelsCareFeaturePosts.byHook(hook) != null;
     // AC (e peças com gancho): tipografia da dica é obrigatória — cena sem texto = falha.
     // AC (and hooked pieces): tip typography is mandatory — scene without text = fail.
     final tipTypographyLock = hook.isEmpty
-        ? ''
+        ? '''
+${TextOnlyMotionPrompt.footerTransitionLockEn(brand)}
+${TextOnlyMotionPrompt.deviceScreenBanLockEn}
+'''
+              .trim()
         : '''
 ${brand == PostBrand.angelsCare ? "ANGEL'S CARE TIP TYPOGRAPHY LOCK (NON-NEGOTIABLE — HARD FAIL):" : 'ON-IMAGE COPY LOCK (NON-NEGOTIABLE — HARD FAIL):'}
 ${TextOnlyMotionPrompt.stillTypographyLockEn(brand: brand, hook: hook, support: support)}
-HARD FAIL if: lifestyle scene only with NO readable tip; tip missing/cropped/blurry; tip replaced by a vague slogan; tip only as tiny scribble on a notepad/phone/prop; fake handwriting, lorem ipsum, or illegible marks pretending to be the tip; white caption boxes behind tip text.
-${appFeature ? AngelsCareFeaturePosts.screenExceptionFor(hook) : 'Props (notebook, phone, clipboard) stay blank/closed — they do NOT carry the tip. The tip is overlay type, not writing on objects.'}
+HARD FAIL if: lifestyle scene only with NO readable tip; tip missing/cropped/blurry; tip replaced by a vague slogan; tip only as tiny scribble on a notepad/phone/prop; fake handwriting, lorem ipsum, or illegible marks pretending to be the tip; white caption boxes behind tip text; sharp straight horizontal cut line above the footer; ANY visible phone/tablet/laptop screen or fake app UI tiles facing the camera.
+${appFeature ? AngelsCareFeaturePosts.screenExceptionFor(hook) : 'Props (notebook, clipboard) stay blank/closed; any smartphone shows ONLY its matte rear back cover (screen 100% hidden from the camera lens, NEVER a tablet on a stand). The tip is overlay type, not writing on objects.'}
 ${brand == PostBrand.angelsCare ? '''TIP SCENE CONTEXT LOCK (NON-NEGOTIABLE):
 People (and Lino if ON) must be ACTING this tip — visible cause/effect matching the objective — not a random brand portrait.
 OBJECTIVE CONTEXT: ${brief.objective.trim()}
-If Lino is ON: Lino joins the SAME tip action with a matching helpful gesture; still no tip text on his props.
-${BrandGoldenRule.linoSizeLockEn}
+If Lino is ON: Lino (~1.50 m, head at adult shoulder/chin) joins the SAME tip action with a matching helpful gesture; still no tip text on his props.
 HARD FAIL: smiling group with no tip action / generic living-room pose unrelated to the tip.''' : ''}
 '''
               .trim();

@@ -508,7 +508,7 @@ class ImagineArtRouter {
             'voz calma o que vai fazer — uma frase por vez.';
       case PostBrand.gadgetApps:
         return 'Na Gadget Apps Technology unimos análise de processos '
-            'e orquestração de IA com entrega real.';
+            'e orquestração de Inteligência Artificial com entrega real.';
       case PostBrand.diariaSegura:
         return 'Uma curiosidade simples sobre limpeza doméstica '
             'pode facilitar o dia a dia na casa.';

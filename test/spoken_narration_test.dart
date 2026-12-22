@@ -18,20 +18,31 @@ void main() {
       expect(SpokenNarration.hasForbidden(clean), isFalse);
     });
 
-    test('seed GAT limpo passa', () {
+    test('seed GAT limpo passa e expande sigla IA para Inteligência Artificial', () {
       const ok =
           'Startup de Inteligência Artificial não se prova em slide. '
           'Se prova em delivery. '
-          'Ciclo completo: consultoria em processos e orquestração de IA.';
+          'Ciclo completo: consultoria em processos e orquestração de Inteligência Artificial.';
       expect(SpokenNarration.hasForbidden(ok), isFalse);
       expect(SpokenNarration.isSpeakable(ok), isTrue);
       expect(SpokenNarration.sanitize(ok), ok);
+      expect(
+        SpokenNarration.sanitize('Orquestração de IA sem retrabalho.'),
+        'Orquestração de Inteligência Artificial sem retrabalho.',
+      );
+      expect(
+        SpokenNarration.sanitize('Ela ia limpar o vidro antes do almoço.'),
+        'Ela ia limpar o vidro antes do almoço.',
+      );
     });
 
     test('bloqueia setas e cerquilha', () {
       expect(SpokenNarration.hasForbidden('A → B'), isTrue);
       expect(SpokenNarration.hasForbidden('tag #IA'), isTrue);
-      expect(SpokenNarration.sanitize('A → B #IA'), 'A B IA');
+      expect(
+        SpokenNarration.sanitize('A → B #IA'),
+        'A B Inteligência Artificial',
+      );
     });
 
     test('blockReasonPt quando sujo', () {

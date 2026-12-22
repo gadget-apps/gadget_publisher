@@ -3,6 +3,45 @@
 
 import 'angels_care_caption_bank.dart';
 
+/// Substitui a sigla "IA"/"IAs" por "Inteligência Artificial" em textos de post.
+/// Replaces the "IA"/"IAs" abbreviation with "Inteligência Artificial" in post copy.
+///
+/// Preserva o verbo minúsculo "ia" em português (ex.: "ela ia limpar").
+/// Preserves the lowercase Portuguese verb "ia" (e.g. "ela ia limpar").
+String expandAiAbbreviationPt(String raw) {
+  if (raw.isEmpty) return raw;
+  var s = raw;
+  s = s.replaceAll(
+    RegExp(r'#IAs?\b', caseSensitive: false),
+    '#InteligenciaArtificial',
+  );
+  s = s.replaceAll(
+    RegExp(r'\bcomo as IAs,\s*as ferramentas\b'),
+    'como a Inteligência Artificial, as ferramentas',
+  );
+  s = s.replaceAll(
+    RegExp(r'\bferramentas\s+de\s+IAs\b'),
+    'ferramentas de Inteligência Artificial',
+  );
+  s = s.replaceAll(
+    RegExp(
+      r'\b(várias|varias|duas|três|tres|muitas|outras|essas|estas)\s+IAs\b',
+      caseSensitive: false,
+    ),
+    r'$1 soluções de Inteligência Artificial',
+  );
+  s = s.replaceAll(RegExp(r'\bas\s+IAs\b'), 'a Inteligência Artificial');
+  s = s.replaceAll(
+    RegExp(r'\bIAs\b'),
+    'soluções de Inteligência Artificial',
+  );
+  s = s.replaceAll(
+    RegExp(r'(?<!\b(?:ELE|ELA|VOCÊ|VOCE|QUEM|NÃO|NAO|JÁ|JA|AINDA)\s)\bIA\b'),
+    'Inteligência Artificial',
+  );
+  return s;
+}
+
 /// Placeholder oficial até anexar o still (não há aprovação de still no app).
 /// Official placeholder until the still is attached (no in-app still approval).
 String captionPendingStillPlaceholder(String brandLabel) {

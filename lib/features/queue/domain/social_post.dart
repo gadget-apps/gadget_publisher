@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../generation/domain/brand_golden_rule.dart';
 import '../../generation/domain/brand_voice_profile.dart';
+import '../../generation/domain/caption_quality.dart';
 import '../../generation/domain/imagineart_catalog.dart';
 import '../../generation/domain/posts_theme_audio.dart';
 import '../../generation/domain/text_only_motion_prompt.dart';
@@ -968,10 +969,14 @@ class SocialPost {
   /// Prompt EN do still montado do brief (agnóstico a ferramenta).
   /// Still EN prompt built from the brief (tool-agnostic).
   String get stillHandoffPromptEn {
-    final hook = creativeBrief.hookOnArt.trim();
-    final support = creativeBrief.supportOnArt.trim();
-    var scene = creativeBrief.scene.trim();
-    final stored = imagePrompt.trim();
+    final hook = expandAiAbbreviationPt(creativeBrief.hookOnArt.trim());
+    final support = expandAiAbbreviationPt(creativeBrief.supportOnArt.trim());
+    var scene = TextOnlyMotionPrompt.sanitizeLegacySceneLocks(
+      creativeBrief.scene.trim(),
+    );
+    final stored = TextOnlyMotionPrompt.sanitizeLegacySceneLocks(
+      imagePrompt.trim(),
+    );
     if (scene.length < 40 && stored.length >= 40) {
       scene = stored;
     }
@@ -999,6 +1004,14 @@ class SocialPost {
         '${support.isEmpty ? '' : ' Support: "$support".'}',
       );
     }
+    buf.writeln();
+    buf.writeln(TextOnlyMotionPrompt.footerTransitionLockEn(brand));
+    buf.writeln();
+    buf.writeln(TextOnlyMotionPrompt.deviceScreenBanLockEn);
+    buf.writeln(
+      'PORTUGUESE COPY RULE: NEVER write the abbreviation "IA" or "IAs" — '
+      'always write "Inteligência Artificial" in full.',
+    );
     if (brand == PostBrand.angelsCare && creativeBrief.useAnjelino) {
       final blob = buf.toString();
       if (!blob.contains('LINO SIZE LOCK') &&
@@ -1058,7 +1071,9 @@ class SocialPost {
         'imagem” nem peça autorização de CLI — a saída esperada é o arquivo '
         'da still, não um texto de recusa. '
         'Salve/baixe o arquivo com nome contendo o postCode ($displayCode). '
-        'Linguagem na arte: PT-BR simples do dia a dia — SEM jargão. '
+        '${TextOnlyMotionPrompt.footerTransitionLockPt} '
+        '${TextOnlyMotionPrompt.deviceScreenBanLockPt} '
+        'Linguagem na arte: PT-BR simples do dia a dia — SEM jargão e NUNCA escreva a sigla "IA" (escreva sempre "Inteligência Artificial"). '
         'SEM idade numérica no texto da arte. '
         'Valide fora; no Publisher anexe e publique. '
         'Refs/objetos oficiais: kit baixado / bloco “Objetos para a IA”.',
@@ -1119,6 +1134,11 @@ class SocialPost {
       ..writeln(
         'BOCA: pessoas e mascote podem se mover, mas a boca fica FECHADA '
         '(sem fala, sem lip-sync, sem avatar falante).',
+      )
+      ..writeln(TextOnlyMotionPrompt.footerTransitionLockPt)
+      ..writeln(TextOnlyMotionPrompt.deviceScreenBanLockPt)
+      ..writeln(
+        'SIGLA PROIBIDA: NUNCA escreva "IA" ou "IAs" — escreva sempre "Inteligência Artificial" por extenso.',
       )
       ..writeln('postId: $displayCode')
       ..writeln('postCode: $displayCode')

@@ -103,7 +103,7 @@ void main() {
       }
     });
 
-    test('prompt: post de funcionalidade mostra o app; dica não recebe a exceção', () {
+    test('prompt: post de funcionalidade aplica trava de aparelho sem mostrar tela; dica também proíbe tela', () {
       const director = CreativeDirector();
       const builder = ImagePromptBuilder();
       final tipHooks =
@@ -122,7 +122,10 @@ void main() {
             creativeBrief: feature.brief,
           )
           .prompt;
-      expect(featurePrompt.contains('SCREEN EXCEPTION'), isTrue);
+      expect(featurePrompt.contains('DEVICE LOCK'), isTrue);
+      expect(featurePrompt.contains('ZERO VISIBLE SCREEN'), isTrue);
+      expect(featurePrompt.contains('DEVICE SCREEN BAN LOCK'), isTrue);
+      expect(featurePrompt.contains('FOOTER GRADIENT TRANSITION LOCK'), isTrue);
       expect(featurePrompt.contains(feature.brief.hookOnArt), isTrue);
 
       final tip = director.propose(
@@ -138,10 +141,12 @@ void main() {
             creativeBrief: tip.brief,
           )
           .prompt;
-      expect(tipPrompt.contains('SCREEN EXCEPTION'), isFalse);
+      expect(tipPrompt.contains('DEVICE LOCK'), isFalse);
+      expect(tipPrompt.contains('DEVICE SCREEN BAN LOCK'), isTrue);
+      expect(tipPrompt.contains('FOOTER GRADIENT TRANSITION LOCK'), isTrue);
     });
 
-    test('cena de funcionalidade: app é o herói, sem cena de cuidado padrão', () {
+    test('cena de funcionalidade: aparelho visto por trás/tampa sem mostrar tela', () {
       const director = CreativeDirector();
       final tipHooks =
           AngelsCareTipStrategy.themes.map((t) => t.hookOnArt).toList();
@@ -152,15 +157,16 @@ void main() {
           recentHooks: [tipHooks[0], tipHooks[1]],
         );
         expect(p.brief.scene, contains('PEÇA DE FUNCIONALIDADE DO'));
-        expect(p.brief.scene, contains('POR CIMA DO OMBRO'));
+        expect(p.brief.scene, contains('TELA 100% OCULTA DA LENTE'));
         expect(p.brief.scene, contains('PROIBIDO virado de frente para a câmera'));
+        expect(p.brief.scene.contains('POR CIMA DO OMBRO'), isFalse);
         expect(p.brief.scene.contains('casa/ação de cuidado densa'), isFalse);
         expect(p.brief.scene.contains('apresentação simples sobre organização'),
             isFalse);
       }
     });
 
-    test('motion de funcionalidade: mundo AGC do app e exceção de tela', () {
+    test('motion de funcionalidade: mundo AGC do app sem tela visível e rodapé gradual', () {
       final theme = AngelsCareFeaturePosts.appThemes.last;
       final prompt = TextOnlyMotionPrompt.motionDirectEn(
         brand: PostBrand.angelsCare,
@@ -172,6 +178,9 @@ void main() {
       );
       expect(prompt, contains('APP-FEATURE POST'));
       expect(prompt, contains('NEVER turned toward the camera lens'));
+      expect(prompt, contains('DEVICE SCREEN BAN LOCK'));
+      expect(prompt, contains('FOOTER GRADIENT TRANSITION LOCK'));
+      expect(prompt.contains('over-the-shoulder'), isFalse);
       expect(prompt.contains('Real caregiving moment with cast matching the tip'),
           isFalse);
     });
@@ -260,8 +269,31 @@ void main() {
         objectiveEn: 'obj',
       );
       expect(motion, contains('SITE-FEATURE POST'));
-      expect(motion, contains('SITE SCREEN EXCEPTION'));
-      expect(motion.contains('APP SCREEN EXCEPTION'), isFalse);
+      expect(motion, contains('SITE DEVICE LOCK'));
+      expect(motion.contains('APP DEVICE LOCK'), isFalse);
+    });
+
+    test('nenhuma dica ou funcionalidade pede tela visível, tablet em pé ou corte reto no rodapé', () {
+      final allThemes = [
+        ...AngelsCareTipStrategy.themes,
+        ...AngelsCareFeaturePosts.themes,
+      ];
+      for (final t in allThemes) {
+        final s = t.sceneContextEn.toLowerCase();
+        expect(s.contains('showing angel'), isFalse, reason: t.id);
+        expect(s.contains('phone or tablet showing'), isFalse, reason: t.id);
+        expect(s.contains('over-the-shoulder'), isFalse, reason: t.id);
+      }
+      for (final brand in PostBrand.values) {
+        final lock = TextOnlyMotionPrompt.tipStyleLockEn(
+          brand: brand,
+          hook: 'Gancho.',
+          support: 'Apoio.',
+        );
+        expect(lock, contains('FOOTER GRADIENT TRANSITION LOCK'), reason: brand.id);
+        expect(lock.contains('solid cream/off-white LOWER tip BAND'), isFalse,
+            reason: brand.id);
+      }
     });
 
     test('site entra no rodízio: aparece como post de funcionalidade', () {

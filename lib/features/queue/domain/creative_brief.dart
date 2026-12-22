@@ -1,3 +1,4 @@
+import '../../generation/domain/caption_quality.dart';
 import 'scene_direction.dart';
 import 'social_post.dart';
 import 'spoken_narration.dart';
@@ -333,10 +334,18 @@ class CreativeBrief {
     );
   }
 
-  /// Normaliza Anjelino, público, voz e preenche direção se estiver vazia.
-  /// Normalizes Anjelino, audience, voice cast and fills direction when empty.
+  /// Normaliza Anjelino, público, voz, "Inteligência Artificial" e preenche direção.
+  /// Normalizes Anjelino, audience, voice cast, "Inteligência Artificial" and fills direction.
   CreativeBrief normalizedFor(PostBrand brand) {
     var next = this;
+    final cleanHook = expandAiAbbreviationPt(next.hookOnArt);
+    final cleanSupport = expandAiAbbreviationPt(next.supportOnArt);
+    if (cleanHook != next.hookOnArt || cleanSupport != next.supportOnArt) {
+      next = next.copyWith(
+        hookOnArt: cleanHook,
+        supportOnArt: cleanSupport,
+      );
+    }
     if (!officialMascotAllowed(brand) && useAnjelino) {
       next = next.copyWith(useAnjelino: false);
     }

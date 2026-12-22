@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gadget_publisher/features/generation/domain/angels_care_caption_bank.dart';
+import 'package:gadget_publisher/features/generation/domain/caption_quality.dart';
 import 'package:gadget_publisher/features/generation/domain/diaria_segura_caption_bank.dart';
 import 'package:gadget_publisher/features/generation/domain/gadget_apps_caption_bank.dart';
+import 'package:gadget_publisher/features/queue/domain/angels_care_feature_posts.dart';
+import 'package:gadget_publisher/features/queue/domain/angels_care_tip_strategy.dart';
 
 void main() {
   group('DiariaSeguraCaptionBank API', () {
@@ -35,14 +38,46 @@ void main() {
       expect(GadgetAppsCaptionBank.captions.length, 15);
       expect(
         GadgetAppsCaptionBank.captions,
-        contains(startsWith('Ter várias IAs não é o mesmo que usar IA bem.')),
+        contains(
+          startsWith(
+            'Ter várias ferramentas de Inteligência Artificial não é o mesmo que usar Inteligência Artificial bem.',
+          ),
+        ),
       );
       expect(GadgetAppsCaptionBank.onArt.length, 24);
+      final siglaIa = RegExp(r'\bIAs?\b');
       for (final c in GadgetAppsCaptionBank.captions) {
         expect(c, contains(GadgetAppsCaptionBank.siteUrl));
         expect(c, contains('#GadgetApps'));
         expect(c.length, greaterThan(280));
+        expect(siglaIa.hasMatch(c), isFalse, reason: c);
       }
+      for (var i = 0; i < GadgetAppsCaptionBank.onArt.length; i++) {
+        final a = GadgetAppsCaptionBank.onArt[i];
+        final n = GadgetAppsCaptionBank.narrationForIndex(i);
+        expect(siglaIa.hasMatch(a.hook), isFalse, reason: a.hook);
+        expect(siglaIa.hasMatch(a.support), isFalse, reason: a.support);
+        expect(siglaIa.hasMatch(n), isFalse, reason: n);
+      }
+      for (final t in [...AngelsCareTipStrategy.themes, ...AngelsCareFeaturePosts.themes]) {
+        expect(siglaIa.hasMatch(t.hookOnArt), isFalse, reason: t.id);
+        expect(siglaIa.hasMatch(t.supportOnArt), isFalse, reason: t.id);
+        expect(siglaIa.hasMatch(t.narration), isFalse, reason: t.id);
+        if (t.fixedCaption != null) {
+          expect(siglaIa.hasMatch(t.fixedCaption!), isFalse, reason: t.id);
+        }
+      }
+    });
+
+    test('expandAiAbbreviationPt expande IA/IAs preservando o verbo ia', () {
+      expect(
+        expandAiAbbreviationPt('A IA responde o que é padrão. #IA'),
+        'A Inteligência Artificial responde o que é padrão. #InteligenciaArtificial',
+      );
+      expect(
+        expandAiAbbreviationPt('Ela ia limpar a bancada todos os dias.'),
+        'Ela ia limpar a bancada todos os dias.',
+      );
     });
 
     test('pick cicla', () {

@@ -1,5 +1,6 @@
 import '../../queue/domain/angels_care_feature_posts.dart';
 import '../../queue/domain/social_post.dart';
+import 'caption_quality.dart';
 import 'posts_theme_audio.dart';
 
 /// Animação só tipografia: frase1→frase2→ambas, centralizada; cores por marca.
@@ -55,10 +56,55 @@ class TextOnlyMotionPrompt {
     }
   }
 
+  /// Transição gradual obrigatória entre a cena e o rodapé onde entra o texto na arte.
+  /// Mandatory gradual transition between the scene and the lower typography footer.
+  static String footerTransitionLockEn(PostBrand brand) {
+    final tint = switch (brand) {
+      PostBrand.gadgetApps => 'warm cream / soft off-white',
+      PostBrand.angelsCare => 'warm cream / soft peach-ivory',
+      PostBrand.diariaSegura => 'soft ice-white / pale sky-mist',
+    };
+    return '''
+FOOTER GRADIENT TRANSITION LOCK (NON-NEGOTIABLE — NEVER A HARD HORIZONTAL CUT):
+Render the scene FULL-BLEED to the bottom edge (100% height — NEVER stop the image above a solid rectangle).
+Over the lower ~28–32% of the frame, blend the scene into a $tint lower footer via a LONG, SMOOTH,
+FEATHERED VERTICAL ALPHA GRADIENT (0% opacity at y ≈ 66% → soft mist at y ≈ 76% → clean base at y ≈ 88–100%).
+HARD FAIL: straight horizontal razor-cut line between scene and footer; solid rectangular strip slicing props/legs; boxed banner.''';
+  }
+
+  /// Versão PT para handoffs coláveis na IA externa.
+  /// PT version for pasteable external-AI handoffs.
+  static const footerTransitionLockPt =
+      'TRANSIÇÃO GRADUAL DO RODAPÉ (OBRIGATÓRIA — PROIBIDO CORTE RETO SECO): '
+      'a imagem/cena vai até a base do quadro (full-bleed) e se funde suavemente ao '
+      'rodapé inferior onde entram as frases/legendas por meio de um DEGRADÊ VERTICAL '
+      'ESFUMADO E CONTÍNUO (100% transparente sobre a cena → névoa suave → base clara '
+      'limpa na parte inferior). FALHA GRAVE: linha reta horizontal seca dividindo cena '
+      'e rodapé ou retângulo chapado cortando objetos/pernas ao meio.';
+
+  /// Proibição absoluta de mostrar tela frontal de celular/tablet/notebook para a câmera.
+  /// Absolute ban on showing the front screen of a phone/tablet/laptop to the camera.
+  static const deviceScreenBanLockEn = '''
+DEVICE SCREEN BAN LOCK (NON-NEGOTIABLE — HARD FAIL / INSTANT REJECT):
+NEVER show the front glass screen or UI of any smartphone, tablet, or laptop to the camera!
+- Smartphone in hand: shoot from FRONT / 3/4-FRONT of the people so the camera sees ONLY THE MATTE REAR CASE / BACK COVER — front screen faces the person's eyes, 100% HIDDEN from the camera lens (ZERO visible screen pixels).
+- Laptop on desk: shoot from across the desk showing ONLY THE OUTER BACK LID of the open laptop (screen 100% hidden from the camera lens).
+- FORBIDDEN: tablet/iPad propped upright on a table stand; screen facing or angled toward the viewer; camera behind a shoulder looking at a display; ANY visible app UI, icons, colorful tiles, grids, cards, sliders, maps, or chat bubbles!''';
+
+  /// Versão PT da proibição de mostrar tela de celular/tablet para a câmera.
+  /// PT version of the phone/tablet screen ban.
+  static const deviceScreenBanLockPt =
+      'PROIBIDO MOSTRAR A TELA DO CELULAR / TABLET (FALHA GRAVE — REJEIÇÃO IMEDIATA): '
+      'NUNCA mostre o vidro frontal nem a interface de celular ou tablet para a câmera. '
+      'Quando houver celular em uso, enquadre as pessoas de frente ou 3/4 de frente mostrando '
+      'APENAS A PARTE DE TRÁS (capinha/traseira lisa) do aparelho na mão — a tela fica virada '
+      '100% para o rosto da pessoa e 100% OCULTA da lente. PROIBIDO: tablet/iPad apoiado em pé '
+      'na mesa, câmera por cima do ombro mostrando tela, ícones/blocos coloridos/interface inventada.';
+
   /// Tamanho + cor das frases — SÓ nomes de cor (nunca hex no prompt).
   /// Phrase size + color — color NAMES only (never hex in the prompt).
-  /// Padrão visual GAT (faixa tip aprovada): faixa limpa + P1 >> P2.
-  /// GAT visual standard (approved tip band): clean band + P1 >> P2.
+  /// Padrão visual GAT (rodapé com transição gradual + P1 >> P2).
+  /// GAT visual standard (gradual-fade footer + P1 >> P2).
   static String tipStyleLockEn({
     required PostBrand brand,
     required String hook,
@@ -68,6 +114,7 @@ class TextOnlyMotionPrompt {
     final s = support.trim();
     final l1 = phrase1LabelEn(brand);
     final l2 = phrase2LabelEn(brand);
+    final footerGrad = footerTransitionLockEn(brand);
     // Hex NÃO entra no prompt: a IA free copia #E67E22 como tipografia.
     // Hex stays OUT of the prompt: free AI paints #E67E22 as tip text.
     if (brand == PostBrand.gadgetApps) {
@@ -78,19 +125,19 @@ class TextOnlyMotionPrompt {
   (subordinate but phone-readable — never tiny; never near phrase-1 size). Exact: "$s"
   Never same hue as phrase 1. Never black/gray/white fill for phrase 2.''';
       return '''
-TIP TYPE LOCK (NON-NEGOTIABLE — Gadget Apps — MATCH THE APPROVED TIP-BAND MODELS):
-LAYOUT: solid cream/off-white LOWER tip BAND (~22–25% of frame height) under the
-living scene. Tip sits ON that band only — never raw over busy desk/pixels.
+TIP TYPE LOCK (NON-NEGOTIABLE — Gadget Apps):
+$footerGrad
 SIZE LOCK (phone hero — non-negotiable):
-- Phrase 1 letter height ≈ 8–9% of FULL frame height (large hero in the band).
+- Phrase 1 letter height ≈ 8–9% of FULL frame height (large hero in the lower ~22–25% footer).
 - Phrase 2 letter height ≈ 52–55% of phrase 1 (clearly smaller, still readable).
-STACK: centered; phrase 1 on top; phrase 2 under on final hold.
+STACK: centered in the softly faded lower footer; phrase 1 on top; phrase 2 under on final hold.
 Phrase 1 COLORS: two-tone like the approved models — first word(s) navy/ink,
 last key word GAT primary orange. Exact: "$h"
 $p2
+PORTUGUESE COPY RULE: NEVER write the abbreviation "IA" or "IAs" — always write "Inteligência Artificial" in full.
 VISIBLE WORDS ONLY — quoted PT-BR. No hex/#/RGB/color-name glyphs.
-HARD FAIL: tiny tip; P1≈P2 size; same color both lines; tip without cream band;
-outline-only floating type over busy scene; codes on screen.''';
+HARD FAIL: sharp horizontal cut line above the footer; solid rectangular cream block slicing props;
+tiny tip; P1≈P2 size; same color both lines; outline-only floating type over busy scene; codes on screen.''';
     }
     // Padrão único de tamanho (igual ao da GAT) para todas as marcas:
     // frase 1 ≈ 8–9% da altura do quadro, frase 2 ≈ 52–55% da 1.
@@ -120,8 +167,10 @@ Type never covers the main subject, faces or the logo.
 ''';
     return '''
 TIP TYPE LOCK (NON-NEGOTIABLE — ${brand.label}):
-Centered stack in the LOWER text band (safe margins). Phone-readable hero type.
+$footerGrad
+Centered stack in the softly faded LOWER footer (safe margins). Phone-readable hero type.
 $sizeGuard
+PORTUGUESE COPY RULE: NEVER write the abbreviation "IA" or "IAs" — always write "Inteligência Artificial" in full.
 VISIBLE WORDS ONLY — the quoted PT-BR lines below. NOTHING else readable on screen.
 FILL HUE (describe the color — NEVER typeset codes):
 - Phrase 1 fill = $l1 — hero type, letter height ≈ 8–9% of FULL frame height.
@@ -144,15 +193,13 @@ Exact visible phrase 1: "$h"''';
     final s = support.trim();
     if (h.isEmpty) return '';
     final style = tipStyleLockEn(brand: brand, hook: h, support: s);
-    final bandNote = brand == PostBrand.gadgetApps
-        ? 'GAT still = cream tip BAND (full width lower ~22–25%), not a floating pill '
-              'and not tip over busy pixels.'
-        : 'Prefer a soft rounded cream/white pill behind the lower line when both '
-              'are shown (organized card), never a random opaque blotch covering faces/logo.';
     return '''
 TEXT-ONLY TIP LOCK (STILL — FINAL HOLD "fecha" — NON-NEGOTIABLE — ${brand.label}):
 $style
-$bandNote
+$deviceScreenBanLockEn
+FOOTER BLEND: smooth, gradual vertical gradient melting the full-bleed scene into the lower
+footer where the PT-BR typography sits — NEVER a sharp straight horizontal cut line, NEVER a
+pasted solid rectangular strip, NEVER an opaque box or floating sticker pill.
 This still is the FINAL HOLD: both phrases visible together when support exists,
 centered as one tidy block — end state of motion ("as duas no lugar da 2").
 Props never carry the tip text — tip is overlay type, never handwriting on objects.
@@ -268,8 +315,8 @@ Do NOT reuse a tight Reels framing — leave extra vertical margin vs Reels.''';
     return '''
 MASCOT × ENVIRONMENT (when a mascot is in frame — NON-NEGOTIABLE):
 The mascot WORKS inside the set for the whole clip. Hands, body or tray touch a real prop.
-Examples: hand on the desk or monitor bezel, finger on the phone/tablet, cloth on the counter,
-papers shifting under the tray. The prop reacts (screen, cloth, paper, lamp).
+Examples: hand on the desk or table edge, steadying a mug or pitcher, cloth on the counter,
+papers shifting under the tray. Any phone in the scene shows ONLY its rear back cover (never its screen).
 Contact shadow on the floor or furniture. Continuous small interaction, not a frozen point.
 FORBIDDEN: mascot floating in empty air; arms hanging; pointing at nothing; sticker pasted
 over the room; hero standing still while the set only moves behind.''';
@@ -318,30 +365,28 @@ plate; one PNG exported as "video"; stuttering freeze between tip beats.''';
     if (siteFeature && brand == PostBrand.angelsCare) {
       return '''
 AGC WORLD (SITE-FEATURE POST — REQUIRED):
-The HERO is the Angel's Care WEBSITE on a laptop in natural use, shot over the shoulder /
-close-medium, laptop at a natural 3/4 angle (screen NEVER turned toward the camera lens, never
-"presented" to the viewer). The person looks at the SCREEN and uses the trackpad/mouse; the UI
-reacts (card appears, status dot changes color, bubble arrives). The warm Brazilian home
-(window daylight, cream/orange palette) is a soft BACKGROUND only.
-NOT a generic "caregiver looking at an elderly person" scene: cast and action are exactly
-the ones in the SCENE block below. If Lino is ON he stays small, anchored on the furniture,
-with a hand on the prop; if OFF keep the stylized 3D CGI home world.
+The HERO action is an adult using the Angel's Care WEBSITE on an open LAPTOP at a home desk/table,
+shot from ACROSS THE DESK (front / 3/4-front of the person) so the camera sees ONLY THE OUTER BACK LID
+of the open laptop while the person looks at the laptop and uses the trackpad/keyboard (the screen
+itself is 100% HIDDEN from the camera lens — NEVER turned toward the camera lens, NEVER shot over the
+shoulder, ZERO fake website UI visible). Warm Brazilian home (window daylight, cream/orange palette)
+around them. Cast and action are exactly the ones in the SCENE block below. If Lino is ON he stays
+anchored on the floor/furniture; if OFF keep the stylized 3D CGI home world.
 ${digitalLogoLockEn(PostBrand.angelsCare)}
 ''';
     }
-    // Post de funcionalidade do app AC: o app é o herói, a casa é só fundo.
-    // AC app-feature post: the app is the hero, the home is only the backdrop.
+    // Post de funcionalidade do app AC: o celular em uso (visto só por trás) é o herói.
+    // AC app-feature post: the smartphone in use (seen only from the back) is the hero.
     if (appFeature && brand == PostBrand.angelsCare) {
       return '''
 AGC WORLD (APP-FEATURE POST — REQUIRED):
-The HERO is the Angel's Care app screen in natural use, shot over the shoulder / close-medium,
-phone or tablet at a natural 3/4 angle (screen NEVER turned toward the camera lens, never
-"presented" to the viewer). The person looks at the SCREEN and touches it; the UI reacts
-(card appears, status dot changes color, bubble arrives). The warm Brazilian home
-(window daylight, cream/orange palette) is a soft BACKGROUND only.
-NOT a generic "caregiver looking at an elderly person" scene: cast and action are exactly
-the ones in the SCENE block below. If Lino is ON he stays small, anchored on the furniture,
-with a hand on the prop; if OFF keep the stylized 3D CGI home world.
+The HERO action is using the Angel's Care app on a SMARTPHONE in hand, shot from the FRONT / 3/4-FRONT
+of the person so the camera sees ONLY THE MATTE REAR CASE / BACK COVER of the phone while the person
+looks at it and taps naturally (the front screen is 100% HIDDEN from the camera lens — NEVER turned
+toward the camera lens, NEVER shot over the shoulder, NEVER a tablet propped on a stand, ZERO visible
+UI/icons/tiles). Warm Brazilian home (window daylight, cream/orange palette) in context.
+Cast and action are exactly the ones in the SCENE block below. If Lino is ON he stays anchored on the
+floor/furniture; if OFF keep the stylized 3D CGI home world.
 ${digitalLogoLockEn(PostBrand.angelsCare)}
 ''';
     }
@@ -418,17 +463,19 @@ pick a distinct Brazilian B2B location (glass client boardroom OR production NOC
 discovery roundtable OR architecture TV + roadmap notebook OR kanban corridor) with
 warm practical light and dense props. Official GAT mascot v3 (~45–55% height) rests
 ON his hover tray (tray under torso — never held in hands) with one hand touching a
-real prop. Small digital rocket wordmark top-left. Cream tip band lower ~22–25%.
+real prop. Small digital rocket wordmark top-left. Smooth gradual vertical gradient into the
+warm cream lower footer (~22–25%, never a hard horizontal cut).
 Camera slow push-in. HARD FAIL: recycling the same desk/war-room as another GAT post.''';
       case PostBrand.angelsCare:
         return '''
 Warm Brazilian living room, late afternoon window light, cream walls, soft sofa,
-plant, wood side table. Caregiver in the brand scrub/polo and an 80+ care recipient
-in an armchair share a calm moment looking together at a tablet showing a simple
-routine board (app in the scene — not a paper wall chart). Stylized 3D CGI world if
-Lino is off; if Lino is on he stands on the floor at adult-shoulder height, one hand
-on the table and the other guiding the phone/tablet with the caregiver.
-Small Angel's Care wing+heart mark top-safe. Slow gentle camera push. Tip lower third.''';
+plant, wood side table. Caregiver in the brand scrub/polo beside an 80+ care recipient
+in an armchair, holding a smartphone naturally with ONLY the matte rear case / back cover
+visible to the camera (front screen facing the caregiver's eyes, 100% hidden from the camera
+lens — NO tablet on a stand, NO visible screen/UI, NOT a paper wall chart). Stylized 3D CGI
+world if Lino is off; if Lino is on he stands on the floor at adult-shoulder height with one
+hand resting on the table. Smooth gradual vertical gradient into the lower cream footer.
+Small Angel's Care wing+heart mark top-safe. Slow gentle camera push.''';
       case PostBrand.diariaSegura:
         return '''
 Bright Brazilian apartment kitchen/living threshold in sky-blue + canary-yellow illustration world:
@@ -457,6 +504,41 @@ CINEMATIC BAR (${d}s — adult brand commercial, not a child craft project):
   premium ease-in/out; sharp; centered; never cover faces.
 FORBIDDEN: empty void; corner-logo+hero sticker; shaky zoompan; messy white boxes;
 fake play-button poster; tiny unreadable tip; same color on both tip lines.''';
+  }
+
+  /// Limpa instruções antigas de cena gravadas no banco (tela visível, corte reto, sigla IA).
+  /// Cleans legacy stored scene instructions (visible screen, hard footer cut, IA acronym).
+  static String sanitizeLegacySceneLocks(String raw) {
+    if (raw.isEmpty) return raw;
+    var s = expandAiAbbreviationPt(raw);
+    s = s.replaceAll(
+      RegExp(r'faixa creme(?: inferior)?(?:\s*~22[–-]25%)?', caseSensitive: false),
+      'rodapé creme inferior com degradê vertical suave (sem corte reto horizontal)',
+    );
+    s = s.replaceAll(
+      RegExp(r'solid cream/off-white LOWER tip BAND', caseSensitive: false),
+      'gradually faded cream/off-white lower footer (smooth vertical gradient, never a hard cut)',
+    );
+    s = s.replaceAll(
+      RegExp(r'POR CIMA DO OMBRO|over[- ]the[- ]shoulder', caseSensitive: false),
+      'front-3/4 angle with device screen 100% hidden from camera',
+    );
+    s = s.replaceAll(
+      RegExp(
+        r'(?:a\s+)?(?:PHONE\s+or\s+tablet|tablet|PHONE)\s+show(?:ing|s)\b[^.;]*',
+        caseSensitive: false,
+      ),
+      'a smartphone held in hand seen ONLY from its matte rear back cover (front screen 100% hidden from camera, NO tablet, ZERO visible UI)',
+    );
+    s = s.replaceAll(
+      RegExp(r'points at the screen', caseSensitive: false),
+      'stands naturally beside the table (phone screen hidden from camera)',
+    );
+    s = s.replaceAll(
+      'phone_or_tablet_app_ui',
+      'smartphone_rear_case_only_screen_hidden',
+    );
+    return s;
   }
 
   /// Motion direto (sem still): cena + tipografia animada no mesmo pedido.
@@ -517,7 +599,12 @@ HARD FAIL: any third line (codes, #…, color names) between or beside the tips.
 ''';
 
     final audio = PostsThemeAudio.promptLockEn(brand: brand);
-    final sceneResolved = scene.isEmpty ? defaultSceneEn(brand) : scene;
+    final sceneResolved = sanitizeLegacySceneLocks(
+      scene.isEmpty ? defaultSceneEn(brand) : scene,
+    );
+    final hClean = expandAiAbbreviationPt(h);
+    final sClean = expandAiAbbreviationPt(s);
+    final objectiveClean = sanitizeLegacySceneLocks(objective);
     // Strip #hex from scene notes so free AI cannot paint them as tip text.
     // Remove #hex from scene notes so free AI cannot paint them as tip text.
     final sceneClean = sceneResolved
@@ -560,17 +647,19 @@ $cinematic
 
 ${mouthLockEn()}
 
+$deviceScreenBanLockEn
+
 $tipStyle
 
 EXTERNAL MOTION (${d}s) — ${brand.label} — ${format.label}:
 Tip typography MUST MOVE (1 entra → 2 substitui → as duas fecham) over a DENSE world.
 Keep THIS brand only (no cross-brand palette/mascot). Never cover faces/logo with blotches.
 
-${objective.isEmpty ? '' : 'OBJECTIVE: $objective\n'}
+${objectiveClean.isEmpty ? '' : 'OBJECTIVE: $objectiveClean\n'}
 $sceneBlock
 VISIBLE TEXT ONLY (do not translate; do not add codes):
-"$h"
-${s.isEmpty ? '' : '"$s"'}
+"$hClean"
+${sClean.isEmpty ? '' : '"$sClean"'}
 
 $choreo
 
@@ -578,9 +667,11 @@ $audio
 
 HARD FAIL: kids-poster; still/JPG/PNG only; wrong aspect (Feed=1:1; Reels/Stories=9:16 —
 never 16:9); stuttering tip swaps; any audio/music/SFX; numeric age on-screen;
-wrong brand palette/mascot; rewritten tip; shaky zoompan; tiny unreadable tip;
-phrase-1 and phrase-2 same size; tip without cream band (GAT); cloned war-room
-scene; same color for phrase 1 and 2; empty bokeh wallpaper; talking mouth /
+wrong brand palette/mascot; rewritten tip; abbreviating "Inteligência Artificial" as "IA";
+visible phone/tablet/laptop screen or fake app UI tiles/icons facing the camera; tablet propped
+on a table stand; shaky zoompan; tiny unreadable tip; phrase-1 and phrase-2 same size; sharp straight
+horizontal cut line between scene and footer (must be a gradual feathered gradient);
+cloned war-room scene; same color for phrase 1 and 2; empty bokeh wallpaper; talking mouth /
 lip-sync / talking avatar; any #… / hex / RGB / color-name glyphs painted on screen;
 missing digital logo overlay (desk prop alone is not enough); mascot holding tray.
 '''
