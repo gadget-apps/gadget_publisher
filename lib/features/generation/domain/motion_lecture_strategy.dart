@@ -117,7 +117,7 @@ abstract final class MotionLectureStrategy {
         t.contains('copia e cola') ||
         t.contains('relatório') ||
         t.contains('planilha')) {
-      return 'cena concreta eliminando retrabalho operacional com IA';
+      return 'cena concreta eliminando retrabalho operacional com Inteligência Artificial';
     }
     if (t.contains('colega novo') ||
         t.contains('5 tarefas') ||
@@ -130,7 +130,7 @@ abstract final class MotionLectureStrategy {
     if (t.contains('orquestr') ||
         t.contains('cozinha') ||
         t.contains('posto') ||
-        t.contains('ias soltas')) {
+        t.contains('ferramentas soltas')) {
       return 'ferramentas conectadas trabalhando em sequência coordenada';
     }
     if (t.contains('método') ||
@@ -174,8 +174,8 @@ abstract final class MotionLectureStrategy {
         t.contains('quadro') ||
         t.contains('horário') ||
         t.contains('anote')) {
-      return 'vídeo real desfocado de mãos no celular/tablet com agenda de cuidado '
-          'atrás da apresentação (bokeh suave — app, não quadro na parede)';
+      return 'vídeo real desfocado de pessoa segurando celular visto APENAS por trás '
+          '(capinha traseira, tela 100% oculta para a câmera — app, não quadro na parede)';
     }
     if (t.contains('uniforme') ||
         t.contains('scrub') ||
@@ -225,7 +225,7 @@ abstract final class MotionLectureStrategy {
     if (t.contains('orquestr') ||
         t.contains('cozinha') ||
         t.contains('posto') ||
-        t.contains('ias soltas')) {
+        t.contains('ferramentas soltas')) {
       return 'estações de trabalho conectadas em profundidade desfocada '
           '(passagem fluida de etapa em bokeh)';
     }
@@ -279,11 +279,11 @@ abstract final class MotionLectureStrategy {
     required bool mascotOn,
     bool site = false,
   }) {
-    return 'FORMATO MOTION (funcionalidade do ${site ? 'site' : 'app'}): plano principal = a tela do '
-        '${site ? 'site no notebook' : 'app'} em uso '
-        '(por cima do ombro); tipografia no terço inferior; só NARRADOR em off — '
+    return 'FORMATO MOTION (funcionalidade do ${site ? 'site' : 'app'}): plano principal = pessoa usando o '
+        '${site ? 'notebook aberto (visto apenas pela tampa traseira, tela 100% oculta da câmera)' : 'celular na mão (visto APENAS por trás/capinha traseira, tela 100% oculta da câmera — PROIBIDO mostrar a tela ou tablet em pé)'}; '
+        'tipografia no rodapé inferior com degradê vertical suave (sem corte reto); só NARRADOR em off — '
         'atores NÃO falam / sem lip-sync. '
-        'Câmera estável em movimento contínuo (push-in lento ou paralaxe) sobre mãos + tela. '
+        'Câmera estável em movimento contínuo (push-in lento ou paralaxe). '
         '${mascotOn ? 'Lino participa DENTRO da cena, pequeno (não sticker). ' : ''}'
         'Proibido cartaz infantil (logo canto + herói colado + tip no vazio).';
   }

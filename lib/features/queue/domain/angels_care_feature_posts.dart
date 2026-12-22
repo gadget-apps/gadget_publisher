@@ -18,17 +18,18 @@ abstract final class AngelsCareFeaturePosts {
   /// Fixed Premium line, repeated in the caption when the feature is paid.
   static const premiumFamilyLine = 'Disponível para famílias com Premium.';
 
-  /// Exceção às travas de "tela/props em branco" só nos posts de funcionalidade.
-  /// Exception to the "screen/blank props" locks, feature posts only.
+  /// Trava de aparelho nos posts de funcionalidade do APP (celular visto só por trás, tela oculta).
+  /// Device lock for APP feature posts (phone seen from the back only, screen hidden).
   static const appScreenExceptionEn =
-      'APP SCREEN EXCEPTION (APP-FEATURE POST — overrides any earlier ban on screens/UI '
-      'mockups for THIS piece only): the phone/tablet in the scene MUST show the Angel\'s Care '
-      'app as a SIMPLE, clean UI drawn only with shapes, icons, colored status dots, cards, '
-      'a map circle or chat bubbles, exactly as described in the scene context. '
-      'The device is used naturally (over-the-shoulder, 3/4 angle, person looks at the screen) — '
-      'NEVER turned toward the camera lens. '
-      'No readable small text, no invented screens, no other app brands, no code/metrics. '
-      'The tip is still the overlay type — never written on the screen or on other props.';
+      'APP DEVICE LOCK (APP-FEATURE POST — PHONE BACK COVER ONLY, ZERO VISIBLE SCREEN): '
+      'the smartphone in hand is the hero prop in natural use, shot from the FRONT / 3/4-FRONT '
+      'of the person so the camera sees ONLY THE MATTE REAR CASE / BACK COVER of the phone — '
+      'the front screen faces strictly toward the person\'s eyes and is 100% HIDDEN from the '
+      'camera lens (NEVER turned toward the camera lens, NEVER shot from behind the shoulder, NEVER a '
+      'tablet propped on a stand). '
+      'FORBIDDEN: any visible phone/tablet screen, UI mockups, icons, tiles, cards, sliders, '
+      'maps or chat bubbles facing the viewer. '
+      'The tip is overlay type — never written on objects.';
 
   /// Temas sobre o app (celular).
   /// App (phone) themes.
@@ -48,18 +49,17 @@ abstract final class AngelsCareFeaturePosts {
   /// Fixed line of site-post captions.
   static const siteCtaLine = "Acesse também pelo site do Angel's Care.";
 
-  /// Exceção às travas de "tela/props em branco" nos posts de funcionalidade do SITE.
-  /// Exception to the "screen/blank props" locks, SITE feature posts.
+  /// Trava de aparelho nos posts de funcionalidade do SITE (notebook visto pela tampa traseira, tela oculta).
+  /// Device lock for SITE feature posts (laptop seen by its outer rear lid, screen hidden).
   static const siteScreenExceptionEn =
-      'SITE SCREEN EXCEPTION (SITE-FEATURE POST — overrides any earlier ban on screens/UI '
-      'mockups for THIS piece only): the LAPTOP (or desktop monitor) in the scene MUST show the '
-      'Angel\'s Care WEBSITE user area as a SIMPLE, clean wide-desktop UI (side menu + content) '
-      'drawn only with shapes, icons, cards, colored status dots, a calendar grid, a map circle '
-      'or chat bubbles, exactly as described in the scene context. '
-      'The laptop is used naturally (over-the-shoulder, 3/4 angle, person looks at the screen) — '
-      'NEVER turned toward the camera lens. '
-      'No readable small text, no readable web address, no invented screens, no other brands, '
-      'no code/metrics. The tip is still the overlay type — never written on the screen or on other props.';
+      'SITE DEVICE LOCK (SITE-FEATURE POST — LAPTOP REAR LID ONLY, ZERO VISIBLE SCREEN): '
+      'an open LAPTOP on a home desk/table is the hero prop in natural use, shot from ACROSS '
+      'THE DESK (front / 3/4-front of the person) so the camera sees ONLY THE OUTER BACK LID '
+      'of the open laptop while the person looks at it and uses the trackpad/keyboard — '
+      'the laptop screen is 100% HIDDEN from the camera lens (NEVER turned toward the camera '
+      'lens, NEVER shot from behind the shoulder, NEVER smartphone as the hero). '
+      'FORBIDDEN: any visible screen, fake website UI, icons, cards, tables, maps or chat '
+      'bubbles facing the viewer. The tip is overlay type — never written on objects.';
 
   /// É um post sobre o SITE (computador) e não sobre o app (celular)?
   /// Is it a post about the SITE (computer) rather than the app (phone)?
@@ -90,11 +90,12 @@ abstract final class AngelsCareFeaturePosts {
           'perto de casa, abre o perfil e filtra por turnos, dias, valor, nota e distância.',
       captionSeedHint: 'função do app: buscar e filtrar cuidadores (match)',
       sceneContextEn:
-          'LOCATION: living room table. Adult family member uses a PHONE (screen angled 3/4, never toward the camera) showing the '
-          'Angel\'s Care caregiver search: a list of caregiver cards with photo, star rating, '
-          'distance and a filter button (no invented screens). 80+ relative sits nearby. '
-          'Phone/app is the hero prop; no care-touch by the family. '
-          'HARD FAIL: wall board, paper list, features not in the app.',
+          'LOCATION: sunlit living room table (front-3/4 shot of the people — NO tablet on a '
+          'stand). Adult family member holds a PHONE in hand browsing caregivers, with ONLY THE '
+          'MATTE REAR CASE / BACK COVER of the phone visible to the camera (front screen faces '
+          'the person, 100% hidden from the camera lens — ZERO visible UI or cards). 80+ relative '
+          'sits comfortably nearby; no care-touch by the family. '
+          'HARD FAIL: visible phone/tablet screen, wall board, paper list.',
       fixedCaption:
           "Cada família tem uma necessidade diferente. No Angel's Care, você vê cuidadores "
           "perto de casa, com as habilidades que o seu familiar precisa.\n\n"
@@ -119,11 +120,11 @@ abstract final class AngelsCareFeaturePosts {
           'com calma, dentro do app.',
       captionSeedHint: 'função do app: chat depois do convite aceito',
       sceneContextEn:
-          'LOCATION: sofa or dining table. Family member and a professional caregiver in scrub '
-          'each look at their own PHONE showing the Angel\'s Care chat (message bubbles, simple '
-          'text box). Gap between them, no touch; 80+ relative nearby. '
-          'Phone/app is the hero prop. HARD FAIL: phone calls, other messaging apps, '
-          'invented contact-detail screens.',
+          'LOCATION: sunlit sofa or dining table (front-3/4 shot — NO tablet on stand). Family '
+          'member and professional caregiver in scrub each hold their own PHONE in hand with ONLY '
+          'THE MATTE REAR CASE / BACK COVER visible to the camera (front screens face each person, '
+          '100% hidden from the camera lens — ZERO visible chat bubbles or UI). Clear gap between '
+          'them, no touch; 80+ relative nearby. HARD FAIL: visible phone screens, phone calls.',
       fixedCaption:
           "Quando o convite é aceito, o chat abre. Pergunte, combine e conheça a pessoa "
           "com calma, dentro do app.\n\n"
@@ -146,10 +147,11 @@ abstract final class AngelsCareFeaturePosts {
           'turnos, inclusive plantão de 24 horas. O profissional vê tudo antes de aceitar.',
       captionSeedHint: 'função do app: proposta e contrato com turnos',
       sceneContextEn:
-          'LOCATION: dining table. Family member and professional caregiver review the same '
-          'PHONE or tablet showing an Angel\'s Care proposal screen (value, days, shifts) and a '
-          'contract summary. Gap between them, no touch; 80+ relative nearby. '
-          'App screen is the hero. HARD FAIL: paper contract signing, features not in the app.',
+          'LOCATION: warm dining table (front-3/4 shot — NO tablet on a stand, NO paper contract). '
+          'Family member and professional caregiver in scrub sit with a respectful gap, each '
+          'holding a PHONE in hand with ONLY THE MATTE REAR CASE / BACK COVER visible to the '
+          'camera (front screen 100% hidden from the camera lens — ZERO visible UI); 80+ relative '
+          'nearby. HARD FAIL: tablet propped on table, visible phone screen, paper contract signing.',
       fixedCaption:
           "A família faz a proposta pelo app: valor da diária ou do mês, dias, horários e "
           "turnos (inclusive plantão de 24 horas).\n\n"
@@ -173,11 +175,11 @@ abstract final class AngelsCareFeaturePosts {
           'vermelho é atrasada.',
       captionSeedHint: 'função do app: Agenda Inteligente com cores',
       sceneContextEn:
-          'LOCATION: kitchen / dining table. A PHONE shows the Angel\'s Care agenda: a list of '
-          'tasks with times and three status colors (green done, yellow close, red late). '
-          'Professional caregiver in scrub beside 80+ taps a task as done (care-touch OK); '
-          'family if present observes aside. App is the hero prop. '
-          'HARD FAIL: wall board, paper schedule.',
+          'LOCATION: bright kitchen / dining table (front-3/4 shot — NO tablet on stand, NO wall '
+          'board). Professional caregiver in scrub beside 80+ holds a PHONE in hand marking a '
+          'routine task done, with ONLY THE MATTE REAR CASE / BACK COVER visible to the camera '
+          '(front screen 100% hidden from the camera lens — ZERO visible UI/icons); family if '
+          'present observes aside. HARD FAIL: visible phone/tablet screen, wall board, paper list.',
       fixedCaption:
           "Remédio, banho, consulta, caminhada. Crie a tarefa na agenda do Angel's Care, "
           "escolha o horário e defina quem faz.\n\n"
@@ -203,11 +205,11 @@ abstract final class AngelsCareFeaturePosts {
       captionSeedHint:
           'função do app: lembrete de remédio como tarefa na agenda',
       sceneContextEn:
-          'LOCATION: bedside table / kitchen with a pill organizer. A PHONE shows an Angel\'s '
-          'Care push notification about a task at a given time and the agenda task named after '
-          'a medicine, set to repeat daily. Professional caregiver in scrub beside 80+ '
-          '(care-touch OK); family if present observes aside. '
-          'HARD FAIL: showing who gave the medicine, dose, stock or leaflet screens (not in the app).',
+          'LOCATION: bedside table / kitchen counter with a closed pill organizer and water glass '
+          '(front-3/4 shot — NO tablet). Professional caregiver in scrub beside 80+ (care-touch '
+          'OK) while checking a PHONE held in hand with ONLY THE MATTE REAR CASE / BACK COVER '
+          'visible to the camera (front screen 100% hidden from the camera lens — ZERO visible '
+          'UI); family if present observes aside. HARD FAIL: visible phone screen, paper chart.',
       fixedCaption:
           "Crie uma tarefa na agenda com o nome do remédio e o horário. Marque para repetir "
           "todo dia.\n\n"
@@ -230,10 +232,11 @@ abstract final class AngelsCareFeaturePosts {
           'como aviso no celular e fica guardado na caixa de avisos do app.',
       captionSeedHint: 'função do app: avisos e caixa de avisos',
       sceneContextEn:
-          'LOCATION: living room. Family member looks at a PHONE with Angel\'s Care push '
-          'notifications stacked on the lock screen and an in-app notification inbox list. '
-          'Professional caregiver in scrub with 80+ in the background (care-touch OK). '
-          'App/phone is the hero. HARD FAIL: invented alert types.',
+          'LOCATION: sunlit living room (front-3/4 shot — NO tablet). Family member smiles '
+          'calmly while checking a PHONE held in hand with ONLY THE MATTE REAR CASE / BACK COVER '
+          'visible to the camera (front screen 100% hidden from the camera lens — ZERO visible '
+          'notifications or UI). Professional caregiver in scrub with 80+ in the background '
+          '(care-touch OK). HARD FAIL: visible phone screen or invented alert UI.',
       fixedCaption:
           "Tarefa nova, tarefa concluída, atraso, entrada e saída do cuidador. Tudo chega como "
           "aviso no celular e fica guardado na caixa de avisos do app.\n\n"
@@ -255,11 +258,12 @@ abstract final class AngelsCareFeaturePosts {
           'hora e, no fim do mês, a folha de ponto sai em PDF, com horas extras e banco de horas.',
       captionSeedHint: 'função do app: ponto digital com PDF',
       sceneContextEn:
-          'LOCATION: home entrance / hallway. Professional caregiver in scrub taps a clock-in '
-          'button on a PHONE showing the Angel\'s Care time-tracking screen (entry/exit). '
-          'Family member on the other side reads an arrival notification on their own phone; '
-          'gap between them, no touch; 80+ relative nearby. '
-          'HARD FAIL: time clock hardware, paper sheets, features not in the app.',
+          'LOCATION: home entrance / hallway at shift arrival (front-3/4 shot — NO time-clock '
+          'hardware, NO paper sheet). Professional caregiver in scrub holds a PHONE in hand '
+          'clocking in, while family member at a respectful gap checks their own PHONE — BOTH '
+          'phones seen ONLY FROM THEIR MATTE REAR CASE / BACK COVER (front screens 100% hidden '
+          'from the camera lens — ZERO visible UI); 80+ relative nearby. '
+          'HARD FAIL: visible phone screen, time clock hardware, paper sheets.',
       fixedCaption:
           "O profissional registra a entrada e a saída pelo celular, com a localização, se "
           "estiver ativada. O app lembra o horário e a família é avisada na hora.\n\n"
@@ -283,10 +287,11 @@ abstract final class AngelsCareFeaturePosts {
           'do ambiente por 10 segundos e avisa a família e os cuidadores.',
       captionSeedHint: 'função do app: botão SOS do Modo Assistido',
       sceneContextEn:
-          'LOCATION: living room armchair. 80+ person holds a large emergency button on a '
-          'PHONE in Assisted Mode (big round button, countdown, and a clear "Estou bem" button). '
-          'Professional caregiver in scrub beside them (care-touch OK). '
-          'No fear tone, no hospital. HARD FAIL: wearable devices, features not in the app.',
+          'LOCATION: warm living room armchair (front-3/4 shot — no fear tone, no hospital). '
+          '80+ person holds a PHONE comfortably in both hands with ONLY THE MATTE REAR CASE / '
+          'BACK COVER visible to the camera (front screen faces the 80+ person, 100% hidden from '
+          'the camera lens — ZERO visible buttons or UI). Professional caregiver in scrub beside '
+          'them (care-touch OK). HARD FAIL: visible phone screen, wearable devices.',
       fixedCaption:
           "No Modo Assistido, o celular do idoso tem um botão grande de emergência. Ao segurar, "
           "o app faz uma contagem de segurança. Foi sem querer? É só tocar em \"Estou bem\".\n\n"
@@ -311,10 +316,12 @@ abstract final class AngelsCareFeaturePosts {
       captionSeedHint:
           'função do app: sensor de quedas com sensibilidade ajustável',
       sceneContextEn:
-          'LOCATION: hallway with a PHONE in the 80+ person\'s pocket and a second PHONE in the '
-          'family member\'s hand showing the Angel\'s Care fall-sensor setting: a slider with five '
-          'levels from "Muito Baixa" to "Muito Alta". Professional caregiver in scrub nearby. '
-          'No fall shown, no fear tone. HARD FAIL: wearables, invented screens.',
+          'LOCATION: sunlit home hallway (front-3/4 shot — no fall shown, no fear tone). '
+          'A PHONE rests visibly in the 80+ person\'s cardigan pocket while a family member '
+          'aside adjusts settings on a PHONE held in hand with ONLY THE MATTE REAR CASE / BACK '
+          'COVER visible to the camera (front screen 100% hidden from the camera lens — ZERO '
+          'visible sliders or UI). Professional caregiver in scrub nearby. '
+          'HARD FAIL: visible phone screen, wearables.',
       fixedCaption:
           "O sensor do celular percebe uma queda. O aparelho faz a contagem e, sem "
           "cancelamento, avisa a família e os cuidadores.\n\n"
@@ -337,10 +344,11 @@ abstract final class AngelsCareFeaturePosts {
           'sair do limite, a família recebe um aviso. Quando volta, o app avisa de novo.',
       captionSeedHint: 'função do app: localização e Zona Segura',
       sceneContextEn:
-          'LOCATION: family member at a kitchen counter looking at a PHONE with the Angel\'s Care '
-          'map: a circle (Zona Segura) around a house icon and a pin of the assisted person. '
-          'Professional caregiver in scrub with 80+ in the background (care-touch OK). '
-          'HARD FAIL: GPS trackers, wearables, invented screens.',
+          'LOCATION: bright kitchen counter near a window (front-3/4 shot — NO wearables). '
+          'Family member checks a PHONE held in hand with ONLY THE MATTE REAR CASE / BACK COVER '
+          'visible to the camera (front screen 100% hidden from the camera lens — ZERO visible '
+          'map or UI). Professional caregiver in scrub with 80+ in the background (care-touch OK). '
+          'HARD FAIL: visible phone screen, GPS trackers, wearables.',
       fixedCaption:
           "Veja no mapa, em tempo real, onde o assistido está. Defina uma Zona Segura ao redor "
           "de casa.\n\n"
@@ -363,10 +371,12 @@ abstract final class AngelsCareFeaturePosts {
           'aprova ou recusa, com o motivo. Depois de pagar, marque como pago e guarde o recibo.',
       captionSeedHint: 'função do app: reembolso de despesas com comprovante',
       sceneContextEn:
-          'LOCATION: kitchen table with a grocery bag and a receipt. Professional caregiver in '
-          'scrub photographs the receipt with a PHONE showing the Angel\'s Care expense form '
-          '(value, photo attached). Family member on the other side reads it on their own phone; '
-          'gap between them, no touch. HARD FAIL: cash handover as the hero, payment inside the app.',
+          'LOCATION: kitchen table with a pharmacy/grocery bag and a blank store receipt slip '
+          '(front-3/4 shot — NO tablet). Professional caregiver in scrub holds a PHONE above the '
+          'receipt to photograph it, while family member across with a respectful gap checks their '
+          'own PHONE — BOTH phones seen ONLY FROM THEIR MATTE REAR CASE / BACK COVER (front '
+          'screens 100% hidden from the camera lens — ZERO visible UI). '
+          'HARD FAIL: visible phone screen, cash handover as the hero.',
       fixedCaption:
           "O cuidador lança o gasto no app e anexa a foto do cupom. A família vê o valor e "
           "aprova ou recusa, com o motivo.\n\n"
@@ -389,10 +399,11 @@ abstract final class AngelsCareFeaturePosts {
           'comentário. Assim, quem procura um cuidador conhece a experiência de outras famílias.',
       captionSeedHint: 'função do app: avaliações com estrelas e comentário',
       sceneContextEn:
-          'LOCATION: living room. Family member uses a PHONE (screen angled 3/4, never toward the camera) showing the Angel\'s Care rating '
-          'screen: five stars and a comment box. Professional caregiver in scrub smiles nearby; '
-          'gap between them, no touch; 80+ relative in the background. '
-          'HARD FAIL: public review sites, invented screens.',
+          'LOCATION: warm living room (front-3/4 shot — NO tablet). Family member holds a PHONE '
+          'in hand with ONLY THE MATTE REAR CASE / BACK COVER visible to the camera (front screen '
+          '100% hidden from the camera lens — ZERO visible stars or UI). Professional caregiver '
+          'in scrub smiles nearby with a respectful gap, no touch; 80+ relative in background. '
+          'HARD FAIL: visible phone screen, invented review UI.',
       fixedCaption:
           "Depois de um contrato, família e profissional podem se avaliar com estrelas e um "
           "comentário.\n\n"
@@ -415,10 +426,11 @@ abstract final class AngelsCareFeaturePosts {
           'vídeo de apresentação. Veja as oportunidades perto de você e a média de valores da sua região.',
       captionSeedHint: 'função do app: perfil do profissional e oportunidades',
       sceneContextEn:
-          'LOCATION: professional caregiver in scrub sits at a table at home using a PHONE (screen angled 3/4, never toward the camera) showing '
-          'their Angel\'s Care profile: photo, skills, rates, a video thumbnail, and a list of nearby '
-          'opportunities. No family member in the scene. '
-          'HARD FAIL: job boards of other brands, invented screens.',
+          'LOCATION: bright home table (front-3/4 shot — NO family member in the scene, NO '
+          'tablet). Professional caregiver in scrub sits using a PHONE held in hand with ONLY THE '
+          'MATTE REAR CASE / BACK COVER visible to the camera (front screen faces the caregiver, '
+          '100% hidden from the camera lens — ZERO visible profile cards or UI). '
+          'HARD FAIL: visible phone screen, job boards of other brands.',
       fixedCaption:
           "Cuidador, monte seu perfil no Angel's Care: habilidades, valores, horários e um "
           "vídeo de apresentação.\n\n"
@@ -443,11 +455,11 @@ abstract final class AngelsCareFeaturePosts {
           'profissionais na tela grande, usa os filtros, abre o perfil e salva os favoritos.',
       captionSeedHint: 'função do site: buscar e salvar profissionais',
       sceneContextEn:
-          'LOCATION: home office desk / dining table. Adult family member sits at a LAPTOP '
-          '(screen angled 3/4, never toward the camera) showing the Angel\'s Care website '
-          'search: a wide list of caregiver cards with photo and star rating, a filter panel '
-          'on the side and a saved-favorites tab. No other people in the scene. '
-          'HARD FAIL: other websites, phone as the hero, invented screens.',
+          'LOCATION: home office desk / dining table (shot from across the desk — front-3/4 of '
+          'the person). Adult family member sits at an open LAPTOP seen ONLY FROM ITS OUTER BACK '
+          'LID (laptop screen faces the user, 100% hidden from the camera lens — ZERO visible '
+          'website UI or cards), typing/using the trackpad calmly. No other people in the scene. '
+          'HARD FAIL: visible laptop/phone screen, phone as the hero.',
       fixedCaption:
           "Escolher quem vai cuidar pede calma. No site do Angel's Care, você busca "
           "profissionais na tela grande do computador.\n\n"
@@ -470,12 +482,11 @@ abstract final class AngelsCareFeaturePosts {
           'o horário e acompanhe: verde é feita, amarelo está chegando, vermelho é atrasada.',
       captionSeedHint: 'função do site: Agenda Inteligente em tela grande',
       sceneContextEn:
-          'LOCATION: living room desk. Adult family member sits at a LAPTOP (screen angled 3/4, '
-          'never toward the camera) showing the Angel\'s Care website agenda: a calendar grid '
-          'with task cards in three status colors (green done, yellow close, red late) and an '
-          '"add task" button. Professional caregiver in scrub stands beside 80+ in the background '
-          '(care-touch OK); family observes aside. Laptop is the hero prop. '
-          'HARD FAIL: wall board, paper schedule, features not on the site.',
+          'LOCATION: living room desk (shot from across the desk — front-3/4 of the person). '
+          'Adult family member sits at an open LAPTOP seen ONLY FROM ITS OUTER BACK LID (laptop '
+          'screen faces the person, 100% hidden from the camera lens — ZERO visible calendar UI). '
+          'Professional caregiver in scrub stands beside 80+ in the background (care-touch OK). '
+          'HARD FAIL: visible screen, wall board, paper schedule.',
       fixedCaption:
           "No site do Angel's Care, a agenda aparece em tela grande. Crie a tarefa, escolha o "
           "horário e defina quem faz.\n\n"
@@ -499,11 +510,12 @@ abstract final class AngelsCareFeaturePosts {
           'e continue a mesma conversa depois no celular.',
       captionSeedHint: 'função do site: convites e chat',
       sceneContextEn:
-          'LOCATION: dining table. Family member sits at a LAPTOP (screen angled 3/4, never toward '
-          'the camera) showing the Angel\'s Care website messages: a list of conversations on '
-          'the left and chat bubbles on the right. Professional caregiver in scrub in the '
-          'background beside 80+ (care-touch OK); no touch between family and caregiver. '
-          'HARD FAIL: phone calls, other messaging apps, invented screens.',
+          'LOCATION: dining table (shot from across the table — front-3/4 of the person). '
+          'Family member types comfortably at an open LAPTOP seen ONLY FROM ITS OUTER BACK LID '
+          '(laptop screen faces the person, 100% hidden from the camera lens — ZERO visible chat '
+          'bubbles or UI). Professional caregiver in scrub in the background beside 80+ '
+          '(care-touch OK); no touch between family and caregiver. '
+          'HARD FAIL: visible screen, phone calls, invented UI.',
       fixedCaption:
           "Convites e mensagens também estão no site do Angel's Care. Responda no computador, "
           "com mais conforto para escrever.\n\n"
@@ -526,11 +538,11 @@ abstract final class AngelsCareFeaturePosts {
           'seus contratos e gera o PDF quando precisar.',
       captionSeedHint: 'função do site: proposta e contrato em PDF',
       sceneContextEn:
-          'LOCATION: dining table. Family member sits at a LAPTOP (screen angled 3/4, never toward '
-          'the camera) showing the Angel\'s Care website contracts: a list of contracts with '
-          'status chips and a contract summary with a "PDF" button. Professional caregiver in '
-          'scrub sits at the other side of the table; gap between them, no touch; 80+ relative '
-          'in the background. HARD FAIL: paper contract signing, features not on the site.',
+          'LOCATION: dining table (shot from across the table — front-3/4 of the people). '
+          'Family member sits at an open LAPTOP seen ONLY FROM ITS OUTER BACK LID (laptop screen '
+          '100% hidden from the camera lens — ZERO visible UI). Professional caregiver in scrub '
+          'sits across with a clear gap, no touch; 80+ relative in the background. '
+          'HARD FAIL: visible screen, paper contract signing.',
       fixedCaption:
           "No site do Angel's Care, você vê a proposta com valor, dias e turnos, e acompanha "
           "seus contratos em tela grande.\n\n"
@@ -555,11 +567,11 @@ abstract final class AngelsCareFeaturePosts {
       captionSeedHint:
           'função do site: folha de ponto, horas extras e banco de horas',
       sceneContextEn:
-          'LOCATION: home office desk. Family member sits at a LAPTOP (screen angled 3/4, never '
-          'toward the camera) showing the Angel\'s Care website time sheet: a monthly table of '
-          'days with entry/exit blocks, a bank-of-hours bar and a "PDF" button. '
-          'No other people in the scene. HARD FAIL: time clock hardware, paper sheets, '
-          'features not on the site.',
+          'LOCATION: sunlit home office desk (shot from across the desk — front-3/4 of the '
+          'person). Family member sits with a coffee mug at an open LAPTOP seen ONLY FROM ITS '
+          'OUTER BACK LID (laptop screen faces the person, 100% hidden from the camera lens — '
+          'ZERO visible tables or UI). No other people in the scene. '
+          'HARD FAIL: visible screen, time clock hardware, paper sheets.',
       fixedCaption:
           "No site do Angel's Care, a família confere a folha de ponto do mês, as horas extras "
           "e o banco de horas.\n\n"
@@ -583,11 +595,10 @@ abstract final class AngelsCareFeaturePosts {
           'família vê o valor, aprova ou recusa com o motivo e, depois de pagar, marca como pago.',
       captionSeedHint: 'função do site: reembolso com cupom e aprovação',
       sceneContextEn:
-          'LOCATION: kitchen table with a grocery bag and a receipt. Family member sits at a '
-          'LAPTOP (screen angled 3/4, never toward the camera) showing the Angel\'s Care '
-          'website expenses: a list of expense cards, a receipt photo and two buttons '
-          '(approve / refuse). No other people in the scene. '
-          'HARD FAIL: cash handover as the hero, payment inside the site.',
+          'LOCATION: kitchen table with a grocery bag and a blank receipt slip (shot from across '
+          'the table — front-3/4 of the person). Family member sits at an open LAPTOP seen ONLY '
+          'FROM ITS OUTER BACK LID (laptop screen 100% hidden from the camera lens — ZERO visible '
+          'UI). No other people in the scene. HARD FAIL: visible screen, cash handover as hero.',
       fixedCaption:
           "No site do Angel's Care, o cuidador lança o gasto e envia a foto do cupom. A família "
           "vê o valor e aprova ou recusa, com o motivo.\n\n"
@@ -611,10 +622,10 @@ abstract final class AngelsCareFeaturePosts {
           'Você acompanha a localização e fica mais tranquilo durante o dia.',
       captionSeedHint: 'função do site: mapa de localização do assistido',
       sceneContextEn:
-          'LOCATION: family member at a desk looking at a LAPTOP (screen angled 3/4, never toward '
-          'the camera) showing the Angel\'s Care website map: a wide map with a circle around a '
-          'house icon and a pin of the assisted person. No other people in the scene. '
-          'HARD FAIL: GPS trackers, wearables, invented screens.',
+          'LOCATION: sunlit home desk (shot from across the desk — front-3/4 of the person). '
+          'Family member looks calmly at an open LAPTOP seen ONLY FROM ITS OUTER BACK LID (laptop '
+          'screen faces the user, 100% hidden from the camera lens — ZERO visible map or UI). '
+          'No other people in the scene. HARD FAIL: visible screen, GPS trackers, wearables.',
       fixedCaption:
           "No site do Angel's Care, o mapa mostra onde o assistido está, em tela grande.\n\n"
           "Você acompanha a localização pelo computador e fica mais tranquilo durante o dia.\n\n"
@@ -638,10 +649,10 @@ abstract final class AngelsCareFeaturePosts {
       captionSeedHint:
           'função do site: configurar Zona Segura e sensor de quedas',
       sceneContextEn:
-          'LOCATION: home office desk. Family member sits at a LAPTOP (screen angled 3/4, never '
-          'toward the camera) showing the Angel\'s Care website settings: a map with a circle '
-          '(Zona Segura) around a house icon, and a slider with five levels for the fall sensor. '
-          'No other people in the scene. HARD FAIL: wearables, invented screens, alarms or fear tone.',
+          'LOCATION: home office desk (shot from across the desk — front-3/4 of the person). '
+          'Family member sits calmly at an open LAPTOP seen ONLY FROM ITS OUTER BACK LID (laptop '
+          'screen 100% hidden from the camera lens — ZERO visible sliders/maps or UI). '
+          'No other people in the scene. HARD FAIL: visible screen, wearables, fear tone.',
       fixedCaption:
           "No site do Angel's Care, você ajusta a Zona Segura direto no mapa e escolhe a "
           "sensibilidade do sensor de quedas, de muito baixa a muito alta.\n\n"
@@ -665,10 +676,10 @@ abstract final class AngelsCareFeaturePosts {
           'conta as necessidades do assistido. O profissional mostra habilidades e valores.',
       captionSeedHint: 'função do site: cadastro e perfil',
       sceneContextEn:
-          'LOCATION: living room desk. Adult person sits at a LAPTOP (screen angled 3/4, never '
-          'toward the camera) showing the Angel\'s Care website profile form: photo area, '
-          'fields in simple cards and chips for needs or skills. No other people in the scene. '
-          'HARD FAIL: paper forms, invented screens, fields not on the site.',
+          'LOCATION: sunlit living room desk (shot from across the desk — front-3/4 of the '
+          'person). Adult person types calmly at an open LAPTOP seen ONLY FROM ITS OUTER BACK LID '
+          '(laptop screen 100% hidden from the camera lens — ZERO visible forms or UI). '
+          'No other people in the scene. HARD FAIL: visible screen, paper forms.',
       fixedCaption:
           "Cadastre e edite o perfil no site do Angel's Care, no seu ritmo, em tela grande.\n\n"
           "A família conta as necessidades do assistido. O profissional mostra habilidades e "
@@ -691,10 +702,10 @@ abstract final class AngelsCareFeaturePosts {
           'chame o suporte humano. Há também perguntas frequentes e tutoriais.',
       captionSeedHint: 'função do site: Angel Guide, suporte e tutoriais',
       sceneContextEn:
-          'LOCATION: living room desk. Adult person sits at a LAPTOP (screen angled 3/4, never '
-          'toward the camera) showing the Angel\'s Care website help: a chat panel with '
-          'message bubbles and a "falar com o suporte" button. No other people in the scene. '
-          'HARD FAIL: other chatbots or brands, invented screens.',
+          'LOCATION: warm living room desk (shot from across the desk — front-3/4 of the person). '
+          'Adult person uses an open LAPTOP seen ONLY FROM ITS OUTER BACK LID (laptop screen '
+          'faces the user, 100% hidden from the camera lens — ZERO visible chat UI). '
+          'No other people in the scene. HARD FAIL: visible screen, other chatbots or brands.',
       fixedCaption:
           "Ficou com dúvida? No site do Angel's Care, pergunte ao Angel Guide.\n\n"
           "Se precisar de uma pessoa, chame o suporte humano. Há também perguntas frequentes "

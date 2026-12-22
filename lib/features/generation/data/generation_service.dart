@@ -792,7 +792,7 @@ class GenerationService {
       final data = result.data;
       var cap = '';
       if (data is Map) {
-        cap = '${data['caption'] ?? ''}'.trim();
+        cap = expandAiAbbreviationPt('${data['caption'] ?? ''}'.trim());
       }
       // Nunca reaproveitar legenda antiga do Firestore (travava o post anterior).
       // Never reuse an old Firestore caption (it stuck on the previous post).
@@ -1024,6 +1024,7 @@ class GenerationService {
       'No image attached — SOURCE OF TRUTH is the STILL REQUEST PROMPT '
           'and brief that produced the approved still.',
       'Caption MUST match that tip/subject. No caption bank. No other topic.',
+      'PORTUGUESE COPY LOCK (HARD FAIL): NEVER write the abbreviation "IA" or "IAs" — ALWAYS write "Inteligência Artificial" in full.',
       'Brand: ${post.brand.id} (${post.brand.label})',
       'Format: ${post.format.id}',
       'Operator briefing: ${post.briefing}',
@@ -1066,7 +1067,7 @@ class GenerationService {
         jsonDecode(raw.substring(start, end + 1)) as Map,
       );
     }
-    final caption = '${parsed['caption'] ?? ''}'.trim();
+    final caption = expandAiAbbreviationPt('${parsed['caption'] ?? ''}'.trim());
     if (caption.length < 80 || looksLikeCaptionInstruction(caption)) {
       throw StateError('Firebase AI (prompt) devolveu legenda inválida.');
     }
@@ -1130,6 +1131,7 @@ class GenerationService {
         'STRICT RETRY: previous attempt failed topic lock — quote on-image text first, '
             'then expand ONLY that tip.',
       'GOLDEN RULE: never mix Angel\'s Care, Gadget Apps, DiáriaSegura.',
+      'PORTUGUESE COPY LOCK (HARD FAIL): NEVER write the abbreviation "IA" or "IAs" — ALWAYS write "Inteligência Artificial" in full.',
       if (post.brand == PostBrand.angelsCare)
         'APP LOCK: Angel\'s Care app = automated shared routine board. '
             'FORBIDDEN as the tip: wall chart, cork board, fridge paper, '
@@ -1183,7 +1185,7 @@ class GenerationService {
     }
     final parsed =
         jsonDecode(raw.substring(start, end + 1)) as Map<String, dynamic>;
-    final caption = '${parsed['caption'] ?? ''}'.trim();
+    final caption = expandAiAbbreviationPt('${parsed['caption'] ?? ''}'.trim());
     if (caption.length < 120 || looksLikeCaptionInstruction(caption)) {
       throw StateError('Firebase AI devolveu legenda incompleta/inválida.');
     }

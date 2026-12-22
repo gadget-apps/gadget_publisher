@@ -624,12 +624,12 @@ class SceneDirection {
   static List<String> _acPropsForBackground(String bg, int salt) {
     switch (bg) {
       case 'brazilian_home_office_laptop':
-        return const ['wood_desk', 'laptop_3_4_angle', 'coffee_mug'];
+        return const ['wood_desk', 'open_laptop_rear_lid_only_screen_hidden', 'coffee_mug'];
       case 'brazilian_bathroom_doorway':
         return const ['washbasin', 'towel', 'doorway_frame'];
       case 'brazilian_kitchen_table_with_phone':
       case 'brazilian_kitchen_table':
-        return const ['dining_table', 'phone_or_tablet_app_ui', 'mug'];
+        return const ['dining_table', 'smartphone_rear_case_only_screen_hidden', 'mug'];
       case 'brazilian_night_hallway':
         return const ['night_light', 'firm_slippers', 'cleared_floor'];
       case 'brazilian_bedroom_edge':
