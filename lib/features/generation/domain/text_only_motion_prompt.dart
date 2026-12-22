@@ -326,11 +326,35 @@ over the room; hero standing still while the set only moves behind.''';
   /// Closed mouth: motion ok, never speech / lip-sync.
   static String mouthLockEn() {
     return '''
-MOUTH LOCK (NON-NEGOTIABLE — no talking avatars):
-People, caregivers, mascots and any face MAY move (walk, point, hover, blink, breathe).
-Mouths stay CLOSED the whole clip. No lip-sync, no talking, no mouth shapes for words,
-no Avatar Studio / talking-head. Speech, if any, is off-camera narrator only — never the face.''';
+MOUTH LOCK (NON-NEGOTIABLE — CHARACTERS NEVER SPEAK, THEY ONLY MOVE):
+People, caregivers, mascots and any face MAY move (blink, breathe, glance, nod, gesture).
+Mouths stay CLOSED for the WHOLE clip: NO speech, NO dialogue, NO lip-sync, NO mouth shapes
+for words, NO lips moving, NO Avatar Studio / talking-head. A soft closed-mouth smile is OK.
+Any voice is added later as an off-camera narrator — NEVER from a face in the video.''';
   }
+
+  /// Atuação de modelo: pode ficar quase parado, mas sempre com sinal de vida.
+  /// Model-style acting: may stay almost still, but always with a sign of life.
+  static const performanceLockEn = '''
+PERFORMANCE LOCK (NON-NEGOTIABLE — actors like models in a commercial, never statues):
+Every person/mascot in frame shows AT LEAST ONE visible sign of life during the clip:
+natural blinking, soft breathing in chest/shoulders, a slow glance, a slight head tilt,
+a calm closed-mouth smile, a small weight shift, or fingers resting/adjusting naturally on
+the prop they already hold. Movement is SUBTLE, slow and coherent with the action in the
+SCENE — nobody needs a scripted gesture; standing almost still is OK if alive.
+Phone stays rear-facing to the camera while hands move. Tip typography and footer stay stable.
+FORBIDDEN: frozen statue faces/bodies for the whole clip; abrupt or exaggerated gestures;
+walking out of frame; morphing hands/fingers/faces; any speaking or lip movement.''';
+
+  /// Versão PT da atuação (pedido colável).
+  /// PT version of the acting lock (pasteable request).
+  static const performanceLockPt =
+      'ATUAÇÃO: personagens NÃO FALAM — só se movimentam, como modelos em comercial. '
+      'Boca FECHADA o vídeo todo (sem fala, sem lip-sync, sem lábios mexendo). '
+      'Podem ficar quase parados, mas cada pessoa mostra pelo menos um sinal de vida '
+      '(piscar, respirar, olhar, inclinar a cabeça, sorriso de boca fechada). '
+      'Movimentos sutis e coerentes com a cena; PROIBIDO estátua congelada, gesto brusco e '
+      'mão/rosto deformando.';
 
   /// Compatível com qualquer IA free — resultado = MP4, não motor pago.
   /// Works on any free AI — result = MP4, not a paid engine name.
@@ -499,7 +523,7 @@ CINEMATIC BAR (${d}s — adult brand commercial, not a child craft project):
 - Camera: ONE continuous stable move for the WHOLE ${d}s (slow push-in OR gentle
   orbit OR parallax dolly). Motion visible every second — never freeze the world
   while tip text changes.
-- Subject life: continuous micro-motion (breath, hover, gesture, light play).
+- Subject life: subtle signs of life on every actor (see PERFORMANCE LOCK) + light play.
 - Type hierarchy: Phrase 1 primary hue; Phrase 2 clearly smaller brown/copper/navy;
   premium ease-in/out; sharp; centered; never cover faces.
 FORBIDDEN: empty void; corner-logo+hero sticker; shaky zoompan; messy white boxes;
@@ -647,6 +671,8 @@ $cinematic
 
 ${mouthLockEn()}
 
+$performanceLockEn
+
 $deviceScreenBanLockEn
 
 $tipStyle
@@ -672,7 +698,7 @@ visible phone/tablet/laptop screen or fake app UI tiles/icons facing the camera;
 on a table stand; shaky zoompan; tiny unreadable tip; phrase-1 and phrase-2 same size; sharp straight
 horizontal cut line between scene and footer (must be a gradual feathered gradient);
 cloned war-room scene; same color for phrase 1 and 2; empty bokeh wallpaper; talking mouth /
-lip-sync / talking avatar; any #… / hex / RGB / color-name glyphs painted on screen;
+lip-sync / talking avatar / any character speaking; frozen statue actors with zero sign of life; any #… / hex / RGB / color-name glyphs painted on screen;
 missing digital logo overlay (desk prop alone is not enough); mascot holding tray.
 '''
         .trim();

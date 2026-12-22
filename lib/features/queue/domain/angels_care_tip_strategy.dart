@@ -83,7 +83,8 @@ abstract final class AngelsCareTipStrategy {
       sceneContextEn:
           'LOCATION: bathroom doorway / washbasin area (NOT the cream living-room armchair). '
           'Professional caregiver in scrub stands NEXT TO 80+ with a gentle care-touch '
-          '(hand on arm), mouth speaking a calm heads-up before the care step; '
+          '(hand on arm), calm reassuring look and a soft open-palm gesture toward the washbasin '
+          'before the care step (mouth CLOSED — no speech); '
           'family member if present stands ASIDE observing — NO care-touch. '
           'Lino (if ON) mirrors the cue — not a living-room group smile. '
           'HARD FAIL: family as the person holding/guiding the elderly.',
@@ -150,8 +151,9 @@ abstract final class AngelsCareTipStrategy {
       captionSeedHint: 'dica para a família escutar com paciência',
       sceneContextEn:
           'LOCATION: bedroom edge / bedside chairs (close two-shot). '
-          '80+ speaking; professional caregiver in scrub seated/standing NEXT TO them '
-          'listening with open posture (care presence); family if present observes aside '
+          '80+ sharing a memory with gentle hand gestures (mouth CLOSED — no speech); professional '
+          'caregiver in scrub seated/standing NEXT TO them listening with open posture and a soft '
+          'nod (care presence); family if present observes aside '
           'without care-touch (no correcting finger). '
           'Lino (if ON) sits quietly listening — NOT the living-room group template. '
           'HARD FAIL: family as the primary listener holding/caring for the elderly.',
@@ -175,8 +177,9 @@ abstract final class AngelsCareTipStrategy {
           'dica simples: antes de cuidar, diga o que vai fazer',
       sceneContextEn:
           'LOCATION: beside the bed / transfer belt moment (care action, not sofa portrait). '
-          'Caregiver in scrub announcing the next step to 80+ before acting; '
-          'Lino (if ON) cues “say it first” — mid-explanation action.',
+          'Caregiver in scrub makes calm eye contact with 80+ and a small open-palm gesture '
+          'toward the next step before acting (mouth CLOSED — no speech); '
+          'Lino (if ON) mirrors the calm cue — gentle pre-care beat.',
     ),
     AngelsCareTipTheme(
       id: 'ac_pro_registro',
@@ -315,10 +318,11 @@ abstract final class AngelsCareTipStrategy {
       sceneContextEn:
           'LOCATION: home entry foyer / front-door area at shift change '
           '(bags/keys on a side table — NOT the cream living-room armchair portrait). '
-          'Camera: medium shot, slight side angle on TWO caregivers only as the talking pair. '
-          'SAME light scrub/polo uniform; outgoing speaks + blank notebook; incoming listens/nods. '
+          'Camera: medium shot, slight side angle on TWO caregivers only as the handoff pair. '
+          'SAME light scrub/polo uniform; outgoing gestures at a blank notebook; incoming '
+          'looks and nods (both mouths CLOSED — no speech). '
           '80+ may appear FAR in soft background through a doorway — secondary, not hugged. '
-          'FORBIDDEN: family in the talking pair; family hand on elder shoulder as hero; '
+          'FORBIDDEN: family in the handoff pair; family hand on elder shoulder as hero; '
           'ONLY one caregiver with family; recycling the living-room group template. '
           'Lino (if ON) between the two caregivers as handoff cue; ~1.50 m — '
           'head at caregiver SHOULDER/chin on same floor (NOT mid-chest toddler, NOT adult giant). '
