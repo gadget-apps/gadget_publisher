@@ -42,7 +42,7 @@ void main() {
     test('slotsFor no dia de Feed do AGC lista Feed + Threads + LinkedIn', () {
       final slots = FixedWeeklyGrid.slotsFor(
         brand: PostBrand.angelsCare,
-        day: DateTime(2027, 1, 5), // ter Feed
+        day: DateTime(2027, 1, 7), // qui Feed
       );
       expect(slots, hasLength(3));
       expect(slots.where((s) => !s.isChannelMirror), hasLength(1));
