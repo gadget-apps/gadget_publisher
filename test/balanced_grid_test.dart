@@ -52,23 +52,37 @@ void main() {
       }
     });
 
-    test('cada marca tem 2 Reels (ambos duais no YouTube) e 1 Feed', () {
+    test('AGC e DSG: 1 Feed + 2 Reels; GAT: 2 Feed + 1 Reels (LinkedIn)', () {
+      const reelsPerBrand = {
+        PostBrand.angelsCare: 2,
+        PostBrand.diariaSegura: 2,
+        PostBrand.gadgetApps: 1,
+      };
       for (final brand in PostBrand.values) {
-        final yt = FixedWeeklyGrid.slots.where(
-          (s) => s.youtubeMirror && s.brand == brand,
-        );
-        expect(yt, hasLength(2), reason: brand.code);
         final mine = pieces.where((s) => s.brand == brand);
+        final reels = reelsPerBrand[brand]!;
         expect(
           mine.where((s) => s.format == PostFormat.reels),
-          hasLength(2),
+          hasLength(reels),
           reason: brand.code,
         );
         expect(
           mine.where((s) => s.format == PostFormat.feed),
-          hasLength(1),
+          hasLength(3 - reels),
           reason: brand.code,
         );
+      }
+    });
+
+    test('todo Reels vai também ao YouTube Shorts', () {
+      for (final brand in PostBrand.values) {
+        final reels = pieces.where(
+          (s) => s.brand == brand && s.format == PostFormat.reels,
+        );
+        final yt = FixedWeeklyGrid.slots.where(
+          (s) => s.youtubeMirror && s.brand == brand,
+        );
+        expect(yt.length, reels.length, reason: brand.code);
       }
     });
 
