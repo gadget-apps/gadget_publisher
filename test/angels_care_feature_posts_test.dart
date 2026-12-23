@@ -318,6 +318,9 @@ void main() {
         expect(motion, contains('READ FIRST — LIVING PEOPLE'), reason: brand.id);
         expect(motion, contains('MOVE NATURALLY IN EVERY SECOND'), reason: brand.id);
         expect(motion, contains('NEVER A FROZEN PHOTO'), reason: brand.id);
+        expect(motion, contains('POSING FOR A PHOTOGRAPH'), reason: brand.id);
+        expect(motion, contains('AS NATURAL AS POSSIBLE'), reason: brand.id);
+        expect(TextOnlyMotionPrompt.performanceLockPt, contains('POSANDO PARA UMA FOTO'));
         expect(motion, contains('only camera parallax'), reason: brand.id);
         expect(motion.contains('standing almost still is OK'), isFalse, reason: brand.id);
         // O aviso de pessoas vivas vem logo no início do pedido.

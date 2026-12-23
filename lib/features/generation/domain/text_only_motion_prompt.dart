@@ -337,8 +337,11 @@ Any voice is added later as an off-camera narrator — NEVER from a face in the 
   /// Short note at the top of the request: video models weigh the beginning most.
   static const livingPeopleNoteEn = '''
 READ FIRST — LIVING PEOPLE: this is real VIDEO, not a photo with camera parallax. The people
-and the mascot MOVE NATURALLY IN EVERY SECOND (blink, breathe, glance, small weight shifts,
-slow hand adjustments, soft closed-mouth smile). Mouths ALWAYS CLOSED — nobody speaks, no lip-sync.
+and the mascot behave like people POSING FOR A PHOTOGRAPH: they hold a relaxed posed stance, but
+a live person never freezes — they MOVE NATURALLY IN EVERY SECOND with small spontaneous posing
+motion (blink, breathe, small weight shift, a slight head tilt, a soft closed-mouth smile, a quick
+glance). Everything must look AS NATURAL AS POSSIBLE — like real, relaxed people, never robotic,
+looped or exaggerated. Mouths ALWAYS CLOSED — nobody speaks, no lip-sync.
 Details in PERFORMANCE LOCK below.''';
 
   /// Atuação de modelo: ficam no lugar, mas visivelmente vivos o clipe todo.
@@ -347,8 +350,12 @@ Details in PERFORMANCE LOCK below.''';
 PERFORMANCE LOCK (NON-NEGOTIABLE — LIVE-ACTION PEOPLE, NEVER A FROZEN PHOTO):
 This is real VIDEO: the PEOPLE and the mascot THEMSELVES must move in EVERY second of the clip.
 A still image where only the camera or background moves (parallax / zoom) is a HARD FAIL.
-Direct them like commercial models in a calm, natural scene. They may stay in place (no walking
-needed) but must be visibly ALIVE the whole time with small, slow, natural motion:
+Direct them like people POSING FOR A PHOTOGRAPH: a relaxed posed stance, in place (no walking),
+fitting the action they are doing in the SCENE. Like anyone holding a pose in front of a camera,
+they are never rigid — they must be visibly ALIVE the whole time with SUBTLE, SPONTANEOUS motion
+that fits what they are doing (no scripted choreography). Motion must look AS NATURAL AS POSSIBLE:
+organic timing (irregular blinks, uneven breathing, imperfect small shifts), like real people,
+never mechanical, looped or synchronized between the people:
 - Eyes/head: natural blink every 2–4 s; slow glance to the other person or to the prop;
   gentle head turn or tilt.
 - Body: visible breathing (chest/shoulders rise and fall); small weight shift; slight lean
@@ -368,11 +375,12 @@ any speaking or lip movement.''';
   /// Versão PT da atuação (pedido colável).
   /// PT version of the acting lock (pasteable request).
   static const performanceLockPt =
-      'ATUAÇÃO: personagens NÃO FALAM — só se movimentam, como modelos em comercial. '
+      'ATUAÇÃO: personagens NÃO FALAM — só se movimentam, como pessoas POSANDO PARA UMA FOTO. '
       'Boca FECHADA o vídeo todo (sem fala, sem lip-sync, sem lábios mexendo). '
-      'Podem ficar no lugar, mas VISIVELMENTE vivos o vídeo inteiro: piscar, respirar, '
-      'trocar o olhar, inclinar a cabeça, mexer devagar os dedos, sorriso de boca fechada. '
-      'Movimento pequeno e natural, coerente com a cena. PROIBIDO foto parada só com a câmera '
+      'Tudo o mais NATURAL possível (tempo orgânico, nada robótico, em loop ou exagerado). '
+      'Ficam em pose relaxada, no lugar, mas nunca rígidas: movimentos sutis e espontâneos, '
+      'condizentes com a ação da cena (piscar, respirar, trocar o peso do corpo, inclinar a '
+      'cabeça, olhar de relance, sorriso de boca fechada). PROIBIDO foto parada só com a câmera '
       'mexendo, estátua congelada, gesto brusco e mão/rosto deformando.';
 
   /// Compatível com qualquer IA free — resultado = MP4, não motor pago.
