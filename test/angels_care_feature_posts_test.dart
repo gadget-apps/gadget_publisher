@@ -315,8 +315,14 @@ void main() {
         expect(motion, contains('CHARACTERS NEVER SPEAK, THEY ONLY MOVE'), reason: brand.id);
         expect(motion, contains('NO lip-sync'), reason: brand.id);
         expect(motion, contains('PERFORMANCE LOCK'), reason: brand.id);
-        expect(motion, contains('AT LEAST ONE visible sign of life'), reason: brand.id);
-        expect(motion, contains('frozen statue actors'), reason: brand.id);
+        expect(motion, contains('READ FIRST — LIVING PEOPLE'), reason: brand.id);
+        expect(motion, contains('MOVE NATURALLY IN EVERY SECOND'), reason: brand.id);
+        expect(motion, contains('NEVER A FROZEN PHOTO'), reason: brand.id);
+        expect(motion, contains('only camera parallax'), reason: brand.id);
+        expect(motion.contains('standing almost still is OK'), isFalse, reason: brand.id);
+        // O aviso de pessoas vivas vem logo no início do pedido.
+        // The living-people note comes right at the start of the request.
+        expect(motion.indexOf('READ FIRST'), lessThan(600), reason: brand.id);
       }
       const post = 'ATUAÇÃO: personagens NÃO FALAM';
       expect(TextOnlyMotionPrompt.performanceLockPt, startsWith(post));
