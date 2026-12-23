@@ -333,28 +333,47 @@ for words, NO lips moving, NO Avatar Studio / talking-head. A soft closed-mouth 
 Any voice is added later as an off-camera narrator — NEVER from a face in the video.''';
   }
 
-  /// Atuação de modelo: pode ficar quase parado, mas sempre com sinal de vida.
-  /// Model-style acting: may stay almost still, but always with a sign of life.
+  /// Aviso curto no topo do pedido: modelos de vídeo dão mais peso ao início.
+  /// Short note at the top of the request: video models weigh the beginning most.
+  static const livingPeopleNoteEn = '''
+READ FIRST — LIVING PEOPLE: this is real VIDEO, not a photo with camera parallax. The people
+and the mascot MOVE NATURALLY IN EVERY SECOND (blink, breathe, glance, small weight shifts,
+slow hand adjustments, soft closed-mouth smile). Mouths ALWAYS CLOSED — nobody speaks, no lip-sync.
+Details in PERFORMANCE LOCK below.''';
+
+  /// Atuação de modelo: ficam no lugar, mas visivelmente vivos o clipe todo.
+  /// Model-style acting: they stay in place, but are visibly alive the whole clip.
   static const performanceLockEn = '''
-PERFORMANCE LOCK (NON-NEGOTIABLE — actors like models in a commercial, never statues):
-Every person/mascot in frame shows AT LEAST ONE visible sign of life during the clip:
-natural blinking, soft breathing in chest/shoulders, a slow glance, a slight head tilt,
-a calm closed-mouth smile, a small weight shift, or fingers resting/adjusting naturally on
-the prop they already hold. Movement is SUBTLE, slow and coherent with the action in the
-SCENE — nobody needs a scripted gesture; standing almost still is OK if alive.
-Phone stays rear-facing to the camera while hands move. Tip typography and footer stay stable.
-FORBIDDEN: frozen statue faces/bodies for the whole clip; abrupt or exaggerated gestures;
-walking out of frame; morphing hands/fingers/faces; any speaking or lip movement.''';
+PERFORMANCE LOCK (NON-NEGOTIABLE — LIVE-ACTION PEOPLE, NEVER A FROZEN PHOTO):
+This is real VIDEO: the PEOPLE and the mascot THEMSELVES must move in EVERY second of the clip.
+A still image where only the camera or background moves (parallax / zoom) is a HARD FAIL.
+Direct them like commercial models in a calm, natural scene. They may stay in place (no walking
+needed) but must be visibly ALIVE the whole time with small, slow, natural motion:
+- Eyes/head: natural blink every 2–4 s; slow glance to the other person or to the prop;
+  gentle head turn or tilt.
+- Body: visible breathing (chest/shoulders rise and fall); small weight shift; slight lean
+  toward the other person; shoulders relax.
+- Hands: fingers adjust or settle on the object they already hold or touch; a slow hand
+  re-position (a phone always stays rear-facing to the camera).
+- Face: a calm closed-mouth smile that appears and relaxes; brows ease. The mouth NEVER opens.
+- Mascot: same — breathes, blinks, shifts feet, hand adjusts on the prop.
+Amplitude is SMALL but CLEARLY VISIBLE on a phone screen: the viewer sees life in the first
+2 seconds and until the last frame. Rhythm over the clip: first third settle + glance; middle
+third small reaction to each other or the prop; last third calm closing look with a soft smile.
+Tip typography and footer stay stable while the people move.
+FORBIDDEN: frozen statue poses; people motionless while only the camera or background moves;
+abrupt or exaggerated gestures; walking out of frame; morphing hands/fingers/faces;
+any speaking or lip movement.''';
 
   /// Versão PT da atuação (pedido colável).
   /// PT version of the acting lock (pasteable request).
   static const performanceLockPt =
       'ATUAÇÃO: personagens NÃO FALAM — só se movimentam, como modelos em comercial. '
       'Boca FECHADA o vídeo todo (sem fala, sem lip-sync, sem lábios mexendo). '
-      'Podem ficar quase parados, mas cada pessoa mostra pelo menos um sinal de vida '
-      '(piscar, respirar, olhar, inclinar a cabeça, sorriso de boca fechada). '
-      'Movimentos sutis e coerentes com a cena; PROIBIDO estátua congelada, gesto brusco e '
-      'mão/rosto deformando.';
+      'Podem ficar no lugar, mas VISIVELMENTE vivos o vídeo inteiro: piscar, respirar, '
+      'trocar o olhar, inclinar a cabeça, mexer devagar os dedos, sorriso de boca fechada. '
+      'Movimento pequeno e natural, coerente com a cena. PROIBIDO foto parada só com a câmera '
+      'mexendo, estátua congelada, gesto brusco e mão/rosto deformando.';
 
   /// Compatível com qualquer IA free — resultado = MP4, não motor pago.
   /// Works on any free AI — result = MP4, not a paid engine name.
@@ -647,6 +666,7 @@ ${digitalLogoLockEn(brand)}
     return '''
 UNIVERSAL FREE-AI BRIEF — ONE silent cinematic .mp4 for ${brand.label}.
 Adult brand commercial. NOT a kids sticker poster. NOT a still.
+$livingPeopleNoteEn
 
 DELIVERABLE LOCK: output file MUST be .mp4 video.
 JPG / JPEG / PNG / WebP / HEIC / single-frame “image” = HARD FAIL.
@@ -698,7 +718,8 @@ visible phone/tablet/laptop screen or fake app UI tiles/icons facing the camera;
 on a table stand; shaky zoompan; tiny unreadable tip; phrase-1 and phrase-2 same size; sharp straight
 horizontal cut line between scene and footer (must be a gradual feathered gradient);
 cloned war-room scene; same color for phrase 1 and 2; empty bokeh wallpaper; talking mouth /
-lip-sync / talking avatar / any character speaking; frozen statue actors with zero sign of life; any #… / hex / RGB / color-name glyphs painted on screen;
+lip-sync / talking avatar / any character speaking; frozen statue actors or a still photo with
+only camera parallax (people must visibly move); any #… / hex / RGB / color-name glyphs painted on screen;
 missing digital logo overlay (desk prop alone is not enough); mascot holding tray.
 '''
         .trim();

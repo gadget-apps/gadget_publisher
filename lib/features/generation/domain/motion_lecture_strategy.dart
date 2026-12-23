@@ -282,7 +282,8 @@ abstract final class MotionLectureStrategy {
     return 'FORMATO MOTION (funcionalidade do ${site ? 'site' : 'app'}): plano principal = pessoa usando o '
         '${site ? 'notebook aberto (visto apenas pela tampa traseira, tela 100% oculta da câmera)' : 'celular na mão (visto APENAS por trás/capinha traseira, tela 100% oculta da câmera — PROIBIDO mostrar a tela ou tablet em pé)'}; '
         'tipografia no rodapé inferior com degradê vertical suave (sem corte reto); só NARRADOR em off — '
-        'atores NÃO falam / sem lip-sync. '
+        'atores NÃO falam / sem lip-sync, mas se movimentam naturalmente o clipe todo '
+        '(piscar, respirar, olhar, pequenos gestos). '
         'Câmera estável em movimento contínuo (push-in lento ou paralaxe). '
         '${mascotOn ? 'Lino participa DENTRO da cena, pequeno (não sticker). ' : ''}'
         'Proibido cartaz infantil (logo canto + herói colado + tip no vazio).';
@@ -302,6 +303,8 @@ abstract final class MotionLectureStrategy {
         'tipografia/apresentação no terço inferior; só NARRADOR em off — '
         'atores NÃO falam / sem lip-sync. '
         'Ação visual: $action. '
+        'As PESSOAS se movimentam naturalmente o clipe todo (piscar, respirar, olhar, pequenos '
+        'gestos, sorriso de boca fechada) — nunca foto parada só com a câmera mexendo. '
         'Placa de fundo VIVIDA (obrigatória, densa): $bg — nunca void/bokeh vazio. '
         'Câmera estável em movimento contínuo sob a tipografia. '
         '${mascotOn ? '$mascotLabel participa DENTRO da cena (não sticker). ' : ''}'
