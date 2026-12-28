@@ -33,18 +33,102 @@ Future<void> showRepostPlatformsDialog(
             (RepostPlatforms.mediaOf(latest) != RepostPlatforms.mediaOf(post) ||
                 RepostPlatforms.captionOf(latest) !=
                     RepostPlatforms.captionOf(post) ||
-                latest.format != post.format)) {
+                latest.format != post.format ||
+                (channels.contains(PostChannel.linkedin) &&
+                    RepostPlatforms.linkedinMediaOf(latest) !=
+                        RepostPlatforms.linkedinMediaOf(post)))) {
           throw StateError(
             'O post original foi alterado. Feche esta janela e abra a repostagem novamente.',
           );
         }
-        final id = await repo.cloneAsRepost(
-          latest,
-          channels: channels,
-          publishImmediately: immediate,
-        );
+        final ids = <String>[];
+        if (RepostPlatforms.splitsLinkedin(latest, channels)) {
+          final error = immediate
+              ? RepostPlatforms.immediateError(latest, channels)
+              : RepostPlatforms.selectionError(latest, channels);
+          if (error != null) throw StateError(error);
+          ids.add(
+            await repo.cloneAsRepost(
+              latest,
+              channels: const [PostChannel.linkedin],
+              publishImmediately: immediate,
+            ),
+          );
+          try {
+            ids.add(
+              await repo.cloneAsRepost(
+                latest,
+                channels: [
+                  for (final c in channels)
+                    if (c != PostChannel.linkedin) c,
+                ],
+                publishImmediately: immediate,
+              ),
+            );
+          } catch (e) {
+            if (immediate) {
+              try {
+                await generation.runPublishTick();
+              } catch (_) {
+                // A cópia criada continua na fila de publicação.
+                // The created copy remains in the publishing queue.
+              }
+            }
+            return RepostResult(
+              id: ids.first,
+              message:
+                  'Repostagem ${ids.first} criada para o LinkedIn. '
+                  'Falha ao criar a cópia para as outras plataformas: $e',
+            );
+          }
+        } else {
+          ids.add(
+            await repo.cloneAsRepost(
+              latest,
+              channels: channels,
+              publishImmediately: immediate,
+            ),
+          );
+        }
+        final id = ids.first;
         if (!immediate) {
-          return RepostResult(id: id, message: 'Cópia criada para revisão.');
+          return RepostResult(
+            id: id,
+            message: ids.length > 1
+                ? 'Cópias ${ids.join(' e ')} criadas para revisão.'
+                : 'Cópia criada para revisão.',
+          );
+        }
+        if (ids.length > 1) {
+          try {
+            await generation.runPublishTick();
+            final posts = await Future.wait(ids.map(repo.getById));
+            final results = <String>[];
+            for (var i = 0; i < ids.length; i++) {
+              final updated = posts[i];
+              final target = i == 0
+                  ? 'LinkedIn'
+                  : channels
+                        .where((c) => c != PostChannel.linkedin)
+                        .map((c) => c.label)
+                        .join(', ');
+              final state = switch (updated?.status) {
+                PostStatus.publicado => 'processada; confira o resultado',
+                PostStatus.erro =>
+                  'falhou: ${updated?.errorMessage ?? 'confira os detalhes'}',
+                _ => 'na fila',
+              };
+              results.add('${ids[i]} ($target): $state');
+            }
+            return RepostResult(id: id, message: results.join(' · '));
+          } catch (e) {
+            return RepostResult(
+              id: id,
+              message:
+                  'Repostagens ${ids.join(' e ')} criadas, mas não foi possível '
+                  'confirmar a publicação imediata. Confira o status dos posts.',
+            );
+          }
         }
         final names = channels.map((c) => c.label).join(', ');
         try {
@@ -184,8 +268,12 @@ class _RepostPlatformsDialogState extends State<RepostPlatformsDialog> {
   Widget _platformRow(PostChannel channel) {
     final unavailable = RepostPlatforms.unavailableReason(_post, channel);
     final enabled = !_busy && unavailable == null;
-    final canPublish = enabled && RepostPlatforms.contentError(_post) == null;
+    final canPublish =
+        enabled && RepostPlatforms.contentError(_post, [channel]) == null;
     final selected = _selected.contains(channel);
+    final linkedinImage =
+        channel == PostChannel.linkedin &&
+        RepostPlatforms.usesSeparateLinkedinImage(_post);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -226,7 +314,10 @@ class _RepostPlatformsDialogState extends State<RepostPlatformsDialog> {
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     Text(
-                      unavailable ?? _originalStatus(channel),
+                      unavailable ??
+                          (linkedinImage
+                              ? 'O LinkedIn receberá a imagem salva deste Feed.'
+                              : _originalStatus(channel)),
                       style: const TextStyle(fontSize: 12, height: 1.3),
                     ),
                   ],
@@ -265,8 +356,11 @@ class _RepostPlatformsDialogState extends State<RepostPlatformsDialog> {
   Widget build(BuildContext context) {
     final confirming = _confirming;
     final subject = RepostPlatforms.subjectOf(_post);
-    final contentError = RepostPlatforms.contentError(_post);
     final targets = confirming ?? RepostPlatforms.ordered(_selected);
+    final contentError = RepostPlatforms.contentError(
+      _post,
+      targets.isEmpty ? null : targets,
+    );
 
     return PopScope(
       canPop: !_busy,
@@ -294,10 +388,11 @@ class _RepostPlatformsDialogState extends State<RepostPlatformsDialog> {
                 ],
                 const SizedBox(height: 12),
                 if (confirming == null) ...[
-                  const Text(
+                  Text(
                     'Reposte agora em uma plataforma ou marque várias. '
                     'Será criado um novo post com a mesma mídia e legenda; '
-                    'o post original permanece como está.',
+                    'o post original permanece como está.'
+                    '${RepostPlatforms.usesSeparateLinkedinImage(_post) ? ' O LinkedIn receberá a imagem salva deste Feed.' : ''}',
                     style: TextStyle(height: 1.35),
                   ),
                   const SizedBox(height: 12),
@@ -323,6 +418,17 @@ class _RepostPlatformsDialogState extends State<RepostPlatformsDialog> {
                     RepostPlatforms.captionOf(_post),
                     maxLines: 6,
                     overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+                if (RepostPlatforms.usesFeedImageForLinkedin(_post, targets) &&
+                    RepostPlatforms.usesSeparateLinkedinImage(_post)) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    RepostPlatforms.splitsLinkedin(_post, targets)
+                        ? 'Serão criados dois posts: um com a imagem salva para o '
+                              'LinkedIn e outro com a mídia original para as demais plataformas.'
+                        : 'O LinkedIn receberá a imagem salva deste Feed.',
+                    style: const TextStyle(height: 1.35),
                   ),
                 ],
                 if (RepostPlatforms.convertsStoryToFeed(_post, targets)) ...[

@@ -1,4 +1,5 @@
 import '../../generation/domain/caption_quality.dart';
+import 'creative_brief.dart';
 import 'social_post.dart';
 
 /// Regras de repostagem por plataforma, alinhadas ao worker de publicação.
@@ -37,17 +38,75 @@ abstract final class RepostPlatforms {
         RegExp(r'imagineart_[^/]*\.mp4').hasMatch(raw);
   }
 
+  static bool _isVideoMedia(String media) =>
+      SocialPost.looksLikeVideoUrl(media) || _workerVideo(media);
+
+  /// No Feed, a extensão final do arquivo define se a mídia é imagem.
+  /// In Feed, the file's final extension determines whether the media is an image.
+  static bool _feedVideo(String media) {
+    var path = media.split('?').first.split('#').first;
+    try {
+      path = Uri.decodeComponent(path);
+    } on ArgumentError {
+      // Mantém o caminho original.
+      // Keep the original path.
+    }
+    path = path.toLowerCase();
+    if (RegExp(r'\.(jpe?g|png|webp|gif)$').hasMatch(path)) return false;
+    if (RegExp(r'\.(mp4|mov|webm|m4v)$').hasMatch(path)) return true;
+    return _isVideoMedia(media);
+  }
+
+  /// Imagem que o LinkedIn recebe ao repostar um Feed.
+  /// Image LinkedIn receives when reposting a Feed.
+  static String linkedinMediaOf(SocialPost post) {
+    if (post.format != PostFormat.feed) return mediaOf(post);
+    final media = (post.mediaUrl ?? '').trim();
+    final still = (post.stillUrl ?? '').trim();
+    if (media.isNotEmpty && !_feedVideo(media)) return media;
+    if (still.isNotEmpty && !_feedVideo(still)) return still;
+    return media.isNotEmpty ? media : still;
+  }
+
+  /// Feed em vídeo que usa a imagem salva somente no LinkedIn.
+  /// Video Feed that uses its saved image only on LinkedIn.
+  static bool usesSeparateLinkedinImage(SocialPost post) {
+    if (post.format != PostFormat.feed) return false;
+    final image = linkedinMediaOf(post);
+    return image.isNotEmpty && !_feedVideo(image) && image != mediaOf(post);
+  }
+
+  static bool splitsLinkedin(SocialPost post, Iterable<PostChannel> channels) =>
+      channels.contains(PostChannel.linkedin) &&
+      channels.any((c) => c != PostChannel.linkedin) &&
+      usesSeparateLinkedinImage(post);
+
+  static bool usesFeedImageForLinkedin(
+    SocialPost post,
+    Iterable<PostChannel> channels,
+  ) {
+    if (post.format != PostFormat.feed ||
+        !channels.contains(PostChannel.linkedin)) {
+      return false;
+    }
+    final image = linkedinMediaOf(post);
+    return image.isNotEmpty && !_feedVideo(image);
+  }
+
   /// Motivo pelo qual a plataforma não aceita este conteúdo, ou null.
   /// Reason the platform does not accept this content, or null.
   static String? unavailableReason(SocialPost post, PostChannel channel) {
     final media = mediaOf(post);
-    final video =
-        post.isMotionPiece ||
-        SocialPost.looksLikeVideoUrl(media) ||
-        _workerVideo(media);
     switch (channel) {
       case PostChannel.linkedin:
-        if (video) {
+        if (post.format == PostFormat.feed) {
+          final image = linkedinMediaOf(post);
+          if (_feedVideo(image)) {
+            return 'Este Feed contém um vídeo e não tem imagem salva para o LinkedIn.';
+          }
+          return null;
+        }
+        if (post.isMotionPiece || _isVideoMedia(media)) {
           return 'O LinkedIn aceita somente imagens neste Publisher.';
         }
         return null;
@@ -75,11 +134,6 @@ abstract final class RepostPlatforms {
     Iterable<PostChannel> channels,
   ) => convertsStoryToFeed(post, channels) ? PostFormat.feed : post.format;
 
-  static List<PostChannel> ordered(Iterable<PostChannel> channels) => [
-    for (final c in PostChannel.values)
-      if (channels.contains(c)) c,
-  ];
-
   static String? selectionError(
     SocialPost post,
     Iterable<PostChannel> channels,
@@ -97,28 +151,74 @@ abstract final class RepostPlatforms {
     return null;
   }
 
+  static List<PostChannel> ordered(Iterable<PostChannel> channels) => [
+    for (final c in PostChannel.values)
+      if (channels.contains(c)) c,
+  ];
+
   static String? immediateError(
     SocialPost post,
     Iterable<PostChannel> channels,
   ) {
     final error = selectionError(post, channels);
     if (error != null) return error;
-    return contentError(post);
+    return contentError(post, channels);
   }
 
-  static String? contentError(SocialPost post) {
+  static String? contentError(
+    SocialPost post, [
+    Iterable<PostChannel>? channels,
+  ]) {
+    if (channels != null && usesFeedImageForLinkedin(post, channels)) {
+      final image = linkedinMediaOf(post);
+      final imageError = _mediaError(image, imageOnly: true, post: post);
+      if (imageError != null) return imageError;
+      if (splitsLinkedin(post, channels)) return contentError(post);
+      return _captionError(post);
+    }
     final media = mediaOf(post);
     if (media.isEmpty || (post.isMotionPiece && !post.hasPublishableFinalArt)) {
       return 'Anexe a arte final antes de repostar imediatamente.';
     }
-    if (post.isStubMedia ||
+    final mediaError = _mediaError(media, imageOnly: false, post: post);
+    if (mediaError != null) return mediaError;
+    return _captionError(post);
+  }
+
+  static String? _mediaError(
+    String media, {
+    required bool imageOnly,
+    required SocialPost post,
+  }) {
+    if (media.isEmpty) {
+      return 'Anexe a arte final antes de repostar imediatamente.';
+    }
+    final stub = imageOnly
+        ? (post.generationProvider ?? '').contains('local_stub')
+        : post.isStubMedia;
+    if (stub ||
         media.contains('local_stub') ||
         media.contains('placehold.co')) {
       return 'Substitua a mídia provisória antes de repostar imediatamente.';
     }
+    return null;
+  }
+
+  static String? _captionError(SocialPost post) {
     if (isCaptionPlaceholder(captionOf(post))) {
       return 'Este post precisa de uma legenda válida para ser repostado agora.';
     }
     return null;
+  }
+
+  static CreativeBrief briefFor(
+    SocialPost post,
+    Iterable<PostChannel> channels,
+  ) {
+    if (usesFeedImageForLinkedin(post, channels) &&
+        post.creativeBrief.pieceKind != PieceKind.staticImage) {
+      return post.creativeBrief.copyWith(pieceKind: PieceKind.staticImage);
+    }
+    return post.creativeBrief;
   }
 }

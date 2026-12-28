@@ -197,12 +197,20 @@ class SocialPostsRepository {
           : RepostPlatforms.selectionError(source, targetChannels);
       if (error != null) throw StateError(error);
     }
+    if (channels != null &&
+        RepostPlatforms.splitsLinkedin(source, targetChannels)) {
+      throw ArgumentError(
+        'O LinkedIn precisa de uma cópia separada com a imagem deste Feed.',
+      );
+    }
+    final linkedinImage = channels != null &&
+        RepostPlatforms.usesFeedImageForLinkedin(source, targetChannels);
     // Arte final pronta → pendente; motion só com still → revisão do still.
     // Final art ready → pending; motion with still only → still review.
     final PostStatus initialStatus;
     if (publishImmediately) {
       initialStatus = PostStatus.aprovado;
-    } else if (source.hasPublishableFinalArt) {
+    } else if (linkedinImage || source.hasPublishableFinalArt) {
       initialStatus = PostStatus.pendente;
     } else if (source.isMotionPiece &&
         (source.stillUrl ?? '').trim().isNotEmpty) {
@@ -219,7 +227,9 @@ class SocialPostsRepository {
       briefing: source.briefing.trim().isEmpty
           ? 'Repost de ${source.displayCode}'
           : source.briefing,
-      creativeBrief: source.creativeBrief,
+      creativeBrief: linkedinImage
+          ? RepostPlatforms.briefFor(source, targetChannels)
+          : source.creativeBrief,
       origin: PostOrigin.repost,
       initialStatus: initialStatus,
       caption: publishImmediately
@@ -231,9 +241,11 @@ class SocialPostsRepository {
       imagineArtPlan: source.imagineArtPlan,
       artEngine: source.artEngine,
       textEngine: source.textEngine,
-      mediaUrl: publishImmediately
-          ? RepostPlatforms.mediaOf(source)
-          : source.mediaUrl,
+      mediaUrl: linkedinImage
+          ? RepostPlatforms.linkedinMediaOf(source)
+          : publishImmediately
+              ? RepostPlatforms.mediaOf(source)
+              : source.mediaUrl,
       stillUrl: source.stillUrl,
       stillEngine: source.stillEngine,
       generationProvider: source.generationProvider,
