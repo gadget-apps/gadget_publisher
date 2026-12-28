@@ -93,3 +93,13 @@ firebase deploy --only hosting:publisher
 ## Storage
 
 Pasta `social_posts/{uid}/…`. Ajuste Storage Rules no console para operadores autenticados escreverem nesse prefixo.
+
+## Repostagem por plataforma
+
+Em **Fila / histórico**, nos detalhes de um post ou em **Novo post → Repostagem**,
+abra a repostagem por plataforma. Cada plataforma tem o botão **Repostar agora**.
+Após a confirmação, o Publisher cria um novo post somente para as plataformas
+escolhidas e aciona o worker de publicação. O post original é preservado.
+
+Também é possível marcar várias plataformas ou criar uma cópia para revisão.
+Neste Publisher, o LinkedIn aceita imagens e o YouTube exige vídeo.

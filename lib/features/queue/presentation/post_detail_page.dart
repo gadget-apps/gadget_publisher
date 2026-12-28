@@ -26,6 +26,7 @@ import 'widgets/approve_dialog.dart';
 import 'widgets/flow_outcome_dialog.dart';
 import 'widgets/motion_theme_picker_dialog.dart';
 import 'widgets/post_step_bar.dart';
+import 'widgets/repost_platforms_dialog.dart';
 import 'widgets/reprocess_channels_dialog.dart';
 import 'widgets/web_video_player.dart';
 
@@ -1661,6 +1662,37 @@ class _PostDetailPageState extends State<PostDetailPage> {
                               padding: const EdgeInsets.only(top: 8),
                               child: Text('Reprovado: ${post.rejectReason}'),
                             ),
+                          if ((post.repostedFromId ?? '').isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                'Repostagem de ${post.repostedFromId}',
+                              ),
+                            ),
+                          if (post.canRepost) ...[
+                            const Divider(height: 24),
+                            const Text(
+                              'Repostar por plataforma',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Reutilize este conteúdo em uma ou mais plataformas.',
+                              style: TextStyle(fontSize: 13, height: 1.35),
+                            ),
+                            const SizedBox(height: 8),
+                            OutlinedButton.icon(
+                              key: const ValueKey('post-detail-repost'),
+                              onPressed: _busy
+                                  ? null
+                                  : () => showRepostPlatformsDialog(
+                                        context,
+                                        post,
+                                      ),
+                              icon: const Icon(Icons.replay),
+                              label: const Text('Escolher plataformas'),
+                            ),
+                          ],
                         ],
                       ),
                     ),
