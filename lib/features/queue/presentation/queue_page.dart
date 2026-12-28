@@ -7,7 +7,9 @@ import '../../../core/app_colors.dart';
 import '../../../core/content_column.dart';
 import '../../auth/data/auth_service.dart';
 import '../data/social_posts_repository.dart';
+import '../domain/repost_platforms.dart';
 import '../domain/social_post.dart';
+import 'widgets/repost_platforms_dialog.dart';
 
 /// Fila / histórico: cards, filtros e exclusão (fora do home).
 /// Queue / history: cards, filters and delete (off the home screen).
@@ -287,6 +289,18 @@ class _QueuePageState extends State<QueuePage> {
                                   fontSize: 13,
                                 ),
                               ),
+                              if (RepostPlatforms.subjectOf(p).isNotEmpty) ...[
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Assunto: ${RepostPlatforms.subjectOf(p)}',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
                               const SizedBox(height: 4),
                               Text(
                                 p.caption.isEmpty
@@ -308,6 +322,25 @@ class _QueuePageState extends State<QueuePage> {
                                       : AppColors.text.withValues(alpha: 0.75),
                                 ),
                               ),
+                              if (p.canRepost) ...[
+                                const SizedBox(height: 6),
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: OutlinedButton.icon(
+                                    key: ValueKey('queue-repost-${p.id}'),
+                                    onPressed: _busyDelete
+                                        ? null
+                                        : () => showRepostPlatformsDialog(
+                                            context,
+                                            p,
+                                          ),
+                                    icon: const Icon(Icons.replay, size: 18),
+                                    label: const Text(
+                                      'Repostar por plataforma',
+                                    ),
+                                  ),
+                                ),
+                              ],
                               if (p.hasPublishDiagnostics) ...[
                                 const SizedBox(height: 2),
                                 TextButton(
