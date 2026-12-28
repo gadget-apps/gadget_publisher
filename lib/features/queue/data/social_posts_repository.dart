@@ -5,6 +5,7 @@ import '../../generation/domain/imagineart_catalog.dart';
 import '../domain/art_engine.dart';
 import '../domain/creative_brief.dart';
 import '../domain/post_code.dart';
+import '../domain/repost_platforms.dart';
 import '../domain/social_post.dart';
 import '../domain/text_engine.dart';
 
@@ -92,6 +93,7 @@ class SocialPostsRepository {
     String? stillEngine,
     String? generationProvider,
     bool captionEdited = false,
+    bool publishImmediately = false,
   }) async {
     final user = _auth.currentUser;
     if (channels.isEmpty) {
@@ -153,26 +155,54 @@ class SocialPostsRepository {
       'approvedAt': null,
       'publishedAt': null,
       'approvedByUid': null,
+      if (publishImmediately) ...{
+        'approvedAt': FieldValue.serverTimestamp(),
+        'approvedByUid': user?.uid ?? 'private_owner',
+        'statusPublishQueued': true,
+        'publishNote': 'Repostagem na fila de publicação imediata.',
+      },
     });
     return code;
   }
 
   /// Clona um post reutilizável em novo ID (reusa URLs; sem ImagineArt/Veo).
   /// Clones a reusable post under a new ID (reuses URLs; no ImagineArt/Veo).
-  Future<String> cloneAsRepost(SocialPost source) async {
+  Future<String> cloneAsRepost(
+    SocialPost source, {
+    List<PostChannel>? channels,
+    bool publishImmediately = false,
+  }) async {
     if (!source.canRepost) {
       throw StateError(
         '“${source.displayCode}” não pode ser repostado '
         '(precisa de mídia e status publicado/aprovado/uso externo).',
       );
     }
-    if (source.channels.isEmpty) {
-      throw ArgumentError('Post origem sem canais.');
+    final targetChannels = List<PostChannel>.from(
+      channels == null ? source.channels : RepostPlatforms.ordered(channels),
+    );
+    if (targetChannels.isEmpty) {
+      throw ArgumentError(
+        channels == null
+            ? 'Post origem sem canais.'
+            : 'Selecione ao menos uma plataforma.',
+      );
+    }
+    if (publishImmediately && channels == null) {
+      throw ArgumentError('Selecione ao menos uma plataforma.');
+    }
+    if (channels != null) {
+      final error = publishImmediately
+          ? RepostPlatforms.immediateError(source, targetChannels)
+          : RepostPlatforms.selectionError(source, targetChannels);
+      if (error != null) throw StateError(error);
     }
     // Arte final pronta → pendente; motion só com still → revisão do still.
     // Final art ready → pending; motion with still only → still review.
     final PostStatus initialStatus;
-    if (source.hasPublishableFinalArt) {
+    if (publishImmediately) {
+      initialStatus = PostStatus.aprovado;
+    } else if (source.hasPublishableFinalArt) {
       initialStatus = PostStatus.pendente;
     } else if (source.isMotionPiece &&
         (source.stillUrl ?? '').trim().isNotEmpty) {
@@ -182,27 +212,34 @@ class SocialPostsRepository {
     }
     return createRequest(
       brand: source.brand,
-      format: source.format,
-      channels: List<PostChannel>.from(source.channels),
+      format: channels == null
+          ? source.format
+          : RepostPlatforms.formatFor(source, targetChannels),
+      channels: targetChannels,
       briefing: source.briefing.trim().isEmpty
           ? 'Repost de ${source.displayCode}'
           : source.briefing,
       creativeBrief: source.creativeBrief,
       origin: PostOrigin.repost,
       initialStatus: initialStatus,
-      caption: source.caption,
+      caption: publishImmediately
+          ? RepostPlatforms.captionOf(source)
+          : source.caption,
       captionSuggested: source.captionSuggested,
       captionEdited: source.captionEdited,
       imagePrompt: source.imagePrompt,
       imagineArtPlan: source.imagineArtPlan,
       artEngine: source.artEngine,
       textEngine: source.textEngine,
-      mediaUrl: source.mediaUrl,
+      mediaUrl: publishImmediately
+          ? RepostPlatforms.mediaOf(source)
+          : source.mediaUrl,
       stillUrl: source.stillUrl,
       stillEngine: source.stillEngine,
       generationProvider: source.generationProvider,
       fromWeeklyGrid: false,
       repostedFromId: source.displayCode,
+      publishImmediately: publishImmediately,
     );
   }
 
