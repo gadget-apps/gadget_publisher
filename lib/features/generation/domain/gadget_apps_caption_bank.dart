@@ -35,7 +35,7 @@ enum GatPillar {
 }
 
 abstract final class GadgetAppsCaptionBank {
-  static const siteUrl = 'https://gadgetapps-portal.web.app/';
+  static const siteUrl = 'https://gadgetapps.com.br/';
 
   static const captions = <String>[
     // GAT-01 — Dor do cliente
