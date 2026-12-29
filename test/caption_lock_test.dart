@@ -6,7 +6,7 @@ void main() {
     const fullCap =
         'Startup de Inteligência Artificial não se prova em slide. Se prova em delivery.\n\n'
         'O mercado exige velocidade e robustez, mas muitas empresas tropeçam.\n\n'
-        'Acesse nosso site: https://gadgetapps-portal.web.app/\n\n'
+        'Acesse nosso site: https://gadgetapps.com.br/\n\n'
         '#GadgetApps #InteligenciaArtificial';
     const mixed =
         'CAPTION LOCK (NON-NEGOTIABLE — still must illustrate THIS caption):\n'
