@@ -463,6 +463,18 @@ void main() {
       expect(kept.themeAlreadyMuxed, isFalse);
     });
 
+    test('still não pede tema sonoro', () {
+      final still = _post(
+        status: PostStatus.revisaoStill,
+        format: PostFormat.feed,
+        pieceKind: PieceKind.staticImage,
+        mediaUrl: _still,
+        stillUrl: _still,
+      );
+      expect(still.isStaticPiece, isTrue);
+      expect(still.canMuxAttachedMotion, isFalse);
+    });
+
     test('pasta kit sem \\Video\\', () {
       final post = _post(status: PostStatus.revisaoStill, id: 'abc123');
       expect(
