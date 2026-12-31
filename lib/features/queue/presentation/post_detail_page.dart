@@ -759,8 +759,14 @@ class _PostDetailPageState extends State<PostDetailPage> {
   /// Antes de postar: trilha da lista/WAV, ou continuar sem trilha.
   /// Before posting: list/WAV theme, or continue without a theme.
   Future<SocialPost?> _ensureMotionAudioBeforePost(SocialPost post) async {
-    if (!post.isMotionPiece || !post.canMuxAttachedMotion) return post;
+    // Still não pergunta tema: só motion com MP4.
+    // Still does not ask for a theme: only motion with an MP4.
+    if (post.isStaticPiece || !post.isMotionPiece) return post;
+    if (!post.canMuxAttachedMotion) return post;
     if (post.themeAlreadyMuxed) return post;
+    if (!SocialPost.looksLikeVideoUrl((post.mediaUrl ?? '').trim())) {
+      return post;
+    }
     final decision = await showMotionAudioBeforePostDialog(
       context,
       brand: post.brand,

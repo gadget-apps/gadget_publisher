@@ -633,8 +633,14 @@ class SocialPost {
       looksLikeVideoUrl((mediaUrl ?? '').trim());
 
   /// MOTION pendente com MP4 já anexado: mixar a trilha nesta tela.
+  /// Still nunca entra aqui — imagem não tem trilha.
   /// MOTION pending with an attached MP4: mux the theme on this screen.
-  bool get canMuxAttachedMotion => canReplaceAttachedMotion;
+  /// Still never enters here — an image has no soundtrack.
+  bool get canMuxAttachedMotion =>
+      isMotionPiece &&
+      !isStaticPiece &&
+      canReplaceAttachedMotion &&
+      looksLikeVideoUrl((mediaUrl ?? '').trim());
 
   /// True quando o Publisher já colou o tema neste MP4.
   /// True when the Publisher already laid the theme onto this MP4.
