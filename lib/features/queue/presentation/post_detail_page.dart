@@ -2600,7 +2600,10 @@ class _FinalMediaPreviewCard extends StatelessWidget {
 
   Widget _buildFinalBody() {
     if (isVideo) {
-      return WebVideoPlayer(url: mediaUrl);
+      return WebVideoPlayer(
+        key: ValueKey(mediaUrl),
+        url: mediaUrl,
+      );
     }
     if (localBytes != null && localBytes!.isNotEmpty) {
       return Image.memory(localBytes!, fit: BoxFit.contain);

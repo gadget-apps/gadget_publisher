@@ -21,6 +21,7 @@ class WebVideoPlayer extends StatefulWidget {
 
 class _WebVideoPlayerState extends State<WebVideoPlayer> {
   late final String _viewType;
+  html.VideoElement? _video;
 
   @override
   void initState() {
@@ -33,8 +34,8 @@ class _WebVideoPlayerState extends State<WebVideoPlayer> {
         ..src = widget.url
         ..controls = true
         ..autoplay = widget.autoplay
-        ..muted = widget.autoplay
-        ..preload = 'metadata'
+        ..muted = false
+        ..preload = 'auto'
         ..style.border = 'none'
         ..style.width = '100%'
         ..style.height = '100%'
@@ -42,8 +43,23 @@ class _WebVideoPlayerState extends State<WebVideoPlayer> {
         ..style.backgroundColor = '#000000';
       video.setAttribute('playsinline', 'true');
       video.setAttribute('controlsList', 'nodownload');
+      _video = video;
       return video;
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant WebVideoPlayer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Troca o arquivo na hora: depois da trilha a prévia não pode ficar no MP4 mudo.
+    // Swap the file immediately: after the theme, preview must not stay on the silent MP4.
+    if (oldWidget.url == widget.url) return;
+    final video = _video;
+    if (video == null) return;
+    video
+      ..src = widget.url
+      ..muted = false
+      ..load();
   }
 
   @override
