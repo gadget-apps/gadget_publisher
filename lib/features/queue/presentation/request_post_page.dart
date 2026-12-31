@@ -258,7 +258,16 @@ class _RequestPostPageState extends State<RequestPostPage> {
 
   CreativeBrief _briefFromFields(CreativeProposal base) {
     final b = base.brief;
-    final audio = _overrideAudio ?? b.audioPlan;
+    // Still não tem trilha: o plano de áudio fica desligado.
+    // Still has no soundtrack: the audio plan stays off.
+    final pieceKindForAudio =
+        _overridePiece ??
+        ((!_isAvulso && base.format == PostFormat.reels)
+            ? PieceKind.motionVideo
+            : b.pieceKind);
+    final audio = pieceKindForAudio == PieceKind.staticImage
+        ? AudioPlan.none
+        : (_overrideAudio ?? b.audioPlan);
     // Avatar falante desligado (anti lip-sync); narração fica em off.
     // Talking avatar off (anti lip-sync); narration stays off-camera.
     const talking = false;
@@ -299,8 +308,9 @@ class _RequestPostPageState extends State<RequestPostPage> {
       scene: _scene.text,
       hookOnArt: _hook.text,
       supportOnArt: _support.text,
-      musicMood: _musicMood.text,
-      narrationScript: narration,
+      musicMood: pieceKind == PieceKind.staticImage ? '' : _musicMood.text,
+      narrationScript:
+          pieceKind == PieceKind.staticImage ? '' : narration,
       avoidNotes: _avoid.text,
       videoDuration: duration,
       motionStyle: _overrideMotionStyle ?? b.motionStyle,
@@ -805,8 +815,7 @@ class _RequestPostPageState extends State<RequestPostPage> {
                                 'Contexto: ${CreativeDirector.contextLabelPt(proposal.brand, (liveBrief ?? proposal.brief).hookOnArt)}\n'
                                 'Peça: ${liveBrief?.pieceKind.label ?? proposal.brief.pieceKind.label}\n'
                                 '${CreativeBrief.officialMascotLabelPt(_brand)}: ${(liveBrief?.useAnjelino ?? proposal.brief.useAnjelino) ? 'sim' : 'não'}\n'
-                                'Avatar falante: ${(liveBrief?.useTalkingAvatar ?? false) ? 'sim — ele fala o roteiro' : 'não'}\n'
-                                'Áudio: ${(liveBrief ?? proposal.brief).audioSummaryPt}\n'
+                                '${(liveBrief?.pieceKind ?? proposal.brief.pieceKind) == PieceKind.motionVideo ? 'Avatar falante: ${(liveBrief?.useTalkingAvatar ?? false) ? 'sim — ele fala o roteiro' : 'não'}\nÁudio: ${(liveBrief ?? proposal.brief).audioSummaryPt}\n' : ''}'
                                 // Só mostra "Quem fala" quando há narração.
                                 // Only shows "Who speaks" when there is narration.
                                 '${(liveBrief ?? proposal.brief).audioPlan.needsNarration ? 'Quem fala: ${(liveBrief ?? proposal.brief).whoSpeaksSummaryPt}\n' : ''}'
@@ -968,6 +977,8 @@ class _RequestPostPageState extends State<RequestPostPage> {
                                   })
                                 : null,
                           ),
+                          if ((liveBrief?.pieceKind ?? PieceKind.staticImage) ==
+                              PieceKind.motionVideo) ...[
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
                             title: const Text('Avatar falante'),
@@ -1052,6 +1063,7 @@ class _RequestPostPageState extends State<RequestPostPage> {
                                 },
                               ),
                           ],
+                          ],
                           const SizedBox(height: 8),
                           TextField(
                             controller: _objective,
@@ -1086,7 +1098,9 @@ class _RequestPostPageState extends State<RequestPostPage> {
                               alignLabelWithHint: true,
                             ),
                           ),
-                          if ((liveBrief?.audioPlan.needsMusic) ?? false) ...[
+                          if ((liveBrief?.pieceKind ?? PieceKind.staticImage) ==
+                                  PieceKind.motionVideo &&
+                              ((liveBrief?.audioPlan.needsMusic) ?? false)) ...[
                             const SizedBox(height: 8),
                             TextField(
                               controller: _musicMood,
@@ -1095,8 +1109,10 @@ class _RequestPostPageState extends State<RequestPostPage> {
                               ),
                             ),
                           ],
-                          if ((liveBrief?.audioPlan.needsNarration) ??
-                              false) ...[
+                          if ((liveBrief?.pieceKind ?? PieceKind.staticImage) ==
+                                  PieceKind.motionVideo &&
+                              ((liveBrief?.audioPlan.needsNarration) ??
+                                  false)) ...[
                             const SizedBox(height: 8),
                             TextField(
                               controller: _narration,
