@@ -632,6 +632,20 @@ class SocialPost {
       status == PostStatus.pendente &&
       looksLikeVideoUrl((mediaUrl ?? '').trim());
 
+  /// MOTION pendente com MP4 já anexado: mixar a trilha nesta tela.
+  /// MOTION pending with an attached MP4: mux the theme on this screen.
+  bool get canMuxAttachedMotion => canReplaceAttachedMotion;
+
+  /// True quando o Publisher já colou o tema neste MP4.
+  /// True when the Publisher already laid the theme onto this MP4.
+  bool get themeAlreadyMuxed =>
+      (generationProvider ?? '').contains('theme_mux');
+
+  /// True quando, antes de postar, ficou decidido seguir sem trilha.
+  /// True when, before posting, it was decided to continue without a theme.
+  bool get motionKeptSilent =>
+      (generationProvider ?? '').contains('keep_silent');
+
   /// Raiz concentrada das postagens (Marketing → Posts Redes Sociais).
   /// Concentrated posts root (Marketing → Posts Redes Sociais).
   static const postsRootWindows =
