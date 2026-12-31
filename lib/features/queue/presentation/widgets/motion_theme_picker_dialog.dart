@@ -16,18 +16,64 @@ import '../../domain/social_post.dart';
 Future<MotionThemeChoice?> showMotionThemePickerDialog(
   BuildContext context, {
   required PostBrand brand,
+  bool forAttachedVideo = false,
 }) {
   return showDialog<MotionThemeChoice>(
     context: context,
     barrierDismissible: false,
-    builder: (ctx) => _MotionThemePickerDialog(brand: brand),
+    builder: (ctx) => _MotionThemePickerDialog(
+      brand: brand,
+      forAttachedVideo: forAttachedVideo,
+    ),
+  );
+}
+
+/// Escolha antes de postar: uma trilha, ou seguir sem trilha.
+/// Choice before posting: a theme, or continue without one.
+class MotionAudioDecision {
+  const MotionAudioDecision.theme(this.theme) : keepSilent = false;
+
+  const MotionAudioDecision.silent()
+      : theme = null,
+        keepSilent = true;
+
+  final MotionThemeChoice? theme;
+  final bool keepSilent;
+}
+
+/// Sempre antes de programar, publicar ou baixar um MP4 ainda sem trilha.
+/// Always before scheduling, publishing, or downloading an MP4 that has no theme yet.
+Future<MotionAudioDecision?> showMotionAudioBeforePostDialog(
+  BuildContext context, {
+  required PostBrand brand,
+}) {
+  return showDialog<MotionAudioDecision>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) => _MotionThemePickerDialog(
+      brand: brand,
+      forAttachedVideo: true,
+      allowKeepSilent: true,
+    ),
   );
 }
 
 class _MotionThemePickerDialog extends StatefulWidget {
-  const _MotionThemePickerDialog({required this.brand});
+  const _MotionThemePickerDialog({
+    required this.brand,
+    this.forAttachedVideo = false,
+    this.allowKeepSilent = false,
+  });
 
   final PostBrand brand;
+
+  /// True: o MP4 já está no post; o diálogo só escolhe a trilha.
+  /// True: the MP4 is already on the post; the dialog only picks the theme.
+  final bool forAttachedVideo;
+
+  /// True: mostra “Continuar sem trilha” antes de postar.
+  /// True: shows “Continue without theme” before posting.
+  final bool allowKeepSilent;
 
   @override
   State<_MotionThemePickerDialog> createState() =>
@@ -84,19 +130,27 @@ class _MotionThemePickerDialogState extends State<_MotionThemePickerDialog> {
     });
   }
 
-  void _confirm() {
+  MotionThemeChoice _choice() {
     if (_usingUpload) {
-      Navigator.of(context).pop(
-        MotionThemeChoice.custom(
-          bytes: _customBytes!,
-          fileName: _customName ?? 'tema.wav',
-        ),
+      return MotionThemeChoice.custom(
+        bytes: _customBytes!,
+        fileName: _customName ?? 'tema.wav',
       );
+    }
+    return MotionThemeChoice.builtin(PostsThemeCatalog.byId(_selectedId));
+  }
+
+  void _confirm() {
+    final choice = _choice();
+    if (widget.allowKeepSilent) {
+      Navigator.of(context).pop(MotionAudioDecision.theme(choice));
       return;
     }
-    Navigator.of(context).pop(
-      MotionThemeChoice.builtin(PostsThemeCatalog.byId(_selectedId)),
-    );
+    Navigator.of(context).pop(choice);
+  }
+
+  void _keepSilent() {
+    Navigator.of(context).pop(const MotionAudioDecision.silent());
   }
 
   @override
@@ -109,10 +163,16 @@ class _MotionThemePickerDialogState extends State<_MotionThemePickerDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'Escolha o tema da lista ou envie um WAV. '
-              'Depois você sobe o MP4 mudo e o Publisher cola o áudio.',
-              style: TextStyle(height: 1.35),
+            Text(
+              widget.allowKeepSilent
+                  ? 'Antes de postar, escolha uma trilha ou continue sem trilha. '
+                      'A trilha é colada no vídeo que já está neste post.'
+                  : widget.forAttachedVideo
+                      ? 'Escolha o tema da lista ou envie um WAV. '
+                          'O Publisher cola o áudio no vídeo que já está neste post.'
+                      : 'Escolha o tema da lista ou envie um WAV. '
+                          'Depois você sobe o MP4 mudo e o Publisher cola o áudio.',
+              style: const TextStyle(height: 1.35),
             ),
             const SizedBox(height: 12),
             ...PostsThemeCatalog.builtins.map((o) {
@@ -178,6 +238,11 @@ class _MotionThemePickerDialogState extends State<_MotionThemePickerDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cancelar'),
         ),
+        if (widget.allowKeepSilent)
+          TextButton(
+            onPressed: _keepSilent,
+            child: const Text('Continuar sem trilha'),
+          ),
         FilledButton(
           onPressed: _confirm,
           child: Text(
