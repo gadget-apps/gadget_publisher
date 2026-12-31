@@ -551,6 +551,75 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
+  /// Grava a escolha de publicar este MP4 sem trilha.
+  /// Records the choice to publish this MP4 without a theme.
+  Future<void> _keepMotionSilent(SocialPost post) async {
+    final ok = await _applyMotionAudioDecision(
+      post,
+      const MotionAudioDecision.silent(),
+    );
+    if (!ok || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Sem trilha. O vídeo segue como está.'),
+      ),
+    );
+  }
+
+  /// Mix a trilha no MP4 que já está no post, sem subir outro arquivo.
+  /// Muxes the theme onto the MP4 already on the post, without uploading another file.
+  Future<void> _muxThemeOntoAttachedVideo(SocialPost post) async {
+    final themeChoice = await showMotionThemePickerDialog(
+      context,
+      brand: post.brand,
+      forAttachedVideo: true,
+    );
+    if (!mounted || themeChoice == null) return;
+
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Mixando ${themeChoice.labelPt} no vídeo…'),
+        ),
+      );
+    }
+    try {
+      String? themeUrl;
+      if (themeChoice.isCustom) {
+        themeUrl = await context.read<MediaUploadService>().uploadBytes(
+              bytes: themeChoice.customBytes!,
+              fileName: themeChoice.customFileName ?? 'tema.wav',
+              contentType: 'audio/wav',
+            );
+      }
+      await context.read<GenerationService>().muxThemeOntoAttachedMotion(
+            post: post,
+            themeKey: themeChoice.themeKey,
+            themeUrl: themeUrl,
+            themeLabelPt: themeChoice.labelPt,
+          );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Trilha mixada com ${themeChoice.labelPt}. '
+            'O vídeo deste post agora tem o fundo musical.',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = 'Falha ao mixar a trilha: $e');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   /// Anexa MP4/WebM/MOV já gerado fora — tema (lista/WAV) antes do mux.
   /// Attaches externally generated MP4/WebM/MOV — theme (list/WAV) before mux.
   Future<void> _attachMotionFromApp(SocialPost post) async {
@@ -641,6 +710,67 @@ class _PostDetailPageState extends State<PostDetailPage> {
     }
   }
 
+  /// Aplica a trilha escolhida, ou grava a escolha de seguir sem trilha.
+  /// Applies the chosen theme, or records the choice to continue without one.
+  Future<bool> _applyMotionAudioDecision(
+    SocialPost post,
+    MotionAudioDecision decision,
+  ) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      if (decision.keepSilent) {
+        await context.read<GenerationService>().keepAttachedMotionSilent(post);
+        return true;
+      }
+      final themeChoice = decision.theme!;
+      String? themeUrl;
+      if (themeChoice.isCustom) {
+        themeUrl = await context.read<MediaUploadService>().uploadBytes(
+              bytes: themeChoice.customBytes!,
+              fileName: themeChoice.customFileName ?? 'tema.wav',
+              contentType: 'audio/wav',
+            );
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Mixando ${themeChoice.labelPt} no vídeo…')),
+        );
+      }
+      await context.read<GenerationService>().muxThemeOntoAttachedMotion(
+            post: post,
+            themeKey: themeChoice.themeKey,
+            themeUrl: themeUrl,
+            themeLabelPt: themeChoice.labelPt,
+          );
+      return true;
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = 'Falha ao preparar a trilha: $e');
+      }
+      return false;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Antes de postar: trilha da lista/WAV, ou continuar sem trilha.
+  /// Before posting: list/WAV theme, or continue without a theme.
+  Future<SocialPost?> _ensureMotionAudioBeforePost(SocialPost post) async {
+    if (!post.isMotionPiece || !post.canMuxAttachedMotion) return post;
+    if (post.themeAlreadyMuxed) return post;
+    final decision = await showMotionAudioBeforePostDialog(
+      context,
+      brand: post.brand,
+    );
+    if (!mounted || decision == null) return null;
+    final ok = await _applyMotionAudioDecision(post, decision);
+    if (!ok || !mounted) return null;
+    return context.read<SocialPostsRepository>().getById(post.id);
+  }
+
   Future<void> _approve(SocialPost post) async {
     if (!post.canApprove) return;
     if (isCaptionPlaceholder(_caption.text)) {
@@ -650,6 +780,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
       });
       return;
     }
+    // Motion sem trilha mixada: a escolha aparece sempre antes de postar.
+    // Motion without a muxed theme: the choice always appears before posting.
+    final ready = await _ensureMotionAudioBeforePost(post);
+    if (ready == null || !mounted) return;
+    post = ready;
     final result = await showApproveConfirmDialog(context, post: post);
     if (result == null || !mounted) return;
     if (result.choice == ApproveChoice.downloadOnly) {
@@ -2310,6 +2445,54 @@ class _PostDetailPageState extends State<PostDetailPage> {
                                       'antes de programar.',
                               style: const TextStyle(fontSize: 13, height: 1.4),
                             ),
+                            if (post.canMuxAttachedMotion) ...[
+                              const SizedBox(height: 10),
+                              Text(
+                                post.themeAlreadyMuxed
+                                    ? 'A trilha já está neste vídeo. '
+                                        'Programar, publicar ou baixar usa esse arquivo.'
+                                    : post.motionKeptSilent
+                                        ? 'Este post segue sem trilha. '
+                                            'Antes de postar, ainda dá para escolher uma trilha.'
+                                        : 'Antes de postar, escolha uma trilha '
+                                            'ou continue sem trilha.',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  height: 1.4,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  FilledButton.tonalIcon(
+                                    onPressed: _busy
+                                        ? null
+                                        : () =>
+                                            _muxThemeOntoAttachedVideo(post),
+                                    icon: const Icon(
+                                      Icons.library_music_outlined,
+                                    ),
+                                    label: Text(
+                                      post.themeAlreadyMuxed
+                                          ? 'Trocar trilha'
+                                          : 'Escolher trilha',
+                                    ),
+                                  ),
+                                  if (!post.themeAlreadyMuxed)
+                                    OutlinedButton(
+                                      onPressed: _busy
+                                          ? null
+                                          : () => _keepMotionSilent(post),
+                                      child: const Text(
+                                        'Continuar sem trilha',
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
                           ],
                         ),
                       ),

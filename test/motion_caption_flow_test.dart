@@ -33,6 +33,7 @@ SocialPost _post({
   String? mediaUrl,
   ArtEngine artEngine = ArtEngine.imagineArt,
   String id = 'flow-test',
+  String? generationProvider,
 }) {
   return SocialPost(
     id: id,
@@ -73,6 +74,7 @@ SocialPost _post({
     createdByUid: 't',
     createdByEmail: 't@t',
     createdAt: DateTime(2026, 12, 9),
+    generationProvider: generationProvider,
   );
 }
 
@@ -434,6 +436,31 @@ void main() {
         ).canReplaceAttachedStill,
         isFalse,
       );
+    });
+
+    test('MP4 pendente pode escolher trilha ou seguir sem trilha', () {
+      final silent = _post(
+        status: PostStatus.pendente,
+        mediaUrl: _mp4,
+      );
+      expect(silent.canMuxAttachedMotion, isTrue);
+      expect(silent.themeAlreadyMuxed, isFalse);
+      expect(silent.motionKeptSilent, isFalse);
+
+      final muxed = _post(
+        status: PostStatus.pendente,
+        mediaUrl: _mp4,
+        generationProvider: 'motion→existing_attach+theme_mux',
+      );
+      expect(muxed.themeAlreadyMuxed, isTrue);
+
+      final kept = _post(
+        status: PostStatus.pendente,
+        mediaUrl: _mp4,
+        generationProvider: 'motion→keep_silent',
+      );
+      expect(kept.motionKeptSilent, isTrue);
+      expect(kept.themeAlreadyMuxed, isFalse);
     });
 
     test('pasta kit sem \\Video\\', () {

@@ -1540,6 +1540,73 @@ class GenerationService {
     await _posts.updateFields(post.id, fields);
   }
 
+  /// Cola o tema no MP4 que já está no post (upload avulso, sem trilha).
+  /// Lays the theme onto the MP4 already on the post (standalone upload, no track).
+  ///
+  /// Não apaga o arquivo de origem: ele pode ser o mesmo MP4 de outro post.
+  /// Does not delete the source file: it may be the same MP4 as another post.
+  Future<void> muxThemeOntoAttachedMotion({
+    required SocialPost post,
+    String? themeKey,
+    String? themeUrl,
+    String? themeLabelPt,
+  }) async {
+    if (!post.canMuxAttachedMotion) {
+      throw StateError('Este post não tem MP4 pendente para mixar a trilha.');
+    }
+    final media = (post.mediaUrl ?? '').trim();
+    final brandTheme = PostsThemeCatalog.forBrand(post.brand);
+    final label = (themeLabelPt ?? '').trim().isNotEmpty
+        ? themeLabelPt!.trim()
+        : brandTheme.labelPt;
+    final key = (themeKey ?? '').trim().isNotEmpty
+        ? themeKey!.trim()
+        : brandTheme.fileName;
+    final customThemeUrl = (themeUrl ?? '').trim();
+    final callable = _functions.httpsCallable(
+      'generatePublisherMuxMotionTheme',
+      options: HttpsCallableOptions(timeout: const Duration(seconds: 280)),
+    );
+    final payload = <String, dynamic>{
+      'postId': post.id,
+      'mediaUrl': media,
+      'themeKey': key,
+    };
+    if (customThemeUrl.isNotEmpty) {
+      payload['themeUrl'] = customThemeUrl;
+    }
+    final result = await callable.call(payload);
+    final data = result.data;
+    final muxed = data is Map ? '${data['mediaUrl'] ?? ''}'.trim() : '';
+    if (muxed.isEmpty || !SocialPost.looksLikeVideoUrl(muxed)) {
+      throw StateError('A mixagem não devolveu o MP4 com trilha.');
+    }
+    // Só a mídia muda: legenda editada na tela continua como está.
+    // Only media changes: a caption edited on screen stays as it is.
+    await _posts.updateFields(post.id, {
+      'mediaUrl': muxed,
+      'generationProvider': 'motion→existing_attach+theme_mux',
+      'engineFallbackNotePt':
+          '$label mixado no MP4 (fade in/out, duração do vídeo).',
+      'errorMessage': null,
+    });
+  }
+
+  /// Marca o MP4 anexado para seguir sem trilha, por escolha antes de postar.
+  /// Marks the attached MP4 to continue without a theme, chosen before posting.
+  Future<void> keepAttachedMotionSilent(SocialPost post) async {
+    if (!post.canMuxAttachedMotion) {
+      throw StateError('Este post não tem MP4 pendente para decidir a trilha.');
+    }
+    if (post.themeAlreadyMuxed) return;
+    await _posts.updateFields(post.id, {
+      'generationProvider': 'motion→keep_silent',
+      'engineFallbackNotePt':
+          'Sem trilha: escolha feita antes de programar, publicar ou baixar.',
+      'errorMessage': null,
+    });
+  }
+
   /// Volta o item Cursor (still ou arte) para revisão da proposta.
   /// Returns a Cursor item (still or art) to proposal review.
   Future<void> reopenPromptReview(SocialPost post) async {
